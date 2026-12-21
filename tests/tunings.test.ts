@@ -84,28 +84,49 @@ describe('recherche de doigtés calculés', () => {
 });
 
 describe('accordages de l’accordeur', () => {
-  it('chaque préréglage a des noms cohérents avec ses hauteurs', async () => {
-    const { TUNER_PRESETS, STRING_NUMBERS, pitchClass } = await import('@/theory');
-    expect(TUNER_PRESETS.length).toBeGreaterThanOrEqual(10);
-    expect(new Set(TUNER_PRESETS.map((t) => t.id)).size).toBe(TUNER_PRESETS.length);
-    for (const t of TUNER_PRESETS) for (const s of STRING_NUMBERS) expect(pitchClass(t.notes[s])).toBe(t.midi[s] % 12);
+  it('préréglages : ids uniques, 6 ou 7 cordes, du grave à l’aigu', async () => {
+    const { TUNER_PRESETS_6, TUNER_PRESETS_7, TUNER_PRESETS_ALL } = await import('@/theory');
+    expect(new Set(TUNER_PRESETS_ALL.map((t) => t.id)).size).toBe(TUNER_PRESETS_ALL.length);
+    for (const t of TUNER_PRESETS_6) expect(t.midi).toHaveLength(6);
+    for (const t of TUNER_PRESETS_7) expect(t.midi).toHaveLength(7);
+    for (const t of TUNER_PRESETS_ALL)
+      expect(
+        [...t.midi].sort((a, b) => a - b),
+        t.id,
+      ).toEqual([...t.midi]);
   });
-  it('accordage libre : borné, orthographié, dièse ou bémol au choix', async () => {
-    const { customTuning, formatNote, midiOctave } = await import('@/theory');
-    const sharp = customTuning([39, 45, 50, 55, 59, 64]);
-    const flat = customTuning([39, 45, 50, 55, 59, 64], true);
-    expect(formatNote(sharp.notes[6])).toBe('Ré♯');
-    expect(formatNote(flat.notes[6])).toBe('Mi♭');
-    expect(customTuning([0, 45, 50, 55, 59, 200]).midi[6]).toBe(24);
-    expect(midiOctave(40)).toBe(2);
-    expect(midiOctave(69)).toBe(4);
+  it('transposition : bornée pour garder les cordes dans la plage', async () => {
+    const { shiftRange, clampShift, transposeMidi, TUNER_MIDI_MIN, TUNER_MIDI_MAX } = await import('@/theory');
+    const std = [40, 45, 50, 55, 59, 64];
+    expect(shiftRange(std)).toEqual({ min: -12, max: 12 });
+    expect(shiftRange([33, 40, 45, 50, 55, 59, 64]).min).toBe(TUNER_MIDI_MIN - 33);
+    expect(clampShift(std, 99)).toBe(12);
+    expect(clampShift(std, -99)).toBe(-12);
+    const { min, max } = shiftRange([26, 45, 85]);
+    expect(26 + min).toBeGreaterThanOrEqual(TUNER_MIDI_MIN);
+    expect(85 + max).toBeLessThanOrEqual(TUNER_MIDI_MAX);
+    expect(transposeMidi(std, -2)).toEqual([38, 43, 48, 53, 57, 62]);
   });
-  it('analyse un son contre un accordage libre', async () => {
-    const { customTuning, midiToFrequency } = await import('@/theory');
-    const { analyzeAgainstTuning } = await import('@/audio/pitch');
-    const t = customTuning([38, 45, 50, 55, 59, 64]);
-    const a = analyzeAgainstTuning(midiToFrequency(38) * 1.01, t);
-    expect(a.string).toBe(6);
+  it('orthographe : bémols ou dièses au choix', async () => {
+    const { buildTuning, formatNote } = await import('@/theory');
+    expect(buildTuning([39, 44]).notes.map((n) => formatNote(n))).toEqual(['Ré♯', 'Sol♯']);
+    expect(buildTuning([39, 44], true).notes.map((n) => formatNote(n))).toEqual(['Mi♭', 'La♭']);
+  });
+  it('accordage libre : passer de 6 à 7 cordes ajoute une corde grave, et inversement', async () => {
+    const { resizeCustom, defaultCustomMidi } = await import('@/theory');
+    const six = defaultCustomMidi(6);
+    const seven = resizeCustom(six, 7);
+    expect(seven).toEqual([35, 40, 45, 50, 55, 59, 64]);
+    expect(resizeCustom(seven, 6)).toEqual(six);
+    expect(resizeCustom(six, 6)).toEqual(six);
+  });
+  it('analyse un son contre 6 ou 7 cordes', async () => {
+    const { analyzeAgainstStrings, midiToFrequency, TUNER_PRESETS_7 } = await import('@/theory');
+    const a = analyzeAgainstStrings(midiToFrequency(35) * 1.01, TUNER_PRESETS_7[0]!.midi);
+    expect(a.index).toBe(0);
     expect(a.cents).toBeGreaterThan(10);
+    const b = analyzeAgainstStrings(midiToFrequency(64), TUNER_PRESETS_7[0]!.midi);
+    expect(b.index).toBe(6);
+    expect(Math.abs(b.cents)).toBeLessThan(0.01);
   });
 });

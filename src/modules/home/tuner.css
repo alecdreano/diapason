@@ -1,0 +1,581 @@
+/* ---------- Accordeur : accordage courant, sélecteur d'accordage, transposition, mode personnalisé ---------- */
+.hm-tuner {
+  width: 100%;
+}
+
+/* Accordage courant : un seul bouton pleine largeur qui ouvre le sélecteur */
+.tn-bar {
+  display: flex;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: var(--s-3);
+}
+.tn-current,
+.tn-hold {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: 52px;
+  padding: 0 var(--s-4);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-pill);
+  color: inherit;
+  transition:
+    background var(--t-fast),
+    color var(--t-fast),
+    border-color var(--t-fast);
+}
+.tn-current {
+  min-width: 0;
+  padding-left: var(--s-5);
+  text-align: left;
+}
+.tn-current:hover,
+.tn-hold:hover {
+  border-color: var(--ink);
+}
+.tn-current-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.tn-current-text b {
+  font: 400 20px / 1.15 var(--font-display);
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tn-current-text span {
+  font: 500 11px var(--font-ui);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--accent-deep);
+  white-space: nowrap;
+}
+.tn-current svg {
+  flex: none;
+  color: var(--ink-3);
+}
+/* Son bref / continu : une simple icône ronde qui change de symbole (neutre, jamais rouge/vert) */
+.tn-hold {
+  flex: none;
+  justify-content: center;
+  width: 52px;
+  padding: 0;
+}
+.tn-hold[aria-pressed='true'] {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--paper);
+}
+
+/* Sélecteur : remplace l'accordeur dans la fenêtre (rien ne flotte, rien ne sort du cadre) */
+.tn-picker {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-4);
+  animation: hm-fade var(--t-slow) var(--ease);
+}
+.tn-picker-head {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+}
+.tn-picker-head h3 {
+  margin: 0;
+  font: 400 24px var(--font-display);
+  letter-spacing: -0.01em;
+}
+.tn-back {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+}
+.tn-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-content: start;
+  gap: var(--s-2);
+  min-height: 272px; /* 5 rangées : la fenêtre ne saute pas quand on passe de 6 à 7 cordes */
+}
+.tn-picker[data-custom] .tn-list {
+  min-height: 0; /* l'éditeur de notes remonte sous la liste */
+}
+.tn-list button {
+  width: 100%;
+  min-height: 48px;
+  padding: var(--s-2) var(--s-3);
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: none;
+  color: inherit;
+  font: 500 14px / 1.25 var(--font-ui);
+  text-align: center;
+  transition:
+    background var(--t-fast),
+    color var(--t-fast),
+    border-color var(--t-fast);
+}
+.tn-list button:hover {
+  border-color: var(--ink);
+}
+.tn-list button[aria-selected='true'] {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--paper);
+}
+.tn-block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+  padding-top: var(--s-4);
+  border-top: 1px solid var(--line);
+}
+.tn-block-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+  min-height: 32px;
+}
+.tn-block-head h4 {
+  margin: 0;
+  font: 500 var(--fs-label) var(--font-ui);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+.tn-link {
+  background: none;
+  border: 0;
+  padding: var(--s-2) 0;
+  font: 500 13px var(--font-ui);
+  color: var(--accent-deep);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.tn-hint {
+  margin: 0;
+  font-size: var(--fs-small);
+  color: var(--ink-3);
+}
+
+/* Transposition */
+.tn-stepper {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr) 48px;
+  align-items: center;
+  gap: var(--s-3);
+}
+.tn-stepper button,
+.tn-custom button {
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--ink);
+  border-radius: 50%;
+  background: none;
+  color: inherit;
+  font: 300 26px / 1 var(--font-display);
+  transition:
+    background var(--t-fast),
+    color var(--t-fast),
+    transform var(--t-fast) var(--ease);
+}
+.tn-stepper button:active:not(:disabled),
+.tn-custom button:active {
+  background: var(--ink);
+  color: var(--paper);
+  transform: scale(0.94);
+}
+.tn-stepper button:disabled {
+  opacity: 0.3;
+}
+.tn-stepper output {
+  text-align: center;
+  font: 400 22px var(--font-display);
+}
+.tn-stepper output.dim {
+  color: var(--ink-3);
+}
+
+/* Mode personnalisé : une note par corde */
+.tn-custom {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.tn-custom li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 48px 76px 48px;
+  align-items: center;
+  gap: var(--s-2);
+  padding: 6px 0;
+  border-bottom: 1px solid var(--line);
+}
+.tn-custom li:last-child {
+  border-bottom: 0;
+}
+.tn-custom-num {
+  font: 500 var(--fs-label) var(--font-ui);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+.tn-custom b {
+  text-align: center;
+  font: 400 26px var(--font-display);
+}
+.tn-custom sub {
+  margin-left: 1px;
+  font: 400 13px var(--font-ui);
+  color: var(--ink-3);
+}
+.tn-acc {
+  display: inline-grid;
+  grid-template-columns: 1fr 1fr;
+  border: 1px solid var(--ink);
+  border-radius: var(--r-pill);
+  padding: 3px;
+  gap: 3px;
+}
+.tn-acc button {
+  min-width: 44px;
+  min-height: 34px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: none;
+  color: inherit;
+  font: 400 18px var(--font-display);
+}
+.tn-acc button[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--paper);
+}
+.tn-done {
+  width: 100%;
+  margin-top: var(--s-2);
+}
+@media (prefers-reduced-motion: reduce) {
+  .tn-picker {
+    animation: none;
+  }
+}
+
+/* Un seul écran : accordage, notes de référence (compactes), puis la zone d'écoute qui prend la hauteur restante */
+.hm-tuner {
+  gap: var(--s-4);
+}
+.tn-ref {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s-3);
+  margin-top: var(--s-2); /* + gap de la carte : 24 px entre la barre du haut et les cordes */
+}
+.hl-content .hm-string {
+  min-height: 0;
+  padding: var(--s-3) 0 var(--s-2);
+}
+.hl-content .hm-string .vstring {
+  flex: none;
+  height: 68px;
+  min-height: 0;
+  margin-top: 2px;
+}
+.tn-listen {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s-2);
+}
+/* Rien ne doit bouger quand l'état change : chaque ligne a une hauteur fixe, et la place du bouton est toujours réservée */
+.tn-gauge {
+  flex: 1;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-2);
+}
+.tn-slot {
+  width: 100%;
+  min-height: 74px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: var(--s-2);
+}
+.tn-listen .hm-dial {
+  max-width: 360px;
+}
+.tn-listen .hm-verdict {
+  height: 30px; /* en pixels : la taille du texte ne doit jamais pouvoir changer la hauteur de la ligne */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-2);
+  font: 400 18px / 30px var(--font-display);
+  white-space: nowrap;
+  transition: color var(--t-base) var(--ease);
+}
+.tn-mic {
+  width: 100%;
+  margin-top: var(--s-2);
+  min-height: 52px;
+}
+/* Micro éteint : la jauge est grisée et le dit clairement ; elle ne s'anime qu'à l'écoute */
+.tn-listen .hm-dial {
+  position: relative;
+}
+.tn-listen.off .tg {
+  opacity: 0.35;
+}
+.tn-listen.off .tg-head {
+  opacity: 0; /* pas de point tant que le micro est éteint */
+}
+/* Téléphone : la fenêtre est une feuille plein écran, l'accordeur la remplit de haut en bas */
+@media (max-width: 640px), (max-height: 520px) {
+  .modal[data-size='sm'] .modal-body > .hl-content[data-id='tuner'] {
+    flex: 1;
+    margin-block: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  /* Pas de min-height: 0 : sur un écran minuscule la feuille défile au lieu de couper le contenu */
+  .hl-content[data-id='tuner'] > .hm-tuner {
+    flex: 1;
+  }
+}
+
+/* Écrans courts (Safari iPhone avec sa barre d'adresse : ≈ 660 px) : tout doit tenir sans défiler */
+@media (max-height: 760px) {
+  .hm-tuner {
+    gap: var(--s-3);
+  }
+  .tn-current,
+  .tn-hold {
+    min-height: 48px;
+  }
+  .tn-hold {
+    width: 48px;
+  }
+  .tn-ref {
+    margin-top: 0;
+    gap: var(--s-2);
+  }
+  .hl-content .hm-string {
+    padding: var(--s-2) 0 6px;
+  }
+  .hl-content .hm-string .vstring {
+    height: 24px;
+  }
+  .tn-gauge {
+    gap: 6px;
+  }
+  .tn-listen .hm-dial {
+    max-width: min(360px, calc(21dvh * 1.82));
+  }
+  .tn-note {
+    height: 62px;
+    margin-top: -6px;
+  }
+  .tn-note b {
+    height: 56px;
+    font-size: 56px;
+  }
+  .tn-listen .hm-verdict {
+    height: 26px;
+    font-size: 17px;
+    line-height: 26px;
+  }
+  .tn-slot {
+    min-height: 56px;
+  }
+  .tn-mic {
+    min-height: 48px;
+  }
+}
+
+/* ---------- Jauge animée ---------- */
+.tg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+  color: var(--tg-red);
+  transition: opacity var(--t-slow) var(--ease);
+}
+.tg-track {
+  fill: none;
+  stroke: color-mix(in srgb, var(--ink) 11%, transparent);
+  stroke-width: 10;
+  stroke-linecap: round;
+}
+.tg-zone {
+  fill: none;
+  stroke: color-mix(in srgb, var(--ok) 38%, transparent);
+  stroke-width: 10;
+  transition: stroke var(--t-base) var(--ease);
+}
+.tg.in-tune .tg-zone {
+  stroke: var(--ok);
+}
+.tg-tick {
+  stroke: var(--ink-3);
+  stroke-width: 1;
+  opacity: 0.55;
+}
+.tg-tick.major {
+  stroke: var(--ink-2);
+  stroke-width: 1.5;
+  opacity: 0.9;
+}
+.tg-side {
+  opacity: 0.5;
+}
+.tg-side circle {
+  fill: none;
+  stroke: var(--ink-3);
+  stroke-width: 1.2;
+  transition:
+    fill var(--t-base) var(--ease),
+    stroke var(--t-base) var(--ease);
+}
+.tg-side text {
+  font: 400 22px var(--font-display);
+  fill: var(--ink-2);
+  transition: fill var(--t-base) var(--ease);
+}
+.tg-side[data-on='true'] circle {
+  stroke: var(--tg-red);
+  fill: color-mix(in srgb, var(--tg-red) 16%, transparent);
+}
+.tg-side[data-on='true'] text {
+  fill: var(--tg-red);
+}
+.tg-fill {
+  fill: none;
+  stroke-width: 10;
+  stroke-linecap: round;
+}
+.tg-fill.far {
+  stroke: var(--tg-red);
+}
+.tg-fill.ok {
+  stroke: var(--ok);
+}
+.tg-needle {
+  stroke-width: 3;
+  stroke-linecap: round;
+  transition: stroke 350ms var(--ease);
+}
+.tg-pivot,
+.tg-tip,
+.tg-fill {
+  transition:
+    fill 350ms var(--ease),
+    stroke 350ms var(--ease);
+}
+.tg-tip {
+  stroke: var(--paper);
+  stroke-width: 3;
+}
+.tg-dot.far {
+  color: var(--tg-red);
+}
+.tg-dot.far .tg-needle {
+  stroke: var(--tg-red);
+}
+.tg-dot.far .tg-pivot,
+.tg-dot.far .tg-tip {
+  fill: var(--tg-red);
+}
+.tg-dot.ok {
+  color: var(--ok);
+}
+.tg-dot.ok .tg-needle {
+  stroke: var(--ok);
+}
+.tg-dot.ok .tg-pivot,
+.tg-dot.ok .tg-tip {
+  fill: var(--ok);
+}
+.tg-halo {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+/* En attente d'un son : point neutre, immobile (pas de vert : rien n'est « juste ») */
+.tg.waiting 
+/* Note détectée : grande, calme, elle « claque » en vert quand c'est juste */
+.tn-note {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  height: 78px;
+  margin-top: -8px;
+}
+.tn-note b {
+  display: inline-flex;
+  align-items: baseline;
+  font: 300 72px / 1 var(--font-display);
+  letter-spacing: -0.04em;
+  height: 72px;
+  transition: color 400ms var(--ease);
+}
+.tn-note b.dim {
+  color: color-mix(in srgb, var(--ink) 14%, transparent);
+}
+.tn-note sub {
+  margin-left: 3px;
+  font: 400 18px var(--font-ui);
+  letter-spacing: 0;
+  color: var(--ink-3);
+}
+.tn-note.ok b {
+  color: var(--ok);
+}
+.tn-listen {
+  position: relative;
+  isolation: isolate;
+  /* Rouge franc (le --ko du thème sombre est saumon) : « tu es trop bas / trop haut » doit se voir tout de suite */
+  --tg-red: color-mix(in srgb, var(--ko) 55%, #ff2a1f);
+}
+
+/* Verdict : rouge quand l'écart est net, vert quand c'est juste (la couleur change, jamais la place) */
+.tn-gauge .hm-verdict.bad {
+  color: var(--tg-red);
+}
+.tn-gauge .hm-verdict.hold {
+  color: var(--ink-2);
+}
+.tn-gauge .hm-verdict.good {
+  color: var(--ok);
+}
+.tn-gauge .hm-sub {
+  height: 20px;
+  min-height: 0;
+  line-height: 20px;
+  white-space: nowrap;
+}
+
+/* Micro éteint : même ligne que les verdicts, ton discret */
+.tn-gauge .hm-verdict.muted {
+  color: var(--ink-3);
+  font-family: var(--font-ui);
+  font-weight: 500;
+  font-size: 15px;
+}
