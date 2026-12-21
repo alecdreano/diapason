@@ -1,9 +1,11 @@
 import { type ComponentType, type ReactNode, Suspense, useState } from 'react';
+import { usePreferences } from '@/app/preferences';
 import { stopAll } from '@/audio/engine';
 import { useI18n } from '@/i18n';
 import { GAMES } from '@/modules/home/games';
 import { MiniMetronome } from '@/modules/home/MiniMetronome';
 import { MiniTuner } from '@/modules/home/MiniTuner';
+import { BackingTrack } from '@/modules/home/tools/BackingTrack';
 import { ChordDictionary } from '@/modules/home/tools/ChordDictionary';
 import { ScaleDictionary } from '@/modules/home/tools/ScaleDictionary';
 import { Modal } from '@/ui/Modal';
@@ -86,6 +88,23 @@ const TOOLS: Entry[] = [
   },
 ];
 
+/** Réservé au niveau avancé. */
+const ADVANCED_TOOLS: Entry[] = [
+  {
+    id: 'backing',
+    titleKey: 'home.tool-backing-title',
+    blurbKey: 'home.tool-backing-blurb',
+    Component: BackingTrack,
+    size: 'lg',
+    icon: svg(
+      <>
+        <path d="M4 24 H44" />
+        <path d="M8 24 V14 M16 24 V8 M24 24 V16 M32 24 V6 M40 24 V12" />
+      </>,
+    ),
+  },
+];
+
 const EAR: Entry[] = GAMES.map((g) => ({ ...g, size: 'lg' as const }));
 
 function Tile({ e, onOpen }: { e: Entry; onOpen: () => void }) {
@@ -105,7 +124,9 @@ function Tile({ e, onOpen }: { e: Entry; onOpen: () => void }) {
 export function Home() {
   const { t } = useI18n();
   const [openId, setOpenId] = useState<string | null>(null);
-  const all = [...TOOLS, ...EAR];
+  const { level } = usePreferences();
+  const tools = level >= 3 ? [...TOOLS, ...ADVANCED_TOOLS] : TOOLS;
+  const all = [...tools, ...EAR];
   const current = all.find((e) => e.id === openId) ?? null;
   const close = () => {
     stopAll();
@@ -118,7 +139,7 @@ export function Home() {
           {t('home.tools')}
         </h2>
         <div className="hl-grid hl-tools">
-          {TOOLS.map((e) => (
+          {tools.map((e) => (
             <Tile key={e.id} e={e} onOpen={() => setOpenId(e.id)} />
           ))}
         </div>

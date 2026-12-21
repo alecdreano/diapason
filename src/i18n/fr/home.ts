@@ -11,6 +11,8 @@ export default {
   'tool-chords-blurb': 'Tous les accords et leurs doigtés.',
   'tool-scales-title': 'Dictionnaire de gammes',
   'tool-scales-blurb': 'Les notes de chaque gamme sur le manche.',
+  'tool-backing-title': 'Backing track',
+  'tool-backing-blurb': 'Une grille qui tourne, pour improviser dessus.',
   'game-recognize-title': 'Reconnaître',
   'game-recognize-blurb': 'Intervalles, gammes, accords et degrés.',
   'game-pitch-title': 'Retrouver la hauteur',

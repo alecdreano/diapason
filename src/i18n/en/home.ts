@@ -11,6 +11,8 @@ export default {
   'tool-chords-blurb': 'Every chord and its fingerings.',
   'tool-scales-title': 'Scale dictionary',
   'tool-scales-blurb': 'The notes of each scale on the fretboard.',
+  'tool-backing-title': 'Backing track',
+  'tool-backing-blurb': 'A looping chord chart to improvise over.',
   'game-recognize-title': 'Recognise',
   'game-recognize-blurb': 'Intervals, scales, chords and degrees.',
   'game-pitch-title': 'Match the pitch',
