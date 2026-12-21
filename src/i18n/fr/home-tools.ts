@@ -1,7 +1,12 @@
 export default {
   root: 'Fondamentale',
   'chord-type': 'Type d’accord',
-  'chord-empty': 'Choisis une fondamentale et un type d’accord.',
+  'chord-title-root': 'Quelle fondamentale ?',
+  'chord-title-type': 'Quel type d’accord ?',
+  'chord-more': 'Autres types',
+  'chord-less': 'Moins de types',
+  'chord-change-root': 'Changer de fondamentale',
+  'chord-change-type': 'Changer de type d’accord',
   'chord-notes': 'Notes de l’accord',
   'no-voicing': 'Pas encore de doigté pour cet accord.',
   listen: 'Écouter {name}, {position}',

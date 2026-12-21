@@ -1,7 +1,12 @@
 export default {
   root: 'Root',
   'chord-type': 'Chord type',
-  'chord-empty': 'Pick a root and a chord type.',
+  'chord-title-root': 'Which root?',
+  'chord-title-type': 'Which chord type?',
+  'chord-more': 'More types',
+  'chord-less': 'Fewer types',
+  'chord-change-root': 'Change the root',
+  'chord-change-type': 'Change the chord type',
   'chord-notes': 'Notes of the chord',
   'no-voicing': 'No fingering for this chord yet.',
   listen: 'Listen to {name}, {position}',

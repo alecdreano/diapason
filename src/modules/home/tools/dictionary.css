@@ -273,3 +273,174 @@
     max-width: 130px;
   }
 }
+
+/* ---------- Entrée du dictionnaire d'accords : deux écrans légers (fondamentale, puis type) ---------- */
+.ck {
+  width: 100%;
+  max-width: 560px;
+  margin: 0 auto;
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start; /* le titre est en haut de la page, le contenu juste dessous */
+  gap: var(--s-5);
+  padding-top: var(--s-4);
+  padding-bottom: var(--s-3);
+}
+.ck-title {
+  margin: 0;
+  font: 300 clamp(26px, 7.4vw, 34px) / 1.1 var(--font-display);
+  letter-spacing: -0.02em;
+  white-space: nowrap; /* une seule ligne */
+  text-align: center;
+}
+/* Deuxième écran : on commence en haut (le contenu peut s'allonger quand on déplie les autres types) */
+.ck-step2 {
+  justify-content: flex-start;
+  gap: var(--s-4);
+}
+.ck-head {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
+  align-items: center;
+  gap: var(--s-2);
+}
+.ck-back {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--ink);
+}
+.ck-back:hover {
+  border-color: var(--ink);
+}
+.ck-types {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s-3);
+}
+.ck-type {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 4px;
+  min-height: 76px;
+  padding: var(--s-3) var(--s-4);
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--surface);
+  color: inherit;
+  text-align: left;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    border-color var(--t-fast),
+    background var(--t-fast),
+    transform var(--t-fast) var(--ease);
+}
+.ck-type b {
+  font: 400 22px / 1.15 var(--font-display);
+  letter-spacing: -0.01em;
+}
+.ck-type span {
+  font: 400 17px / 1.1 var(--font-display);
+  color: var(--ink-3);
+}
+.ck-type:hover {
+  border-color: var(--ink);
+}
+.ck-type:active {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--paper);
+  transform: scale(0.98);
+}
+.ck-type:active span {
+  color: var(--paper);
+}
+.ck-more {
+  align-self: center;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: 44px;
+  padding: 0 var(--s-5);
+  border: 1px solid var(--line);
+  border-radius: var(--r-pill);
+  background: none;
+  color: var(--ink-2);
+  font: 500 15px var(--font-ui);
+}
+.ck-more:hover {
+  border-color: var(--ink);
+}
+@media (hover: none) {
+  .ck-type:hover,
+  .ck-more:hover,
+  .ck-back:hover {
+    border-color: var(--line);
+  }
+}
+@media (max-height: 760px) {
+  .ck {
+    gap: var(--s-5);
+  }
+  .ck-step2 {
+    gap: var(--s-3);
+  }
+  .ck-type {
+    min-height: 64px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ck-type:active {
+    transform: none;
+  }
+}
+
+/* Choix du type d'accord : conteneur commun à l'étape 2 et à la pastille */
+.ck-choices {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-4);
+}
+.ck-type[aria-pressed='true'] {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--paper);
+}
+.ck-type[aria-pressed='true'] span {
+  color: var(--paper);
+}
+/* Dans les pastilles de la page de l'accord (petit panneau sous la pastille, feuille en bas sur mobile) */
+.ck-pop {
+  width: min(86vw, 380px);
+}
+.pp-pop .ck-pop .rg {
+  gap: var(--s-3);
+}
+.pp-pop .ck-pop .rg-key {
+  min-height: 52px;
+  font-size: 21px;
+}
+.pp-pop .ck-pop .ck-type {
+  min-height: 60px;
+  padding: var(--s-2) var(--s-3);
+}
+.pp-pop .ck-pop .ck-type b {
+  font-size: 19px;
+}
+.pp-pop .ck-pop .ck-type span {
+  font-size: 15px;
+}
+@media (max-width: 640px) {
+  .ck-pop {
+    width: 100%;
+  }
+}
