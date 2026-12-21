@@ -200,3 +200,22 @@
 .tool-head .field > .chip {
   align-self: flex-start;
 }
+
+.mn-notepick {
+  display: grid;
+  gap: var(--s-3);
+  justify-items: start;
+}
+.mn-hint {
+  margin: var(--s-3) 0 0;
+  color: var(--ink-3);
+  font-size: var(--fs-small);
+}
+.mn-tips {
+  margin: 0;
+  padding-left: 1.1em;
+  display: grid;
+  gap: var(--s-2);
+  font-size: var(--fs-small);
+  color: var(--ink-2);
+}

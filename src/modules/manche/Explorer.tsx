@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
-import { RootPill } from '@/modules/shared/RootPill';
+import { RootPicker } from '@/modules/shared/RootPicker';
+import { ParamPill } from '@/ui/ParamPill';
 import { playNote } from '@/audio/engine';
 import { usePreferences } from '@/app/preferences';
 import { Segmented } from '@/ui/Controls';
@@ -55,26 +56,37 @@ export function Explorer({ maxFret, minFret = 0, onPan }: { maxFret: number; min
   };
 
   return (
-    <div className="tool">
-      <div className="tool-head">
-        <div className="field">
-          <RootPill
-            label={t('fretboard.explorer.note')}
-            value={root}
-            onChange={(n) => {
-              setRoot(n);
-              playNote(48 + pitchClass(n)); // octave de Do3
-            }}
-          />
-          <button type="button" className="chip" aria-pressed={root === null} onClick={() => setRoot(null)}>
-            {t('fretboard.explorer.all')}
-          </button>
-        </div>
-        {pc !== null && (
-          <div className="field">
+    <>
+      <div className="tool">
+        <div className="tool-head param-bar">
+          <ParamPill label={t('fretboard.explorer.note')} value={root ? fmt(root) : t('fretboard.explorer.all')}>
+            {(close) => (
+              <div className="mn-notepick">
+                <button
+                  type="button"
+                  className="chip"
+                  aria-pressed={root === null}
+                  onClick={() => {
+                    setRoot(null);
+                    close();
+                  }}
+                >
+                  {t('fretboard.explorer.all')}
+                </button>
+                <RootPicker
+                  value={root}
+                  onChange={(n) => {
+                    setRoot(n);
+                    playNote(48 + pitchClass(n)); // octave de Do3
+                  }}
+                />
+              </div>
+            )}
+          </ParamPill>
+          {pc !== null && (
             <Segmented
               pill
-              label={t('fretboard.explorer.guidesAria')}
+              label={t('fretboard.explorer.guides')}
               value={guides}
               onChange={setGuides}
               options={[
@@ -82,19 +94,38 @@ export function Explorer({ maxFret, minFret = 0, onPan }: { maxFret: number; min
                 { value: 'none', label: t('fretboard.explorer.none') },
               ]}
             />
-          </div>
-        )}
+          )}
+        </div>
+        <div className="tool-body">
+          <Fretboard
+            marks={marks}
+            minFret={minFret}
+            maxFret={maxFret}
+            onPan={onPan}
+            onPositionClick={onPositionClick}
+            ariaLabel={pc === null ? t('fretboard.explorer.ariaAll') : t('fretboard.explorer.aria', { note: names(pc) })}
+          />
+          <p className="mn-hint">{t('fretboard.explorer.hint')}</p>
+        </div>
       </div>
-      <div className="tool-body">
-        <Fretboard
-          marks={marks}
-          minFret={minFret}
-          maxFret={maxFret}
-          onPan={onPan}
-          onPositionClick={onPositionClick}
-          ariaLabel={pc === null ? t('fretboard.explorer.ariaAll') : t('fretboard.explorer.aria', { note: names(pc) })}
-        />
+      <div className="facts">
+        <div>
+          <p className="eyebrow">{t('fretboard.explorer.howTitle')}</p>
+          <ul className="mn-tips">
+            <li>{t('fretboard.explorer.tip1')}</li>
+            <li>{t('fretboard.explorer.tip2')}</li>
+            <li>{t('fretboard.explorer.tip3')}</li>
+          </ul>
+        </div>
+        <div>
+          <p className="eyebrow">{t('fretboard.explorer.markTitle')}</p>
+          <ul className="mn-tips">
+            <li>{t('fretboard.explorer.mark1')}</li>
+            <li>{t('fretboard.explorer.mark2')}</li>
+            <li>{t('fretboard.explorer.mark3')}</li>
+          </ul>
+        </div>
       </div>
-    </div>
+    </>
   );
 }
