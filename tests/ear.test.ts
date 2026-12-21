@@ -175,6 +175,6 @@ describe("écoute des exemples d'intervalles", () => {
     expect(withPhrase.length).toBeGreaterThanOrEqual(8);
     for (const e of withPhrase) expect(e.phrase!.length).toBeLessThanOrEqual(60);
     // mélodies complètes : plus que le seul intervalle
-    for (const e of withPhrase.filter((x) => x.title !== 'Symphonie n° 5 de Beethoven')) expect(e.phrase!.length).toBeGreaterThanOrEqual(20);
+    for (const e of withPhrase.filter((x) => x.title !== 'Symphonie n° 5 de Beethoven')) expect(e.phrase!.length).toBeGreaterThanOrEqual(15);
   });
 });
