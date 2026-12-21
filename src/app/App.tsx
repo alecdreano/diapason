@@ -4,9 +4,7 @@ import { ChordsModule } from '@/modules/chords/ChordsModule';
 import { MancheModule } from '@/modules/manche/MancheModule';
 import { IntervalsModule } from '@/modules/ear/IntervalsModule';
 import { ScalesModule } from '@/modules/scales/ScalesModule';
-import { RhythmModule } from '@/modules/rhythm/RhythmModule';
 import { SongsModule } from '@/modules/songs/SongsModule';
-import { TechniqueModule } from '@/modules/technique/TechniqueModule';
 import { MODULES } from '@/modules/registry';
 import { useI18n } from '@/i18n';
 import { Home } from './Home';
@@ -89,14 +87,20 @@ function Redirect({ to }: { to: string }) {
 
 function Page({ path }: { path: string }) {
   if (path === '/') return <Home />;
+  if (path.startsWith('/jouer/')) return <Home key={path} initialOpen={path.split('/')[2]} sub={path.split('/')[3]} />;
   if (path === '/bases' || path.startsWith('/bases/')) return <LearnModule courseId={path.split('/')[2]} lessonId={path.split('/')[3]} />;
   if (path === '/accords') return <ChordsModule />;
   if (path === '/manche') return <MancheModule />;
   if (path === '/gammes') return <ScalesModule />;
   if (path === '/tonalites') return <ChordsModule initialMode="keys" />;
   if (path === '/morceaux' || path.startsWith('/morceaux/')) return <SongsModule songId={path.split('/')[2]} />;
-  if (path === '/rythme') return <RhythmModule />;
-  if (path === '/technique' || path.startsWith('/technique/')) return <TechniqueModule technique={path.split('/')[2]} />;
+  // Anciens modules Rythme et Technique : leurs exercices vivent désormais sur l'accueil (« Travaille ton jeu »).
+  if (path === '/rythme') return <Redirect to="/jouer/rhythm" />;
+  if (path === '/technique') return <Redirect to="/jouer/technique" />;
+  if (path.startsWith('/technique/')) {
+    const id = path.split('/')[2];
+    return <Redirect to={id === 'changes' ? '/jouer/changes' : `/jouer/technique/${id}`} />;
+  }
   if (path === '/intervalles') return <IntervalsModule />;
   if (path === '/oreille' || path.startsWith('/oreille/')) return <Redirect to="/intervalles" />; // ancien module Oreille
   return <NotFound path={path} />;

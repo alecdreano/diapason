@@ -24,7 +24,7 @@ const EAR_SECTIONS = {
 } as const;
 
 const techniqueTargets = Object.fromEntries(
-  TECHNIQUES.map((t) => [`technique-${t.id}`, { path: `/technique/${t.id}`, label: `Technique · ${t.title}` }]),
+  TECHNIQUES.map((t) => [`technique-${t.id}`, { path: `/jouer/technique/${t.id}`, label: `Accueil · Technique · ${t.title}` }]),
 );
 const earTargets = Object.fromEntries(
   Object.entries(EAR_SECTIONS).map(([k, [path, label]]) => [`ear-${k}`, { path, label }]),
@@ -37,8 +37,8 @@ export const GO_TARGETS = {
   scales: { path: '/gammes', label: 'Gammes' },
   fretboard: { path: '/manche', label: 'Le manche' },
   songs: { path: '/morceaux', label: 'Morceaux' },
-  rhythm: { path: '/rythme', label: 'Rythme' },
-  technique: { path: '/technique', label: 'Technique' },
+  rhythm: { path: '/jouer/rhythm', label: 'Accueil · Travaille ton jeu · Rythmique' },
+  technique: { path: '/jouer/technique', label: 'Accueil · Travaille ton jeu · Technique' },
   ear: { path: '/intervalles', label: 'Intervalles' },
   ...techniqueTargets,
   ...earTargets,
@@ -82,11 +82,17 @@ const STATIC_PATHS = new Set([
 const TECHNIQUE_IDS: ReadonlySet<string> = new Set(TECHNIQUES.map((t) => t.id));
 
 /** Vrai si l'adresse (sans « # ») ouvre une page existante. `lessons` donne, pour un cours, la liste de ses leçons (null si le cours n'existe pas). */
+/** Entrées du volet « Travaille ton jeu » de l'accueil (adresses `/jouer/<id>`). */
+const PLAY_IDS = new Set(['changes', 'fingerpicking', 'rhythm', 'chord-practice', 'fret-quiz']);
+
 export function isValidPath(path: string, lessons: (courseId: string) => readonly string[] | null): boolean {
   if (STATIC_PATHS.has(path)) return true;
   const [, root, a, b, extra] = path.split('/');
   if (extra !== undefined) return false;
-  if (root === 'technique') return b === undefined && a !== undefined && TECHNIQUE_IDS.has(a);
+  if (root === 'jouer') {
+    if (a === 'technique') return b === undefined || (extra === undefined && TECHNIQUE_IDS.has(b));
+    return b === undefined && a !== undefined && PLAY_IDS.has(a);
+  }
   if (root === 'bases' && a !== undefined) {
     const l = lessons(a);
     return l !== null && (b === undefined || l.includes(b));

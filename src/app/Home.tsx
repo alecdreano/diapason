@@ -2,7 +2,9 @@ import { type ComponentType, type ReactNode, Suspense, useState } from 'react';
 import { usePreferences } from '@/app/preferences';
 import { stopAll } from '@/audio/engine';
 import { useI18n } from '@/i18n';
+import { href } from './router';
 import { GAMES } from '@/modules/home/games';
+import { PLAY } from '@/modules/home/play';
 import { MiniMetronome } from '@/modules/home/MiniMetronome';
 import { MiniTuner } from '@/modules/home/MiniTuner';
 import { BackingTrack } from '@/modules/home/tools/BackingTrack';
@@ -17,7 +19,7 @@ interface Entry {
   titleKey: string;
   blurbKey: string;
   icon: ReactNode;
-  Component: ComponentType;
+  Component: ComponentType<{ sub?: string }>;
   size?: 'md' | 'lg';
   fixed?: boolean;
 }
@@ -106,6 +108,7 @@ const ADVANCED_TOOLS: Entry[] = [
 ];
 
 const EAR: Entry[] = GAMES.map((g) => ({ ...g, size: 'lg' as const }));
+const PLAYING: Entry[] = PLAY.map((p) => ({ ...p }));
 
 function Tile({ e, onOpen }: { e: Entry; onOpen: () => void }) {
   const { t } = useI18n();
@@ -121,16 +124,17 @@ function Tile({ e, onOpen }: { e: Entry; onOpen: () => void }) {
   );
 }
 
-export function Home() {
+export function Home({ initialOpen = null, sub }: { initialOpen?: string | null; sub?: string }) {
   const { t } = useI18n();
-  const [openId, setOpenId] = useState<string | null>(null);
+  const [openId, setOpenId] = useState<string | null>(initialOpen);
   const { level } = usePreferences();
   const tools = level >= 3 ? [...TOOLS, ...ADVANCED_TOOLS] : TOOLS;
-  const all = [...tools, ...EAR];
+  const all = [...tools, ...EAR, ...PLAYING];
   const current = all.find((e) => e.id === openId) ?? null;
   const close = () => {
     stopAll();
     setOpenId(null);
+    if (initialOpen) window.location.replace(href('/')); // ouvert par une adresse /jouer/… : on revient à l'accueil
   };
   return (
     <div className="hm-page">
@@ -156,6 +160,17 @@ export function Home() {
         </div>
       </section>
 
+      <section className="hl-section" aria-labelledby="hl-play">
+        <h2 id="hl-play" className="hm-section-title">
+          {t('home.play')}
+        </h2>
+        <div className="hl-grid hl-games">
+          {PLAYING.map((e) => (
+            <Tile key={e.id} e={e} onOpen={() => setOpenId(e.id)} />
+          ))}
+        </div>
+      </section>
+
       <Modal
         open={current !== null}
         onClose={close}
@@ -166,7 +181,7 @@ export function Home() {
         {current && (
           <div className="hl-content" data-id={current.id}>
             <Suspense fallback={<p className="muted">{t('home.loading')}</p>}>
-              <current.Component />
+              <current.Component sub={sub} />
             </Suspense>
           </div>
         )}

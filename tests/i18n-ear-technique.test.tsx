@@ -4,7 +4,7 @@ import { openPill } from './helpers/pills';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { PreferencesProvider } from '@/app/preferences';
 import { IntervalsModule } from '@/modules/ear/IntervalsModule';
-import { TechniqueModule } from '@/modules/technique/TechniqueModule';
+import { ExerciseLibrary } from '@/modules/technique/ExerciseLibrary';
 import { EXERCISES, TECHNIQUES, exerciseText } from '@/data/exercises';
 import { INTERVAL_LESSONS, lessonView } from '@/data/intervalLessons';
 import { FINGER_PATTERNS, fingerPatternText } from '@/data/fingerPatterns';
@@ -65,10 +65,9 @@ describe('Oreille et Technique en anglais', () => {
   });
   it('la page Technique est en anglais, exercice ouvert compris', () => {
     english();
-    render(withPrefs(<TechniqueModule technique="legato" />));
-    expect(screen.getByRole('heading', { name: 'Technique' })).toBeTruthy();
+    render(withPrefs(<ExerciseLibrary initial="legato" />));
     openPill('Technique to work on');
-    expect(screen.getByRole('button', { name: 'Chord changes' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Legato' })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: /Trill 5–7, fingers 1-3/ }));
     expect(screen.getByRole('button', { name: /Listen/ })).toBeTruthy();
     expect(screen.getByText(/Suggested starting tempo/)).toBeTruthy();

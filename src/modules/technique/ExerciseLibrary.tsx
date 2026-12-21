@@ -20,7 +20,6 @@ import { scheduleTab, tabDurationMs, toTabColumns } from '@/data/tablature';
 import { LevelBadge, type Level } from '@/modules/shared/levels';
 import { TabStaff } from './TabStaff';
 import './technique.css';
-import { ChangesTool } from './ChangesTool';
 import { FingerpickingTool } from './FingerpickingTool';
 
 const bestKey = (id: string) => `technique.best.${id}`;
@@ -164,17 +163,12 @@ function ExerciseCard({ ex, open, onToggle }: { ex: Exercise; open: boolean; onT
   );
 }
 
-const CHANGES = 'changes';
-type Pick = TechniqueId | typeof CHANGES;
-
 /** Tout le travail technique au même endroit : une technique (ou les changements d'accords), puis ses exercices. */
 export function ExerciseLibrary({ initial }: { initial?: string }) {
   const { t, tp, locale } = useI18n();
   const { level: userLevel } = usePreferences();
   const techniques = techniquesFor(userLevel);
-  const [tech, setTech] = useState<Pick>(() =>
-    initial === CHANGES ? CHANGES : (techniques.find((t) => t.id === initial)?.id ?? techniques[0]?.id ?? CHANGES),
-  );
+  const [tech, setTech] = useState<TechniqueId>(() => techniques.find((t) => t.id === initial)?.id ?? techniques[0]!.id);
   const [openId, setOpenId] = useState<string | null>(null);
   const [level, setLevelState] = useState<Level | 0>(() => loadJson<Level | 0>('technique.level', 0));
   const setLevel = (l: Level | 0) => {
@@ -182,11 +176,10 @@ export function ExerciseLibrary({ initial }: { initial?: string }) {
     setOpenId(null);
     saveJson('technique.level', l);
   };
-  const isChanges = tech === CHANGES;
   // Exercices (et techniques entières) réservés aux niveaux supérieurs : on le dit, sans les montrer.
   const hiddenCount = EXERCISES.filter((e) => e.level > userLevel || techniqueInfo(e.technique).level > userLevel).length;
-  const info = isChanges ? null : techniqueInfo(tech);
-  const all = isChanges ? [] : exercisesAt(tech, userLevel);
+  const info = techniqueInfo(tech);
+  const all = exercisesAt(tech, userLevel);
   const levels = ([1, 2, 3] as const).filter((l) => all.some((e) => e.level === l));
   // Un niveau mémorisé qui n'existe pas pour cette technique ne filtre rien.
   const active: Level | 0 = levels.includes(level as Level) ? level : 0;
@@ -204,30 +197,17 @@ export function ExerciseLibrary({ initial }: { initial?: string }) {
                 setTech(next);
                 setOpenId(null);
               }}
-              options={[
-                ...techniques.map((tech) => ({ value: tech.id as Pick, label: techniqueText(locale, tech).title })),
-                { value: CHANGES as Pick, label: t('technique.changes') },
-              ]}
+              options={techniques.map((tech) => ({ value: tech.id, label: techniqueText(locale, tech).title }))}
             />
           </div>
         </div>
         <p className="tech-intro">
-          {info ? (
-            <>
-              <span>{techniqueText(locale, info).blurb}</span>{' '}
-              <a href={href(`/bases/techniques/${info.lesson}`)}>{t('technique.seeLesson')}</a>
-            </>
-          ) : (
-            t('technique.changesIntro')
-          )}
+          <span>{techniqueText(locale, info).blurb}</span> <a href={href(`/bases/techniques/${info.lesson}`)}>{t('technique.seeLesson')}</a>
         </p>
-        {!isChanges && (
+        {
           <div className="tool-body ex-list">
             {levels.length > 1 && (
               <div className="tech-filter">
-                <span className="eyebrow" style={{ margin: 0 }}>
-                  {t('technique.level')}
-                </span>
                 <Segmented
                   pill
                   label={t('technique.level.filter')}
@@ -261,9 +241,8 @@ export function ExerciseLibrary({ initial }: { initial?: string }) {
               );
             })}
           </div>
-        )}
+        }
       </div>
-      {isChanges && <ChangesTool />}
       {tech === 'fingerstyle' && (
         <>
           <h2 className="sub-title">{t('technique.fingerpicking.title')}</h2>

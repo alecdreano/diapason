@@ -20,7 +20,7 @@ interface Saved {
 }
 const DEFAULTS: Saved = { bpm: 80, pattern: 'folk', chordSet: 'pop-g', click: true };
 
-export function RhythmModule() {
+export function RhythmModule({ embedded = false }: { embedded?: boolean }) {
   const { notation, level } = usePreferences();
   const { t, locale } = useI18n();
   const [saved, setSaved] = useState<Saved>(() => ({ ...DEFAULTS, ...loadJson<Partial<Saved>>('rhythm.player', {}) }));
@@ -119,9 +119,11 @@ export function RhythmModule() {
 
   return (
     <>
-      <div className="page-title">
-        <h1>{t('rhythm.title')}</h1>
-      </div>
+      {!embedded && (
+        <div className="page-title">
+          <h1>{t('rhythm.title')}</h1>
+        </div>
+      )}
       <div className="tool">
         <div className="tool-head">
           <div className="field">

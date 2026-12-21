@@ -54,7 +54,7 @@ describe('Accords : localisation', () => {
     memory.set('diapason.locale', '"en"');
     show();
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Chords');
-    for (const name of ['Explore', 'Gallery', 'Practise', 'Keys']) expect(screen.getByRole('button', { name })).toBeTruthy();
+    for (const name of ['Explore', 'Gallery', 'Keys']) expect(screen.getByRole('button', { name })).toBeTruthy();
     openPill('Chord type');
     const types = within(screen.getByRole('group', { name: 'Chord type' })).getAllByRole('button');
     expect(types[0]!.textContent).toBe('Major');

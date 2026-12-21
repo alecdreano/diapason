@@ -4,13 +4,12 @@ import { useI18n } from '@/i18n';
 import { Segmented } from '@/ui/Controls';
 import { ChordExplorer } from './ChordExplorer';
 import { ChordGallery } from './ChordGallery';
-import { ChordPractice } from './ChordPractice';
 import { KeysTool } from '@/modules/keys/KeysTool';
 import { COMMON_ROOTS } from '@/theory';
 import './chords.css';
 import { INITIAL_SELECTION, availableTypes, type Selection } from './selection';
 
-type Mode = 'explore' | 'gallery' | 'keys' | 'practice';
+type Mode = 'explore' | 'gallery' | 'keys';
 
 export function ChordsModule({ initialMode = 'explore' }: { initialMode?: Mode }) {
   const { level } = usePreferences();
@@ -42,7 +41,6 @@ export function ChordsModule({ initialMode = 'explore' }: { initialMode?: Mode }
           options={[
             { value: 'explore', label: t('chords.mode.explore') },
             { value: 'gallery', label: t('chords.mode.gallery') },
-            { value: 'practice', label: t('chords.mode.practice') },
             { value: 'keys', label: t('chords.mode.keys') },
           ]}
         />
@@ -57,7 +55,6 @@ export function ChordsModule({ initialMode = 'explore' }: { initialMode?: Mode }
         />
       )}
       {mode === 'keys' && <KeysTool />}
-      {mode === 'practice' && <ChordPractice />}
     </>
   );
 }

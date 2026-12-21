@@ -60,7 +60,6 @@ describe('gammes / manche / rythme : langue', () => {
   it('Le manche en anglais', () => {
     renderIn('en', <MancheModule />);
     expect(screen.getByRole('heading', { name: 'The fretboard' })).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Practise' })).toBeTruthy();
   });
   it('Le rythme en anglais', () => {
     renderIn('en', <RhythmModule />);
