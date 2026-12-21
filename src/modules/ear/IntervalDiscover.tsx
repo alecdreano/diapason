@@ -55,17 +55,22 @@ export function IntervalDiscover() {
   const up = transpose(rootNote, interval);
   const down = transposeDown(rootNote, interval);
 
+  // Tout le manche : toutes les fondamentales (note de départ, en orange) et toutes les notes d'arrivée montante (couleur de
+  // l'intervalle) ; l'arrivée descendante apparaît en filigrane.
   const marks = useMemo<FretMark[]>(() => {
-    const upPair = closestPair(rootMidi, rootMidi + n);
-    const downPair = closestPair(rootMidi, rootMidi - n);
+    const upPc = mod(pc + n, 12);
+    const downPc = mod(pc - n, 12);
     const out: FretMark[] = [];
-    if (upPair) {
-      out.push({ ...upPair[0], variant: 'root', degree: 1, label: fmt(rootNote) });
-      if (n > 0) out.push({ ...upPair[1], variant: 'note', degree: simpleDegree(interval), label: fmt(up) });
-    }
-    if (downPair && n > 0) out.push({ ...downPair[1], variant: 'ghost', label: fmt(down) });
+    for (let s = 1; s <= 6; s++)
+      for (let f = 0; f <= 12; f++) {
+        const p = mod(midiAt(s as 1, f), 12);
+        const at = { string: s as 1, fret: f };
+        if (p === pc) out.push({ ...at, variant: 'root', degree: 1, label: fmt(rootNote) });
+        else if (p === upPc) out.push({ ...at, variant: 'note', degree: simpleDegree(interval), label: fmt(up) });
+        else if (p === downPc) out.push({ ...at, variant: 'ghost', label: fmt(down) });
+      }
     return out;
-  }, [rootMidi, n, fmt, rootNote, up, down, interval]);
+  }, [pc, n, fmt, rootNote, up, down, interval]);
 
   return (
     <div className="ear-disc">

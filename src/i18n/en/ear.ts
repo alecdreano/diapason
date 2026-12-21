@@ -16,7 +16,7 @@ export default {
   'disc.names.single': '{root} → <b>{up}</b>',
   'disc.names.both': '{root} → <b>{up}</b> going up · <b>{down}</b> going down',
   'disc.boardLabel': '{name} from {root} on the fretboard',
-  'disc.boardLegend': 'Starting note on the left in orange, ascending arrival solid (in the interval’s colour), descending arrival dotted.',
+  'disc.boardLegend': "Every starting note in orange, every ascending arrival in the interval’s colour, the descending arrival faded.",
   'disc.recognise': 'How to recognise it',
   'disc.dirUp': '↗ ascending',
   'disc.dirDown': '↘ descending',
