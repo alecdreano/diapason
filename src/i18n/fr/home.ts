@@ -23,7 +23,7 @@ export default {
   'game-recognize-title': 'Reconnaître',
   'game-recognize-blurb': 'Intervalles, gammes, accords et degrés.',
   'game-pitch-title': 'Retrouver la hauteur',
-  'game-pitch-blurb': 'Écoute une note, puis retrouve-la.',
+  'game-pitch-blurb': 'Cinq sons à retenir, puis à retrouver.',
   'game-tempo-title': 'Le bon tempo',
   'game-melody-title': "Dictée mélodique",
   'game-melody-blurb': "Note les degrés d’une petite mélodie après son repère.",
