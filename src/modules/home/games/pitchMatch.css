@@ -1,510 +1,260 @@
-/* « Retrouver la hauteur » — préfixe g-pitch-. Tout vient de tokens.css. */
-.g-pitch {
-  display: grid;
-  gap: var(--s-5);
+/* « Retrouver la hauteur » — préfixe g-pitch-. Scène sombre dans les deux thèmes (voir global.css, « Scènes sombres »). */
+.hl-content[data-id='pitch'] {
+  height: 100%;
+}
+.modal[data-size='sm'] .modal-body > .hl-content[data-id='pitch'] {
+  flex: 1;
+  margin-block: 0;
+  min-height: 0;
+}
+
+.g-pitch-scene {
+  --g-accent: #ff6a4d;
+  --g-ok: #5ccf8c;
+  --g-ko: #ff7f76;
+  --g-dim: rgb(241 237 228 / 0.55);
+  position: relative;
+  height: 100%;
+  min-height: 420px;
+  overflow: hidden;
+  border-radius: var(--r-sm);
+  background: var(--ink);
+  color: var(--paper);
   font-family: var(--font-ui);
-  color: var(--ink);
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
 }
-.g-pitch-head {
+/* Voile haut et bas : les textes restent lisibles par-dessus les rubans. */
+.g-pitch-scene::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    linear-gradient(to bottom, var(--ink) 0, rgb(14 13 9 / 0.0) 30%),
+    linear-gradient(to top, var(--ink) 0, rgb(14 13 9 / 0.0) 42%);
+  opacity: 0.88;
+}
+.g-pitch-canvas {
+  z-index: 0;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+/* Zone de geste : toute la scène, sous les commandes. */
+.g-pitch-pad {
+  z-index: 2;
+  position: absolute;
+  inset: 0;
+  touch-action: none;
+  outline: none;
+}
+.g-pitch-pad[data-live='true'] {
+  cursor: ns-resize;
+}
+.g-pitch-pad:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--g-dim);
+  border-radius: var(--r-sm);
+}
+
+/* Commandes : par-dessus, sans capter les gestes (sauf les boutons). */
+.g-pitch-ui {
+  z-index: 3;
+  position: absolute;
+  inset: 0;
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
+  flex-direction: column;
   justify-content: space-between;
-  gap: var(--s-3);
+  padding: var(--s-5);
+  pointer-events: none;
 }
-.g-pitch-label {
+.g-pitch-ui button {
+  pointer-events: auto;
+}
+.g-pitch-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--s-4);
+  text-align: right;
+}
+.g-pitch-count {
+  padding-top: 6px;
   font-size: var(--fs-label);
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--ink-3);
+  color: var(--g-dim);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  text-align: left;
 }
-.g-pitch-pips {
-  display: flex;
-  align-items: center;
+.g-pitch-prompt {
+  max-width: 14em;
+  text-wrap: balance;
+  font-size: var(--fs-body);
+  line-height: 1.35;
+  color: var(--g-dim);
+  transition: opacity var(--t-base) var(--ease);
+}
+.g-pitch-prompt[data-quiet='true'] {
+  opacity: 0.55;
+}
+.g-pitch-score {
+  display: grid;
   gap: var(--s-2);
+  justify-items: end;
 }
-.g-pitch-pip {
-  min-width: 28px;
-  height: 28px;
-  padding: 0 var(--s-2);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border: var(--bw) solid var(--line);
-  border-radius: var(--r-pill);
-  font-size: var(--fs-label);
-  color: var(--ink-3);
-  transition:
-    background var(--t-base) var(--ease),
-    color var(--t-base) var(--ease),
-    border-color var(--t-base) var(--ease);
+.g-pitch-score-num {
+  font-size: clamp(56px, 18vw, 84px);
+  font-weight: 600;
+  line-height: 0.95;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
 }
-.g-pitch-pip[data-state='current'] {
-  border-color: var(--ink);
-  color: var(--ink);
+.g-pitch-score[data-fb='ok'] .g-pitch-score-num {
+  color: var(--g-ok);
 }
-.g-pitch-pip[data-state='ok'] {
-  background: var(--ok);
-  border-color: var(--ok);
-  color: var(--paper);
-}
-.g-pitch-pip[data-state='ko'] {
-  background: var(--paper-2);
-  border-color: var(--line);
-  color: var(--ink-2);
+.g-pitch-score[data-fb='ko'] .g-pitch-score-num {
+  color: var(--g-ko);
 }
 
-/* Réglages */
-.g-pitch-settings {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-  gap: var(--s-4) var(--s-5);
-}
-.g-pitch-field {
-  display: grid;
-  gap: var(--s-2);
-  align-content: start;
-}
-.g-pitch-field .seg {
-  flex-wrap: wrap;
-}
-.g-pitch-hint {
-  margin: 0;
-  font-size: var(--fs-small);
-  color: var(--ink-2);
-  max-width: 62ch;
-  line-height: 1.5;
-}
-.g-pitch-intro {
+/* Bas de scène : positions fixes d'une phase à l'autre. */
+.g-pitch-bottom {
   display: grid;
   gap: var(--s-2);
 }
-.g-pitch-actions {
+.g-pitch-row {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--s-3);
-}
-.g-pitch-best {
-  font-size: var(--fs-small);
-  color: var(--ink-2);
-}
-.g-pitch-best b {
-  font-family: var(--font-display);
-  font-weight: 500;
-  color: var(--ink);
-}
-
-/* Scène : ondes + ruban */
-.g-pitch-stage {
-  display: grid;
+  align-items: flex-end;
+  justify-content: space-between;
   gap: var(--s-4);
-  padding: var(--s-4);
-  background: var(--surface);
-  border: var(--bw) solid var(--line);
-  border-radius: var(--r-sm);
 }
-.g-pitch-viz {
-  position: relative;
-  height: 168px;
-  border-radius: var(--r-sm);
-  background: var(--paper);
-  overflow: hidden;
-}
-.g-pitch-canvas {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-.g-pitch-viz-tags {
-  position: absolute;
-  inset: var(--s-2) var(--s-3) auto var(--s-3);
+.g-pitch-line {
   display: flex;
-  justify-content: space-between;
-  gap: var(--s-3);
-  font-size: var(--fs-label);
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--ink-3);
-  pointer-events: none;
-}
-.g-pitch-viz-tags .mine {
-  color: var(--accent-deep);
-}
-.g-pitch-beat {
-  position: absolute;
-  inset: auto var(--s-3) var(--s-2) var(--s-3);
-  display: flex;
-  justify-content: space-between;
-  gap: var(--s-3);
-  font-size: var(--fs-label);
-  color: var(--ink-2);
-  pointer-events: none;
-}
-.g-pitch-beat b {
-  font-family: var(--font-display);
-  font-weight: 500;
-  color: var(--ink);
-}
-.g-pitch-blind {
-  height: 100%;
-  display: grid;
-  place-content: center;
+  align-items: baseline;
   gap: var(--s-2);
-  padding: var(--s-4);
-  text-align: center;
-  color: var(--ink-2);
-  font-size: var(--fs-small);
+  min-width: 0;
 }
-.g-pitch-blind strong {
-  font-family: var(--font-display);
-  font-weight: 500;
-  font-size: var(--fs-h3);
-  color: var(--ink);
+.g-pitch-line[data-dim='true'] {
+  opacity: 0.5;
+}
+.g-pitch-hz {
+  font-size: clamp(44px, 14vw, 64px);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.035em;
+  font-variant-numeric: tabular-nums;
+}
+.g-pitch-unit {
+  font-size: var(--fs-body);
+  color: var(--g-dim);
+}
+.g-pitch-target {
+  align-items: center;
+  color: rgb(241 237 228 / 0.72);
+  opacity: 0;
+  transition: opacity var(--t-base) var(--ease);
+}
+.g-pitch-target[data-shown='true'] {
+  opacity: 1;
+}
+.g-pitch-target .g-pitch-hz {
+  font-size: clamp(30px, 9vw, 40px);
+}
+.g-pitch-tag {
+  font-size: var(--fs-label);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  min-width: 3.6em;
+}
+.g-pitch-detail {
+  margin: 0;
+  min-height: 1.4em;
+  font-size: var(--fs-small);
+  line-height: 1.4;
+  color: var(--g-dim);
+  opacity: 0;
+  transition: opacity var(--t-base) var(--ease);
+}
+.g-pitch-detail[data-shown='true'] {
+  opacity: 1;
 }
 
-/* Ruban de hauteur */
-.g-pitch-ribbon {
-  position: relative;
-  height: 96px;
-  margin: 0 14px;
-  touch-action: none;
-  cursor: ew-resize;
-  user-select: none;
-  -webkit-user-select: none;
-}
-.g-pitch-ribbon[data-locked='true'] {
-  cursor: default;
-}
-.g-pitch-rail {
-  position: absolute;
-  inset: 50% -14px auto -14px;
-  height: 40px;
-  transform: translateY(-50%);
-  background: var(--paper-2);
-  border: var(--bw) solid var(--line);
-  border-radius: var(--r-pill);
-}
-.g-pitch-tick {
-  position: absolute;
-  top: calc(50% - 6px);
-  width: 1px;
-  height: 12px;
-  background: var(--line);
-  transform: translateX(-0.5px);
-  pointer-events: none;
-}
-.g-pitch-mark {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  width: 0;
-  pointer-events: none;
-}
-.g-pitch-mark-dot {
-  position: absolute;
-  top: 50%;
-  left: 0;
-  width: 18px;
-  height: 18px;
-  transform: translate(-50%, -50%);
+/* Boutons ronds : valider / suivant, écouter. */
+.g-pitch-go {
+  flex: none;
+  width: 64px;
+  height: 64px;
+  border: 0;
   border-radius: 50%;
-}
-.g-pitch-mark[data-kind='target'] {
-  animation: g-pitch-pop var(--t-slow) var(--ease) both;
-}
-.g-pitch-mark[data-kind='target'] .g-pitch-mark-dot {
-  border: 2px solid var(--accent);
-  background: var(--accent-soft);
-  width: 26px;
-  height: 26px;
-}
-.g-pitch-mark[data-kind='yours'] .g-pitch-mark-dot {
-  border: 2px dashed var(--ink-3);
-  background: transparent;
-}
-.g-pitch-mark-name {
-  position: absolute;
-  top: 2px;
-  left: 0;
-  transform: translateX(-50%);
-  font-family: var(--font-display);
-  font-size: var(--fs-h3);
-  line-height: 1;
-  color: var(--accent-deep);
-  white-space: nowrap;
-}
-.g-pitch-mark-tag {
-  position: absolute;
-  bottom: 2px;
-  left: 0;
-  transform: translateX(-50%);
-  font-size: var(--fs-label);
-  color: var(--ink-3);
-  white-space: nowrap;
-}
-.g-pitch-gap {
-  position: absolute;
-  top: calc(50% + 24px);
-  height: 8px;
-  border: 2px solid var(--accent);
-  border-top: 0;
-  border-radius: 0 0 var(--r-sm) var(--r-sm);
-  transform-origin: center top;
-  animation: g-pitch-grow var(--t-slow) var(--ease) both;
-  pointer-events: none;
-}
-.g-pitch-handle {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  width: 44px;
-  margin-left: -22px;
+  background: var(--paper);
+  color: var(--ink);
   display: grid;
   place-items: center;
-  outline: none;
-  cursor: grab;
+  cursor: pointer;
+  transition: transform var(--t-base) var(--ease);
 }
-.g-pitch-handle[data-glide='true'] {
-  transition: left 900ms var(--ease);
-  cursor: default;
+.g-pitch-go:active {
+  transform: scale(0.94);
 }
-.g-pitch-ribbon[data-dragging='true'] .g-pitch-handle {
-  cursor: grabbing;
+.g-pitch-go svg,
+.g-pitch-ear svg {
+  width: 26px;
+  height: 26px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
-.g-pitch-handle::before {
-  content: '';
-  position: absolute;
-  top: 8px;
-  bottom: 8px;
-  width: 2px;
-  background: var(--ink);
-}
-.g-pitch-knob {
-  position: relative;
-  width: 30px;
-  height: 30px;
+.g-pitch-ear {
+  flex: none;
+  align-self: center;
+  width: 44px;
+  height: 44px;
+  margin-left: var(--s-1);
+  border: 1px solid rgb(241 237 228 / 0.3);
   border-radius: 50%;
-  background: var(--ink);
-  border: 3px solid var(--paper);
-  outline: 2px solid var(--ink);
-  transition:
-    transform var(--t-fast) var(--ease),
-    background var(--t-base) var(--ease);
-}
-.g-pitch-ribbon[data-sounding='true'] .g-pitch-knob {
-  background: var(--accent-deep);
-  outline-color: var(--accent-deep);
-}
-.g-pitch-ribbon[data-sounding='true'] .g-pitch-knob::after {
-  content: '';
-  position: absolute;
-  inset: -9px;
-  border-radius: 50%;
-  border: 2px solid var(--accent);
-  opacity: 0;
-  animation: g-pitch-ping 1.6s var(--ease) infinite;
-}
-.g-pitch-ribbon[data-dragging='true'] .g-pitch-knob {
-  transform: scale(1.12);
-}
-.g-pitch-handle:focus-visible .g-pitch-knob {
-  outline: 3px solid var(--accent);
-  outline-offset: 2px;
-}
-
-/* Commandes */
-.g-pitch-controls {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: var(--s-3);
-}
-.g-pitch-controls .spacer {
-  flex: 1 1 0;
-}
-.g-pitch-fine {
-  display: inline-flex;
-  gap: var(--s-2);
-}
-.g-pitch-ref-timer {
-  display: block;
-  height: 2px;
-  margin-top: 4px;
-  background: var(--accent);
-  transform-origin: left;
-  animation: g-pitch-drain 3s linear forwards;
-}
-.g-pitch-refbtn {
-  display: inline-flex;
-  flex-direction: column;
-  align-items: stretch;
-}
-
-/* Résultat */
-.g-pitch-result {
+  background: transparent;
+  color: var(--paper);
   display: grid;
-  gap: var(--s-3);
-  justify-items: start;
-  animation: g-pitch-rise var(--t-slow) var(--ease) both;
+  place-items: center;
+  cursor: pointer;
 }
-.g-pitch-error {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: var(--s-2) var(--s-4);
+.g-pitch-ear svg {
+  width: 18px;
+  height: 18px;
+  fill: currentColor;
+  stroke: none;
 }
-.g-pitch-error-num {
-  font-family: var(--font-display);
-  font-weight: 500;
-  font-size: var(--fs-h2);
-  line-height: 1;
-}
-.g-pitch-error-num[data-hit='true'] {
-  color: var(--ok);
-}
-.g-pitch-error-num[data-hit='false'] {
-  color: var(--ko);
-}
-.g-pitch-stars {
-  font-size: var(--fs-h3);
-  letter-spacing: 0.1em;
-  color: var(--accent);
-}
-.g-pitch-stars .off {
-  color: var(--line);
-}
-.g-pitch-answer {
-  margin: 0;
-  color: var(--ink-2);
-}
-.g-pitch-answer b {
-  font-family: var(--font-display);
-  font-weight: 500;
-  font-size: var(--fs-h3);
+.g-pitch-ear[data-on='true'] {
+  background: var(--paper);
   color: var(--ink);
 }
+.g-pitch-go:focus-visible,
+.g-pitch-ear:focus-visible,
+.g-pitch-cta:focus-visible {
+  outline: 2px solid var(--paper);
+  outline-offset: 3px;
+}
 
-/* Bilan */
-.g-pitch-done {
-  display: grid;
-  gap: var(--s-4);
-  animation: g-pitch-rise var(--t-slow) var(--ease) both;
-}
-.g-pitch-avg {
-  font-family: var(--font-display);
-  font-weight: 500;
-  font-size: var(--fs-hero);
-  line-height: 0.95;
-  color: var(--accent);
-}
-.g-pitch-avg small {
-  font-size: var(--fs-h3);
-  color: var(--ink-2);
-  margin-left: var(--s-2);
-}
-.g-pitch-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: var(--s-2);
-  max-width: 640px;
-}
-.g-pitch-list li {
-  display: grid;
-  grid-template-columns: 5.5em 1fr 7.5em;
-  align-items: center;
-  gap: var(--s-3);
-  font-size: var(--fs-small);
-}
-.g-pitch-list .name {
-  font-family: var(--font-display);
-  font-size: var(--fs-body);
-}
-.g-pitch-bar {
-  height: 8px;
-  border-radius: var(--r-pill);
-  background: var(--paper-2);
+/* Écoute : barre de progression du son en cours. */
+.g-pitch-progress {
+  height: 2px;
+  border-radius: 1px;
+  background: rgb(241 237 228 / 0.18);
   overflow: hidden;
 }
-.g-pitch-bar i {
+.g-pitch-progress span {
   display: block;
   height: 100%;
-  border-radius: inherit;
-  background: var(--ko);
+  background: var(--paper);
   transform-origin: left;
-  animation: g-pitch-fill var(--t-slow) var(--ease) both;
-}
-.g-pitch-bar i[data-hit='true'] {
-  background: var(--ok);
-}
-.g-pitch-list .val {
-  text-align: right;
-  color: var(--ink-2);
-}
-.g-pitch-record {
-  color: var(--accent-deep);
-  font-weight: 600;
-}
-
-.g-pitch-sr {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
-@keyframes g-pitch-pop {
-  from {
-    opacity: 0;
-    transform: scale(0.4);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1);
-  }
-}
-@keyframes g-pitch-grow {
-  from {
-    transform: scaleX(0);
-    opacity: 0;
-  }
-  to {
-    transform: scaleX(1);
-    opacity: 1;
-  }
-}
-@keyframes g-pitch-rise {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-@keyframes g-pitch-ping {
-  0% {
-    opacity: 0.7;
-    transform: scale(0.8);
-  }
-  100% {
-    opacity: 0;
-    transform: scale(1.5);
-  }
-}
-@keyframes g-pitch-drain {
-  from {
-    transform: scaleX(1);
-  }
-  to {
-    transform: scaleX(0);
-  }
+  animation: g-pitch-fill linear forwards;
 }
 @keyframes g-pitch-fill {
   from {
@@ -515,230 +265,102 @@
   }
 }
 
-@media (max-width: 520px) {
-  .g-pitch-viz {
-    height: 148px;
-  }
-  .g-pitch-list li {
-    grid-template-columns: 4.5em 1fr 6.5em;
-  }
-  .g-pitch-error-num {
-    font-size: var(--fs-h3);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .g-pitch-mark,
-  .g-pitch-gap,
-  .g-pitch-result,
-  .g-pitch-done,
-  .g-pitch-bar i,
-  .g-pitch-ref-timer,
-  .g-pitch-ribbon[data-sounding='true'] .g-pitch-knob::after {
-    animation: none;
-  }
-  .g-pitch-handle[data-glide='true'] {
-    transition: none;
-  }
-}
-
+/* Accueil du jeu et fin de série. */
 .g-pitch-intro {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
+  justify-content: flex-end;
   gap: var(--s-4);
-  padding: var(--s-6) 0;
+}
+.g-pitch-kicker {
+  margin: 0;
+  font-size: var(--fs-label);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--g-dim);
 }
 .g-pitch-lead {
   margin: 0;
-  font: 400 24px var(--font-display);
-  text-align: center;
+  max-width: 16em;
+  font-family: var(--font-display);
+  font-size: clamp(28px, 8vw, 38px);
+  line-height: 1.15;
   letter-spacing: -0.01em;
 }
-
-/* ---- Scène sombre (même langage que Reconnaître) ---- */
-.g-pitch-stage {
-  background: transparent;
+.g-pitch-sub {
+  margin: 0;
+  font-size: var(--fs-small);
+  color: var(--g-dim);
+}
+.g-pitch-cta {
+  pointer-events: auto;
+  min-height: 56px;
   border: 0;
-  padding: 0;
+  border-radius: var(--r-pill);
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--fs-body);
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform var(--t-base) var(--ease);
 }
-.g-pitch-viz {
-  height: 190px;
-  border-radius: 14px;
-  background: radial-gradient(closest-side at 50% 50%, color-mix(in srgb, var(--accent) 30%, transparent), transparent 80%), var(--ink);
-  color: var(--paper);
+.g-pitch-cta:active {
+  transform: scale(0.98);
 }
-.g-pitch-viz-tags {
-  color: color-mix(in srgb, var(--paper) 60%, transparent);
+.g-pitch-record {
+  margin: 0;
+  min-height: 1.4em;
+  font-size: var(--fs-small);
+  color: var(--g-dim);
 }
-.g-pitch-viz-tags .mine {
-  color: var(--accent);
-}
-.g-pitch-blind {
-  color: color-mix(in srgb, var(--paper) 70%, transparent);
-}
-.g-pitch-blind strong {
-  color: var(--paper);
-  font-weight: 300;
-  font-size: 30px;
-  letter-spacing: -0.02em;
-}
-.g-pitch-intro {
-  position: relative;
-  overflow: hidden;
-  border-radius: 14px;
-  background: radial-gradient(closest-side at 50% 46%, color-mix(in srgb, var(--accent) 38%, transparent), transparent 75%), var(--ink);
-  color: var(--paper);
-  padding: var(--s-7) var(--s-4);
-  gap: var(--s-4);
-}
-.g-pitch-intro .g-pitch-lead {
-  font: 300 30px / 1.15 var(--font-display);
-  letter-spacing: -0.02em;
-}
-.g-pitch-intro .btn {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: var(--on-color);
-  padding: 16px 42px;
+.g-pitch-record[data-new='true'] {
+  color: var(--g-ok);
   font-weight: 600;
 }
-.g-pitch-intro .btn:hover {
-  background: var(--paper);
-  border-color: var(--paper);
-  color: var(--ink);
+.g-pitch-rounds {
+  margin: 0 0 var(--s-3);
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 2px;
 }
-
-/* ---- Résultat centré ---- */
-.g-pitch-result {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
+.g-pitch-rounds li {
+  display: grid;
+  grid-template-columns: 2em 1fr auto;
+  align-items: baseline;
   gap: var(--s-3);
-  padding-top: var(--s-3);
-  text-align: center;
+  padding: var(--s-2) 0;
+  border-top: 1px solid rgb(241 237 228 / 0.14);
+  font-size: var(--fs-body);
+  font-variant-numeric: tabular-nums;
 }
-.g-pitch-error {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--s-2);
+.g-pitch-rounds li > span:first-child {
+  color: var(--g-dim);
 }
-.g-pitch-error-num {
-  font: 300 56px / 1 var(--font-display);
-  letter-spacing: -0.03em;
+.g-pitch-rounds-err {
+  color: var(--g-dim);
+  font-size: var(--fs-small);
 }
-.g-pitch-stars {
-  font-size: 26px;
-  letter-spacing: 6px;
+.g-pitch-rounds li[data-fb='ok'] b {
+  color: var(--g-ok);
 }
-.g-pitch-answer {
-  margin: 0;
-  max-width: 34ch;
-  color: var(--ink-2);
+.g-pitch-rounds li[data-fb='ko'] b {
+  color: var(--g-ko);
 }
 
-/* ---------- Mobile : Retrouver la hauteur ---------- */
-.g-pitch button {
-  touch-action: manipulation;
-  -webkit-tap-highlight-color: transparent;
-}
-/* Le ruban et la scène captent le geste : aucun défilement ni zoom de page pendant le glissement */
-.g-pitch-ribbon,
-.g-pitch-handle {
-  touch-action: none;
-  -webkit-touch-callout: none;
-}
-.g-pitch-viz,
-.g-pitch-canvas {
-  touch-action: pan-y;
-  -webkit-user-select: none;
-  user-select: none;
-}
-@media (pointer: coarse), (max-width: 640px) {
-  .g-pitch .btn,
-  .g-pitch .chip,
-  .g-pitch .seg button {
-    min-height: 44px;
+@media (max-width: 640px) {
+  .g-pitch-scene {
+    border-radius: 0;
+    margin-inline: calc(var(--s-4) * -1);
+    height: calc(100% + var(--s-4));
+    margin-bottom: calc(max(var(--s-4), var(--safe-bottom)) * -1);
   }
-  .g-pitch .chip {
-    min-width: 44px;
-  }
-  .g-pitch-ribbon {
-    height: 112px;
-  }
-  .g-pitch-handle {
-    width: 56px;
-    margin-left: -28px;
-  }
-  .g-pitch-knob {
-    width: 36px;
-    height: 36px;
-  }
-  .g-pitch-fine {
-    gap: var(--s-3);
-  }
-  .g-pitch-pip {
-    min-width: 32px;
-    height: 32px;
+  .g-pitch-ui {
+    padding: var(--s-5) var(--s-4) max(var(--s-5), var(--safe-bottom));
   }
 }
-@media (hover: none) {
-  .g-pitch-intro .btn:hover {
-    background: var(--accent);
-    border-color: var(--accent);
-    color: var(--on-color);
-  }
-}
-@media (max-width: 520px) {
-  .g-pitch-settings {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .g-pitch-intro {
-    padding: var(--s-6) var(--s-3);
-  }
-  .g-pitch-intro .g-pitch-lead {
-    font-size: 25px;
-  }
-  .g-pitch-viz {
-    height: 150px;
-  }
-  .g-pitch-mark-name {
-    font-size: 17px;
-  }
-  .g-pitch-error-num {
-    font-size: 44px;
-  }
-  .g-pitch-controls {
-    gap: var(--s-2);
-  }
-  .g-pitch-controls .spacer {
-    display: none;
-  }
-  .g-pitch-controls .btn {
-    flex: 1 1 130px;
-  }
-  .g-pitch-actions .btn {
-    flex: 1 1 140px;
-  }
-  .g-pitch-avg {
-    font-size: 56px;
-  }
-}
-@media (max-height: 500px) and (orientation: landscape) {
-  .g-pitch {
-    gap: var(--s-3);
-  }
-  .g-pitch-viz {
-    height: 96px;
-  }
-  .g-pitch-ribbon {
-    height: 88px;
-  }
-  .g-pitch-intro {
-    padding: var(--s-4);
-  }
-  .g-pitch-error-num {
-    font-size: 36px;
+@media (prefers-reduced-motion: reduce) {
+  .g-pitch-progress span {
+    animation: none;
+    transform: none;
   }
 }

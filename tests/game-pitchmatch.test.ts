@@ -1,32 +1,31 @@
 import { describe, expect, it } from 'vitest';
 import {
-  DEFAULT_SETTINGS,
-  DIFFICULTIES,
-  DISTANCES,
-  REGISTERS,
-  WINDOW_CENTS,
-  beatFrequency,
+  LEVELS,
+  MIN_SPACING_ST,
+  ROUNDS,
+  START_GAP,
+  TIERS,
   bestKey,
-  candidatePool,
+  centsBetween,
   centsToFrequency,
-  drawRound,
-  formatCents,
+  dragDelta,
+  drawSeries,
+  feedbackFor,
+  formatHz,
+  formatScore,
   formatSignedCents,
-  frequencyToCents,
+  hzToPitch,
   isBetter,
-  midiToNoteName,
-  quantize,
-  sanitizeSettings,
+  nearestNote,
+  pitchToHz,
+  scoreFor,
   scoreRound,
-  seriesAverage,
-  starsFor,
-  visualCycles,
-  type Difficulty,
-  type Distance,
-  type PitchSettings,
-  type Register,
+  seriesScore,
+  tierFor,
+  wavelengthFor,
+  windowOf,
 } from '@/modules/home/games/pitchMatchLogic';
-import { midiToFrequency } from '@/theory';
+import type { Level } from '@/data/levels';
 
 /** RNG déterministe (mulberry32). */
 function seeded(seed: number): () => number {
@@ -38,180 +37,150 @@ function seeded(seed: number): () => number {
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
 }
+const levels: Level[] = [1, 2, 3];
 
-describe('cents et fréquences', () => {
-  it('1200 cents = une octave, 100 cents = un demi-ton', () => {
+describe('hauteurs et fréquences', () => {
+  it('La4 = 440 Hz, une octave = ×2, aller-retour', () => {
+    expect(pitchToHz(69)).toBeCloseTo(440, 9);
+    expect(pitchToHz(81)).toBeCloseTo(880, 9);
+    expect(hzToPitch(pitchToHz(57.37))).toBeCloseTo(57.37, 9);
+    expect(centsBetween(70, 69.5)).toBeCloseTo(50, 9);
     expect(centsToFrequency(440, 1200)).toBeCloseTo(880, 9);
-    expect(centsToFrequency(440, -1200)).toBeCloseTo(220, 9);
-    expect(centsToFrequency(440, 100)).toBeCloseTo(midiToFrequency(70), 6);
-    expect(centsToFrequency(440, 0)).toBe(440);
   });
-  it('aller-retour cents ↔ fréquence', () => {
-    for (const c of [-450, -12.5, 0, 0.25, 33, 600]) {
-      expect(frequencyToCents(centsToFrequency(110, c), 110)).toBeCloseTo(c, 9);
-    }
-  });
-  it('battements : |f2 − f1|, nuls à l’unisson, plus lents près de la cible', () => {
-    expect(beatFrequency(440, 0)).toBe(0);
-    expect(beatFrequency(440, 10)).toBeCloseTo(440 * (Math.pow(2, 10 / 1200) - 1), 9);
-    expect(beatFrequency(440, 5)).toBeLessThan(beatFrequency(440, 10));
-    expect(beatFrequency(440, -10)).toBeGreaterThan(0);
+  it('formats : 2 décimales, virgule en français', () => {
+    expect(formatHz(155.8576, 'fr')).toBe('155,86');
+    expect(formatHz(155.8576, 'en')).toBe('155.86');
   });
 });
 
-describe('candidats', () => {
-  it('chromatique : toute la plage du registre, entre Mi2 et Mi5', () => {
-    for (const r of Object.keys(REGISTERS) as Register[]) {
-      const pool = candidatePool('chromatic', r);
-      expect(pool[0]).toBe(REGISTERS[r].min);
-      expect(pool.at(-1)).toBe(REGISTERS[r].max);
-      expect(pool.length).toBe(r === 'any' ? 37 : 13);
-    }
-    expect(REGISTERS.low.min).toBe(40);
-    expect(REGISTERS.high.max).toBe(76);
-  });
-  it('cordes à vide : Mi La Ré Sol Si Mi, registre ignoré', () => {
-    expect(candidatePool('open', 'low')).toEqual([40, 45, 50, 55, 59, 64]);
-    expect(candidatePool('open', 'high')).toEqual([40, 45, 50, 55, 59, 64]);
-  });
-});
-
-describe('tirage de la manche', () => {
-  const diffs = Object.keys(DIFFICULTIES) as Difficulty[];
-  const dists = Object.keys(DISTANCES) as Distance[];
-
-  it('respecte les bornes : note du pool, départ loin de la cible, dans la fenêtre', () => {
-    for (const difficulty of diffs) {
-      for (const distance of dists) {
-        for (const noteSet of ['chromatic', 'open'] as const) {
-          const settings: PitchSettings = { ...DEFAULT_SETTINGS, difficulty, distance, noteSet };
-          const tol = DIFFICULTIES[difficulty].tolerance;
-          const pool = candidatePool(noteSet, settings.register);
-          const rng = seeded(difficulty.length * 100 + distance.length);
-          for (let i = 0; i < 400; i++) {
-            const r = drawRound(settings, rng);
-            expect(pool).toContain(r.midi);
-            expect(Math.abs(r.start)).toBeGreaterThan(tol * 3);
-            expect(r.windowMax - r.windowMin).toBeCloseTo(WINDOW_CENTS, 9);
-            expect(r.start).toBeGreaterThanOrEqual(r.windowMin);
-            expect(r.start).toBeLessThanOrEqual(r.windowMax);
-            // cible (0) dans la fenêtre, mais jamais au centre exact
-            expect(r.windowMin).toBeLessThan(0);
-            expect(r.windowMax).toBeGreaterThan(0);
-            const frac = -r.windowMin / WINDOW_CENTS;
-            expect(frac).toBeGreaterThanOrEqual(0.35);
-            expect(frac).toBeLessThanOrEqual(0.65);
-          }
-        }
+describe('tirage de la série', () => {
+  it('5 sons continus dans la plage du niveau, espacés, départ éloigné et dans la fenêtre réglable', () => {
+    for (const level of levels) {
+      const { low, high } = LEVELS[level];
+      const win = windowOf(level);
+      const rng = seeded(level * 31);
+      for (let s = 0; s < 300; s++) {
+        const series = drawSeries(level, rng);
+        expect(series).toHaveLength(ROUNDS);
+        series.forEach((r, i) => {
+          expect(r.target).toBeGreaterThanOrEqual(low);
+          expect(r.target).toBeLessThanOrEqual(high);
+          expect(r.start).toBeGreaterThanOrEqual(win.min);
+          expect(r.start).toBeLessThanOrEqual(win.max);
+          expect(Math.abs(r.start - r.target)).toBeGreaterThanOrEqual(START_GAP[0] - 1e-9);
+          expect(Math.abs(r.start - r.target)).toBeLessThanOrEqual(START_GAP[1] + 1e-9);
+          for (let j = 0; j < i; j++) expect(Math.abs(series[j]!.target - r.target)).toBeGreaterThanOrEqual(MIN_SPACING_ST);
+        });
       }
     }
   });
-
-  it('l’écart de départ suit la distance choisie (hors garde-fou de tolérance)', () => {
-    const rng = seeded(7);
-    for (let i = 0; i < 300; i++) {
-      const r = drawRound({ ...DEFAULT_SETTINGS, distance: 'far' }, rng);
-      expect(Math.abs(r.start)).toBeGreaterThanOrEqual(DISTANCES.far.min);
-      expect(Math.abs(r.start)).toBeLessThanOrEqual(DISTANCES.far.max);
-    }
+  it('les sons ne tombent pas toujours sur des notes entières', () => {
+    const rng = seeded(5);
+    const fractions = drawSeries(2, rng).map((r) => Math.abs(r.target - Math.round(r.target)));
+    expect(fractions.some((f) => f > 0.05)).toBe(true);
   });
-
-  it('est déterministe avec un RNG injecté', () => {
-    expect(drawRound(DEFAULT_SETTINGS, seeded(42))).toEqual(drawRound(DEFAULT_SETTINGS, seeded(42)));
-  });
-
-  it('une série de 5 ne répète pas de note tant que le pool le permet', () => {
-    const rng = seeded(3);
-    for (let s = 0; s < 100; s++) {
-      const used: number[] = [];
-      for (let i = 0; i < 5; i++) used.push(drawRound(DEFAULT_SETTINGS, rng, used).midi);
-      expect(new Set(used).size).toBe(5);
-    }
-  });
-
-  it('retombe sur le pool complet si tout est exclu', () => {
-    const all = candidatePool('open', 'mid');
-    expect(all).toContain(drawRound({ ...DEFAULT_SETTINGS, noteSet: 'open' }, seeded(1), all).midi);
-  });
-
-  it('les deux sens de départ existent', () => {
-    const rng = seeded(11);
+  it('est déterministe avec un RNG injecté, et les deux sens de départ existent', () => {
+    expect(drawSeries(2, seeded(42))).toEqual(drawSeries(2, seeded(42)));
     const signs = new Set<number>();
-    for (let i = 0; i < 100; i++) signs.add(Math.sign(drawRound(DEFAULT_SETTINGS, rng).start));
+    const rng = seeded(11);
+    for (let i = 0; i < 50; i++) for (const r of drawSeries(2, rng)) signs.add(Math.sign(r.start - r.target));
     expect(signs).toEqual(new Set([-1, 1]));
+  });
+  it('la plage réglable déborde de la plage des sons', () => {
+    for (const level of levels) {
+      expect(windowOf(level).min).toBeLessThan(LEVELS[level].low);
+      expect(windowOf(level).max).toBeGreaterThan(LEVELS[level].high);
+    }
+  });
+});
+
+describe('geste', () => {
+  it('glisser vers le haut monte, vers le bas descend', () => {
+    expect(dragDelta(-10, 16)).toBeGreaterThan(0);
+    expect(dragDelta(10, 16)).toBeLessThan(0);
+    expect(dragDelta(0, 16)).toBeCloseTo(0, 12);
+  });
+  it('lent = fin, rapide = grand, borné', () => {
+    const slow = Math.abs(dragDelta(-1, 50)) * 100; // cents pour 1 px lent
+    const fast = Math.abs(dragDelta(-40, 8)) * 100 / 40; // cents par px, rapide
+    expect(slow).toBeLessThan(0.6);
+    expect(fast).toBeGreaterThan(slow * 5);
+    expect(fast).toBeLessThanOrEqual(10 + 1e-9);
   });
 });
 
 describe('notation', () => {
-  it('étoiles aux seuils', () => {
-    expect(starsFor(0, 10)).toBe(3);
-    expect(starsFor(5, 10)).toBe(3);
-    expect(starsFor(5.1, 10)).toBe(2);
-    expect(starsFor(10, 10)).toBe(2);
-    expect(starsFor(10.1, 10)).toBe(1);
-    expect(starsFor(20, 10)).toBe(1);
-    expect(starsFor(20.1, 10)).toBe(0);
-    expect(starsFor(-5, 10)).toBe(3);
+  it('100 à l’unisson, décroissant avec l’écart, symétrique', () => {
+    expect(scoreFor(0, 2)).toBe(100);
+    expect(scoreFor(10, 2)).toBeGreaterThan(scoreFor(25, 2));
+    expect(scoreFor(25, 2)).toBeGreaterThan(scoreFor(100, 2));
+    expect(scoreFor(-30, 2)).toBe(scoreFor(30, 2));
+    expect(scoreFor(1200, 2)).toBeLessThan(1);
   });
-  it('scoreRound : signe, direction, arrondi, pas de -0', () => {
-    expect(scoreRound(3.24, 10)).toMatchObject({ signed: 3.2, error: 3.2, direction: 'high', hit: true, stars: 3 });
-    expect(scoreRound(-12, 10)).toMatchObject({ signed: -12, error: 12, direction: 'low', hit: false, stars: 1 });
-    const zero = scoreRound(-0.01, 10);
+  it('plus indulgent au niveau débutant', () => {
+    expect(scoreFor(30, 1)).toBeGreaterThan(scoreFor(30, 2));
+    expect(scoreFor(30, 2)).toBeGreaterThan(scoreFor(30, 3));
+  });
+  it('scoreRound : signe, arrondi, pas de -0', () => {
+    expect(scoreRound(60.1, 60, 2)).toMatchObject({ signed: 10, error: 10 });
+    expect(scoreRound(59.9, 60, 2).signed).toBe(-10);
+    const zero = scoreRound(60 - 0.0001, 60, 2);
     expect(Object.is(zero.signed, -0)).toBe(false);
-    expect(zero.direction).toBe('exact');
-    expect(scoreRound(40, 10).stars).toBe(0);
+    expect(zero.score).toBe(100);
   });
-  it('formats français', () => {
-    expect(formatCents(3.2)).toBe('3,2 cents');
-    expect(formatCents(1)).toBe('1 cent');
-    expect(formatCents(0.5)).toBe('0,5 cent');
-    expect(formatCents(12)).toBe('12 cents');
-    expect(formatSignedCents(3.24)).toBe('+3,2 cents');
-    expect(formatSignedCents(-7)).toBe('−7 cents');
-    expect(formatSignedCents(0)).toBe('0 cent');
+  it('moyenne de série ; vide = 0', () => {
+    expect(seriesScore([])).toBe(0);
+    expect(seriesScore([100, 50, 0, 80, 70])).toBe(60);
   });
-  it('moyenne de série sur les écarts absolus', () => {
-    expect(seriesAverage([])).toBe(0);
-    expect(seriesAverage([2, -4, 6, 0, 3])).toBe(3);
-    expect(seriesAverage([1, 2])).toBe(1.5);
-    expect(seriesAverage([1, 1, 2])).toBe(1.3);
+  it('paliers : tous atteignables, monotones', () => {
+    expect(tierFor(100)).toBe('perfect');
+    expect(tierFor(0)).toBe('lost');
+    const seen = new Set<string>();
+    let prev = -1;
+    for (let s = 0; s <= 100; s += 1) {
+      const t = tierFor(s);
+      seen.add(t);
+      const idx = TIERS.indexOf(t);
+      if (prev >= 0) expect(idx).toBeLessThanOrEqual(prev); // le palier ne peut qu'améliorer quand le score monte
+      prev = idx;
+    }
+    expect(seen.size).toBe(TIERS.length);
   });
-  it('meilleur score : plus petit = meilleur', () => {
-    expect(isBetter(5, undefined)).toBe(true);
-    expect(isBetter(4.9, 5)).toBe(true);
-    expect(isBetter(5, 5)).toBe(false);
+  it('retour de couleur : vert / neutre / rouge', () => {
+    expect(feedbackFor(90)).toBe('ok');
+    expect(feedbackFor(50)).toBe('mid');
+    expect(feedbackFor(5)).toBe('ko');
   });
-  it('clé de meilleur score distingue les réglages comparables', () => {
-    expect(bestKey(DEFAULT_SETTINGS)).not.toBe(bestKey({ ...DEFAULT_SETTINGS, aid: true }));
-    expect(bestKey(DEFAULT_SETTINGS)).not.toBe(bestKey({ ...DEFAULT_SETTINGS, difficulty: 'expert' }));
-    expect(bestKey(DEFAULT_SETTINGS)).toBe(bestKey({ ...DEFAULT_SETTINGS, register: 'high', distance: 'far' }));
+  it('record : plus grand = meilleur ; une clé par niveau', () => {
+    expect(isBetter(50, undefined)).toBe(true);
+    expect(isBetter(51, 50)).toBe(true);
+    expect(isBetter(50, 50)).toBe(false);
+    expect(bestKey(1)).not.toBe(bestKey(2));
   });
 });
 
-describe('divers', () => {
-  it('quantize arrondit à la résolution', () => {
-    expect(quantize(3.1, 0.5)).toBe(3);
-    expect(quantize(3.3, 0.5)).toBe(3.5);
-    expect(quantize(-7.4, 1)).toBe(-7);
+describe('notes et formats', () => {
+  it('note la plus proche et écart restant', () => {
+    expect(nearestNote(69)).toMatchObject({ octave: 4, note: { letter: 5, accidental: 0 }, cents: 0 });
+    const n = nearestNote(69.25);
+    expect(n.cents).toBe(25);
+    expect(nearestNote(68.7)).toMatchObject({ cents: -30, octave: 4 });
+    expect(nearestNote(40)).toMatchObject({ octave: 2, note: { letter: 2, accidental: 0 } });
   });
-  it('noms de notes', () => {
-    expect(midiToNoteName(40)).toMatchObject({ octave: 2, note: { letter: 2, accidental: 0 } });
-    expect(midiToNoteName(69)).toMatchObject({ octave: 4, note: { letter: 5, accidental: 0 } });
-    expect(midiToNoteName(66)).toMatchObject({ octave: 4, note: { letter: 3, accidental: 1 } });
+  it('cents signés, virgule française', () => {
+    expect(formatSignedCents(3.24)).toBe('+3,2 cents');
+    expect(formatSignedCents(-7)).toBe('−7 cents');
+    expect(formatSignedCents(0)).toBe('0 cent');
+    expect(formatSignedCents(-1, 'en')).toBe('−1 cent');
+    expect(formatSignedCents(12.5, 'en')).toBe('+12.5 cents');
   });
-  it('réglages sauvegardés : valeurs inconnues écartées', () => {
-    expect(sanitizeSettings(null)).toEqual(DEFAULT_SETTINGS);
-    expect(sanitizeSettings({ difficulty: 'expert', register: 'nope', memory: true, aid: 3 })).toEqual({
-      ...DEFAULT_SETTINGS,
-      difficulty: 'expert',
-      memory: true,
-    });
+  it('score affiché : une décimale, borné', () => {
+    expect(formatScore(87.43, 'fr')).toBe('87,4');
+    expect(formatScore(100, 'en')).toBe('100.0');
+    expect(formatScore(120)).toBe('100,0');
   });
-  it('ondes : même nombre de cycles à l’unisson, bornées ailleurs', () => {
-    expect(visualCycles(0)).toBe(7);
-    expect(visualCycles(10)).toBeGreaterThan(7);
-    expect(visualCycles(-10)).toBeLessThan(7);
-    expect(visualCycles(5000)).toBeLessThan(25);
-    expect(visualCycles(-5000)).toBeGreaterThan(2);
+  it('onde plus serrée quand le son monte', () => {
+    expect(wavelengthFor(440, 800)).toBeLessThan(wavelengthFor(110, 800));
+    expect(wavelengthFor(100000, 800)).toBeGreaterThan(0);
   });
 });

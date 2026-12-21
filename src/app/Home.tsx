@@ -91,7 +91,9 @@ const TOOLS: Entry[] = [
   },
 ];
 
-const EAR: Entry[] = GAMES.map((g) => ({ ...g, size: 'lg' as const }));
+const EAR: Entry[] = GAMES.map((g) =>
+  g.id === 'pitch' ? { ...g, size: 'sm' as const, fixed: true } : { ...g, size: 'lg' as const },
+);
 const PLAYING: Entry[] = PLAY.map((p) => ({ ...p }));
 
 /** `bare` : sans description (les outils parlent d'eux-mêmes). */

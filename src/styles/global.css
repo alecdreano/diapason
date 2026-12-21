@@ -2988,7 +2988,7 @@ footer.foot {
 
 /* Scènes sombres des jeux : fond sombre et texte crème dans les DEUX thèmes. En thème sombre, on épingle ici les jetons
  * « encre / papier » à leurs valeurs de scène (sinon la scène deviendrait claire). */
-:root[data-theme='dark'] :is(.g-rec-start, .g-rec-face.g-rec-front, .g-rec-back, .g-pitch-viz, .g-pitch-intro, .g-tempo-disc) {
+:root[data-theme='dark'] :is(.g-rec-start, .g-rec-face.g-rec-front, .g-rec-back, .g-pitch-scene, .g-tempo-disc) {
   --ink: #0e0d09;
   --paper: #f1ede4;
   border: 1px solid var(--line);
