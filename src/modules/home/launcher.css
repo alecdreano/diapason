@@ -39,6 +39,9 @@
     transform var(--t-base) var(--ease),
     background var(--t-base);
 }
+.hl-tile.bare {
+  min-height: 128px; /* outils : icône + titre, sans description */
+}
 .hl-tile::after {
   content: '';
   position: absolute;
@@ -168,6 +171,9 @@
   }
   .hl-games .hl-tile {
     min-height: 120px;
+  }
+  .hl-tile.bare {
+    min-height: 112px;
   }
   .hl-tile b {
     font-size: 21px;
