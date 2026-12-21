@@ -40,6 +40,17 @@ html.modal-open {
 .modal[data-size='lg'] .modal-panel {
   width: min(100%, 1040px);
 }
+/* Petite fenêtre (accordeur, métronome) : étroite sur grand écran, contenu centré sur téléphone. */
+.modal[data-size='sm'] .modal-panel {
+  width: min(100%, 440px);
+}
+.modal[data-size='sm'] .modal-body {
+  display: flex;
+  flex-direction: column;
+}
+.modal[data-size='sm'] .modal-body > * {
+  margin-block: auto;
+}
 .modal[data-fixed] .modal-panel {
   height: min(680px, 100%);
 }
@@ -96,44 +107,70 @@ html.modal-open {
     opacity: 0;
   }
 }
-/* Téléphone (portrait ou paysage bas) : feuille plein écran. Le bouton fermer passe en bas, à portée du pouce. */
+.modal-grab {
+  display: none; /* visible seulement sur la feuille du téléphone */
+}
+/* Téléphone (portrait ou paysage bas) : feuille qui monte du bas. Poignée en haut (on la tire vers le bas pour fermer),
+   petite croix à droite pour le clavier et les lecteurs d'écran, un appui sur le fond ferme aussi. */
 @media (max-width: 640px), (max-height: 520px) {
   .modal {
     height: 100vh;
     height: 100dvh;
   }
   .modal[open] {
-    padding: 0;
-    align-items: stretch;
+    padding: max(var(--s-3), var(--safe-top)) 0 0;
+    align-items: flex-end;
   }
   .modal-panel,
+  .modal[data-size='sm'] .modal-panel,
   .modal[data-size='lg'] .modal-panel,
   .modal[data-fixed] .modal-panel {
     width: 100%;
     height: 100%;
     max-height: none;
     border: 0;
-    border-radius: 0;
-    flex-direction: column-reverse;
+    border-top: 1px solid var(--line-strong);
+    border-radius: 20px 20px 0 0;
+    flex-direction: column;
     animation: modal-sheet var(--t-slow) var(--ease);
+    box-shadow: 0 -12px 40px rgb(0 0 0 / 0.25);
   }
   .modal-head {
+    position: relative;
     flex: none;
-    padding: var(--s-2) max(var(--s-3), var(--safe-right)) max(var(--s-2), var(--safe-bottom)) max(var(--s-3), var(--safe-left));
-    border-top: 1px solid var(--line);
+    justify-content: center;
+    align-items: center;
+    height: 40px;
+    padding: 0;
+    touch-action: none; /* les glissements verticaux sur l'en-tête sont à nous, pas au défilement */
+    cursor: grab;
+    user-select: none;
+  }
+  .modal-grab {
+    display: block;
+    width: 40px;
+    height: 5px;
+    border-radius: 3px;
+    background: var(--line-strong);
+  }
+  .modal-close {
+    position: absolute;
+    top: 0;
+    right: max(var(--s-2), var(--safe-right));
+    width: 40px;
+    height: 40px;
+    border-color: transparent;
+    background: transparent;
+    color: var(--ink-3);
   }
   .modal-body {
     flex: 1;
     min-height: 0;
-    padding: max(var(--s-4), var(--safe-top)) max(var(--s-4), var(--safe-right)) var(--s-4) max(var(--s-4), var(--safe-left));
+    padding: var(--s-2) max(var(--s-4), var(--safe-right)) max(var(--s-4), var(--safe-bottom)) max(var(--s-4), var(--safe-left));
     -webkit-overflow-scrolling: touch;
   }
-  .modal-close {
-    width: 44px;
-    height: 44px;
-  }
 }
-@media (pointer: coarse) {
+@media (pointer: coarse) and (min-width: 641px) and (min-height: 521px) {
   .modal-close {
     width: 44px;
     height: 44px;
@@ -152,8 +189,7 @@ html.modal-open {
 }
 @keyframes modal-sheet {
   from {
-    opacity: 0;
-    transform: translateY(32px);
+    transform: translateY(100%);
   }
 }
 @media (prefers-reduced-motion: reduce) {
