@@ -43,7 +43,6 @@ export function ScalesModule() {
   const scaleId = scaleOrder.includes(scaleChoice) ? scaleChoice : 'pentatonicMinor';
   const [labels, setLabels] = useState<'notes' | 'degrees'>('notes');
   const [boxIndex, setBoxIndex] = useState(-1); // -1 = toute la gamme, partout
-  const [others, setOthers] = useState(true); // montrer le reste de la gamme en filigrane
   const [start, setStart] = useState(0); // début de la fenêtre de 12 frettes
   const { minFret, maxFret } = panWindow(start);
   const scale = SCALES[scaleId];
@@ -60,7 +59,6 @@ export function ScalesModule() {
         const tone = byPc.get(mod(midiAt(s as 1, f), 12));
         if (!tone) continue;
         const outside = inBox !== null && !inBox.has(`${s}:${f}`);
-        if (outside && !others) continue;
         out.push({
           string: s as 1,
           fret: f,
@@ -70,7 +68,7 @@ export function ScalesModule() {
         });
       }
     return out;
-  }, [tones, box, labels, fmt, others, minFret, maxFret]);
+  }, [tones, box, labels, fmt, minFret, maxFret]);
   const choosePosition = (i: number) => {
     setBoxIndex(i);
     const b = i >= 0 ? boxes[i] : undefined;
@@ -126,20 +124,6 @@ export function ScalesModule() {
               ]}
             />
           </div>
-          {box && (
-            <div className="field">
-              <span className="eyebrow">{t('scales.others')}</span>
-              <Segmented
-                label={t('scales.others')}
-                value={others ? 'on' : 'off'}
-                onChange={(v) => setOthers(v === 'on')}
-                options={[
-                  { value: 'on', label: t('scales.others.on') },
-                  { value: 'off', label: t('scales.others.off') },
-                ]}
-              />
-            </div>
-          )}
           <div className="field">
             <span className="eyebrow">{t('scales.labels')}</span>
             <Segmented
