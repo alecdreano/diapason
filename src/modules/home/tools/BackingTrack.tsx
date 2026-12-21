@@ -7,7 +7,7 @@ import {
   BACKING_BPM_MAX,
   BACKING_BPM_MIN,
   GRIDS,
-  GRID_ORDER,
+  gridsFor,
   GRID_SCALES,
   type GridId,
   STYLES,
@@ -105,9 +105,9 @@ export function BackingTrack() {
   const mode = cfg.minor ? 'minor' : 'major';
   const pickMode = (minor: boolean) => {
     const m = minor ? 'minor' : 'major';
-    const own = GRIDS[STYLES[cfg.style].grid].mode === m ? STYLES[cfg.style].grid : GRID_ORDER.find((g) => GRIDS[g].mode === m)!;
+    const list = gridsFor(cfg.style, m);
     setTipIdx(-1);
-    patch({ minor, grid: GRIDS[cfg.grid].mode === m ? cfg.grid : own });
+    patch({ minor, grid: list.includes(cfg.grid) ? cfg.grid : list[0]! });
   };
   const setBpm = (n: number) => patch({ bpm: clampBackingBpm(n) });
   const rootNote = (n: Note) => patch({ root: COMMON_ROOTS.findIndex((r) => r.letter === n.letter && r.accidental === n.accidental) });
@@ -167,6 +167,7 @@ export function BackingTrack() {
             </li>
           ))}
         </ol>
+        <span />
       </header>
 
       <div className="bk-step" key={step}>
@@ -215,7 +216,7 @@ export function BackingTrack() {
 
         {step === 'chart' && (
           <div className="bk-cards">
-            {GRID_ORDER.filter((id) => GRIDS[id].mode === mode).map((id) => (
+            {gridsFor(cfg.style, mode).map((id) => (
               <button
                 key={id}
                 type="button"

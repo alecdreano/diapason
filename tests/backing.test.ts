@@ -3,6 +3,7 @@ import {
   BACKING_BPM_MAX,
   BACKING_BPM_MIN,
   GRIDS,
+  gridsFor,
   GRID_SCALES,
   GRID_ORDER,
   STYLES,
@@ -94,11 +95,29 @@ describe('backing — gammes conseillées', () => {
     }
   });
   it('la première gamme contient toutes les notes des accords (hors blues)', () => {
-    for (const id of ['iiVI', 'turnaround', 'pop', 'mixoVamp', 'dorianVamp', 'minorRock'] as const) {
+    for (const id of ['iiVI', 'turnaround', 'pop', 'mixoVamp', 'dorianVamp', 'minorRock', 'oneFourFive', 'fifties', 'lofi', 'lofiMinor', 'aeolianVamp', 'reggaeSkank'] as const) {
       const sc = SCALES[GRID_SCALES[id][0]!.scale];
       const pcs = new Set(sc.intervals.map((i) => i.semitones % 12));
       for (const bar of GRIDS[id].bars)
         for (const slot of bar) for (const iv of CHORD_TYPES[slot.type].intervals) expect(pcs.has((slot.semis + iv.semitones) % 12)).toBe(true);
     }
+  });
+});
+
+describe('backing — grilles adaptées aux styles', () => {
+  it('chaque style a au moins une grille en majeur et une en mineur, sa grille habituelle en tête', () => {
+    for (const id of STYLE_ORDER)
+      for (const mode of ['major', 'minor'] as const) {
+        const list = gridsFor(id, mode);
+        expect(list.length, `${id} ${mode}`).toBeGreaterThan(0);
+        const own = STYLES[id].grid;
+        if (GRIDS[own].mode === mode) expect(list[0]).toBe(own);
+      }
+  });
+  it('la grille habituelle d’un style le déclare parmi ses styles', () => {
+    for (const id of STYLE_ORDER) expect(GRIDS[STYLES[id].grid].styles).toContain(id);
+  });
+  it('toute grille est proposée à au moins un style', () => {
+    for (const g of GRID_ORDER) expect(STYLE_ORDER.some((s) => gridsFor(s, GRIDS[g].mode).includes(g))).toBe(true);
   });
 });
