@@ -158,8 +158,7 @@ export function formatScore(score: number, locale: 'fr' | 'en' = 'fr'): string {
 
 // --- Visualisation -----------------------------------------------------------------------------------------
 
-/** Longueur d'onde dessinée (px) pour une fréquence : échelle logarithmique, une octave = un rapport de 2. */
-export function wavelengthFor(hz: number, height: number): number {
-  const octaves = Math.log2(clamp(hz, 60, 1600) / 110); // 0 à ~3,9
-  return (height / 4.2) * Math.pow(2, -octaves * 0.9);
+/** Nombre de ventres dessinés sur la corde : une octave de plus = 2,4 ventres de plus (continu, pour que les nœuds glissent). */
+export function wavesFor(hz: number): number {
+  return 1 + 2.4 * Math.log2(clamp(hz, 60, 1600) / 110);
 }

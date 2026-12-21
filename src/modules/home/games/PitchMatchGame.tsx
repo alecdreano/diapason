@@ -16,7 +16,7 @@ import {
   pitchToHz,
   scoreRound,
   tierFor,
-  wavelengthFor,
+  wavesFor,
   windowOf,
   type RoundScore,
   type RoundSpec,
@@ -224,8 +224,9 @@ export function PitchMatchGame() {
     if (!canvas || !ctx) return;
     const css = getComputedStyle(canvas);
     const read = (name: string, fallback: string): string => css.getPropertyValue(name).trim() || fallback;
-    const cream = read('--paper', '#f1ede4');
-    const accent = read('--g-accent', '#ff6a4d');
+    const ink = read('--ink', '#16150f');
+    const accent = read('--accent', '#e4472b');
+    const faint = read('--line', '#cfc9bb');
     const still = prefersReducedMotion();
     let w = 0;
     let h = 0;
@@ -239,28 +240,27 @@ export function PitchMatchGame() {
     };
     resize();
 
-    const LINES = 12;
     let phaseShift = 0;
     let last = 0;
     let energy = viz.current.energy;
-    const ribbon = (hz: number, e: number, t: number, color: string, mix: boolean, alpha: number): void => {
-      const lambda = wavelengthFor(hz, h);
-      const cx = w / 2;
-      const base = Math.min(w * 0.3, 120) * (0.35 + 0.65 * e);
-      for (let k = 0; k < LINES; k++) {
-        const kk = k / (LINES - 1);
+    /** Une corde tendue d'un bord à l'autre : onde stationnaire, plus de ventres quand le son monte, traînée de mouvement. */
+    const string = (hz: number, e: number, t: number, color: string, width: number, alpha: number, trail: number): void => {
+      const c = wavesFor(hz);
+      const cy = h * 0.4;
+      const amp = Math.min(h * 0.17, 130) * (0.12 + 0.88 * e);
+      for (let k = trail; k >= 0; k--) {
+        const swing = Math.cos(t - k * 0.16);
         ctx.beginPath();
-        for (let y = 0; y <= h; y += 4) {
-          const env = Math.pow(Math.sin((Math.PI * y) / h), 0.5);
-          const slow = 0.55 + 0.45 * Math.sin((2 * Math.PI * y) / (h * 0.8) + t * 0.35);
-          const amp = base * env * slow * (0.45 + 0.55 * kk);
-          const x = cx + amp * Math.sin((2 * Math.PI * y) / lambda + t + kk * 0.9);
-          if (y === 0) ctx.moveTo(x, y);
+        for (let x = 0; x <= w; x += 3) {
+          const u = x / w;
+          const y = cy + amp * swing * Math.pow(Math.sin(Math.PI * u), 0.9) * Math.sin(2 * Math.PI * c * u);
+          if (x === 0) ctx.moveTo(x, y);
           else ctx.lineTo(x, y);
         }
-        ctx.strokeStyle = mix ? (kk > 0.5 ? accent : color) : color;
-        ctx.globalAlpha = alpha * (0.25 + 0.75 * e) * (0.4 + 0.6 * (1 - Math.abs(kk - 0.5) * 1.2));
-        ctx.lineWidth = 1;
+        ctx.strokeStyle = color;
+        ctx.lineWidth = k === 0 ? width : width * 0.8;
+        ctx.globalAlpha = alpha * (k === 0 ? 1 : 0.38 / k);
+        ctx.lineCap = 'round';
         ctx.stroke();
       }
       ctx.globalAlpha = 1;
@@ -268,15 +268,23 @@ export function PitchMatchGame() {
     const draw = (): void => {
       ctx.clearRect(0, 0, w, h);
       const v = viz.current;
-      if (v.targetHz !== null) ribbon(v.targetHz, energy * 0.8, phaseShift * 0.7, cream, false, 0.32);
-      ribbon(v.hz, energy, phaseShift, cream, true, 0.9);
+      const cy = h * 0.4;
+      // La corde au repos et ses deux chevilles.
+      ctx.strokeStyle = faint;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(0, cy);
+      ctx.lineTo(w, cy);
+      ctx.stroke();
+      if (v.targetHz !== null) string(v.targetHz, energy * 0.9, phaseShift * 0.8, ink, 1.6, 0.4, 2);
+      string(v.hz, energy, phaseShift, accent, 2.6, 1, 5);
     };
     let raf = 0;
     const frame = (now: number): void => {
       const dt = Math.min(0.05, (now - last) / 1000 || 0);
       last = now;
       energy += (viz.current.energy - energy) * Math.min(1, dt * 5);
-      phaseShift += dt * (1.2 + 2.2 * energy);
+      phaseShift += dt * (4 + 14 * energy);
       draw();
       raf = requestAnimationFrame(frame);
     };

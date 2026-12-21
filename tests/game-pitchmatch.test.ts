@@ -18,7 +18,7 @@ import {
   scoreFor,
   scoreRound,
   tierFor,
-  wavelengthFor,
+  wavesFor,
   windowOf,
 } from '@/modules/home/games/pitchMatchLogic';
 import type { Level } from '@/data/levels';
@@ -167,8 +167,10 @@ describe('notes et formats', () => {
     expect(formatScore(100, 'en')).toBe('100.0');
     expect(formatScore(120)).toBe('100,0');
   });
-  it('onde plus serrée quand le son monte', () => {
-    expect(wavelengthFor(440, 800)).toBeLessThan(wavelengthFor(110, 800));
-    expect(wavelengthFor(100000, 800)).toBeGreaterThan(0);
+  it('la corde a plus de ventres quand le son monte, bornés', () => {
+    expect(wavesFor(440)).toBeGreaterThan(wavesFor(110));
+    expect(wavesFor(110)).toBeCloseTo(1, 9);
+    expect(wavesFor(100000)).toBeLessThan(12);
+    expect(wavesFor(1)).toBeGreaterThan(0);
   });
 });
