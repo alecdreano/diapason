@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { openPill } from './helpers/pills';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { PreferencesProvider } from '@/app/preferences';
 import { ChordsModule } from '@/modules/chords/ChordsModule';
@@ -54,6 +55,7 @@ describe('Accords : localisation', () => {
     show();
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Chords');
     for (const name of ['Explore', 'Gallery', 'Practise', 'Keys']) expect(screen.getByRole('button', { name })).toBeTruthy();
+    openPill('Chord type');
     const types = within(screen.getByRole('group', { name: 'Chord type' })).getAllByRole('button');
     expect(types[0]!.textContent).toBe('Major');
     expect(screen.getByText('Hear the chord')).toBeTruthy();

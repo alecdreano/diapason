@@ -38,8 +38,8 @@ export function ChordGallery({ onOpen }: { onOpen: (pc: number, type: ChordTypeI
     <div className="tool">
       <div className="tool-head">
         <div className="field">
-          <span className="eyebrow">{t('chords.field.type')}</span>
           <ChipGroup
+            pill
             label={t('chords.field.typeAria')}
             value={type}
             onChange={setType}
@@ -47,8 +47,8 @@ export function ChordGallery({ onOpen }: { onOpen: (pc: number, type: ChordTypeI
           />
         </div>
         <div className="field">
-          <span className="eyebrow">{t('chords.gallery.position')}</span>
           <Segmented
+            pill
             label={t('chords.gallery.positionAria')}
             value={filter}
             onChange={setFilter}

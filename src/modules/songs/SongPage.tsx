@@ -203,8 +203,8 @@ export function SongPage({ song }: { song: Song }) {
         <div className="tool-body sg-body">
           <div className="sg-controls">
             <div className="field">
-              <span className="eyebrow">{t('songs.key')}</span>
               <ChipGroup
+                pill
                 square
                 label={t('songs.key')}
                 value={pitchClass(key)}
@@ -216,6 +216,7 @@ export function SongPage({ song }: { song: Song }) {
               <span className="eyebrow">{t('songs.capo.eyebrow')}</span>
               <div className="sg-capo">
                 <ChipGroup
+                  pill
                   square
                   label={t('songs.capo.label')}
                   value={capo}
@@ -234,8 +235,8 @@ export function SongPage({ song }: { song: Song }) {
               </div>
             </div>
             <div className="field">
-              <span className="eyebrow">{t('songs.show')}</span>
               <Segmented<'names' | 'roman'>
+                pill
                 label={t('songs.show.label')}
                 value={roman ? 'roman' : 'names'}
                 onChange={(v) => setRoman(v === 'roman')}

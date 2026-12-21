@@ -1,19 +1,11 @@
 import { useMemo, useState } from 'react';
-import { RootPicker } from '@/modules/shared/RootPicker';
+import { RootPill } from '@/modules/shared/RootPill';
 import { playNote } from '@/audio/engine';
 import { usePreferences } from '@/app/preferences';
 import { Segmented } from '@/ui/Controls';
 import { useI18n } from '@/i18n';
 import { Fretboard, type FretMark } from '@/ui/Fretboard';
-import {
-  type FretPosition,
-  type Note,
-  enharmonicNames,
-  pitchClass,
-  midiAt,
-  mod,
-  positionsOfPitchClass,
-} from '@/theory';
+import { type FretPosition, type Note, enharmonicNames, pitchClass, midiAt, mod, positionsOfPitchClass } from '@/theory';
 import { NATURAL_PITCH_CLASSES } from './quizLogic';
 
 type Guides = 'naturals' | 'none';
@@ -66,8 +58,8 @@ export function Explorer({ maxFret, minFret = 0, onPan }: { maxFret: number; min
     <div className="tool">
       <div className="tool-head">
         <div className="field">
-          <span className="eyebrow">{t('fretboard.explorer.note')}</span>
-          <RootPicker
+          <RootPill
+            label={t('fretboard.explorer.note')}
             value={root}
             onChange={(n) => {
               setRoot(n);
@@ -80,8 +72,8 @@ export function Explorer({ maxFret, minFret = 0, onPan }: { maxFret: number; min
         </div>
         {pc !== null && (
           <div className="field">
-            <span className="eyebrow">{t('fretboard.explorer.guides')}</span>
             <Segmented
+              pill
               label={t('fretboard.explorer.guidesAria')}
               value={guides}
               onChange={setGuides}

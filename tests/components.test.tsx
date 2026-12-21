@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { openPill } from './helpers/pills';
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { ChipGroup, MultiChips, Segmented } from '@/ui/Controls';
 import { Fretboard } from '@/ui/Fretboard';
@@ -274,8 +275,8 @@ describe('application : routes', () => {
     expect(screen.getAllByRole('link', { name: /Accords/ }).length).toBeGreaterThan(0);
   });
   const openSettings = () => fireEvent.click(screen.getByRole('button', { name: /Réglages/ }));
-  const accidental = (name: string) => within(screen.getByRole('group', { name: 'Altération' })).getByRole('button', { name });
-  const typeGroup = () => screen.getByRole('group', { name: "Type d'accord" });
+  const accidental = (name: string) => (openPill('Fondamentale'), within(screen.getByRole('group', { name: 'Altération' })).getByRole('button', { name }));
+  const typeGroup = () => (openPill("Type d'accord"), screen.getByRole('group', { name: "Type d'accord" }));
 
   it("Réglages : changer la notation met à jour l'affichage des notes", async () => {
     await route('#/gammes');
@@ -322,6 +323,7 @@ describe('application : routes', () => {
   });
   it("accords : on choisit la note puis l'altération", async () => {
     await route('#/accords');
+    openPill('Fondamentale');
     fireEvent.click(within(screen.getByRole('group', { name: 'Note' })).getByRole('button', { name: 'Fa' }));
     fireEvent.click(accidental('♯'));
     expect(screen.getAllByText(/Fa♯/).length).toBeGreaterThan(0);
@@ -341,6 +343,7 @@ describe('application : routes', () => {
   it('galerie : position « Toutes » par défaut, en premier', async () => {
     await route('#/accords');
     fireEvent.click(screen.getByRole('button', { name: 'Galerie' }));
+    openPill('Type de position');
     const buttons = within(screen.getByRole('group', { name: 'Type de position' })).getAllByRole('button');
     expect(buttons[0]!.textContent).toBe('Toutes');
     expect(buttons[0]!.getAttribute('aria-pressed')).toBe('true');

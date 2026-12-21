@@ -4,7 +4,7 @@ import { usePreferences } from '@/app/preferences';
 import { useI18n } from '@/i18n';
 import { scaleName } from '@/i18n/names';
 import { playNote, playSequence } from '@/audio/engine';
-import { RootPicker } from '@/modules/shared/RootPicker';
+import { RootPill } from '@/modules/shared/RootPill';
 import { ChipGroup, Segmented } from '@/ui/Controls';
 import { type FretMark, Fretboard } from '@/ui/Fretboard';
 import { PlayButton } from '@/ui/PlayButton';
@@ -59,12 +59,11 @@ export function ScaleDictionary() {
     <div className="dict2">
       <aside className="dict2-side">
         <div className="dict2-block">
-          <span className="eyebrow">{t('home-tools.root')}</span>
-          <RootPicker value={root} onChange={setRoot} />
+          <RootPill value={root} onChange={setRoot} label={t('home-tools.root')} />
         </div>
         <div className="dict2-block">
-          <span className="eyebrow">{t('home-tools.scale')}</span>
           <ChipGroup
+            pill
             label={t('home-tools.scale')}
             value={id as ScaleId}
             onChange={setId}
@@ -108,6 +107,7 @@ export function ScaleDictionary() {
                 {t('home-tools.listen-scale')}
               </PlayButton>
               <Segmented
+                pill
                 label={t('home-tools.labels')}
                 value={labels}
                 onChange={setLabels}

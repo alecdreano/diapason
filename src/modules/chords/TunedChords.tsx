@@ -55,8 +55,8 @@ export function TunedChords() {
     <div className="tool">
       <div className="tool-head">
         <div className="field">
-          <span className="eyebrow">Fondamentale</span>
           <ChipGroup
+            pill
             square
             label="Fondamentale"
             value={pc}
@@ -65,8 +65,8 @@ export function TunedChords() {
           />
         </div>
         <div className="field">
-          <span className="eyebrow">Type d’accord</span>
           <ChipGroup
+            pill
             label="Type d’accord"
             value={typeId}
             onChange={setTypeId}

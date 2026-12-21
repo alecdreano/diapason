@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { RootPicker } from '@/modules/shared/RootPicker';
+import { RootPill } from '@/modules/shared/RootPill';
 import { PlayButton } from '@/ui/PlayButton';
 import { playChord } from '@/audio/engine';
 import { usePreferences } from '@/app/preferences';
@@ -52,12 +52,11 @@ export function KeysTool() {
       <div className="tool">
         <div className="tool-head">
           <div className="field">
-            <span className="eyebrow">{t('chords.keys.key')}</span>
-            <RootPicker value={root} onChange={setRoot} />
+            <RootPill label={t('chords.keys.key')} value={root} onChange={setRoot} />
           </div>
           <div className="field">
-            <span className="eyebrow">{t('chords.keys.mode')}</span>
             <Segmented
+              pill
               label={t('chords.keys.mode')}
               value={mode}
               onChange={setMode}
@@ -69,8 +68,8 @@ export function KeysTool() {
           </div>
           {advanced && (
             <div className="field">
-              <span className="eyebrow">{t('chords.keys.chords')}</span>
               <Segmented
+                pill
                 label={t('chords.keys.chords')}
                 value={sevenths ? 's' : 't'}
                 onChange={(v) => setSevenths(v === 's')}

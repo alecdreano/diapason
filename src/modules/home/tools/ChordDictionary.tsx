@@ -7,7 +7,7 @@ import { playChord } from '@/audio/engine';
 import { positionsFor } from '@/data/chordPositions';
 import { availableTypes, typeLabel } from '@/modules/chords/selection';
 import { positionLabel } from '@/modules/chords/view';
-import { RootPicker } from '@/modules/shared/RootPicker';
+import { RootPill } from '@/modules/shared/RootPill';
 import { ChordDiagram } from '@/ui/ChordDiagram';
 import { ChipGroup } from '@/ui/Controls';
 import { DegreeLegend } from '@/ui/DegreeLegend';
@@ -29,12 +29,11 @@ export function ChordDictionary() {
     <div className="dict2">
       <aside className="dict2-side">
         <div className="dict2-block">
-          <span className="eyebrow">{t('home-tools.root')}</span>
-          <RootPicker value={root} onChange={setRoot} />
+          <RootPill value={root} onChange={setRoot} label={t('home-tools.root')} />
         </div>
         <div className="dict2-block">
-          <span className="eyebrow">{t('home-tools.chord-type')}</span>
           <ChipGroup
+            pill
             label={t('home-tools.chord-type')}
             value={type as ChordTypeId}
             onChange={setType}

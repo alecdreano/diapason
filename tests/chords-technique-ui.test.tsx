@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { openPill } from './helpers/pills';
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 
 const stopListeners = new Set<() => void>();
@@ -105,6 +106,7 @@ describe('Niveaux', () => {
       </PreferencesProvider>,
     );
     const all = screen.getAllByRole('article').length;
+    openPill('Filtrer par niveau');
     fireEvent.click(within(screen.getByRole('group', { name: 'Filtrer par niveau' })).getByRole('button', { name: 'Débutant' }));
     expect(screen.getAllByRole('article').length).toBeLessThanOrEqual(all);
     expect(window.localStorage.getItem('diapason.technique.level')).toBe('1');

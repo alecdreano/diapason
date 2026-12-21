@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { openPill } from './helpers/pills';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { PreferencesProvider } from '@/app/preferences';
 import { IntervalsModule } from '@/modules/ear/IntervalsModule';
@@ -66,6 +67,7 @@ describe('Oreille et Technique en anglais', () => {
     english();
     render(withPrefs(<TechniqueModule technique="legato" />));
     expect(screen.getByRole('heading', { name: 'Technique' })).toBeTruthy();
+    openPill('Technique to work on');
     expect(screen.getByRole('button', { name: 'Chord changes' })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: /Trill 5–7, fingers 1-3/ }));
     expect(screen.getByRole('button', { name: /Listen/ })).toBeTruthy();

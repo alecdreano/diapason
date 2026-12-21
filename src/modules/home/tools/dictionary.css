@@ -117,22 +117,22 @@
 /* Mise en page en deux colonnes (dictionnaires) : choix à gauche, résultat à droite, taille constante. */
 .dict2 {
   display: grid;
-  grid-template-columns: 280px 1fr;
-  gap: var(--s-5);
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: var(--s-4);
   height: 100%;
   min-height: 0;
 }
 .dict2-side {
+  /* Paramètres repliés en pastilles, sur une ligne au-dessus du résultat (aucun défilement : les fenêtres flottantes ne sont pas rognées) */
   display: flex;
-  flex-direction: column;
-  gap: var(--s-5);
-  overflow-y: auto;
-  padding-right: var(--s-4);
-  border-right: 1px solid var(--line);
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-3);
 }
 .dict2-block {
   display: flex;
-  flex-direction: column;
+  align-items: center;
   gap: var(--s-3);
 }
 .dict2-main {
@@ -182,10 +182,6 @@
   .dict2 {
     grid-template-columns: minmax(0, 1fr);
     height: auto;
-  }
-  .dict2-side {
-    border-right: 0;
-    padding-right: 0;
   }
 }
 .dict2-main .dict-grid {
@@ -247,11 +243,8 @@
 }
 @media (max-width: 760px) {
   /* Une seule colonne : la fenêtre défile en entier, les choix d'abord puis le résultat */
-  .dict2-side,
   .dict2-main {
     overflow: visible;
-  }
-  .dict2-main {
     padding: var(--s-3);
   }
   .dict2-main .dict-grid {
@@ -278,20 +271,5 @@
   }
   .dict2-main .dict-card .chord-diagram {
     max-width: 130px;
-  }
-}
-/* Paysage bas : choix à gauche (défilement propre), résultat à droite, comme sur ordinateur */
-@media (max-height: 500px) and (orientation: landscape) and (min-width: 561px) {
-  .dict2 {
-    grid-template-columns: 220px 1fr;
-    height: calc(100dvh - 90px);
-  }
-  .dict2-side,
-  .dict2-main {
-    overflow-y: auto;
-  }
-  .dict2-side {
-    border-right: 1px solid var(--line);
-    padding-right: var(--s-3);
   }
 }

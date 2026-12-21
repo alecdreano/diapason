@@ -21,7 +21,7 @@ import {
   enharmonicNames,
   midiAt,
 } from '@/theory';
-import { RootPicker } from '@/modules/shared/RootPicker';
+import { RootPill } from '@/modules/shared/RootPill';
 import { type Selection, availableTypes, typeLabel } from './selection';
 import './chords.css';
 import { type LabelMode, degreeName, describeChanges, describePosition, positionLabel } from './view';
@@ -66,12 +66,11 @@ export function ChordExplorer({ selection, onSelect }: Props) {
     <div className="tool">
       <div className="tool-head">
         <div className="field">
-          <span className="eyebrow">{t('chords.field.root')}</span>
-          <RootPicker value={selection.root} onChange={(r) => onSelect({ root: r })} />
+          <RootPill label={t('chords.field.root')} value={selection.root} onChange={(r) => onSelect({ root: r })} />
         </div>
         <div className="field">
-          <span className="eyebrow">{t('chords.field.type')}</span>
           <ChipGroup
+            pill
             label={t('chords.field.typeAria')}
             value={selection.type}
             onChange={(ty: ChordTypeId) => onSelect({ type: ty })}
@@ -84,6 +83,7 @@ export function ChordExplorer({ selection, onSelect }: Props) {
         <div className="chord-stage">
           {positions.length > 1 && (
             <Segmented
+              pill
               label={t('chords.explorer.positionAria')}
               value={position!.id}
               onChange={(id) => onSelect({ positionId: id })}
@@ -147,6 +147,7 @@ export function ChordExplorer({ selection, onSelect }: Props) {
               {t('chords.explorer.underStrings')}
             </span>
             <Segmented
+              pill
               label={t('chords.explorer.labelsAria')}
               value={mode}
               onChange={setMode}

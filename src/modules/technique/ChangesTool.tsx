@@ -135,16 +135,15 @@ export function ChangesTool() {
     <div className="tool">
       <div className="tool-head">
         <div className="field">
-          <span className="eyebrow">{t('technique.ch.chordA')}</span>
-          <ChipGroup square label={t('technique.ch.chordA')} value={aId} onChange={setA} options={chordOpts} />
+          <ChipGroup pill square label={t('technique.ch.chordA')} value={aId} onChange={setA} options={chordOpts} />
         </div>
         <div className="field">
-          <span className="eyebrow">{t('technique.ch.chordB')}</span>
-          <ChipGroup square label={t('technique.ch.chordB')} value={bId} onChange={setB} options={chordOpts} />
+          <ChipGroup pill square label={t('technique.ch.chordB')} value={bId} onChange={setB} options={chordOpts} />
         </div>
       </div>
       <div className="tool-head">
         <Segmented
+          pill
           label={t('technique.ch.mode')}
           value={mode}
           onChange={setMode}
@@ -194,6 +193,7 @@ export function ChangesTool() {
                 +
               </button>
               <Segmented
+                pill
                 label={t('technique.ch.beatsPerChord')}
                 value={beats}
                 onChange={setBeats}

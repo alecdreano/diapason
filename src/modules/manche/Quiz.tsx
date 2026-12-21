@@ -90,8 +90,8 @@ export function Quiz({ maxFret, minFret = 0, onPan }: { maxFret: number; minFret
     <div className="tool">
       <div className="tool-head">
         <div className="field">
-          <span className="eyebrow">{t('fretboard.quiz.notes')}</span>
           <Segmented
+            pill
             label={t('fretboard.quiz.notes')}
             value={accidentals ? 'all' : 'naturals'}
             onChange={(v) => setAccidentals(v === 'all')}
@@ -102,8 +102,8 @@ export function Quiz({ maxFret, minFret = 0, onPan }: { maxFret: number; minFret
           />
         </div>
         <div className="field">
-          <span className="eyebrow">{t('fretboard.quiz.strings')}</span>
           <MultiChips
+            pill
             label={t('fretboard.quiz.strings')}
             value={strings}
             onToggle={toggleString}

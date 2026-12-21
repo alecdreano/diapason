@@ -97,8 +97,8 @@ export function FingerpickingTool() {
     <div className="tool">
       <div className="tool-head">
         <div className="field">
-          <span className="eyebrow">{t('technique.fp.pattern')}</span>
           <ChipGroup
+            pill
             label={t('technique.fp.patternLabel')}
             value={pattern.id}
             onChange={(v) => update({ pattern: v })}
@@ -106,8 +106,8 @@ export function FingerpickingTool() {
           />
         </div>
         <div className="field">
-          <span className="eyebrow">{t('technique.fp.chords')}</span>
           <ChipGroup
+            pill
             label={t('technique.fp.chords')}
             value={saved.chordSet}
             onChange={(v) => update({ chordSet: v })}

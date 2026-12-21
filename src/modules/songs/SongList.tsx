@@ -46,12 +46,14 @@ export function SongList() {
             onChange={(e) => set({ query: e.target.value })}
           />
           <Segmented<0 | 1 | 2 | 3>
+            pill
             label={t('songs.filter.level')}
             value={filters.level}
             onChange={(level) => set({ level })}
             options={[{ value: 0, label: t('songs.filter.all') }, ...levels.map((l) => ({ value: l, label: t(`app.level.${l}`) }))]}
           />
           <Segmented<'all' | 'major' | 'minor'>
+            pill
             label={t('songs.filter.mode')}
             value={filters.mode}
             onChange={(mode) => set({ mode })}
@@ -62,6 +64,7 @@ export function SongList() {
             ]}
           />
           <ChipGroup<'all' | SongStyle>
+            pill
             label={t('songs.filter.style')}
             value={filters.style}
             onChange={(style) => set({ style })}

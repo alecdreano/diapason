@@ -125,8 +125,8 @@ export function RhythmModule() {
       <div className="tool">
         <div className="tool-head">
           <div className="field">
-            <span className="eyebrow">{t('rhythm.pattern')}</span>
             <ChipGroup
+              pill
               label={t('rhythm.pattern')}
               value={pattern.id}
               onChange={(v) => update({ pattern: v })}
@@ -136,8 +136,8 @@ export function RhythmModule() {
         </div>
         <div className="tool-head">
           <div className="field">
-            <span className="eyebrow">{t('rhythm.chords')}</span>
             <ChipGroup
+              pill
               label={t('rhythm.chordsAria')}
               value={saved.chordSet}
               onChange={(v) => update({ chordSet: v })}
@@ -225,8 +225,8 @@ export function RhythmModule() {
             <span className="rh-tempo-name">{tempoName(saved.bpm)}</span>
           </div>
           <div className="rh-click">
-            <span className="eyebrow">{t('rhythm.click')}</span>
             <Segmented
+              pill
               label={t('rhythm.click')}
               value={saved.click ? 'on' : 'off'}
               onChange={(v) => update({ click: v === 'on' })}

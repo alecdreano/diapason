@@ -121,6 +121,7 @@ function ExerciseCard({ ex, open, onToggle }: { ex: Exercise; open: boolean; onT
               +5
             </button>
             <Segmented
+              pill
               label={t('technique.ex.click')}
               value={click ? 'on' : 'off'}
               onChange={(v) => setClick(v === 'on')}
@@ -130,6 +131,7 @@ function ExerciseCard({ ex, open, onToggle }: { ex: Exercise; open: boolean; onT
               ]}
             />
             <Segmented
+              pill
               label={t('technique.ex.reps')}
               value={reps}
               onChange={setReps}
@@ -194,8 +196,8 @@ export function ExerciseLibrary({ initial }: { initial?: string }) {
       <div className="tool">
         <div className="tool-head">
           <div className="field">
-            <span className="eyebrow">{t('technique.eyebrow')}</span>
             <ChipGroup
+              pill
               label={t('technique.pickTechnique')}
               value={tech}
               onChange={(next) => {
@@ -227,6 +229,7 @@ export function ExerciseLibrary({ initial }: { initial?: string }) {
                   {t('technique.level')}
                 </span>
                 <Segmented
+                  pill
                   label={t('technique.level.filter')}
                   value={active}
                   onChange={setLevel}

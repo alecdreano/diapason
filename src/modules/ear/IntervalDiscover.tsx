@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import './ear.css';
-import { RootPicker } from '@/modules/shared/RootPicker';
+import { RootPill } from '@/modules/shared/RootPill';
 import { PlayButton } from '@/ui/PlayButton';
 import { playNote } from '@/audio/engine';
 import { usePreferences } from '@/app/preferences';
@@ -76,8 +76,8 @@ export function IntervalDiscover() {
     <div className="ear-disc">
       <div className="ear-disc-pick">
         <div className="ear-field">
-          <span className="eyebrow">{t('ear.disc.interval')}</span>
           <ChipGroup
+            pill
             label={t('ear.disc.interval')}
             value={id}
             onChange={setId}
@@ -89,8 +89,7 @@ export function IntervalDiscover() {
           />
         </div>
         <div className="ear-field">
-          <span className="eyebrow">{t('ear.disc.start')}</span>
-          <RootPicker value={rootNote} onChange={setRootNote} />
+          <RootPill label={t('ear.disc.start')} value={rootNote} onChange={setRootNote} />
         </div>
       </div>
 

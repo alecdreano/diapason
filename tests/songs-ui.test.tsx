@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { openPill } from './helpers/pills';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { PreferencesProvider } from '@/app/preferences';
 import { SongsModule } from '@/modules/songs/SongsModule';
@@ -57,9 +58,11 @@ describe('module Morceaux', () => {
     expect(screen.getAllByText('Em7').length).toBeGreaterThan(0);
     expect(screen.getAllByText('A7sus4').length).toBeGreaterThan(0);
     // Sans capo : accords sonores.
+    openPill('Capodastre');
     fireEvent.click(screen.getByRole('button', { name: '—' }));
     expect(screen.getAllByText('F♯m7').length).toBeGreaterThan(0);
     // Degrés.
+    openPill('Affichage');
     fireEvent.click(screen.getByRole('button', { name: 'Accords et degrés' }));
     expect(screen.getAllByText('i7').length).toBeGreaterThan(0);
     // Mémorisation.

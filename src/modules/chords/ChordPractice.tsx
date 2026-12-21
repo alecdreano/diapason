@@ -57,8 +57,8 @@ export function ChordPractice() {
     <div className="tool">
       <div className="tool-head">
         <div className="field">
-          <span className="eyebrow">{t('chords.practice.style')}</span>
           <Segmented
+            pill
             label={t('chords.practice.styleAria')}
             value={style}
             onChange={setStyle}
@@ -71,8 +71,8 @@ export function ChordPractice() {
           />
         </div>
         <div className="field">
-          <span className="eyebrow">{t('chords.practice.barres')}</span>
           <Segmented
+            pill
             label={t('chords.practice.barresAria')}
             value={barres ? 'with' : 'without'}
             onChange={(v) => setBarres(v === 'with')}

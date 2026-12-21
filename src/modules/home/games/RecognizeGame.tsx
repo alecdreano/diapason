@@ -666,6 +666,7 @@ export function RecognizeGame({ focus }: { focus?: Family } = {}) {
               {directionsFor(family).length > 0 && (
                 <Field label={t('home-recognize.direction')}>
                   <Segmented
+                    pill
                     label={t('home-recognize.direction')}
                     value={settings.direction}
                     onChange={(direction) => update({ direction })}
@@ -676,6 +677,7 @@ export function RecognizeGame({ focus }: { focus?: Family } = {}) {
               <Field label={rootLabel}>
                 <div className="g-rec-rootrow">
                   <Segmented
+                    pill
                     label={rootLabel}
                     value={settings.rootMode}
                     onChange={(rootMode) => update({ rootMode })}
@@ -703,6 +705,7 @@ export function RecognizeGame({ focus }: { focus?: Family } = {}) {
               {!slotMode && (
                 <Field label={t('home-recognize.n-answers')}>
                   <Segmented
+                    pill
                     label={t('home-recognize.n-answers')}
                     value={settings.choices}
                     onChange={(choices) => update({ choices })}
@@ -715,6 +718,7 @@ export function RecognizeGame({ focus }: { focus?: Family } = {}) {
               )}
               <Field label={t('home-recognize.replay')}>
                 <Segmented
+                  pill
                   label={t('home-recognize.replay-allowed')}
                   value={settings.replay ? 'yes' : 'no'}
                   onChange={(v) => update({ replay: v === 'yes' })}
@@ -724,6 +728,7 @@ export function RecognizeGame({ focus }: { focus?: Family } = {}) {
               {!slotMode && (
                 <Field label={t('home-recognize.correction')}>
                   <Segmented
+                    pill
                     label={t('home-recognize.feedback')}
                     value={settings.instant ? 'yes' : 'no'}
                     onChange={(v) => update({ instant: v === 'yes' })}
@@ -735,6 +740,7 @@ export function RecognizeGame({ focus }: { focus?: Family } = {}) {
                 <>
                   <Field label={t('home-recognize.cue')}>
                     <Segmented
+                      pill
                       label={t('home-recognize.cue')}
                       value={settings.keyCue ? 'yes' : 'no'}
                       onChange={(v) => update({ keyCue: v === 'yes' })}
@@ -743,6 +749,7 @@ export function RecognizeGame({ focus }: { focus?: Family } = {}) {
                   </Field>
                   <Field label={t('home-recognize.answer')}>
                     <Segmented
+                      pill
                       label={t('home-recognize.answer-mode')}
                       value={settings.progInput}
                       onChange={(progInput) => update({ progInput })}
@@ -757,6 +764,7 @@ export function RecognizeGame({ focus }: { focus?: Family } = {}) {
               {family !== 'progressions' && (
                 <Field label={t('home-recognize.live-board')}>
                   <Segmented
+                    pill
                     label={t('home-recognize.visual-aid')}
                     value={settings.liveBoard ? 'yes' : 'no'}
                     onChange={(v) => update({ liveBoard: v === 'yes' })}

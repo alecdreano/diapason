@@ -116,10 +116,7 @@ export function ScalesModule() {
               label={t('scales.positionAria')}
               value={boxIndex}
               onChange={choosePosition}
-              options={[
-                { value: -1, label: t('scales.allPositions') },
-                ...boxes.map((b, i) => ({ value: i, label: String(b.number) })),
-              ]}
+              options={[{ value: -1, label: t('scales.allPositions') }, ...boxes.map((b, i) => ({ value: i, label: String(b.number) }))]}
             />
           </div>
           <Segmented
