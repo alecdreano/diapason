@@ -5,6 +5,7 @@ import { MancheModule } from '@/modules/manche/MancheModule';
 import { IntervalsModule } from '@/modules/ear/IntervalsModule';
 import { ScalesModule } from '@/modules/scales/ScalesModule';
 import { SongsModule } from '@/modules/songs/SongsModule';
+import { TechniqueModule } from '@/modules/technique/TechniqueModule';
 import { MODULES } from '@/modules/registry';
 import { useI18n } from '@/i18n';
 import { Home } from './Home';
@@ -94,13 +95,8 @@ function Page({ path }: { path: string }) {
   if (path === '/gammes') return <ScalesModule />;
   if (path === '/tonalites') return <ChordsModule initialMode="keys" />;
   if (path === '/morceaux' || path.startsWith('/morceaux/')) return <SongsModule songId={path.split('/')[2]} />;
-  // Anciens modules Rythme et Technique : leurs exercices vivent désormais sur l'accueil (« Travaille ton jeu »).
-  if (path === '/rythme') return <Redirect to="/jouer/rhythm" />;
-  if (path === '/technique') return <Redirect to="/jouer/technique" />;
-  if (path.startsWith('/technique/')) {
-    const id = path.split('/')[2];
-    return <Redirect to={id === 'changes' ? '/jouer/changes' : `/jouer/technique/${id}`} />;
-  }
+  if (path === '/technique' || path.startsWith('/technique/')) return <TechniqueModule key={path} sub={path.split('/')[2]} />;
+  if (path === '/rythme') return <Redirect to="/technique/strumming" />; // l'ancien module Rythme est devenu « Strumming »
   if (path === '/intervalles') return <IntervalsModule />;
   if (path === '/oreille' || path.startsWith('/oreille/')) return <Redirect to="/intervalles" />; // ancien module Oreille
   return <NotFound path={path} />;

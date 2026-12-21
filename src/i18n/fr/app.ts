@@ -16,7 +16,7 @@ export default {
   'nav.intervals.title': 'Intervalles',
   'nav.intervals.desc': 'Explorer et reconnaître les intervalles',
   'nav.technique.title': 'Technique',
-  'nav.technique.desc': 'Changements d’accords, arpèges',
+  'nav.technique.desc': 'Exercices, strumming, arpèges',
   'notfound.eyebrow': 'Page introuvable',
   'notfound.title': 'Cette page n’existe pas.',
   'notfound.lede': 'L’adresse « {path} » ne correspond à aucun outil. Voici ceux qui existent :',

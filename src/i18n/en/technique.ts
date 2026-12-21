@@ -1,4 +1,8 @@
 export default {
+  'section': 'Section',
+  'section.exercises': 'Exercises',
+  'section.strumming': 'Strumming',
+  'section.fingerpicking': 'Fingerpicking',
   hiddenLevel_one: '{n} more exercise at higher levels (Settings › Level).',
   hiddenLevel_other: '{n} more exercises at higher levels (Settings › Level).',
   title: 'Technique',

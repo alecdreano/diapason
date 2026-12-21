@@ -1,4 +1,8 @@
 export default {
+  'section': 'Section',
+  'section.exercises': 'Exercices',
+  'section.strumming': 'Strumming',
+  'section.fingerpicking': 'Arpèges',
   hiddenLevel_one: '{n} exercice de plus aux niveaux supérieurs (Réglages › Niveau).',
   hiddenLevel_other: '{n} exercices de plus aux niveaux supérieurs (Réglages › Niveau).',
   title: 'La technique',

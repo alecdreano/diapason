@@ -7,7 +7,6 @@ import { GAMES } from '@/modules/home/games';
 import { PLAY } from '@/modules/home/play';
 import { MiniMetronome } from '@/modules/home/MiniMetronome';
 import { MiniTuner } from '@/modules/home/MiniTuner';
-import { BackingTrack } from '@/modules/home/tools/BackingTrack';
 import { ChordDictionary } from '@/modules/home/tools/ChordDictionary';
 import { ScaleDictionary } from '@/modules/home/tools/ScaleDictionary';
 import { Modal } from '@/ui/Modal';
@@ -90,23 +89,6 @@ const TOOLS: Entry[] = [
   },
 ];
 
-/** Réservé au niveau avancé. */
-const ADVANCED_TOOLS: Entry[] = [
-  {
-    id: 'backing',
-    titleKey: 'home.tool-backing-title',
-    blurbKey: 'home.tool-backing-blurb',
-    Component: BackingTrack,
-    size: 'lg',
-    icon: svg(
-      <>
-        <path d="M4 24 H44" />
-        <path d="M8 24 V14 M16 24 V8 M24 24 V16 M32 24 V6 M40 24 V12" />
-      </>,
-    ),
-  },
-];
-
 const EAR: Entry[] = GAMES.map((g) => ({ ...g, size: 'lg' as const }));
 const PLAYING: Entry[] = PLAY.map((p) => ({ ...p }));
 
@@ -128,8 +110,9 @@ export function Home({ initialOpen = null, sub }: { initialOpen?: string | null;
   const { t } = useI18n();
   const [openId, setOpenId] = useState<string | null>(initialOpen);
   const { level } = usePreferences();
-  const tools = level >= 3 ? [...TOOLS, ...ADVANCED_TOOLS] : TOOLS;
-  const all = [...tools, ...EAR, ...PLAYING];
+  const tools = TOOLS;
+  const playing = PLAYING.filter((e) => e.id !== 'improvise' || level >= 3); // Improvise : niveau avancé
+  const all = [...tools, ...EAR, ...playing];
   const current = all.find((e) => e.id === openId) ?? null;
   const close = () => {
     stopAll();
@@ -165,7 +148,7 @@ export function Home({ initialOpen = null, sub }: { initialOpen?: string | null;
           {t('home.play')}
         </h2>
         <div className="hl-grid hl-games">
-          {PLAYING.map((e) => (
+          {playing.map((e) => (
             <Tile key={e.id} e={e} onOpen={() => setOpenId(e.id)} />
           ))}
         </div>
