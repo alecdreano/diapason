@@ -7,6 +7,10 @@ import {
   drawDegrees,
   drawMelody,
   drawMelodyFrom,
+  drawFretMelody,
+  fitsZone,
+  isRightPosition,
+  startPosition,
   sanitizeMelodySettings,
   settingsFromLevel,
   specOf,
@@ -108,22 +112,44 @@ describe('dictée mélodique', () => {
 
   it('réglages : par défaut le niveau décide, même si une ancienne liste est stockée', () => {
     expect(sanitizeMelodySettings({ custom: false, length: 6, maxLeap: 6, mode: 'minor' }, 1)).toEqual(settingsFromLevel(1));
-    expect(settingsFromLevel(3)).toEqual({ custom: false, length: 5, maxLeap: 4, mode: 'both' });
+    expect(settingsFromLevel(3)).toEqual({ custom: false, length: 5, maxLeap: 4, mode: 'both', zone: 12 });
   });
   it('réglages à la carte : gardés tels quels (valeurs valides), sinon retour au niveau', () => {
-    const s = sanitizeMelodySettings({ custom: true, length: 6, maxLeap: 6, mode: 'minor' }, 1);
-    expect(s).toEqual({ custom: true, length: 6, maxLeap: 6, mode: 'minor' });
+    const s = sanitizeMelodySettings({ custom: true, length: 6, maxLeap: 6, mode: 'minor', zone: 7 }, 1);
+    expect(s).toEqual({ custom: true, length: 6, maxLeap: 6, mode: 'minor', zone: 7 });
     const bad = sanitizeMelodySettings({ custom: true, length: 99, maxLeap: 'x', mode: 'dorian' }, 2);
     expect(bad).toEqual({ ...settingsFromLevel(2), custom: true });
   });
   it('le tirage suit les réglages à la carte (longueur, écart, mode)', () => {
     const rng = seeded(11);
-    const spec = specOf({ custom: true, length: 6, maxLeap: 1, mode: 'minor' });
+    const spec = specOf({ custom: true, length: 6, maxLeap: 1, mode: 'minor', zone: 12 });
     for (let i = 0; i < 100; i++) {
       const q = drawMelodyFrom(spec, null, rng);
       expect(q.mode).toBe('minor');
       expect(q.degrees).toHaveLength(6);
       q.degrees.forEach((d, j) => j > 0 && expect(Math.abs(d - q.degrees[j - 1]!)).toBe(1));
     }
+  });
+
+  it('rejouer sur le manche : toute la mélodie tient dans la zone choisie, la note de départ aussi', () => {
+    const rng = seeded(5);
+    for (const zone of [5, 7, 12]) {
+      const settings = { ...settingsFromLevel(3), custom: true, length: 8, zone };
+      for (let i = 0; i < 60; i++) {
+        const q = drawFretMelody(settings, null, rng);
+        expect(q.degrees).toHaveLength(8);
+        expect(fitsZone(q.midis, zone)).toBe(true);
+        const start = startPosition(q, zone);
+        expect(start.fret).toBeLessThanOrEqual(zone);
+        expect(isRightPosition(start, q.midis[0]!)).toBe(true);
+      }
+    }
+  });
+  it('une note est juste dès que la hauteur est la bonne, quelle que soit la corde', () => {
+    // Mi4 (64) : corde 1 à vide, corde 2 frette 5, corde 3 frette 9…
+    expect(isRightPosition({ string: 1, fret: 0 }, 64)).toBe(true);
+    expect(isRightPosition({ string: 2, fret: 5 }, 64)).toBe(true);
+    expect(isRightPosition({ string: 2, fret: 6 }, 64)).toBe(false);
+    expect(isRightPosition({ string: 6, fret: 0 }, 64)).toBe(false);
   });
 });

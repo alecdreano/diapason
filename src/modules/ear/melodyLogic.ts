@@ -1,5 +1,5 @@
 import { chordMidis, resolveKey, usableKeys } from '@/modules/home/games/recognizeLogic';
-import { type KeyMode, type Note, SCALES, mod, pitchClass, scaleTones } from '@/theory';
+import { type FretPosition, type KeyMode, type Note, SCALES, midiAt, mod, pitchClass, positionsOfMidi, scaleTones } from '@/theory';
 
 /** Logique pure de la dictée mélodique : tirage d'une mélodie en degrés, correction, plan de lecture. Testée en Node. */
 export type MelodyLevel = 1 | 2 | 3;
@@ -125,14 +125,18 @@ export interface MelodySettings {
   length: number;
   maxLeap: number;
   mode: MelodyMode;
+  /** Dernière frette de la zone où la mélodie doit se jouer. */
+  zone: number;
 }
-export const MELODY_LENGTHS = [2, 3, 4, 5, 6] as const;
+export const MELODY_LENGTHS = [3, 4, 5, 6, 7, 8] as const;
+/** Zones du manche proposées : jusqu'à la frette 5, 7 ou 12. */
+export const MELODY_ZONES = [5, 7, 12] as const;
 export const MELODY_LEAPS = [1, 2, 3, 4, 6] as const;
 
 /** Réglages tirés d'un niveau (point de départ des réglages à la carte). */
 export function settingsFromLevel(level: MelodyLevel, custom = false): MelodySettings {
   const spec = LEVEL_SPECS[level];
-  return { custom, length: spec.length, maxLeap: spec.maxLeap, mode: spec.modes.length > 1 ? 'both' : spec.modes[0]! };
+  return { custom, length: spec.length, maxLeap: spec.maxLeap, mode: spec.modes.length > 1 ? 'both' : spec.modes[0]!, zone: 12 };
 }
 
 /** Lit les réglages mémorisés : hors « à la carte », c'est toujours le niveau qui décide. */
@@ -147,6 +151,7 @@ export function sanitizeMelodySettings(raw: unknown, level: MelodyLevel): Melody
     length: pick(r.length, MELODY_LENGTHS, base.length as (typeof MELODY_LENGTHS)[number]),
     maxLeap: pick(r.maxLeap, MELODY_LEAPS, base.maxLeap as (typeof MELODY_LEAPS)[number]),
     mode: r.mode === 'major' || r.mode === 'minor' || r.mode === 'both' ? r.mode : base.mode,
+    zone: pick(r.zone, MELODY_ZONES, 12),
   };
 }
 
@@ -155,3 +160,26 @@ export const specOf = (s: MelodySettings): LevelSpec => ({
   maxLeap: s.maxLeap,
   modes: s.mode === 'both' ? ['major', 'minor'] : [s.mode],
 });
+
+// ---------- Rejouer la mélodie sur le manche ----------
+
+/** Position d'une note du manche qui sonne comme `midi` (n'importe quelle corde : seule la hauteur compte). */
+export const isRightPosition = (pos: FretPosition, midi: number): boolean => midiAt(pos.string, pos.fret) === midi;
+
+/** Toutes les notes de la mélodie existent-elles dans la zone 0…`zone` ? */
+export const fitsZone = (midis: readonly number[], zone: number): boolean => midis.every((m) => positionsOfMidi(m, zone).length > 0);
+
+/** Note de départ donnée : la première de la mélodie, à sa position la plus proche du sillet. */
+export function startPosition(q: MelodyQuestion, zone: number): FretPosition {
+  const all = positionsOfMidi(q.midis[0]!, zone);
+  return all.reduce((a, b) => (b.fret < a.fret ? b : a));
+}
+
+/** Tire une mélodie qu'on peut entièrement jouer dans la zone choisie (on retire tant qu'une note en sort). */
+export function drawFretMelody(settings: MelodySettings, previousKey: string | null, rng: () => number = Math.random): MelodyQuestion {
+  const spec = specOf(settings);
+  for (let attempt = 0; ; attempt++) {
+    const q = drawMelodyFrom(spec, previousKey, rng);
+    if (fitsZone(q.midis, settings.zone) || attempt >= 500) return q;
+  }
+}
