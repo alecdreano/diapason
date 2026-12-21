@@ -369,10 +369,6 @@ export function PitchMatchGame() {
       {phase === 'listen' && (
         <div className="g-pitch-ui" role="status">
           <div className="g-pitch-bottom">
-            <div className="g-pitch-line">
-              <span className="g-pitch-hz">{hz(spec!.target)}</span>
-              <span className="g-pitch-unit">{t('home-pitch.hz')}</span>
-            </div>
             <div className="g-pitch-progress" aria-hidden="true">
               <span key={spec?.target} style={{ animationDuration: `${LISTEN_MS}ms` }} />
             </div>

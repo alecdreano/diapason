@@ -43,6 +43,9 @@ describe('Retrouver la hauteur : manches sans fin', () => {
   const toAdjust = () => {
     fireEvent.click(screen.getByRole('button', { name: 'Commencer' }));
     expect(startTone).toHaveBeenCalledTimes(1); // le son à retenir
+    // La réponse ne doit jamais s'afficher pendant l'écoute : ni fréquence ni note.
+    expect(document.querySelector('.g-pitch-hz')).toBeNull();
+    expect(document.querySelector('.g-pitch-scene')?.textContent).not.toMatch(/\d/);
     act(() => void vi.advanceTimersByTime(LISTEN_MS + GAP_MS));
   };
 
