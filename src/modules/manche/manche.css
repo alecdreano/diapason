@@ -196,3 +196,7 @@
     min-height: 44px;
   }
 }
+
+.tool-head .field > .chip {
+  align-self: flex-start;
+}

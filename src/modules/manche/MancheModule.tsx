@@ -7,14 +7,15 @@ import { Explorer } from './Explorer';
 import { Quiz } from './Quiz';
 
 type Mode = 'explore' | 'quiz';
-const ZONES = [5, 7, 12] as const;
+const ZONES = [7, 12] as const;
 
 export function MancheModule() {
   const { t } = useI18n();
   const [mode, setMode] = useState<Mode>('explore');
   const [maxFret, setMaxFret] = useState<number>(() => {
     const saved = loadJson<number>('manche.zone', 12);
-    return (ZONES as readonly number[]).includes(saved) ? saved : 12;
+    if ((ZONES as readonly number[]).includes(saved)) return saved;
+    return saved < 12 ? 7 : 12; // ancienne zone 0-5 : on passe à 0-7
   });
   const changeZone = (z: number) => {
     setMaxFret(z);

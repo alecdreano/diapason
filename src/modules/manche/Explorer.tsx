@@ -10,7 +10,6 @@ import {
   type Note,
   STRING_NUMBERS,
   enharmonicNames,
-  note,
   pitchClass,
   midiAt,
   mod,
@@ -24,16 +23,26 @@ type Guides = 'naturals' | 'none';
 export function Explorer({ maxFret }: { maxFret: number }) {
   const { fmt, tuning } = usePreferences();
   const { t, tp } = useI18n();
-  const [root, setRoot] = useState<Note>(note(5)); // La
-  const pc = pitchClass(root);
+  // Par défaut aucune note n'est choisie : tout le manche est affiché. Repères : aucun par défaut.
+  const [root, setRoot] = useState<Note | null>(null);
+  const pc = root ? pitchClass(root) : null;
   const setPc = (p: number) => setRoot(enharmonicNames(p)[0]!);
-  const [guides, setGuides] = useState<Guides>('naturals');
+  const [guides, setGuides] = useState<Guides>('none');
 
   const names = (p: number) => enharmonicNames(p).map(fmt).join(' / ');
-  const positions = useMemo(() => positionsOfPitchClass(pc, maxFret, tuning), [pc, maxFret, tuning]);
+  const positions = useMemo(() => (pc === null ? [] : positionsOfPitchClass(pc, maxFret, tuning)), [pc, maxFret, tuning]);
 
   const marks = useMemo<FretMark[]>(() => {
     const out: FretMark[] = [];
+    if (pc === null) {
+      // Toutes les notes : les naturelles en plein, les altérées en filigrane.
+      for (let p = 0; p < 12; p++) {
+        const natural = NATURAL_PITCH_CLASSES.includes(p);
+        for (const pos of positionsOfPitchClass(p, maxFret, tuning))
+          out.push({ ...pos, variant: natural ? 'note' : 'ghost', label: fmt(enharmonicNames(p)[0]!) });
+      }
+      return out;
+    }
     if (guides === 'naturals') {
       for (const np of NATURAL_PITCH_CLASSES) {
         if (np === pc) continue;
@@ -70,42 +79,53 @@ export function Explorer({ maxFret }: { maxFret: number }) {
               playNote(48 + pitchClass(n)); // octave de Do3
             }}
           />
+          <button type="button" className="chip" aria-pressed={root === null} onClick={() => setRoot(null)}>
+            {t('fretboard.explorer.all')}
+          </button>
         </div>
-        <div className="field">
-          <span className="eyebrow">{t('fretboard.explorer.guides')}</span>
-          <Segmented
-            label={t('fretboard.explorer.guidesAria')}
-            value={guides}
-            onChange={setGuides}
-            options={[
-              { value: 'naturals', label: t('fretboard.explorer.naturals') },
-              { value: 'none', label: t('fretboard.explorer.none') },
-            ]}
-          />
-        </div>
+        {pc !== null && (
+          <div className="field">
+            <span className="eyebrow">{t('fretboard.explorer.guides')}</span>
+            <Segmented
+              label={t('fretboard.explorer.guidesAria')}
+              value={guides}
+              onChange={setGuides}
+              options={[
+                { value: 'naturals', label: t('fretboard.explorer.naturals') },
+                { value: 'none', label: t('fretboard.explorer.none') },
+              ]}
+            />
+          </div>
+        )}
       </div>
       <div className="tool-body">
         <Fretboard
           marks={marks}
           maxFret={maxFret}
           onPositionClick={onPositionClick}
-          ariaLabel={t('fretboard.explorer.aria', { note: names(pc) })}
+          ariaLabel={pc === null ? t('fretboard.explorer.ariaAll') : t('fretboard.explorer.aria', { note: names(pc) })}
         />
         <div className="legend">
           <div className="mn-name">
-            {names(pc)}
-            <small>{tp('fretboard.explorer.count', positions.length, { max: maxFret })}</small>
+            {pc === null ? t('fretboard.explorer.all') : names(pc)}
+            <small>
+              {pc === null
+                ? t('fretboard.explorer.allCount', { max: maxFret })
+                : tp('fretboard.explorer.count', positions.length, { max: maxFret })}
+            </small>
           </div>
-          <span className="mn-hint">{t('fretboard.explorer.hint')}</span>
+          <span className="mn-hint">{t(pc === null ? 'fretboard.explorer.hintAll' : 'fretboard.explorer.hint')}</span>
         </div>
-        <div className="mn-positions">
-          {byString.map((r) => (
-            <div key={r.string}>
-              <b>{t('fretboard.explorer.string', { n: r.string, open: r.open })}</b>
-              {r.frets.length ? r.frets.map((f) => (f === 0 ? t('fretboard.open') : f)).join(' · ') : '—'}
-            </div>
-          ))}
-        </div>
+        {pc !== null && (
+          <div className="mn-positions">
+            {byString.map((r) => (
+              <div key={r.string}>
+                <b>{t('fretboard.explorer.string', { n: r.string, open: r.open })}</b>
+                {r.frets.length ? r.frets.map((f) => (f === 0 ? t('fretboard.open') : f)).join(' · ') : '—'}
+              </div>
+            ))}
+          </div>
+        )}
       </div>
     </div>
   );
