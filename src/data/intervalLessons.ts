@@ -1,4 +1,4 @@
-import { INTERVALS, type Interval, intervalNameFr } from '@/theory';
+import { INTERVALS, type Interval, intervalNameFr, parseScientific } from '@/theory';
 import type { Locale } from '@/i18n/locale';
 
 /**
@@ -18,6 +18,12 @@ export interface SongExample {
   to: string;
   /** Précision éventuelle (« entre la 2ᵉ et la 3ᵉ note »). */
   where?: string;
+  /**
+   * Début de la mélodie, uniquement pour les airs du domaine public (comptines, airs traditionnels, classique) :
+   * [note, durée en temps]. Doit contenir `from` suivie immédiatement de `to` (vérifié par test).
+   * Les morceaux protégés n'ont pas de phrase : on joue seulement l'intervalle (les deux notes).
+   */
+  phrase?: readonly (readonly [string, number])[];
 }
 
 /** Version anglaise d'une fiche (les exemples suivent l'ordre de `examples`). */
@@ -180,7 +186,23 @@ export const INTERVAL_LESSONS: readonly IntervalLesson[] = [
     INTERVALS.P1,
     'Deux fois la même note : 0 demi-ton.',
     'Aucune distance. Sert à vérifier que deux notes sont identiques, ou à accorder deux cordes à l’unisson.',
-    [{ title: 'Joyeux anniversaire', direction: 'up', from: 'G4', to: 'G4', where: 'les deux premières syllabes' }],
+    [
+      {
+        title: 'Joyeux anniversaire',
+        direction: 'up',
+        from: 'G4',
+        to: 'G4',
+        where: 'les deux premières syllabes',
+        phrase: [
+          ['G4', 0.75],
+          ['G4', 0.25],
+          ['A4', 1],
+          ['G4', 1],
+          ['C5', 1],
+          ['B4', 2],
+        ],
+      },
+    ],
   ),
   lesson(
     'm2',
@@ -190,7 +212,23 @@ export const INTERVAL_LESSONS: readonly IntervalLesson[] = [
     'Tendue et dissonante : la note semble vouloir se résoudre.',
     [
       { title: 'Les Dents de la mer', direction: 'up', from: 'E4', to: 'F4' },
-      { title: 'Für Élise', direction: 'down', from: 'E5', to: 'D#5' },
+      {
+        title: 'Für Élise',
+        direction: 'down',
+        from: 'E5',
+        to: 'D#5',
+        phrase: [
+          ['E5', 0.5],
+          ['D#5', 0.5],
+          ['E5', 0.5],
+          ['D#5', 0.5],
+          ['E5', 0.5],
+          ['B4', 0.5],
+          ['D5', 0.5],
+          ['C5', 0.5],
+          ['A4', 2],
+        ],
+      },
     ],
   ),
   lesson(
@@ -200,8 +238,37 @@ export const INTERVAL_LESSONS: readonly IntervalLesson[] = [
     '2 demi-tons (un ton), soit 2 frettes sur une même corde.',
     'Neutre et mobile : c’est le « pas » de base des gammes majeure et pentatonique.',
     [
-      { title: 'Frère Jacques', direction: 'up', from: 'C4', to: 'D4' },
-      { title: 'Mary Had a Little Lamb', direction: 'down', from: 'E4', to: 'D4' },
+      {
+        title: 'Frère Jacques',
+        direction: 'up',
+        from: 'C4',
+        to: 'D4',
+        phrase: [
+          ['C4', 1],
+          ['D4', 1],
+          ['E4', 1],
+          ['C4', 1],
+          ['C4', 1],
+          ['D4', 1],
+          ['E4', 1],
+          ['C4', 1],
+        ],
+      },
+      {
+        title: 'Mary Had a Little Lamb',
+        direction: 'down',
+        from: 'E4',
+        to: 'D4',
+        phrase: [
+          ['E4', 1],
+          ['D4', 1],
+          ['C4', 1],
+          ['D4', 1],
+          ['E4', 1],
+          ['E4', 1],
+          ['E4', 2],
+        ],
+      },
     ],
   ),
   lesson(
@@ -212,7 +279,22 @@ export const INTERVAL_LESSONS: readonly IntervalLesson[] = [
     'Sombre, mélancolique : c’est la tierce de l’accord mineur.',
     [
       { title: 'Smoke on the Water', direction: 'up', from: 'G3', to: 'Bb3' },
-      { title: 'Greensleeves', direction: 'up', from: 'A3', to: 'C4' },
+      {
+        title: 'Greensleeves',
+        direction: 'up',
+        from: 'A3',
+        to: 'C4',
+        phrase: [
+          ['A3', 1],
+          ['C4', 2],
+          ['D4', 1],
+          ['E4', 1.5],
+          ['F4', 0.5],
+          ['E4', 1],
+          ['D4', 2],
+          ['B3', 1],
+        ],
+      },
       { title: 'Hey Jude', direction: 'down', from: 'C5', to: 'A4' },
     ],
   ),
@@ -223,8 +305,31 @@ export const INTERVAL_LESSONS: readonly IntervalLesson[] = [
     '4 demi-tons, soit 4 frettes sur une même corde. Entre les cordes à vide Sol et Si.',
     'Claire et joyeuse : c’est la tierce de l’accord majeur.',
     [
-      { title: 'When the Saints Go Marching In', direction: 'up', from: 'C4', to: 'E4' },
-      { title: 'Symphonie n° 5 de Beethoven', direction: 'down', from: 'G4', to: 'Eb4', where: 'des trois notes répétées vers la grave' },
+      {
+        title: 'When the Saints Go Marching In',
+        direction: 'up',
+        from: 'C4',
+        to: 'E4',
+        phrase: [
+          ['C4', 1],
+          ['E4', 1],
+          ['F4', 1],
+          ['G4', 3],
+        ],
+      },
+      {
+        title: 'Symphonie n° 5 de Beethoven',
+        direction: 'down',
+        from: 'G4',
+        to: 'Eb4',
+        where: 'des trois notes répétées vers la grave',
+        phrase: [
+          ['G4', 0.5],
+          ['G4', 0.5],
+          ['G4', 0.5],
+          ['Eb4', 3],
+        ],
+      },
     ],
   ),
   lesson(
@@ -257,7 +362,22 @@ export const INTERVAL_LESSONS: readonly IntervalLesson[] = [
     '7 demi-tons, soit 7 frettes sur une même corde.',
     'Très stable, ample et puissante : c’est l’intervalle des power chords (fondamentale + quinte).',
     [
-      { title: 'Ah ! vous dirai-je, maman (Twinkle Twinkle)', direction: 'up', from: 'C4', to: 'G4', where: 'entre la 2ᵉ et la 3ᵉ note' },
+      {
+        title: 'Ah ! vous dirai-je, maman (Twinkle Twinkle)',
+        direction: 'up',
+        from: 'C4',
+        to: 'G4',
+        where: 'entre la 2ᵉ et la 3ᵉ note',
+        phrase: [
+          ['C4', 1],
+          ['C4', 1],
+          ['G4', 1],
+          ['G4', 1],
+          ['A4', 1],
+          ['A4', 1],
+          ['G4', 2],
+        ],
+      },
       { title: 'Star Wars (thème principal)', direction: 'up', from: 'C4', to: 'G4' },
     ],
   ),
@@ -318,3 +438,20 @@ export const PRESETS: readonly { id: string; label: string; en: string; interval
   { id: 'intermediate', label: 'Intermédiaire', en: 'Intermediate', intervals: ['m2', 'M2', 'm3', 'M3', 'P4', 'P5', 'M6', 'm7', 'P8'] },
   { id: 'all', label: 'Tous', en: 'All', intervals: INTERVAL_LESSONS.filter((l) => l.id !== 'P1').map((l) => l.id) },
 ];
+
+export interface ExampleNote {
+  midi: number;
+  beats: number;
+}
+
+/**
+ * Notes à jouer pour écouter un exemple : la phrase (airs du domaine public) ou, à défaut, le seul intervalle
+ * (deux notes, la seconde tenue plus longtemps) — jamais plus de notes qu'il n'en faut pour reconnaître l'intervalle.
+ */
+export function exampleNotes(ex: SongExample): ExampleNote[] {
+  if (ex.phrase) return ex.phrase.map(([name, beats]) => ({ midi: parseScientific(name), beats }));
+  return [
+    { midi: parseScientific(ex.from), beats: 1 },
+    { midi: parseScientific(ex.to), beats: 2 },
+  ];
+}

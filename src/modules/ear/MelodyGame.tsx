@@ -24,9 +24,9 @@ type Phase = 'idle' | 'asking' | 'answered';
 
 /** Dictée mélodique : on entend un repère puis quelques notes, on saisit leurs degrés. Sans fin, sans bilan. */
 export function MelodyGame() {
-  const { fmt } = usePreferences();
+  const { fmt, level: userLevel } = usePreferences();
   const { t } = useI18n();
-  const [level, setLevel] = useState<MelodyLevel>(() => sanitizeLevel(loadJson(LEVEL_KEY, 1)));
+  const [level, setLevel] = useState<MelodyLevel>(() => Math.min(sanitizeLevel(loadJson(LEVEL_KEY, 1)), userLevel) as MelodyLevel);
   const [bests, setBests] = useState<Record<string, number>>(() => {
     const raw = loadJson<unknown>(MELODY_BEST_KEY, {});
     return raw && typeof raw === 'object' ? (raw as Record<string, number>) : {};
@@ -189,7 +189,7 @@ export function MelodyGame() {
     <section className="ear-mel" aria-label={t('ear.melody.aria')}>
       <div className="ear-mel-top">
         <div className="chips" role="group" aria-label={t('ear.melody.level')}>
-          {MELODY_LEVELS.map((lv) => (
+          {MELODY_LEVELS.filter((lv) => lv <= userLevel).map((lv) => (
             <button key={lv} type="button" className="chip" aria-pressed={lv === level} onClick={() => chooseLevel(lv)}>
               {t(`ear.melody.level.${lv}`)}
             </button>

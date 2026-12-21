@@ -151,3 +151,28 @@ describe("tirage des questions d'accords", () => {
     for (let s = 1; s <= 50; s++) expect(drawChordQuestion(EAR_CHORD_TYPES, {}, 'major', seeded(s)).type).not.toBe('major');
   });
 });
+
+describe("écoute des exemples d'intervalles", () => {
+  it('une phrase contient `from` suivie immédiatement de `to`, avec des durées positives', () => {
+    for (const l of INTERVAL_LESSONS)
+      for (const ex of l.examples) {
+        if (!ex.phrase) continue;
+        const midis = ex.phrase.map(([n]) => parseScientific(n));
+        const a = parseScientific(ex.from),
+          b = parseScientific(ex.to);
+        expect(
+          midis.some((m, i) => m === a && midis[i + 1] === b),
+          `${l.name} — ${ex.title}`,
+        ).toBe(true);
+        expect(ex.phrase.every(([, beats]) => beats > 0)).toBe(true);
+      }
+  });
+  it('sans phrase (morceau protégé), seuls les deux notes de l’intervalle sont joués', async () => {
+    const { exampleNotes } = await import('@/data/intervalLessons');
+    const protectedEx = INTERVAL_LESSONS.flatMap((l) => l.examples).find((e) => !e.phrase)!;
+    expect(exampleNotes(protectedEx)).toHaveLength(2);
+    const withPhrase = INTERVAL_LESSONS.flatMap((l) => l.examples).filter((e) => e.phrase);
+    expect(withPhrase.length).toBeGreaterThanOrEqual(8);
+    for (const e of withPhrase) expect(e.phrase!.length).toBeLessThanOrEqual(12);
+  });
+});

@@ -1,4 +1,10 @@
 export default {
+  'hub.hiddenLevel_one': '{n} more path at higher levels (Settings › Level).',
+  'hub.hiddenLevel_other': '{n} more paths at higher levels (Settings › Level).',
+  'disc.listenShort': 'Listen',
+  'disc.listenExample': 'Listen to the example: {title}',
+  'disc.kindTune': 'Opening of the tune',
+  'disc.kindMotif': 'The two notes of the interval',
   'hub.title': 'Ear training',
   'hub.back': '← Ear training',
   'hub.best': 'Best streak: {n}',

@@ -132,3 +132,9 @@
     padding-left: 0;
   }
 }
+
+.tech-hidden {
+  margin: var(--s-4) 0 0;
+  color: var(--ink-3);
+  font-size: var(--fs-small);
+}

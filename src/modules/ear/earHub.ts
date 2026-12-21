@@ -7,19 +7,24 @@ export type CourseId = 'intervalles' | 'accords' | 'gammes' | 'progressions' | '
 
 export interface EarCourse {
   id: CourseId;
+  /** Niveau minimal pour voir ce parcours (1 débutant, 2 intermédiaire, 3 avancé). */
+  level: Level;
   /** Famille du jeu « Reconnaître » quand la page en est une. */
   family?: Family;
 }
 
 export const EAR_COURSES: readonly EarCourse[] = [
-  { id: 'intervalles', family: 'intervals' },
-  { id: 'accords', family: 'chords' },
-  { id: 'gammes', family: 'scales' },
-  { id: 'progressions', family: 'progressions' },
-  { id: 'melodie' },
-  { id: 'hauteur' },
-  { id: 'tempo' },
+  { id: 'intervalles', level: 1, family: 'intervals' },
+  { id: 'accords', level: 1, family: 'chords' },
+  { id: 'gammes', level: 2, family: 'scales' },
+  { id: 'progressions', level: 3, family: 'progressions' },
+  { id: 'melodie', level: 2 },
+  { id: 'hauteur', level: 1 },
+  { id: 'tempo', level: 2 },
 ];
+
+/** Parcours proposés à un niveau d'utilisateur (les autres apparaissent en montant de niveau). */
+export const coursesFor = (level: Level): readonly EarCourse[] => EAR_COURSES.filter((c) => c.level <= level);
 
 export const courseById = (id: string | undefined): EarCourse | undefined => EAR_COURSES.find((c) => c.id === id);
 

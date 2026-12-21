@@ -21,6 +21,8 @@ export type TechniqueId =
 
 export interface TechniqueInfo {
   id: TechniqueId;
+  /** Niveau minimal pour voir la technique (1 débutant, 2 intermédiaire, 3 avancé). */
+  level: 1 | 2 | 3;
   title: string;
   /** Une phrase : ce qu'on travaille. */
   blurb: string;
@@ -37,6 +39,7 @@ export const techniqueText = (locale: Locale, t: TechniqueInfo): { title: string
 export const TECHNIQUES: readonly TechniqueInfo[] = [
   {
     id: 'picking',
+    level: 1,
     title: 'Coups alternés',
     blurb: 'Une main droite régulière : ↓ ↑ sans jamais s’arrêter.',
     lesson: 'alternate',
@@ -44,6 +47,7 @@ export const TECHNIQUES: readonly TechniqueInfo[] = [
   },
   {
     id: 'economy',
+    level: 3,
     title: 'Économie de médiator',
     blurb: 'Quand on change de corde, on garde le sens du geste.',
     lesson: 'alternate',
@@ -51,6 +55,7 @@ export const TECHNIQUES: readonly TechniqueInfo[] = [
   },
   {
     id: 'tremolo',
+    level: 3,
     title: 'Tremolo picking',
     blurb: 'Répéter une note très vite, avec un poignet détendu.',
     lesson: 'advanced',
@@ -58,6 +63,7 @@ export const TECHNIQUES: readonly TechniqueInfo[] = [
   },
   {
     id: 'fingerstyle',
+    level: 1,
     title: 'Fingerstyle',
     blurb: 'Pouce de basse et doigts : arpèges, Travis, indépendance.',
     lesson: 'fingerpicking',
@@ -65,6 +71,7 @@ export const TECHNIQUES: readonly TechniqueInfo[] = [
   },
   {
     id: 'muting',
+    level: 1,
     title: 'Étouffés et palm mute',
     blurb: 'Contrôler les cordes qui ne doivent pas sonner.',
     lesson: 'muting',
@@ -72,6 +79,7 @@ export const TECHNIQUES: readonly TechniqueInfo[] = [
   },
   {
     id: 'legato',
+    level: 2,
     title: 'Legato',
     blurb: 'Hammer-on et pull-off : des notes liées, sans attaque.',
     lesson: 'legato',
@@ -79,6 +87,7 @@ export const TECHNIQUES: readonly TechniqueInfo[] = [
   },
   {
     id: 'slides',
+    level: 2,
     title: 'Glissés',
     blurb: 'Passer d’une note à l’autre sans relancer la corde.',
     lesson: 'slides',
@@ -86,6 +95,7 @@ export const TECHNIQUES: readonly TechniqueInfo[] = [
   },
   {
     id: 'bends',
+    level: 2,
     title: 'Bends et vibrato',
     blurb: 'Monter une note à la bonne hauteur, puis la faire vivre.',
     lesson: 'bends',
@@ -93,6 +103,7 @@ export const TECHNIQUES: readonly TechniqueInfo[] = [
   },
   {
     id: 'harmonics',
+    level: 2,
     title: 'Harmoniques',
     blurb: 'Effleurer la corde pour faire chanter un son cristallin.',
     lesson: 'harmonics',
@@ -100,6 +111,7 @@ export const TECHNIQUES: readonly TechniqueInfo[] = [
   },
   {
     id: 'skipping',
+    level: 3,
     title: 'Sauts de cordes',
     blurb: 'Jouer en sautant une ou plusieurs cordes, avec précision.',
     lesson: 'advanced',
@@ -107,6 +119,7 @@ export const TECHNIQUES: readonly TechniqueInfo[] = [
   },
   {
     id: 'sweep',
+    level: 3,
     title: 'Sweep picking',
     blurb: 'Un seul geste de médiator pour balayer plusieurs cordes.',
     lesson: 'advanced',
@@ -114,6 +127,7 @@ export const TECHNIQUES: readonly TechniqueInfo[] = [
   },
   {
     id: 'tapping',
+    level: 3,
     title: 'Tapping',
     blurb: 'Frapper des notes de la main droite, en plus de la main gauche.',
     lesson: 'advanced',

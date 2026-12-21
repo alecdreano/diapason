@@ -7,12 +7,14 @@ import { href } from '@/app/router';
 import {
   type Exercise,
   type TechniqueId,
+  EXERCISES,
   exerciseText,
-  exercisesFor,
+  exercisesAt,
   techniqueInfo,
   techniqueText,
-  techniquesWithExercises,
+  techniquesFor,
 } from '@/data/exercises';
+import { usePreferences } from '@/app/preferences';
 import { useI18n } from '@/i18n';
 import { scheduleTab, tabDurationMs, toTabColumns } from '@/data/tablature';
 import { LevelBadge, type Level } from '@/modules/shared/levels';
@@ -165,8 +167,9 @@ type Pick = TechniqueId | typeof CHANGES;
 
 /** Tout le travail technique au même endroit : une technique (ou les changements d'accords), puis ses exercices. */
 export function ExerciseLibrary({ initial }: { initial?: string }) {
-  const { t, locale } = useI18n();
-  const techniques = techniquesWithExercises();
+  const { t, tp, locale } = useI18n();
+  const { level: userLevel } = usePreferences();
+  const techniques = techniquesFor(userLevel);
   const [tech, setTech] = useState<Pick>(() =>
     initial === CHANGES ? CHANGES : (techniques.find((t) => t.id === initial)?.id ?? techniques[0]?.id ?? CHANGES),
   );
@@ -178,8 +181,10 @@ export function ExerciseLibrary({ initial }: { initial?: string }) {
     saveJson('technique.level', l);
   };
   const isChanges = tech === CHANGES;
+  // Exercices (et techniques entières) réservés aux niveaux supérieurs : on le dit, sans les montrer.
+  const hiddenCount = EXERCISES.filter((e) => e.level > userLevel || techniqueInfo(e.technique).level > userLevel).length;
   const info = isChanges ? null : techniqueInfo(tech);
-  const all = isChanges ? [] : exercisesFor(tech);
+  const all = isChanges ? [] : exercisesAt(tech, userLevel);
   const levels = ([1, 2, 3] as const).filter((l) => all.some((e) => e.level === l));
   // Un niveau mémorisé qui n'existe pas pour cette technique ne filtre rien.
   const active: Level | 0 = levels.includes(level as Level) ? level : 0;
@@ -233,6 +238,11 @@ export function ExerciseLibrary({ initial }: { initial?: string }) {
               </div>
             )}
             {list.length === 0 && <p className="tech-empty">{t('technique.empty')}</p>}
+            {hiddenCount > 0 && (
+              <p className="tech-hidden" role="note">
+                {tp('technique.hiddenLevel', hiddenCount)}
+              </p>
+            )}
             {list.map((ex, i) => {
               const head =
                 !active && ex.level !== list[i - 1]?.level ? (

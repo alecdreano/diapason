@@ -54,3 +54,28 @@ describe('niveaux (débutant, intermédiaire, avancé)', () => {
     expect(renderHook(() => usePreferences(), { wrapper: PreferencesProvider }).result.current.level).toBe(1);
   });
 });
+
+describe('niveaux : Technique et Oreille', () => {
+  it('Technique : un débutant ne voit que les techniques et exercices accessibles', async () => {
+    const { techniquesFor, exercisesAt, EXERCISES } = await import('@/data/exercises');
+    const beginner = techniquesFor(1).map((t) => t.id);
+    expect(beginner).toEqual(expect.arrayContaining(['picking', 'fingerstyle', 'muting']));
+    expect(beginner).not.toContain('sweep');
+    expect(beginner).not.toContain('tapping');
+    expect(techniquesFor(1).length).toBeLessThan(techniquesFor(2).length);
+    expect(techniquesFor(2).length).toBeLessThan(techniquesFor(3).length);
+    for (const t of techniquesFor(1)) for (const e of exercisesAt(t.id, 1)) expect(e.level).toBe(1);
+    const visible = (lv: 1 | 2 | 3) => techniquesFor(lv).flatMap((t) => exercisesAt(t.id, lv)).length;
+    expect(visible(1)).toBeLessThan(visible(2));
+    expect(visible(2)).toBeLessThan(visible(3));
+    expect(visible(3)).toBe(EXERCISES.length);
+  });
+  it('Oreille : les parcours s’ouvrent avec le niveau', async () => {
+    const { coursesFor } = await import('@/modules/ear/earHub');
+    const ids = (lv: 1 | 2 | 3) => coursesFor(lv).map((c) => c.id);
+    expect(ids(1)).toEqual(['intervalles', 'accords', 'hauteur']);
+    expect(ids(2)).toEqual(expect.arrayContaining(['gammes', 'tempo', 'melodie']));
+    expect(ids(2)).not.toContain('progressions');
+    expect(ids(3)).toHaveLength(7);
+  });
+});

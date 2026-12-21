@@ -1,4 +1,10 @@
 export default {
+  'hub.hiddenLevel_one': '{n} parcours de plus aux niveaux supérieurs (Réglages › Niveau).',
+  'hub.hiddenLevel_other': '{n} parcours de plus aux niveaux supérieurs (Réglages › Niveau).',
+  'disc.listenShort': 'Écouter',
+  'disc.listenExample': 'Écouter l’exemple : {title}',
+  'disc.kindTune': 'Début de l’air',
+  'disc.kindMotif': 'Les deux notes de l’intervalle',
   'hub.title': 'L’oreille',
   'hub.back': '← L’oreille',
   'hub.best': 'Meilleure série : {n}',

@@ -28,7 +28,8 @@ export default {
   'how.android-firefox.1': 'Touche le menu <b>⋮</b>.',
   'how.android-firefox.2': 'Choisis <b>Installer</b>.',
   'how.desktop-chromium.title': 'Ordinateur (Chrome, Edge)',
-  'how.desktop-chromium.1': 'Clique sur l’icône <b>Installer</b> à droite de la barre d’adresse (ou menu <b>⋮</b> › <b>Installer Diapason</b>).',
+  'how.desktop-chromium.1':
+    'Clique sur l’icône <b>Installer</b> à droite de la barre d’adresse (ou menu <b>⋮</b> › <b>Installer Diapason</b>).',
   'how.desktop-other.title': 'Ordinateur',
   'how.desktop-other.1': 'Safari : menu <b>Fichier</b> › <b>Ajouter au Dock</b>. Firefox ne permet pas d’installer les applications web.',
   later: 'Plus tard',

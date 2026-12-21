@@ -1,4 +1,6 @@
 export default {
+  hiddenLevel_one: '{n} exercice de plus aux niveaux supérieurs (Réglages › Niveau).',
+  hiddenLevel_other: '{n} exercices de plus aux niveaux supérieurs (Réglages › Niveau).',
   title: 'La technique',
   eyebrow: 'Technique',
   pickTechnique: 'Technique à travailler',

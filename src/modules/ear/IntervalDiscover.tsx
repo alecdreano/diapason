@@ -4,7 +4,7 @@ import { RootPicker } from '@/modules/shared/RootPicker';
 import { PlayButton } from '@/ui/PlayButton';
 import { playNote } from '@/audio/engine';
 import { usePreferences } from '@/app/preferences';
-import { INTERVAL_LESSONS, lessonById, lessonView } from '@/data/intervalLessons';
+import { INTERVAL_LESSONS, exampleNotes, lessonById, lessonView } from '@/data/intervalLessons';
 import { useI18n } from '@/i18n';
 import { ChipGroup } from '@/ui/Controls';
 import { Fretboard, type FretMark } from '@/ui/Fretboard';
@@ -21,7 +21,8 @@ import {
   transposeDown,
   simpleDegree,
 } from '@/theory';
-import { playInterval } from './playback';
+import { allowedIds } from '@/modules/home/games/recognizeLogic';
+import { playExample, playInterval } from './playback';
 import { DegreeLegend } from '@/ui/DegreeLegend';
 
 /** Choisit, parmi les positions possibles des deux notes, la paire la plus proche sur le manche. */
@@ -41,8 +42,9 @@ export function closestPair(a: number, b: number): [FretPosition, FretPosition] 
 
 /** Explorer : une fiche par intervalle (écoute, manche, morceaux repères). */
 export function IntervalDiscover() {
-  const { fmt } = usePreferences();
+  const { fmt, level: userLevel } = usePreferences();
   const { t, tr, locale } = useI18n();
+  const allowed = allowedIds('intervals', userLevel);
   const [id, setId] = useState('M3');
   const [rootNote, setRootNote] = useState<Note>(note(0));
   const pc = pitchClass(rootNote);
@@ -74,7 +76,10 @@ export function IntervalDiscover() {
             label={t('ear.disc.interval')}
             value={id}
             onChange={setId}
-            options={INTERVAL_LESSONS.map((l) => ({ value: l.id, label: lessonView(locale, l).short }))}
+            options={INTERVAL_LESSONS.filter((l) => allowed.includes(l.id)).map((l) => ({
+              value: l.id,
+              label: lessonView(locale, l).short,
+            }))}
             square
           />
         </div>
@@ -124,9 +129,19 @@ export function IntervalDiscover() {
           <ul className="ear-songs">
             {lesson.examples.map((ex) => (
               <li key={ex.title}>
-                <span className="ear-song-dir">{ex.direction === 'up' ? t('ear.disc.dirUp') : t('ear.disc.dirDown')}</span>
-                <b>{ex.title}</b>
-                {ex.where && <span className="ear-song-where"> — {ex.where}</span>}
+                <PlayButton
+                  className="btn ghost ear-song-play"
+                  start={() => playExample(exampleNotes(ex))}
+                  ariaLabel={t('ear.disc.listenExample', { title: ex.title })}
+                >
+                  ▶ {t('ear.disc.listenShort')}
+                </PlayButton>
+                <span className="ear-song-text">
+                  <span className="ear-song-dir">{ex.direction === 'up' ? t('ear.disc.dirUp') : t('ear.disc.dirDown')}</span>
+                  <b>{ex.title}</b>
+                  {ex.where && <span className="ear-song-where"> — {ex.where}</span>}
+                  <span className="ear-song-kind">{ex.phrase ? t('ear.disc.kindTune') : t('ear.disc.kindMotif')}</span>
+                </span>
               </li>
             ))}
           </ul>
