@@ -4,28 +4,40 @@ import { playChord } from '@/audio/engine';
 import { usePreferences } from '@/app/preferences';
 import { useI18n } from '@/i18n';
 import { chordFullNameL, progressionNameL } from '@/i18n/names';
-import { Segmented } from '@/ui/Controls';
+import { MultiChips, Segmented } from '@/ui/Controls';
+import { loadJson, saveJson } from '@/app/storage';
+import { availableTypes, typeLabel } from './selection';
 import { ChordDiagram } from '@/ui/ChordDiagram';
 import { voicingDegrees } from './view';
-import { CHORD_TYPES, chordSymbol, voicingMidi } from '@/theory';
+import { CHORD_TYPES, type ChordTypeId, chordSymbol, voicingMidi } from '@/theory';
 import { type PracticeGrid, type PracticeStyle, drawGrid } from './practice';
 import { useGridPlayer } from './useGridPlayer';
 import { positionLabel } from './view';
 import './chords.css';
 
 export function ChordPractice() {
-  const { fmt, notation } = usePreferences();
+  const { fmt, notation, level } = usePreferences();
   const { t, locale } = useI18n();
   const [style, setStyle] = useState<PracticeStyle>('all');
   const [barres, setBarres] = useState(false);
   const [loop, setLoop] = useState(false);
+  // Couleurs d'accord ajoutées (aucune par défaut) ; on ne garde que celles du niveau de l'utilisateur.
+  const options = useMemo<readonly ChordTypeId[]>(() => availableTypes(level).filter((ty) => ty !== 'major' && ty !== 'minor'), [level]);
+  const [saved, setSaved] = useState<ChordTypeId[]>(() => loadJson<ChordTypeId[]>('chords.practice.types', []));
+  const types = useMemo(() => saved.filter((ty) => options.includes(ty)), [saved, options]);
+  const toggleType = (ty: ChordTypeId) =>
+    setSaved((cur) => {
+      const next = cur.includes(ty) ? cur.filter((x) => x !== ty) : [...cur, ty];
+      saveJson('chords.practice.types', next);
+      return next;
+    });
   const [grid, setGrid] = useState<PracticeGrid | null>(null);
   const [revealed, setRevealed] = useState<ReadonlySet<number>>(new Set());
 
   const draw = useCallback(() => {
-    setGrid((prev) => drawGrid({ style, barres }, Math.random, prev ?? undefined));
+    setGrid((prev) => drawGrid({ style, barres, types }, Math.random, prev ?? undefined));
     setRevealed(new Set());
-  }, [style, barres]);
+  }, [style, barres, types]);
 
   // Nouvelle grille au premier affichage et à chaque changement de réglage.
   useEffect(draw, [draw]);
@@ -70,6 +82,16 @@ export function ChordPractice() {
             ]}
           />
         </div>
+        {options.length > 0 && (
+          <MultiChips
+            pill
+            label={t('chords.practice.typesAria')}
+            value={types}
+            onToggle={toggleType}
+            options={options.map((ty) => ({ value: ty, label: typeLabel(ty, locale) }))}
+            summary={types.length === 0 ? t('chords.practice.typesBasic') : types.map((ty) => typeLabel(ty, locale)).join(' · ')}
+          />
+        )}
         <div className="field">
           <Segmented
             pill

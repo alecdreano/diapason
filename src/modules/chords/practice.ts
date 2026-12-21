@@ -1,5 +1,14 @@
 import { type ChordPosition, positionsFor } from '@/data/chordPositions';
-import { COMMON_ROOTS, type ChordTypeId, type KeyMode, type Note, PROGRESSIONS, type Progression, progressionChords } from '@/theory';
+import {
+  CHORD_TYPES,
+  COMMON_ROOTS,
+  type ChordTypeId,
+  type KeyMode,
+  type Note,
+  PROGRESSIONS,
+  type Progression,
+  progressionChords,
+} from '@/theory';
 
 /**
  * Grille d'entraînement : une vraie progression de 4 accords, dans une tonalité tirée au hasard.
@@ -11,6 +20,15 @@ export interface PracticeSettings {
   style: PracticeStyle;
   /** false = accords ouverts uniquement (power chords décalés autorisés, pas de barré) : seules les tonalités faciles sortent. */
   barres: boolean;
+  /** Types d'accord à glisser dans les grilles, en plus de majeur/mineur (vide par défaut : grilles « simples »). */
+  types?: readonly ChordTypeId[];
+}
+
+/** Un accord majeur accepte les couleurs sans tierce mineure, un accord mineur celles sans tierce majeure (sus et power : les deux). */
+export function colorFits(base: ChordTypeId, color: ChordTypeId): boolean {
+  if (base !== 'major' && base !== 'minor') return false;
+  const semis = CHORD_TYPES[color].intervals.map((i) => i.semitones);
+  return base === 'major' ? !semis.includes(3) : !semis.includes(4);
 }
 
 export interface PracticeChord {
@@ -110,8 +128,13 @@ export function drawGrid(s: PracticeSettings, rng: () => number = Math.random, p
     progression: pick.progression,
     keyRoot: pick.keyRoot,
     chords: pick.chords.map((c) => {
-      const positions = eligiblePositions(c.root, c.type, s.barres);
-      return { root: c.root, type: c.type, roman: c.roman, position: positions[Math.floor(rng() * positions.length)]! };
+      // Couleurs demandées : un accord sur deux environ en prend une (jamais sans doigté possible).
+      const colors = (s.types ?? []).filter(
+        (ty) => ty !== c.type && colorFits(c.type, ty) && eligiblePositions(c.root, ty, s.barres).length > 0,
+      );
+      const type = colors.length > 0 && rng() < 0.5 ? colors[Math.floor(rng() * colors.length)]! : c.type;
+      const positions = eligiblePositions(c.root, type, s.barres);
+      return { root: c.root, type, roman: c.roman, position: positions[Math.floor(rng() * positions.length)]! };
     }),
   };
 }

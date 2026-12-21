@@ -41,6 +41,8 @@ export default {
   'explorer.neckAria': 'Manche : notes de {name}',
   // S'entraîner
   'practice.style': 'Style',
+  'practice.typesAria': "Types d’accord",
+  'practice.typesBasic': "Majeur · mineur",
   'practice.styleAria': 'Style de grille',
   'practice.all': 'Tous',
   'practice.blues': 'Blues',
