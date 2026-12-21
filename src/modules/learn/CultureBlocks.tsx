@@ -1,7 +1,8 @@
 import type { Guitarist } from '@/data/culture';
 import type { ChannelGroup } from '@/data/channels';
 import { useI18n } from '@/i18n';
-import { Callout, VideoLinks } from './blocks';
+import { PHOTOS, type PhotoId } from '@/data/photos';
+import { Callout, Photo, VideoLinks } from './blocks';
 
 /** Fiche d'un guitariste : identité, histoire, titres à écouter, apport, conseil d'écoute. */
 export function ProfileBody({ g }: { g: Guitarist }) {
@@ -11,6 +12,11 @@ export function ProfileBody({ g }: { g: Guitarist }) {
       <p className="profile-meta">
         <span>{l(g.life)}</span> · <span>{l(g.origin)}</span> · <span>{l(g.styles)}</span>
       </p>
+      {`g-${g.id}` in PHOTOS && (
+        <div className="profile-photo">
+          <Photo id={`g-${g.id}` as PhotoId} />
+        </div>
+      )}
       <h4>{t('learn-culture.story')}</h4>
       {l(g.story).map((p, i) => (
         <p key={i}>{p}</p>

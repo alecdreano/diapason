@@ -3205,3 +3205,10 @@ footer.foot {
 .install-section > :not(summary) {
   margin-top: var(--s-2);
 }
+
+/* Culture guitariste : portrait en tête de fiche */
+.profile-photo .lphoto img {
+  max-width: 320px;
+  max-height: 440px;
+  object-position: center 20%;
+}
