@@ -23,7 +23,7 @@ export default {
   'game-recognize-title': 'Recognise',
   'game-recognize-blurb': 'Intervals, scales, chords and degrees.',
   'game-pitch-title': 'Match the pitch',
-  'game-pitch-blurb': 'Listen to a note, then find it again.',
+  'game-pitch-blurb': 'Five tones to remember, then find again.',
   'game-tempo-title': 'The right tempo',
   'game-melody-title': "Melody dictation",
   'game-melody-blurb': "Write down the degrees of a short melody after its reference.",
