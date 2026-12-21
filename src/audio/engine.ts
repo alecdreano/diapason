@@ -1,14 +1,19 @@
 import { midiToFrequency } from '@/theory';
-import { pluck } from './karplus';
+import { folkPluck } from './folk';
+import { getVoice, type Voice } from './voice';
 
 /**
  * Moteur audio : une seule interface (`playNote`, `playChord`, `playSequence`) pour tous les modules.
- * Aujourd'hui, le son est synthétisé (Karplus-Strong) ; passer à des échantillons
- * enregistrés plus tard ne demandera de modifier que ce fichier.
+ * Le timbre se choisit dans `voice.ts` (notes enregistrées de guitare, une banque par son). Tant que la banque
+ * n'est pas chargée, la synthèse « folk » joue à sa place. Tous les modules passent par ici : le choix vaut partout.
  */
 let ctx: AudioContext | null = null;
 let master: GainNode | null = null;
-const buffers = new Map<number, AudioBuffer>();
+const buffers = new Map<string, AudioBuffer>();
+/** Notes enregistrées par son (MIDI → tampon) et gain qui ramène chaque note à un niveau comparable. */
+const banks = new Map<Voice, Map<number, { buffer: AudioBuffer; gain: number }>>();
+const SAMPLE_RANGE = { lo: 40, hi: 88 } as const;
+const loading = new Map<Voice, Promise<void>>();
 
 /** Sources audio programmées ou en cours : de quoi tout couper d'un coup. */
 const active = new Set<AudioScheduledSourceNode>();
@@ -87,14 +92,50 @@ function ensureContext(): { ctx: AudioContext; master: GainNode } {
   return { ctx, master };
 }
 
-function bufferFor(c: AudioContext, midi: number): AudioBuffer {
-  const cached = buffers.get(midi);
-  if (cached) return cached;
-  const data = pluck({ frequency: midiToFrequency(midi), sampleRate: c.sampleRate });
+/** Charge (une seule fois par son) les notes enregistrées ; en attendant, la synthèse les remplace. */
+function loadBank(c: AudioContext, voice: Voice): Promise<void> {
+  const known = loading.get(voice);
+  if (known) return known;
+  const bank = new Map<number, { buffer: AudioBuffer; gain: number }>();
+  banks.set(voice, bank);
+  const job = Promise.all(
+    Array.from({ length: SAMPLE_RANGE.hi - SAMPLE_RANGE.lo + 1 }, async (_, i) => {
+      const midi = SAMPLE_RANGE.lo + i;
+      try {
+        const res = await fetch(`sounds/${voice}/${midi}.mp3`);
+        if (!res.ok) return;
+        const buffer = await c.decodeAudioData(await res.arrayBuffer());
+        let peak = 0;
+        for (let ch = 0; ch < buffer.numberOfChannels; ch++) for (const v of buffer.getChannelData(ch)) peak = Math.max(peak, Math.abs(v));
+        bank.set(midi, { buffer, gain: peak > 0 ? 0.9 / peak : 1 });
+      } catch {
+        /* note indisponible : la synthèse prend le relais */
+      }
+    }),
+  ).then(() => undefined);
+  loading.set(voice, job);
+  return job;
+}
+
+/** Préchargement du son courant (appelé quand on le choisit). */
+export function preloadVoice(): void {
+  void loadBank(ensureContext().ctx, getVoice());
+}
+
+function bufferFor(c: AudioContext, midi: number): { buffer: AudioBuffer; gain: number } {
+  const voice = getVoice();
+  void loadBank(c, voice);
+  const hit = banks.get(voice)?.get(midi);
+  if (hit) return hit;
+  // Note pas (encore) chargée : synthèse folk de secours.
+  const key = `folk:${midi}`;
+  const cached = buffers.get(key);
+  if (cached) return { buffer: cached, gain: 1 };
+  const data = folkPluck({ frequency: midiToFrequency(midi), sampleRate: c.sampleRate });
   const buf = c.createBuffer(1, data.length, c.sampleRate);
   buf.copyToChannel(data, 0);
-  buffers.set(midi, buf);
-  return buf;
+  buffers.set(key, buf);
+  return { buffer: buf, gain: 1 };
 }
 
 /** Point d'une courbe de hauteur : à `atMs` après le début de la note, la hauteur est décalée de `semitones` (continu, comme un vrai bend). */
@@ -117,7 +158,9 @@ export interface PlayOptions {
 export function playNote(midi: number, { delay = 0, gain = 1, cutMs, curve }: PlayOptions = {}): void {
   const { ctx: c, master: out } = ensureContext();
   const src = c.createBufferSource();
-  src.buffer = bufferFor(c, midi);
+  const voice = bufferFor(c, midi);
+  src.buffer = voice.buffer;
+  gain *= voice.gain;
   const g = c.createGain();
   g.gain.value = gain;
   const t0 = c.currentTime + delay;

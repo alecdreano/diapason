@@ -114,3 +114,4 @@ Règles :
 
 - TypeScript est en 6.x (et non 7) car typescript-eslint ne supporte pas encore TS 7. Les installs se font avec `--legacy-peer-deps`.
 - Les tests de composants utilisent `// @vitest-environment jsdom` en tête de fichier et un localStorage en mémoire.
+- ✅ **Sons de guitare** (`audio/voice.ts`, choix dans Réglages > « Son de la guitare », mémorisé sous `voice`) : 4 sons enregistrés, notes MIDI 40–88 de FluidR3_GM (CC BY 3.0, crédit dans le menu et le README) dans `public/sounds/<id>/<midi>.mp3` : `steel` « Feu de camp » (défaut), `nylon` « Sérénade », `clean` « Cristal », `jazz` « Velours ». Le moteur (`audio/engine.ts`) charge la banque du son courant à la demande ; la synthèse `audio/folk.ts` joue en attendant. L'ancienne synthèse seule a été abandonnée (`karplus.ts` ne sert plus qu'à `folk.ts`). Jamais écouté par Claude, seulement validé à l'oreille par l'utilisateur pour « Feu de camp » ; les 3 autres sont à valider.

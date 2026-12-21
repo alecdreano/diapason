@@ -1,11 +1,22 @@
 import { useEffect, useRef, useState } from 'react';
 import { Segmented } from '@/ui/Controls';
+import { playChord, preloadVoice } from '@/audio/engine';
+import { getVoice, setVoice, VOICES, type Voice } from '@/audio/voice';
 import { usePreferences } from './preferences';
 
 /** Menu « Réglages » en haut à droite : notation des notes et mode expert. */
 export function SettingsMenu() {
   const { notation, setNotation, expert, setExpert } = usePreferences();
   const [open, setOpen] = useState(false);
+  const [voice, setVoiceState] = useState<Voice>(getVoice());
+  // Accord de Sol (graves → aigus) pour entendre le son choisi.
+  const listen = () => playChord([43, 47, 50, 55, 59, 67], { strumMs: 35 });
+  const chooseVoice = (v: Voice) => {
+    setVoice(v);
+    setVoiceState(v);
+    preloadVoice();
+    listen();
+  };
   const root = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -57,6 +68,33 @@ export function SettingsMenu() {
                 { value: 'en', label: 'C D E' },
               ]}
             />
+          </div>
+          <div className="settings-row">
+            <span className="eyebrow" id="voice-label">
+              Son de la guitare
+            </span>
+            <div className="voice-list" role="radiogroup" aria-labelledby="voice-label">
+              {VOICES.map((v) => (
+                <button
+                  key={v.id}
+                  type="button"
+                  role="radio"
+                  aria-checked={voice === v.id}
+                  className="voice-item"
+                  onClick={() => chooseVoice(v.id)}
+                >
+                  <span className="voice-name">{v.name}</span>
+                  <span className="voice-hint">{v.hint}</span>
+                </button>
+              ))}
+            </div>
+            <p className="settings-help">
+              Notes enregistrées : banque FluidR3_GM (Frank Wen),{' '}
+              <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noreferrer">
+                CC BY 3.0
+              </a>
+              , via midi-js-soundfonts. Touche un son pour l’entendre.
+            </p>
           </div>
           <div className="settings-row">
             <span className="eyebrow">Mode expert</span>

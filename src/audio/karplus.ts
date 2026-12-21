@@ -16,6 +16,8 @@ export interface PluckOptions {
   /** 0 = sourd, 1 = très brillant. */
   brightness?: number;
   seed?: number;
+  /** Position du pincement le long de la corde (0 à 0,5) : retire les harmoniques de rang multiple de 1/position, comme un médiator près de la rosace. Absent = pas de filtrage. */
+  pickPosition?: number;
 }
 
 function mulberry32(seed: number): () => number {
@@ -57,6 +59,11 @@ export function pluck(opts: PluckOptions): Float32Array<ArrayBuffer> {
     const noise = rand() * 2 - 1;
     prev = prev * smooth + noise * (1 - smooth);
     ring[i] = prev;
+  }
+  if (opts.pickPosition !== undefined && opts.pickPosition > 0) {
+    const k = Math.max(1, Math.round(opts.pickPosition * N));
+    const src = ring.slice();
+    for (let i = 0; i < N; i++) ring[i] = (src[i] ?? 0) - (src[(i - k + N) % N] ?? 0);
   }
   const mean = ring.reduce((a, b) => a + b, 0) / N;
   for (let i = 0; i < N; i++) ring[i] = (ring[i] ?? 0) - mean;
