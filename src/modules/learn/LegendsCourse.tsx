@@ -20,6 +20,6 @@ export const LEGENDS_COURSE: CourseDef = {
   id: 'legends',
   group: 'culture',
   title: 'Les guitaristes légendaires',
-  blurb: 'Douze guitaristes qui ont changé l’histoire de l’instrument : leur parcours, leurs morceaux, ce qu’ils ont apporté.',
+  blurb: 'Dix-huit guitaristes qui ont changé l’histoire de l’instrument : leur parcours, leurs morceaux, ce qu’ils ont apporté.',
   lessons: LESSONS,
 };

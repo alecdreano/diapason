@@ -97,7 +97,7 @@ const COURSE_EN: Record<string, { title: string; blurb: string }> = {
   amps: { title: 'Amps', blurb: 'Understanding an electric guitar amp: types, controls, connections, effects and your first purchase.' },
   legends: {
     title: 'Legendary guitarists',
-    blurb: 'Twelve guitarists who changed the history of the instrument: their story, their songs, what they brought.',
+    blurb: 'Eighteen guitarists who changed the history of the instrument: their story, their songs, what they brought.',
   },
   'directors-cut': {
     title: 'The director’s cut',

@@ -338,6 +338,236 @@ export const LEGENDS: readonly Guitarist[] = [
     search: 'Eddie Van Halen Eruption',
   },
   {
+    id: 'slash',
+    name: 'Slash',
+    life: { fr: 'né en 1965', en: 'born 1965' },
+    origin: { fr: 'Londres, élevé à Los Angeles', en: 'Born in London, raised in Los Angeles' },
+    styles: { fr: 'hard rock', en: 'hard rock' },
+    hook: {
+      fr: 'Comprendre pourquoi un riff et un solo mélodiques ont fait de Guns N’ Roses un groupe mondial.',
+      en: 'Understand why a melodic riff and solo made Guns N’ Roses a worldwide band.',
+    },
+    story: {
+      fr: [
+        'Né à Londres, il grandit à Los Angeles. Il fonde Guns N’ Roses à la fin des années 1980 : l’album « Appetite for Destruction » (1987) devient l’un des disques de rock les plus vendus.',
+        'Après le groupe, il joue avec Velvet Revolver, publie des albums solo et se retrouve avec Guns N’ Roses en 2016.',
+      ],
+      en: [
+        'Born in London, he grew up in Los Angeles. He co-founded Guns N’ Roses in the late 1980s: the album “Appetite for Destruction” (1987) became one of the best-selling rock records.',
+        'After the band he played with Velvet Revolver, released solo albums and rejoined Guns N’ Roses in 2016.',
+      ],
+    },
+    songs: ['Sweet Child o’ Mine', 'Welcome to the Jungle', 'Paradise City', 'November Rain', 'Slither (Velvet Revolver)'],
+    why: {
+      fr: [
+        'Il rend le solo de hard rock chantant : des phrases blues-rock, souvent construites sur la pentatonique, que l’on peut fredonner.',
+        'Son riff d’introduction de « Sweet Child o’ Mine » est l’un des plus reconnus au monde.',
+      ],
+      en: [
+        'He makes the hard-rock solo singable: blues-rock phrases, often built on the pentatonic scale, that you can hum.',
+        'The intro riff of “Sweet Child o’ Mine” is one of the most recognised in the world.',
+      ],
+    },
+    gear: { fr: 'Gibson Les Paul, amplis Marshall.', en: 'Gibson Les Paul, Marshall amps.' },
+    tip: {
+      fr: 'Le solo de « Sweet Child o’ Mine » se joue surtout sur la pentatonique : c’est un très bon modèle pour travailler la gamme de la section Gammes.',
+      en: 'The solo of “Sweet Child o’ Mine” mostly uses the pentatonic scale: a very good model to work on with the Scales section.',
+    },
+    search: 'Slash Sweet Child o’ Mine solo',
+  },
+  {
+    id: 'joe-satriani',
+    name: 'Joe Satriani',
+    life: { fr: 'né en 1956', en: 'born 1956' },
+    origin: { fr: 'New York, États-Unis', en: 'New York, USA' },
+    styles: { fr: 'rock instrumental', en: 'instrumental rock' },
+    hook: {
+      fr: 'Voir comment un guitariste instrumental a prouvé qu’une mélodie à la guitare peut remplacer la voix.',
+      en: 'See how an instrumental guitarist proved that a guitar melody can replace the voice.',
+    },
+    story: {
+      fr: [
+        'Il se met à la guitare après la mort de Jimi Hendrix, en 1970. Il devient professeur : Steve Vai et Kirk Hammett font partie de ses élèves.',
+        'Son album « Surfing with the Alien » (1987) est un succès rare pour un disque instrumental. Il lance en 1996 la tournée G3, qui réunit trois guitaristes.',
+      ],
+      en: [
+        'He took up the guitar after Jimi Hendrix died in 1970. He became a teacher: Steve Vai and Kirk Hammett were among his students.',
+        'His album “Surfing with the Alien” (1987) was a rare hit for an instrumental record. In 1996 he launched the G3 tour, bringing together three guitarists.',
+      ],
+    },
+    songs: ['Surfing with the Alien', 'Always with Me, Always with You', 'Satch Boogie', 'Crystal Planet', 'Flying in a Blue Dream'],
+    why: {
+      fr: [
+        'Ses morceaux ont de vraies mélodies, un couplet, un refrain : la guitare tient le rôle du chanteur. Il y ajoute des techniques avancées (tapping, legato, vibrato à levier) mises au service du morceau.',
+        'Il a aussi enseigné à toute une génération : sa pédagogie est aussi importante que son jeu.',
+      ],
+      en: [
+        'His pieces have real melodies, verses and choruses: the guitar takes the singer’s role. He adds advanced techniques (tapping, legato, whammy bar) in service of the song.',
+        'He also taught a whole generation: his teaching is as important as his playing.',
+      ],
+    },
+    gear: { fr: 'Guitares Ibanez signature JS.', en: 'Ibanez JS signature guitars.' },
+    tip: {
+      fr: 'Écoute « Always with Me, Always with You » : une ballade où chaque phrase se chante.',
+      en: 'Listen to “Always with Me, Always with You”: a ballad where every phrase can be sung.',
+    },
+    search: 'Joe Satriani Surfing with the Alien',
+  },
+  {
+    id: 'steve-vai',
+    name: 'Steve Vai',
+    life: { fr: 'né en 1960', en: 'born 1960' },
+    origin: { fr: 'New York, États-Unis', en: 'New York, USA' },
+    styles: { fr: 'rock instrumental, fusion', en: 'instrumental rock, fusion' },
+    hook: {
+      fr: 'Découvrir un guitariste qui a transcrit Frank Zappa à 18 ans avant d’inventer un son très personnel.',
+      en: 'Meet a guitarist who transcribed Frank Zappa at 18 before inventing a very personal sound.',
+    },
+    story: {
+      fr: [
+        'Élève de Joe Satriani adolescent, il est engagé par Frank Zappa à 18 ans pour transcrire sa musique, puis joue dans son groupe.',
+        'Il joue ensuite avec Alcatrazz, David Lee Roth et Whitesnake. Son album solo « Passion and Warfare » (1990) contient « For the Love of God ».',
+      ],
+      en: [
+        'A student of Joe Satriani as a teenager, he was hired by Frank Zappa at 18 to transcribe his music, then played in his band.',
+        'He went on to play with Alcatrazz, David Lee Roth and Whitesnake. His solo album “Passion and Warfare” (1990) includes “For the Love of God”.',
+      ],
+    },
+    songs: ['For the Love of God', 'The Attitude Song', 'Tender Surrender', 'Bad Horsie', 'Whispering a Prayer'],
+    why: {
+      fr: [
+        'Il fait de la guitare un instrument d’imagination : sons étranges obtenus au levier et aux effets, rythmes complexes hérités de Zappa, et mélodies très expressives.',
+        'Il a aussi popularisé les guitares à 7 cordes dans le rock.',
+      ],
+      en: [
+        'He turns the guitar into an instrument of imagination: strange sounds from the whammy bar and effects, complex rhythms inherited from Zappa, and very expressive melodies.',
+        'He also popularised 7-string guitars in rock.',
+      ],
+    },
+    gear: { fr: 'Guitares Ibanez JEM et Universe (7 cordes).', en: 'Ibanez JEM and Universe (7-string) guitars.' },
+    tip: {
+      fr: 'Écoute « For the Love of God » : un solo qui monte lentement, avec le vibrato comme moteur.',
+      en: 'Listen to “For the Love of God”: a solo that builds slowly, with vibrato as the engine.',
+    },
+    search: 'Steve Vai For the Love of God',
+  },
+  {
+    id: 'yngwie-malmsteen',
+    name: 'Yngwie Malmsteen',
+    life: { fr: 'né en 1963', en: 'born 1963' },
+    origin: { fr: 'Stockholm, Suède', en: 'Stockholm, Sweden' },
+    styles: { fr: 'métal néoclassique', en: 'neoclassical metal' },
+    hook: {
+      fr: 'Entendre ce qui se passe quand Bach et Paganini rencontrent la guitare électrique.',
+      en: 'Hear what happens when Bach and Paganini meet the electric guitar.',
+    },
+    story: {
+      fr: [
+        'Né à Stockholm, il quitte la Suède à la fin de l’adolescence. Il joue avec Steeler et Alcatrazz aux États-Unis, puis lance sa propre carrière avec l’album « Rising Force » (1984).',
+        'Il est depuis un symbole du métal néoclassique.',
+      ],
+      en: [
+        'Born in Stockholm, he left Sweden in his late teens. He played with Steeler and Alcatrazz in the US, then launched his own career with the album “Rising Force” (1984).',
+        'He has since been a symbol of neoclassical metal.',
+      ],
+    },
+    songs: ['Far Beyond the Sun', 'Black Star', 'Arpeggios from Hell', 'Rising Force'],
+    why: {
+      fr: [
+        'Il emprunte au baroque et au classique (arpèges, gammes mineures harmoniques, enchaînements d’accords à la Bach) et les joue à très grande vitesse.',
+        'Il a ouvert la voie à tout un courant de guitaristes de métal, dont Alexi Laiho, de la sélection du directeur.',
+      ],
+      en: [
+        'He borrows from baroque and classical music (arpeggios, harmonic minor scales, Bach-like chord sequences) and plays them at very high speed.',
+        'He opened the way for a whole school of metal guitarists, including Alexi Laiho, in the director’s cut.',
+      ],
+    },
+    gear: {
+      fr: 'Fender Stratocaster à touche « scalloped » (creusée entre les frettes).',
+      en: 'Fender Stratocaster with a scalloped fretboard (scooped between the frets).',
+    },
+    tip: {
+      fr: 'Travaille la gamme mineure harmonique lentement : c’est le cœur de son vocabulaire.',
+      en: 'Practise the harmonic minor scale slowly: it is the heart of his vocabulary.',
+    },
+    search: 'Yngwie Malmsteen Far Beyond the Sun',
+  },
+  {
+    id: 'eric-johnson',
+    name: 'Eric Johnson',
+    life: { fr: 'né en 1954', en: 'born 1954' },
+    origin: { fr: 'Texas, États-Unis', en: 'Texas, USA' },
+    styles: { fr: 'rock instrumental, blues, fusion', en: 'instrumental rock, blues, fusion' },
+    hook: {
+      fr: 'Découvrir un guitariste réputé pour son son, d’une pureté rare.',
+      en: 'Meet a guitarist famous for his tone, of rare purity.',
+    },
+    story: {
+      fr: [
+        'Installé à Austin, au Texas, il joue très jeune dans des groupes locaux avant de percer avec l’album « Ah Via Musicom » (1990).',
+        'Le titre « Cliffs of Dover » y remporte en 1992 le Grammy Award du meilleur morceau instrumental de rock.',
+      ],
+      en: [
+        'Based in Austin, Texas, he played in local bands at a young age before breaking through with the album “Ah Via Musicom” (1990).',
+        'The track “Cliffs of Dover” won the Grammy Award for Best Rock Instrumental Performance in 1992.',
+      ],
+    },
+    songs: ['Cliffs of Dover', 'Trademark', 'Righteous', 'Manhattan'],
+    why: {
+      fr: [
+        'Il est célèbre pour son soin du son : des heures passées sur les cordes, les médiators, les pédales et les amplis. Son jeu mêle rock, blues, jazz et country.',
+        'Il montre que le « son » se construit aussi avec la main droite et le toucher, pas seulement avec le matériel.',
+      ],
+      en: [
+        'He is famous for his care of tone: hours spent on strings, picks, pedals and amps. His playing mixes rock, blues, jazz and country.',
+        'He shows that “tone” is also built with the right hand and touch, not only with gear.',
+      ],
+    },
+    gear: { fr: 'Fender Stratocaster, amplis Fender et Marshall.', en: 'Fender Stratocaster, Fender and Marshall amps.' },
+    tip: {
+      fr: 'Écoute « Cliffs of Dover » : même à vitesse élevée, chaque note reste claire et ronde.',
+      en: 'Listen to “Cliffs of Dover”: even at speed, every note stays clear and round.',
+    },
+    search: 'Eric Johnson Cliffs of Dover',
+  },
+  {
+    id: 'marty-friedman',
+    name: 'Marty Friedman',
+    life: { fr: 'né en 1962', en: 'born 1962' },
+    origin: { fr: 'Washington D.C., États-Unis, installé au Japon', en: 'Washington D.C., USA, now based in Japan' },
+    styles: { fr: 'métal, rock instrumental', en: 'metal, instrumental rock' },
+    hook: {
+      fr: 'Découvrir le guitariste de Megadeth, au phrasé très mélodique et influencé par les gammes orientales.',
+      en: 'Meet Megadeth’s guitarist, with a very melodic phrasing influenced by Eastern scales.',
+    },
+    story: {
+      fr: [
+        'Il joue d’abord dans le groupe Cacophony avec Jason Becker, puis rejoint Megadeth en 1990. Il y reste jusqu’en 2000 : albums « Rust in Peace » (1990) et « Countdown to Extinction » (1992).',
+        'Il s’installe au Japon en 2003, où il mène une carrière solo et se fait connaître à la télévision.',
+      ],
+      en: [
+        'He first played in Cacophony with Jason Becker, then joined Megadeth in 1990. He stayed until 2000: albums “Rust in Peace” (1990) and “Countdown to Extinction” (1992).',
+        'He moved to Japan in 2003, where he pursues a solo career and became known on television.',
+      ],
+    },
+    songs: ['Tornado of Souls', 'Hangar 18', 'Symphony of Destruction (Megadeth)'],
+    why: {
+      fr: [
+        'Il garde un phrasé très mélodique, souvent inspiré de gammes d’Asie de l’Est, même dans le métal le plus rapide.',
+        'Il parle beaucoup de musicalité : jouer vite n’est jamais un but en soi.',
+      ],
+      en: [
+        'He keeps a very melodic phrasing, often drawing on East Asian scales, even in the fastest metal.',
+        'He talks a lot about musicality: playing fast is never an end in itself.',
+      ],
+    },
+    tip: {
+      fr: 'Écoute le solo de « Tornado of Souls » en l’écoutant comme une chanson : chaque phrase a un début et une fin.',
+      en: 'Listen to the “Tornado of Souls” solo as if it were a song: each phrase has a beginning and an end.',
+    },
+    search: 'Marty Friedman Tornado of Souls solo',
+  },
+  {
     id: 'carlos-santana',
     name: 'Carlos Santana',
     life: { fr: 'né en 1947', en: 'born 1947' },
