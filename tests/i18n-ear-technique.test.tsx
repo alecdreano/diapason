@@ -61,7 +61,6 @@ describe('Oreille et Technique en anglais', () => {
     expect(screen.getByRole('heading', { name: 'Major third' })).toBeTruthy();
     expect(screen.getByRole('button', { name: /Ascending/ })).toBeTruthy();
     expect(screen.getByText('How to recognise it')).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'Practise' }));
   });
   it('la page Technique est en anglais, exercice ouvert compris', () => {
     english();

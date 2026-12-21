@@ -33,6 +33,7 @@ export default {
   'settings.notation.fr': 'Do Ré Mi',
   'settings.notation.en': 'C D E',
   'settings.language': 'Langue',
+  'settings.voiceListen': "Écouter ce son",
   'settings.voice': 'Son de guitare',
   'settings.loading': 'Chargement…',
   'settings.voiceFailed': 'Son indisponible : connecte-toi à internet une première fois pour le télécharger.',

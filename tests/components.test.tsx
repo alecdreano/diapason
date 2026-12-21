@@ -295,7 +295,8 @@ describe('application : routes', () => {
   });
   const setLevelTo = (name: 'Débutant' | 'Intermédiaire' | 'Avancé') => {
     if (!screen.queryByRole('dialog', { name: 'Réglages' })) openSettings();
-    fireEvent.click(within(screen.getByRole('group', { name: 'Niveau' })).getByRole('button', { name }));
+    const value = { Débutant: '1', Intermédiaire: '2', Avancé: '3' }[name];
+    fireEvent.change(screen.getByRole('combobox', { name: 'Niveau' }), { target: { value } });
   };
   const typeLabels = () =>
     within(typeGroup())

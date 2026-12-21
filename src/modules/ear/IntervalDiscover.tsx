@@ -7,6 +7,7 @@ import { usePreferences } from '@/app/preferences';
 import { INTERVAL_LESSONS, exampleNotes, exampleTempo, lessonById, lessonView } from '@/data/intervalLessons';
 import { useI18n } from '@/i18n';
 import { ChipGroup } from '@/ui/Controls';
+import { panWindow } from '@/ui/neckWindow';
 import { Fretboard, type FretMark } from '@/ui/Fretboard';
 import {
   type FretPosition,
@@ -47,6 +48,8 @@ export function IntervalDiscover() {
   const allowed = allowedIds('intervals', userLevel);
   const [id, setId] = useState('M3');
   const [rootNote, setRootNote] = useState<Note>(note(0));
+  const [start, setStart] = useState(0); // fenêtre de 12 frettes qu'on fait glisser vers l'aigu
+  const { minFret, maxFret } = panWindow(start);
   const pc = pitchClass(rootNote);
   const lesson = lessonView(locale, lessonById(id));
   const interval = lessonById(id).interval;
@@ -62,7 +65,7 @@ export function IntervalDiscover() {
     const downPc = mod(pc - n, 12);
     const out: FretMark[] = [];
     for (let s = 1; s <= 6; s++)
-      for (let f = 0; f <= 12; f++) {
+      for (let f = minFret; f <= maxFret; f++) {
         const p = mod(midiAt(s as 1, f), 12);
         const at = { string: s as 1, fret: f };
         if (p === pc) out.push({ ...at, variant: 'root', degree: 1, label: fmt(rootNote) });
@@ -70,7 +73,7 @@ export function IntervalDiscover() {
         else if (p === downPc) out.push({ ...at, variant: 'ghost', label: fmt(down) });
       }
     return out;
-  }, [pc, n, fmt, rootNote, up, down, interval]);
+  }, [pc, n, fmt, rootNote, up, down, interval, minFret, maxFret]);
 
   return (
     <>
@@ -91,6 +94,9 @@ export function IntervalDiscover() {
         </div>
         <Fretboard
           marks={marks}
+          minFret={minFret}
+          maxFret={maxFret}
+          onPan={setStart}
           ariaLabel={t('ear.disc.boardLabel', { name: lesson.name, root: formatNote(rootNote, locale) })}
           onPositionClick={(p) => playNote(midiAt(p.string, p.fret))}
         />

@@ -33,6 +33,7 @@ export default {
   'settings.notation.fr': 'Do Re Mi',
   'settings.notation.en': 'C D E',
   'settings.language': 'Language',
+  'settings.voiceListen': "Listen to this sound",
   'settings.voice': 'Guitar sound',
   'settings.loading': 'Loading…',
   'settings.voiceFailed': 'Sound unavailable: connect to the internet once to download it.',

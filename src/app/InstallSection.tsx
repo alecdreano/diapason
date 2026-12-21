@@ -4,13 +4,13 @@ import { useInstall } from './install';
 import { HOW_STEPS, isMobilePlatform } from './pwa';
 
 /** Réglages > Installer l'application : explique le geste adapté à l'appareil, propose le bouton natif quand il existe. */
-export const InstallSection = forwardRef<HTMLDivElement>(function InstallSection(_, ref) {
+export const InstallSection = forwardRef<HTMLDetailsElement>(function InstallSection(_, ref) {
   const { t, tr } = useI18n();
   const { platform, standalone, installed, canPrompt, promptInstall, markInstalled } = useInstall();
   const steps = Array.from({ length: HOW_STEPS[platform] }, (_v, i) => i + 1);
   return (
-    <div className="settings-row install-section" ref={ref} id="install-section">
-      <span className="eyebrow">{t('shell.install.title')}</span>
+    <details className="install-section" ref={ref} id="install-section">
+      <summary className="eyebrow">{t('shell.install.title')}</summary>
       {standalone || installed ? (
         <p className="install-state" role="status">
           ✓ {standalone ? t('shell.install.runningInstalled') : t('shell.install.alreadyInstalled')}
@@ -36,6 +36,6 @@ export const InstallSection = forwardRef<HTMLDivElement>(function InstallSection
           )}
         </>
       )}
-    </div>
+    </details>
   );
 });

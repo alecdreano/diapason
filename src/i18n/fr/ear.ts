@@ -16,7 +16,7 @@ export default {
   'disc.names.single': '{root} → <b>{up}</b>',
   'disc.names.both': '{root} → <b>{up}</b> en montant · <b>{down}</b> en descendant',
   'disc.boardLabel': '{name} depuis {root} sur le manche',
-  'disc.boardLegend': "Toutes les fondamentales (note de départ) en orange, toutes les notes d’arrivée montante dans la couleur de l’intervalle, l’arrivée descendante en filigrane.",
+  'disc.boardLegend': "Toutes les fondamentales (note de départ) en orange, toutes les notes d’arrivée montante dans la couleur de l’intervalle, l’arrivée descendante en filigrane. Fais glisser le manche pour aller vers les aigus.",
   'disc.recognise': 'Pour la reconnaître',
   'disc.dirUp': '↗ montant',
   'disc.dirDown': '↘ descendant',

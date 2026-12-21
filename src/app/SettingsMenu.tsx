@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { useI18n, LOCALES } from '@/i18n';
 import { Segmented } from '@/ui/Controls';
 import { loadVoice, playChord } from '@/audio/engine';
@@ -6,6 +6,26 @@ import { getVoice, setVoice, VOICES, type Voice } from '@/audio/voice';
 import { InstallSection } from './InstallSection';
 import { OPEN_SETTINGS_EVENT } from './InstallInvite';
 import { usePreferences } from './preferences';
+import type { Level } from '@/data/levels';
+
+function Icon({ children, size = 18 }: { children: ReactNode; size?: number }) {
+  return (
+    <svg
+      className="st-icon"
+      viewBox="0 0 24 24"
+      width={size}
+      height={size}
+      aria-hidden="true"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.7"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      {children}
+    </svg>
+  );
+}
 
 /** Menu « Réglages » en haut à droite : niveau, notation, son de guitare. Volontairement minimal. */
 export function SettingsMenu() {
@@ -33,7 +53,7 @@ export function SettingsMenu() {
     } else if (getVoice() === v) listen();
   };
   const root = useRef<HTMLDivElement>(null);
-  const installRef = useRef<HTMLDivElement>(null);
+  const installRef = useRef<HTMLDetailsElement>(null);
   const [scrollToInstall, setScrollToInstall] = useState(false);
 
   // « Voir comment » (invitation à installer) ouvre les réglages directement sur la section d'installation.
@@ -47,6 +67,7 @@ export function SettingsMenu() {
   }, []);
   useEffect(() => {
     if (open && scrollToInstall) {
+      if (installRef.current) installRef.current.open = true;
       installRef.current?.scrollIntoView({ block: 'start', behavior: 'smooth' });
       setScrollToInstall(false);
     }
@@ -128,30 +149,58 @@ export function SettingsMenu() {
                 </svg>
               </button>
             </div>
-            <div className="settings-row">
-              <span className="eyebrow">{t('app.settings.level')}</span>
-              <Segmented
-                label={t('app.settings.level')}
-                value={level}
-                onChange={setLevel}
-                options={([1, 2, 3] as const).map((l) => ({ value: l, label: t(`app.level.${l}`) }))}
-              />
+            <div className="st-row">
+              <Icon>
+                <path d="M5 19V13M12 19V8M19 19V4" />
+              </Icon>
+              <label htmlFor="st-level">{t('app.settings.level')}</label>
+              <select id="st-level" className="st-select" value={level} onChange={(e) => setLevel(Number(e.target.value) as Level)}>
+                {([1, 2, 3] as const).map((l) => (
+                  <option key={l} value={l}>
+                    {t(`app.level.${l}`)}
+                  </option>
+                ))}
+              </select>
             </div>
-            <div className="settings-row">
-              <span className="eyebrow">{t('app.settings.theme')}</span>
-              <Segmented
-                label={t('app.settings.theme')}
-                value={theme}
-                onChange={setTheme}
-                options={[
-                  { value: 'system', label: t('app.settings.theme.system') },
-                  { value: 'light', label: t('app.settings.theme.light') },
-                  { value: 'dark', label: t('app.settings.theme.dark') },
-                ]}
-              />
+            <div className="st-row">
+              <Icon>
+                <circle cx="12" cy="12" r="4" />
+                <path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4" />
+              </Icon>
+              <span id="st-theme">{t('app.settings.theme')}</span>
+              <div className="st-icons" role="group" aria-labelledby="st-theme">
+                {(
+                  [
+                    ['system', 'app.settings.theme.system', <path key="a" d="M4 5h16v11H4zM9 20h6M12 16v4" />],
+                    [
+                      'light',
+                      'app.settings.theme.light',
+                      <path
+                        key="l"
+                        d="M12 8a4 4 0 100 8 4 4 0 000-8zM12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4"
+                      />,
+                    ],
+                    ['dark', 'app.settings.theme.dark', <path key="d" d="M20 14.5A8 8 0 019.5 4a8 8 0 1010.5 10.5z" />],
+                  ] as const
+                ).map(([id, key, glyph]) => (
+                  <button
+                    key={id}
+                    type="button"
+                    aria-pressed={theme === id}
+                    aria-label={t(key)}
+                    title={t(key)}
+                    onClick={() => setTheme(id)}
+                  >
+                    <Icon size={16}>{glyph}</Icon>
+                  </button>
+                ))}
+              </div>
             </div>
-            <div className="settings-line">
-              <span className="eyebrow">{t('app.settings.notation')}</span>
+            <div className="st-row">
+              <Icon>
+                <path d="M4 18V6l8 12V6M16 6h4M16 12h3M16 18h4" />
+              </Icon>
+              <span id="st-notation">{t('app.settings.notation')}</span>
               <Segmented
                 label={t('app.settings.notationLabel')}
                 value={notation}
@@ -162,8 +211,12 @@ export function SettingsMenu() {
                 ]}
               />
             </div>
-            <div className="settings-line">
-              <span className="eyebrow">{t('app.settings.language')}</span>
+            <div className="st-row">
+              <Icon>
+                <circle cx="12" cy="12" r="9" />
+                <path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18" />
+              </Icon>
+              <span id="st-lang">{t('app.settings.language')}</span>
               <Segmented
                 label={t('app.settings.language')}
                 value={locale}
@@ -171,28 +224,41 @@ export function SettingsMenu() {
                 options={LOCALES.map((l) => ({ value: l.id, label: l.name }))}
               />
             </div>
-            <div className="settings-row">
-              <span className="eyebrow" id="voice-label">
-                {t('app.settings.voice')}
-              </span>
-              <div className="voice-list" role="radiogroup" aria-labelledby="voice-label">
-                {VOICES.map((v) => (
+            <div className="st-row">
+              <Icon>
+                <path d="M9 18V6l10-2v12M9 18a3 3 0 11-6 0 3 3 0 016 0zM19 16a3 3 0 11-6 0 3 3 0 016 0z" />
+              </Icon>
+              <label htmlFor="st-voice">{t('app.settings.voice')}</label>
+              <div className="st-voice">
+                <select
+                  id="st-voice"
+                  className="st-select"
+                  value={voice}
+                  aria-busy={loadingVoice !== null}
+                  onChange={(e) => void chooseVoice(e.target.value as Voice)}
+                >
+                  {VOICES.map((v) => (
+                    <option key={v.id} value={v.id}>
+                      {t(`app.voice.${v.id}.name`)}
+                    </option>
+                  ))}
+                </select>
+                {loadingVoice ? (
+                  <span className="voice-spinner" role="status" aria-label={t('app.settings.loading')} />
+                ) : (
                   <button
-                    key={v.id}
                     type="button"
-                    role="radio"
-                    aria-checked={voice === v.id}
-                    aria-busy={loadingVoice === v.id}
-                    className="voice-item"
-                    onClick={() => void chooseVoice(v.id)}
+                    className="st-play"
+                    onClick={listen}
+                    aria-label={t('app.settings.voiceListen')}
+                    title={t('app.settings.voiceListen')}
                   >
-                    <span className="voice-name">{t(`app.voice.${v.id}.name`)}</span>
-                    <span className="voice-hint">{loadingVoice === v.id ? t('app.settings.loading') : t(`app.voice.${v.id}.hint`)}</span>
-                    {loadingVoice === v.id && <span className="voice-spinner" aria-hidden="true" />}
+                    ▶
                   </button>
-                ))}
+                )}
               </div>
             </div>
+            <p className="st-hint">{t(`app.voice.${voice}.hint`)}</p>
             <InstallSection ref={installRef} />
             {failed && (
               <p className="settings-error" role="alert">
