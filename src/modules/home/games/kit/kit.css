@@ -1,0 +1,94 @@
+/* ---------- Briques communes des jeux : même look que Reconnaître ---------- */
+.gk-top {
+  align-self: stretch;
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-3);
+}
+.gk-crumb {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  border: 1px solid var(--ink);
+  border-radius: var(--r-pill);
+  background: none;
+  color: inherit;
+  font-size: var(--fs-small);
+  transition:
+    background var(--t-fast),
+    color var(--t-fast);
+}
+.gk-crumb:hover {
+  background: var(--ink);
+  color: var(--paper);
+}
+.gk-crumb b {
+  font-weight: 600;
+}
+.gk-settings-btn {
+  margin-left: auto;
+  padding: 6px 16px;
+}
+.gk-scorebar {
+  align-self: stretch;
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--s-5);
+  padding-bottom: var(--s-3);
+  border-bottom: 1px solid var(--line);
+}
+.gk-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.gk-statlabel {
+  font: 500 var(--fs-label) var(--font-ui);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+.gk-big {
+  font: 500 44px/1 var(--font-display);
+  color: var(--ink);
+  display: inline-block;
+}
+.gk-big[data-hot='true'] {
+  color: var(--accent-deep);
+  animation: gk-pop var(--t-slow) var(--ease);
+}
+.gk-mid {
+  font: 500 28px/1.1 var(--font-display);
+}
+@keyframes gk-pop {
+  40% {
+    transform: scale(1.18);
+  }
+}
+.gk-settings {
+  display: flex;
+  flex-direction: column;
+}
+.gk-reset {
+  align-self: center;
+  margin-top: var(--s-4);
+}
+@media (pointer: coarse), (max-width: 640px) {
+  .gk-crumb,
+  .gk-settings-btn {
+    min-height: 44px;
+  }
+  .gk-big {
+    font-size: 36px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gk-big {
+    animation: none !important;
+  }
+}

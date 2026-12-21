@@ -6,7 +6,9 @@ import { playNote } from '@/audio/engine';
 import { usePreferences } from '@/app/preferences';
 import { INTERVAL_LESSONS, exampleNotes, exampleTempo, lessonById, lessonView } from '@/data/intervalLessons';
 import { useI18n } from '@/i18n';
-import { ChipGroup } from '@/ui/Controls';
+import { ParamPill } from '@/ui/ParamPill';
+import { IntervalWheel } from '@/modules/home/games/IntervalWheel';
+import { intervalNameL } from '@/i18n/names';
 import { panWindow } from '@/ui/neckWindow';
 import { Fretboard, type FretMark } from '@/ui/Fretboard';
 import {
@@ -79,17 +81,25 @@ export function IntervalDiscover() {
     <>
       <div className="tool">
         <div className="tool-head param-bar">
-          <ChipGroup
-            pill
-            label={t('ear.disc.interval')}
-            value={id}
-            onChange={setId}
-            options={INTERVAL_LESSONS.filter((l) => allowed.includes(l.id)).map((l) => ({
-              value: l.id,
-              label: lessonView(locale, l).short,
-            }))}
-            square
-          />
+          <ParamPill label={t('ear.disc.interval')} value={lessonView(locale, lessonById(id)).short}>
+            {(close) => (
+              <IntervalWheel
+                label={t('ear.disc.interval')}
+                items={INTERVAL_LESSONS.filter((l) => allowed.includes(l.id)).map((l) => ({
+                  id: l.id,
+                  short: lessonView(locale, l).short,
+                  name: intervalNameL(locale, l.interval),
+                }))}
+                stateOf={(x) => (x === id ? 'sel' : undefined)}
+                disabled={false}
+                onPick={(x) => {
+                  setId(x);
+                  close();
+                }}
+                center={<b className="rw-answer">{intervalNameL(locale, interval)}</b>}
+              />
+            )}
+          </ParamPill>
           <RootPill label={t('ear.disc.start')} value={rootNote} onChange={setRootNote} />
         </div>
         <Fretboard

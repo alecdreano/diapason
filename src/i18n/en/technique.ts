@@ -11,7 +11,7 @@ export default {
   hiddenLevel_other: '{n} more exercises at higher levels (Settings › Level).',
   title: 'Technique',
   eyebrow: 'Technique',
-  pickTechnique: 'Technique to work on',
+  pickTechnique: 'Technique',
   changes: 'Chord changes',
   changesIntro: 'Switching from one chord to another without breaking the rhythm: guided by a metronome, or as a one-minute challenge.',
   seeLesson: 'See the lesson →',

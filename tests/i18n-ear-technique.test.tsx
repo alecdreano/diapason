@@ -53,7 +53,7 @@ describe('Oreille et Technique en anglais', () => {
   });
   it('la page Intervalles reste en français par défaut', () => {
     render(withPrefs(<IntervalsModule />));
-    expect(screen.getByRole('heading', { name: 'Intervalles' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Les intervalles' })).toBeTruthy();
   });
   it('les fiches d’intervalles (Explorer) sont en anglais', () => {
     english();
@@ -65,7 +65,7 @@ describe('Oreille et Technique en anglais', () => {
   it('la page Technique est en anglais, exercice ouvert compris', () => {
     english();
     render(withPrefs(<ExerciseLibrary initial="legato" />));
-    openPill('Technique to work on');
+    openPill('Technique');
     expect(screen.getByRole('button', { name: 'Legato' })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: /Trill 5–7, fingers 1-3/ }));
     expect(screen.getByRole('button', { name: /Listen/ })).toBeTruthy();

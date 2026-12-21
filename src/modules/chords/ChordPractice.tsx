@@ -4,7 +4,9 @@ import { playChord } from '@/audio/engine';
 import { usePreferences } from '@/app/preferences';
 import { useI18n } from '@/i18n';
 import { chordFullNameL, progressionNameL } from '@/i18n/names';
-import { MultiChips, Segmented } from '@/ui/Controls';
+import { GameActions } from '@/modules/home/games/GameActions';
+import { Choices, GameSettings, MultiChoices } from '@/modules/home/games/kit/GameSettings';
+import { GameTop } from '@/modules/home/games/kit/GameTop';
 import { loadJson, saveJson } from '@/app/storage';
 import { availableTypes, typeLabel } from './selection';
 import { ChordDiagram } from '@/ui/ChordDiagram';
@@ -18,9 +20,21 @@ import './chords.css';
 export function ChordPractice() {
   const { fmt, notation, level } = usePreferences();
   const { t, locale } = useI18n();
-  const [style, setStyle] = useState<PracticeStyle>('all');
-  const [barres, setBarres] = useState(false);
+  const [style, setStyleState] = useState<PracticeStyle>(() => {
+    const v = loadJson<unknown>('chords.practice.style', 'all');
+    return v === 'major' || v === 'minor' || v === 'blues' ? v : 'all';
+  });
+  const [barres, setBarresState] = useState(() => loadJson<unknown>('chords.practice.barres', false) === true);
   const [loop, setLoop] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const setStyle = (v: PracticeStyle) => {
+    setStyleState(v);
+    saveJson('chords.practice.style', v);
+  };
+  const setBarres = (v: boolean) => {
+    setBarresState(v);
+    saveJson('chords.practice.barres', v);
+  };
   // Couleurs d'accord ajoutées (aucune par défaut) ; on ne garde que celles du niveau de l'utilisateur.
   const options = useMemo<readonly ChordTypeId[]>(() => availableTypes(level).filter((ty) => ty !== 'major' && ty !== 'minor'), [level]);
   const [saved, setSaved] = useState<ChordTypeId[]>(() => loadJson<ChordTypeId[]>('chords.practice.types', []));
@@ -65,47 +79,74 @@ export function ChordPractice() {
   };
   const allRevealed = chords.length > 0 && revealed.size === chords.length;
 
+  if (settingsOpen) {
+    const styleLabels: Record<PracticeStyle, string> = {
+      all: t('chords.practice.all'),
+      major: t('chords.major').replace(/^./, (c) => c.toUpperCase()),
+      minor: t('chords.minor').replace(/^./, (c) => c.toUpperCase()),
+      blues: t('chords.practice.blues'),
+    };
+    const typesSummary = types.length === 0 ? t('chords.practice.typesBasic') : types.map((ty) => typeLabel(ty, locale)).join(' · ');
+    return (
+      <GameSettings
+        title={t('game-kit.settings')}
+        onDone={() => setSettingsOpen(false)}
+        rows={[
+          {
+            id: 'style',
+            title: t('chords.practice.style'),
+            summary: styleLabels[style],
+            body: (
+              <Choices
+                label={t('chords.practice.styleAria')}
+                value={style}
+                onChange={setStyle}
+                options={(Object.keys(styleLabels) as PracticeStyle[]).map((v) => ({ value: v, label: styleLabels[v] }))}
+              />
+            ),
+          },
+          ...(options.length > 0
+            ? [
+                {
+                  id: 'types',
+                  title: t('chords.practice.typesAria'),
+                  summary: typesSummary,
+                  body: (
+                    <MultiChoices
+                      label={t('chords.practice.typesAria')}
+                      value={types}
+                      onToggle={toggleType}
+                      options={options.map((ty) => ({ value: ty, label: typeLabel(ty, locale) }))}
+                    />
+                  ),
+                },
+              ]
+            : []),
+          {
+            id: 'barres',
+            title: t('chords.practice.barres'),
+            summary: barres ? t('chords.practice.with') : t('chords.practice.without'),
+            body: (
+              <Choices
+                label={t('chords.practice.barresAria')}
+                value={barres ? 'with' : 'without'}
+                onChange={(v) => setBarres(v === 'with')}
+                options={[
+                  { value: 'without', label: t('chords.practice.without') },
+                  { value: 'with', label: t('chords.practice.with') },
+                ]}
+              />
+            ),
+          },
+        ]}
+      />
+    );
+  }
+
   return (
-    <div className="tool">
-      <div className="tool-head">
-        <div className="field">
-          <Segmented
-            pill
-            label={t('chords.practice.styleAria')}
-            value={style}
-            onChange={setStyle}
-            options={[
-              { value: 'all', label: t('chords.practice.all') },
-              { value: 'major', label: t('chords.major').replace(/^./, (c) => c.toUpperCase()) },
-              { value: 'minor', label: t('chords.minor').replace(/^./, (c) => c.toUpperCase()) },
-              { value: 'blues', label: t('chords.practice.blues') },
-            ]}
-          />
-        </div>
-        {options.length > 0 && (
-          <MultiChips
-            pill
-            label={t('chords.practice.typesAria')}
-            value={types}
-            onToggle={toggleType}
-            options={options.map((ty) => ({ value: ty, label: typeLabel(ty, locale) }))}
-            summary={types.length === 0 ? t('chords.practice.typesBasic') : types.map((ty) => typeLabel(ty, locale)).join(' · ')}
-          />
-        )}
-        <div className="field">
-          <Segmented
-            pill
-            label={t('chords.practice.barresAria')}
-            value={barres ? 'with' : 'without'}
-            onChange={(v) => setBarres(v === 'with')}
-            options={[
-              { value: 'without', label: t('chords.practice.without') },
-              { value: 'with', label: t('chords.practice.with') },
-            ]}
-          />
-        </div>
-      </div>
-      <div className="tool-body">
+    <div className="cp">
+      <GameTop onSettings={() => setSettingsOpen(true)} />
+      <div className="cp-body">
         {!grid ? (
           <p className="muted">{t('chords.practice.none')}</p>
         ) : (
@@ -159,21 +200,16 @@ export function ChordPractice() {
                 );
               })}
             </ol>
-            <div className="legend">
-              <span className="muted">{t('chords.practice.help')}</span>
-              <div className="row">
-                <button
-                  type="button"
-                  className="btn ghost"
-                  onClick={() => setRevealed(allRevealed ? new Set() : new Set(chords.map((_, i) => i)))}
-                >
-                  {allRevealed ? t('chords.practice.hideAll') : t('chords.practice.revealAll')}
-                </button>
-                <button type="button" className="btn" onClick={draw}>
-                  {t('chords.practice.new')}
-                </button>
-              </div>
-            </div>
+            <p className="muted cp-help">{t('chords.practice.help')}</p>
+            <GameActions primary={{ label: t('chords.practice.new'), onClick: draw }}>
+              <button
+                type="button"
+                className="btn ghost"
+                onClick={() => setRevealed(allRevealed ? new Set() : new Set(chords.map((_, i) => i)))}
+              >
+                {allRevealed ? t('chords.practice.hideAll') : t('chords.practice.revealAll')}
+              </button>
+            </GameActions>
           </>
         )}
       </div>

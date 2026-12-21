@@ -36,14 +36,16 @@ afterEach(cleanup);
 const wrap = (ui: React.ReactElement) => render(<PreferencesProvider>{ui}</PreferencesProvider>);
 
 describe('quiz du manche (interface)', () => {
-  it('affiche Justes / Série / Meilleure et joue à l’infini : une réponse donne un retour puis on continue', () => {
+  it('affiche Série / Meilleure / Réussite et joue à l’infini : une réponse donne un retour puis « Continuer »', () => {
     wrap(<Quiz maxFret={5} />);
-    expect(screen.getByText('Justes')).toBeTruthy();
+    expect(screen.getByText('Réussite')).toBeTruthy();
     expect(screen.getByText('Série')).toBeTruthy();
     expect(screen.getByText('Meilleure')).toBeTruthy();
     const group = screen.getByRole('group', { name: 'Quelle est cette note ?' });
     fireEvent.click(group.querySelector('button')!);
     expect(screen.getByRole('status').textContent).toMatch(/Juste|Faux/);
+    fireEvent.click(screen.getByRole('button', { name: 'Continuer' }));
+    expect(screen.getByRole('status').textContent).toBe('');
     expect(screen.queryByText(/bilan/i)).toBeNull();
   });
 });

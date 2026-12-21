@@ -35,4 +35,10 @@ export default {
   next: 'Continue',
   cut: 'Stop',
   listen: 'Listen to the tempo',
+  range: 'Tempo range',
+  'range-slow': 'Slow (50–80)',
+  'range-mid': 'Medium (80–120)',
+  'range-fast': 'Fast (120–180)',
+  'range-all': 'All (50–180)',
+  timbre: 'Click sound',
 } as Record<string, string>;

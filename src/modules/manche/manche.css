@@ -46,34 +46,6 @@
 }
 
 /* Score */
-.mq-scores {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--s-6);
-  align-items: flex-end;
-}
-.mq-score {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-.mq-score span {
-  font: 500 var(--fs-label) var(--font-ui);
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--ink-3);
-}
-.mq-score b {
-  font: 500 44px/1 var(--font-display);
-  letter-spacing: -0.03em;
-}
-.mq-score b[data-hot='true'] {
-  color: var(--accent-deep);
-}
-.mq-score.mid b {
-  font-size: 28px;
-  line-height: 1.1;
-}
 
 /* Réponses */
 .mq-answers {
@@ -174,12 +146,6 @@
   .mn-positions {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .mq-scores {
-    gap: var(--s-5);
-  }
-  .mq-score b {
-    font-size: 36px;
-  }
   .mq-answers {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(72px, 1fr));
@@ -191,9 +157,6 @@
   }
   .mq-feedback {
     min-height: 48px;
-  }
-  .mq-feedback .btn {
-    min-height: 44px;
   }
 }
 
@@ -218,4 +181,26 @@
   gap: var(--s-2);
   font-size: var(--fs-small);
   color: var(--ink-2);
+}
+
+/* Quiz du manche : même structure que les autres jeux (barre du haut, score, zone de jeu) */
+.mq {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-4);
+}
+.mq-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-4);
+}
+/* Téléphone : le manche est haut ; les réponses restent collées en bas de la fenêtre, toujours à portée du pouce */
+@media (max-width: 640px) {
+  .mq-answers {
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+    padding: var(--s-3) 0;
+    background: var(--paper);
+  }
 }

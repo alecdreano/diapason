@@ -203,3 +203,15 @@
     min-height: 44px;
   }
 }
+
+/* Accords à jouer : même structure que les autres jeux */
+.cp,
+.cp-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-4);
+}
+.cp-help {
+  margin: 0;
+  text-align: center;
+}
