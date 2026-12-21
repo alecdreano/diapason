@@ -346,17 +346,21 @@ describe('application : routes', () => {
     expect(buttons[0]!.getAttribute('aria-pressed')).toBe('true');
   });
   it("gammes : le blues arrive à l'intermédiaire, les modes au niveau avancé", async () => {
+    const openScales = async () => {
+      await route('#/gammes');
+      fireEvent.click(screen.getByRole('button', { name: /Gamme/ }));
+    };
     window.localStorage.setItem('diapason.level', '1');
-    await route('#/gammes');
+    await openScales();
     expect(screen.queryByRole('button', { name: 'Blues' })).toBeNull();
     cleanup();
     window.localStorage.setItem('diapason.level', '2');
-    await route('#/gammes');
+    await openScales();
     expect(screen.getByRole('button', { name: 'Blues' })).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Dorien' })).toBeNull();
     cleanup();
     window.localStorage.setItem('diapason.level', '3');
-    await route('#/gammes');
+    await openScales();
     expect(screen.getByRole('button', { name: 'Dorien' })).toBeTruthy();
   });
 });

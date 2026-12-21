@@ -53,3 +53,35 @@
   }
 }
 
+
+.sc-bar {
+  align-items: center;
+  justify-content: flex-start;
+  gap: var(--s-3) var(--s-4);
+}
+.sc-pos {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  min-width: 0;
+}
+.sc-pos .eyebrow {
+  margin: 0;
+}
+
+@media (max-width: 640px) {
+  .sc-bar {
+    gap: var(--s-2) var(--s-3);
+  }
+  .sc-pos {
+    flex: 1 1 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .sc-pos .chips {
+    flex-wrap: nowrap;
+  }
+  .sc-pos .eyebrow {
+    flex: none;
+  }
+}

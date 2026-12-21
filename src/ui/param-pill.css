@@ -1,0 +1,112 @@
+.pp {
+  position: relative;
+}
+.pp-btn {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--s-2);
+  border: 1px solid var(--line);
+  background: none;
+  border-radius: var(--r-pill);
+  padding: 6px 14px;
+  min-height: 40px;
+  font-size: var(--fs-small);
+  max-width: 100%;
+  transition: border-color var(--t-fast);
+}
+.pp-btn:hover,
+.pp-btn[aria-expanded='true'] {
+  border-color: var(--ink);
+}
+.pp-label {
+  font: 500 var(--fs-label) var(--font-ui);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+.pp-value {
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pp-caret {
+  color: var(--ink-3);
+  font-size: 0.8em;
+}
+.pp-backdrop {
+  display: none;
+}
+.pp-pop {
+  position: absolute;
+  z-index: 30;
+  top: calc(100% + 6px);
+  left: 0;
+  min-width: 260px;
+  max-width: min(92vw, 560px);
+  background: var(--paper);
+  border: 1px solid var(--ink);
+  border-radius: var(--r-sm);
+  padding: var(--s-4);
+}
+.pp-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--s-3);
+}
+.pp-head .eyebrow {
+  margin: 0;
+}
+.pp-close {
+  border: 0;
+  background: none;
+  font-size: 1.4rem;
+  line-height: 1;
+  padding: 4px 8px;
+  color: var(--ink-3);
+}
+.pp-pop .chips {
+  flex-wrap: wrap;
+}
+.pp-pop .root-picker {
+  display: grid;
+  gap: var(--s-3);
+}
+
+@media (max-width: 640px) {
+  .pp-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 29;
+    background: color-mix(in srgb, var(--ink) 35%, transparent);
+  }
+  .pp-pop {
+    position: fixed;
+    z-index: 30;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    top: auto;
+    max-width: none;
+    max-height: 70vh;
+    overflow-y: auto;
+    border-radius: var(--r-sm) var(--r-sm) 0 0;
+    padding: var(--s-4) var(--s-4) calc(var(--s-4) + env(safe-area-inset-bottom, 0px));
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @media (max-width: 640px) {
+    .pp-pop {
+      animation: pp-up 0.18s ease-out;
+    }
+  }
+}
+@keyframes pp-up {
+  from {
+    transform: translateY(16px);
+    opacity: 0;
+  }
+}

@@ -1,6 +1,7 @@
 import './scales.css';
 import { ScaleSongs } from './ScaleSongs';
-import { RootPicker } from '@/modules/shared/RootPicker';
+import { RootPill } from '@/modules/shared/RootPill';
+import { ParamPill } from '@/ui/ParamPill';
 import { PlayButton } from '@/ui/PlayButton';
 import { useMemo, useState } from 'react';
 import { playNote, playSequence } from '@/audio/engine';
@@ -92,27 +93,24 @@ export function ScalesModule() {
         <h1>{t('scales.title')}</h1>
       </div>
       <div className="tool">
-        <div className="tool-head">
-          <div className="field">
-            <span className="eyebrow">{t('scales.root')}</span>
-            <RootPicker value={root} onChange={setRoot} />
-          </div>
-          <div className="field">
-            <span className="eyebrow">{t('scales.scale')}</span>
-            <ChipGroup
-              label={t('scales.scale')}
-              value={scaleId}
-              onChange={(v) => {
-                setScaleId(v);
-                setBoxIndex(-1);
-                setStart(0);
-              }}
-              options={scaleOrder.map((id) => ({ value: id, label: scaleName(locale, id) }))}
-            />
-          </div>
-        </div>
-        <div className="tool-head">
-          <div className="field">
+        <div className="tool-head sc-bar">
+          <RootPill value={root} onChange={setRoot} label={t('scales.root')} />
+          <ParamPill label={t('scales.scale')} value={scaleName(locale, scaleId)}>
+            {(close) => (
+              <ChipGroup
+                label={t('scales.scale')}
+                value={scaleId}
+                onChange={(v) => {
+                  setScaleId(v);
+                  setBoxIndex(-1);
+                  setStart(0);
+                  close();
+                }}
+                options={scaleOrder.map((id) => ({ value: id, label: scaleName(locale, id) }))}
+              />
+            )}
+          </ParamPill>
+          <div className="sc-pos">
             <span className="eyebrow">{t('scales.position')}</span>
             <ChipGroup
               label={t('scales.positionAria')}
@@ -124,18 +122,15 @@ export function ScalesModule() {
               ]}
             />
           </div>
-          <div className="field">
-            <span className="eyebrow">{t('scales.labels')}</span>
-            <Segmented
-              label={t('scales.labels')}
-              value={labels}
-              onChange={setLabels}
-              options={[
-                { value: 'notes', label: t('scales.labels.notes') },
-                { value: 'degrees', label: t('scales.labels.degrees') },
-              ]}
-            />
-          </div>
+          <Segmented
+            label={t('scales.labels')}
+            value={labels}
+            onChange={setLabels}
+            options={[
+              { value: 'notes', label: t('scales.labels.notes') },
+              { value: 'degrees', label: t('scales.labels.degrees') },
+            ]}
+          />
         </div>
         <Fretboard
           marks={marks}

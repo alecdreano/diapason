@@ -64,6 +64,7 @@ describe('rythme (interface)', () => {
 describe('gammes (interface)', () => {
   it('utilise le sélecteur de fondamentale partagé', () => {
     wrap(<ScalesModule />);
+    fireEvent.click(screen.getByRole('button', { name: /Fondamentale/ }));
     expect(screen.getByRole('group', { name: 'Altération' })).toBeTruthy();
     expect(screen.getByRole('group', { name: 'Note' })).toBeTruthy();
   });

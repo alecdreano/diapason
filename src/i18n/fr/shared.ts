@@ -1,4 +1,5 @@
 export default {
+  'root.label': 'Fondamentale',
   'root.note': 'Note',
   'root.accidental': 'Altération',
   'card.play': 'Jouer {name}',
