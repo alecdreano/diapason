@@ -2374,10 +2374,10 @@ footer.foot {
   border-left: 1px solid transparent;
   min-width: 0;
 }
-.rcell.beat {
+.rcell.rbeat {
   border-left-color: var(--line);
 }
-.rcell.beat:first-child {
+.rcell.rbeat:first-child {
   border-left-color: transparent;
 }
 .rcell.on {
@@ -2388,7 +2388,7 @@ footer.foot {
   color: var(--ink-3);
   min-height: 1.2em;
 }
-.rcell.beat .rcount {
+.rcell.rbeat .rcount {
   font: 400 16px var(--font-display);
   color: var(--ink);
 }

@@ -173,64 +173,92 @@ export function PickThickness() {
   );
 }
 
-/** Prise du médiator : vue de face (pince pouce-index). */
+/** Schéma de la prise (vue de la main depuis le côté du pouce) : positions et angles, sans dessiner de vrais doigts. */
+function GripDrawing({ small = false }: { small?: boolean }) {
+  const { t } = useI18n();
+  const sw = small ? 1.8 : 1.5;
+  const num = (n: string, x: number, y: number) => (
+    <g>
+      <circle cx={x} cy={y} r={9} fill="var(--accent-deep)" />
+      <text
+        x={x}
+        y={y + 4}
+        style={{ fontFamily: 'var(--font-ui)', fontSize: 11, fontWeight: 700, fill: 'var(--on-color)', textAnchor: 'middle' }}
+      >
+        {n}
+      </text>
+    </g>
+  );
+  const note = { fontFamily: 'var(--font-ui)', fontSize: small ? 11 : 11.5, fill: 'var(--accent-deep)' } as const;
+  return (
+    <g>
+      {/* index : phalange du milieu, vue de côté */}
+      <rect x={20} y={100} width={210} height={34} rx={17} fill="var(--paper-2)" stroke="var(--ink)" strokeWidth={sw} />
+      <line x1={20} y1={117} x2={230} y2={117} stroke="var(--line)" strokeDasharray="4 4" />
+      {/* médiator : perpendiculaire au doigt, la pointe dépasse sous l'index */}
+      <path
+        d="M96 112 L150 112 Q152 130 130 196 Q124 202 118 196 Q96 132 96 112 Z"
+        fill="var(--paper)"
+        stroke="var(--ink)"
+        strokeWidth={sw}
+        strokeLinejoin="round"
+      />
+      {/* pouce : forme simple, incliné, la pulpe sur le médiator */}
+      <g transform="translate(123,104) rotate(40)">
+        <rect x={-130} y={-15} width={146} height={30} rx={15} fill="var(--accent-soft)" stroke="var(--ink)" strokeWidth={sw} />
+        <ellipse cx={-2} cy={0} rx={13} ry={11} fill="none" stroke="var(--accent-deep)" strokeWidth={2} />
+      </g>
+      {/* axes et angle pouce / index */}
+      <line x1={20} y1={117} x2={123} y2={117} stroke="var(--accent-deep)" strokeWidth={1} strokeDasharray="2 3" />
+      <path d="M53 117 A70 70 0 0 1 69.4 72" fill="none" stroke="var(--accent-deep)" strokeWidth={1.5} />
+      <text x={22} y={88} style={note}>
+        ≈ 45°
+      </text>
+      {/* pression : le pouce descend, l'index remonte */}
+      <g stroke="var(--accent-deep)" strokeWidth={2} fill="none" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M168 150 L168 134 M163 139 L168 134 L173 139" />
+      </g>
+      {/* hauteur visible de la pointe */}
+      <g stroke="var(--accent-deep)" strokeWidth={1.5}>
+        <line x1={176} y1={136} x2={176} y2={198} />
+        <line x1={170} y1={136} x2={182} y2={136} />
+        <line x1={170} y1={198} x2={182} y2={198} />
+      </g>
+      <line x1={140} y1={198} x2={170} y2={198} stroke="var(--line)" strokeDasharray="3 3" />
+      <text x={186} y={160} style={note}>
+        {t('learn-pick.fig.grip.tip2')}
+      </text>
+      {/* angle droit médiator / doigt */}
+      <path d="M118 134 L118 146 L130 146" fill="none" stroke="var(--accent-deep)" strokeWidth={1.2} />
+      {num('1', 30, 117)}
+      {num('2', 73, 62)}
+      {num('3', 152, 90)}
+    </g>
+  );
+}
+
+/** Prise du médiator : positions des doigts et angles (schéma, pas un dessin de main). */
 export function PickGripFront() {
   const { t } = useI18n();
   const narrow = useNarrow();
   if (narrow) return <PickGripNarrow />;
   return (
     <svg className="pick-fig" viewBox="0 0 560 250" role="img" aria-label={t('learn-pick.fig.grip.aria')}>
-      {/* index : replié */}
-      <path
-        d="M70 200 Q60 130 120 110 Q210 90 262 112 Q282 122 270 138 Q240 140 190 146 Q150 150 130 200 Z"
-        fill="var(--paper-2)"
-        stroke="var(--ink)"
-        strokeWidth={1.5}
-        strokeLinejoin="round"
-      />
-      {/* pouce : par-dessus */}
-      <path
-        d="M150 210 Q150 160 210 124 Q260 100 300 112 Q318 120 304 136 Q262 140 232 160 Q208 180 206 214 Z"
-        fill="var(--accent-soft)"
-        stroke="var(--ink)"
-        strokeWidth={1.5}
-        strokeLinejoin="round"
-      />
-      {/* médiator */}
-      <path
-        d="M300 118 Q330 100 346 118 Q352 128 344 140 Q326 168 316 184 Q310 190 306 184 Q296 168 292 140 Q290 128 300 118 Z"
-        fill="var(--paper-2)"
-        stroke="var(--ink)"
-        strokeWidth={1.5}
-        strokeLinejoin="round"
-      />
-      {/* zone pincée */}
-      <path d="M294 120 Q310 112 322 120" fill="none" stroke="var(--accent)" strokeWidth={2} strokeDasharray="4 3" />
-      {/* cote de la pointe */}
-      <line x1={410} y1={140} x2={410} y2={184} stroke="var(--accent-deep)" strokeWidth={1.5} />
-      <line x1={400} y1={140} x2={420} y2={140} stroke="var(--accent-deep)" strokeWidth={1.5} />
-      <line x1={400} y1={184} x2={420} y2={184} stroke="var(--accent-deep)" strokeWidth={1.5} />
-      <line x1={420} y1={140} x2={340} y2={140} stroke="var(--line)" strokeDasharray="3 3" />
-      <line x1={420} y1={184} x2={318} y2={184} stroke="var(--line)" strokeDasharray="3 3" />
-      <text x={428} y={158} style={{ fontFamily: 'var(--font-ui)', fontSize: 12, fill: 'var(--accent-deep)' }}>
-        {t('learn-pick.fig.grip.tip1')}
-      </text>
-      <text x={428} y={174} style={{ fontFamily: 'var(--font-ui)', fontSize: 12, fill: 'var(--accent-deep)' }}>
-        {t('learn-pick.fig.grip.tip2')}
-      </text>
-      {/* légendes numérotées */}
-      <g style={{ fontFamily: 'var(--font-ui)', fontSize: 12, fill: 'var(--ink)' }}>
-        <text x={20} y={30}>
-          {t('learn-pick.fig.grip.n1')}
-        </text>
-        <text x={20} y={50}>
-          {t('learn-pick.fig.grip.n2')}
-        </text>
-        <text x={20} y={70}>
-          {t('learn-pick.fig.grip.n3')}
-        </text>
+      <g transform="translate(10,20)">
+        <GripDrawing />
       </g>
-      <text x={66} y={226} style={{ ...SMALL, textAnchor: 'start' }}>
+      <g style={{ fontFamily: 'var(--font-ui)', fontSize: 12.5, fill: 'var(--ink)' }}>
+        {(() => {
+          let y = 34;
+          return (['n1', 'n2', 'n3', 'a1', 'a2'] as const).map((k) => {
+            const text = t(`learn-pick.fig.grip.${k}`);
+            const el = <Wrapped key={k} x={290} y={y} text={text} max={44} lh={15} style={{ fontSize: 12.5, fill: 'var(--ink)' }} />;
+            y += wrap(text, 44).length * 15 + 9;
+            return el;
+          });
+        })()}
+      </g>
+      <text x={290} y={246} style={{ ...SMALL, textAnchor: 'start' }}>
         {t('learn-pick.fig.grip.foot')}
       </text>
     </svg>
@@ -393,51 +421,21 @@ function PickThicknessNarrow({ rows }: { rows: { y: number; h: number; name: str
 
 function PickGripNarrow() {
   const { t } = useI18n();
-  const legends = ['n1', 'n2', 'n3'] as const;
-  const dim = { stroke: 'var(--accent-deep)', strokeWidth: 1.8 } as const;
-  let y = 160;
+  const legends = ['n1', 'n2', 'n3', 'a1', 'a2'] as const;
+  let y = 232;
   return (
-    <svg className="pick-fig" viewBox={`0 0 ${NW} 330`} style={NARROW_SVG} role="img" aria-label={t('learn-pick.fig.grip.aria')}>
-      <g transform="translate(-46,-60) scale(0.8)">
-        <path
-          d="M70 200 Q60 130 120 110 Q210 90 262 112 Q282 122 270 138 Q240 140 190 146 Q150 150 130 200 Z"
-          fill="var(--paper-2)"
-          stroke="var(--ink)"
-          strokeWidth={1.8}
-          strokeLinejoin="round"
-        />
-        <path
-          d="M150 210 Q150 160 210 124 Q260 100 300 112 Q318 120 304 136 Q262 140 232 160 Q208 180 206 214 Z"
-          fill="var(--accent-soft)"
-          stroke="var(--ink)"
-          strokeWidth={1.8}
-          strokeLinejoin="round"
-        />
-        <path
-          d="M300 118 Q330 100 346 118 Q352 128 344 140 Q326 168 316 184 Q310 190 306 184 Q296 168 292 140 Q290 128 300 118 Z"
-          fill="var(--paper-2)"
-          stroke="var(--ink)"
-          strokeWidth={1.8}
-          strokeLinejoin="round"
-        />
-        <path d="M294 120 Q310 112 322 120" fill="none" stroke="var(--accent)" strokeWidth={2.4} strokeDasharray="4 3" />
-        <line x1={410} y1={140} x2={410} y2={184} {...dim} />
-        <line x1={400} y1={140} x2={420} y2={140} {...dim} />
-        <line x1={400} y1={184} x2={420} y2={184} {...dim} />
-        <line x1={420} y1={140} x2={340} y2={140} stroke="var(--line)" strokeDasharray="3 3" />
-        <line x1={420} y1={184} x2={318} y2={184} stroke="var(--line)" strokeDasharray="3 3" />
+    <svg className="pick-fig" viewBox={`0 0 ${NW} 430`} style={NARROW_SVG} role="img" aria-label={t('learn-pick.fig.grip.aria')}>
+      <g transform="translate(10,8) scale(1.05)">
+        <GripDrawing small />
       </g>
-      <text x={NW - 10} y={128} style={{ ...NBODY, fill: 'var(--accent-deep)', textAnchor: 'end' }}>
-        {t('learn-pick.fig.grip.tip1')} {t('learn-pick.fig.grip.tip2')}
-      </text>
       {legends.map((k) => {
         const text = t(`learn-pick.fig.grip.${k}`);
         const n = wrap(text, 40).length;
         const el = <Wrapped key={k} x={10} y={y} text={text} max={40} lh={16} style={NBODY} />;
-        y += n * 16 + 10;
+        y += n * 16 + 8;
         return el;
       })}
-      <text x={10} y={y + 6} style={NSMALL}>
+      <text x={10} y={y + 4} style={NSMALL}>
         {t('learn-pick.fig.grip.foot')}
       </text>
     </svg>

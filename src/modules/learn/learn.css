@@ -127,7 +127,7 @@
   }
 
   /* Rythme : les cases se resserrent, le comptage reste lisible. */
-  .rcell.beat .rcount {
+  .rcell.rbeat .rcount {
     font-size: 15px;
   }
 
@@ -246,4 +246,34 @@
   .path-link:hover {
     background: transparent;
   }
+}
+
+/* Culture guitariste : fiches et chaînes */
+.profile-meta {
+  color: var(--ink-3);
+  font-size: var(--fs-sm, 0.9rem);
+}
+.profile-songs {
+  padding-left: var(--s-5);
+}
+.channel-list {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-3);
+}
+.channel-list li {
+  display: grid;
+  gap: 2px;
+  padding: var(--s-3);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+.channel-name {
+  font-weight: 600;
+}
+.channel-tags {
+  color: var(--ink-3);
+  font-size: var(--fs-sm, 0.9rem);
 }

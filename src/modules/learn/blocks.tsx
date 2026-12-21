@@ -260,7 +260,7 @@ export function RhythmPlayer({
               const i = bar * perBar + k;
               const beatStart = k % pattern.sub === 0;
               return (
-                <div key={k} className={'rcell' + (beatStart ? ' beat' : '') + (active === i ? ' on' : '')} data-kind={c.kind}>
+                <div key={k} className={'rcell' + (beatStart ? ' rbeat' : '') + (active === i ? ' on' : '')} data-kind={c.kind}>
                   <span className="rcount">{labels[k]}</span>
                   <span className="rmark">{c.kind === 'hit' ? (c.dir === 'U' ? '↑' : '↓') : c.kind === 'held' ? '—' : '·'}</span>
                 </div>

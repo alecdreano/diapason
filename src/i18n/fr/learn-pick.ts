@@ -16,11 +16,12 @@ export default {
   'fig.thick.string': 'corde (l’épais ne plie pas, le fin si)',
   'fig.grip.aria':
     "Vue de face de la prise : le médiator est pincé entre la pulpe du pouce et le côté de l'index, la pointe dépasse de quelques millimètres",
-  'fig.grip.tip1': 'pointe visible :',
-  'fig.grip.tip2': 'quelques mm',
-  'fig.grip.n1': '① Index replié : le médiator repose sur le côté',
-  'fig.grip.n2': '② Pouce posé dessus : il pince sans écraser',
-  'fig.grip.n3': '③ Zone pincée : le médiator dépasse de peu',
+  'fig.grip.tip2': '3 à 5 mm',
+  'fig.grip.n1': '1 · Index replié : le médiator repose sur le côté de la phalange du milieu, perpendiculaire au doigt.',
+  'fig.grip.n2': '2 · Pouce incliné d’environ 45° par rapport à l’index, sans le tendre à fond.',
+  'fig.grip.a1': 'Angle médiator / doigt : environ 90° (la pointe sort droit, vers les cordes).',
+  'fig.grip.a2': 'Pointe visible : seulement quelques millimètres (3 à 5).',
+  'fig.grip.n3': '3 · Pulpe du pouce posée à plat sur le médiator : on pince, on n’écrase pas.',
   'fig.grip.foot': '(schéma simplifié, main droite pour un droitier)',
   'fig.angle.aria':
     'Vue de côté : trois inclinaisons du médiator par rapport à la corde, à plat (bruyant), légèrement incliné (recommandé) et très incliné',

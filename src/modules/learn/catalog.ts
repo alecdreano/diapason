@@ -18,12 +18,16 @@ import { RHYTHM_COURSE } from './RhythmCourse';
 import { STRINGS_COURSE } from './StringsCourse';
 import { TAB_COURSE } from './TabCourse';
 import { TECHNIQUES_COURSE } from './TechniquesCourse';
+import { LEGENDS_COURSE } from './LegendsCourse';
+import { DIRECTOR_COURSE } from './DirectorCourse';
+import { CHANNELS_COURSE } from './ChannelsCourse';
 
 /** Titres de groupes en français ; la version anglaise est dans le dictionnaire (`learn.group.<id>.title`, `.blurb`). */
 export const GROUPS: readonly { id: CourseGroup; title: string; blurb: string }[] = [
   { id: 'read', title: 'Lire et comprendre', blurb: 'Le langage de la musique et de la guitare.' },
   { id: 'play', title: 'Bien jouer', blurb: 'Les gestes de la main droite et de la main gauche.' },
   { id: 'gear', title: 'Le matériel et la pratique', blurb: 'Choisir, régler, entretenir et enregistrer.' },
+  { id: 'culture', title: 'Culture guitariste', blurb: 'Les guitaristes qui ont marqué l’histoire, et où apprendre en vidéo.' },
 ];
 
 /** Ordre d'affichage = ordre conseillé dans chaque groupe. */
@@ -50,6 +54,10 @@ const RAW_COURSES: readonly CourseDef[] = [
   CARE_COURSE,
   AMPS_COURSE,
   RECORDING_COURSE,
+  // Culture guitariste
+  LEGENDS_COURSE,
+  DIRECTOR_COURSE,
+  CHANNELS_COURSE,
 ];
 
 /** Titres et résumés anglais des 19 cours (un cours peut aussi porter son propre `en`, qui l'emporte). */
@@ -87,6 +95,18 @@ const COURSE_EN: Record<string, { title: string; blurb: string }> = {
   strings: { title: 'Strings', blurb: 'Which strings to choose and how to change them on an acoustic, a classical or an electric guitar.' },
   care: { title: 'Looking after your guitar', blurb: 'Humidity, cleaning, transport, small adjustments and when to see a luthier.' },
   amps: { title: 'Amps', blurb: 'Understanding an electric guitar amp: types, controls, connections, effects and your first purchase.' },
+  legends: {
+    title: 'Legendary guitarists',
+    blurb: 'Twelve guitarists who changed the history of the instrument: their story, their songs, what they brought.',
+  },
+  'directors-cut': {
+    title: 'The director’s cut',
+    blurb: 'Eleven of today’s guitarists picked by the author of the app: from John Butler to Pierre Danel.',
+  },
+  channels: {
+    title: 'YouTube channels to learn from',
+    blurb: 'The big guitar-lesson channels, by style and language, with a link to each.',
+  },
   recording: {
     title: 'Recording on your computer',
     blurb: 'Mic, audio interface, software, first takes: from guitar to a file on your computer.',

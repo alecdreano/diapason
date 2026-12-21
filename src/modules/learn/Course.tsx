@@ -19,7 +19,7 @@ export interface Lesson {
   body: ReactNode;
 }
 
-export type CourseGroup = 'read' | 'play' | 'gear';
+export type CourseGroup = 'read' | 'play' | 'gear' | 'culture';
 
 /** Un cours : identifiant stable (sert d'adresse et de clé de sauvegarde), groupe d'affichage, leçons. */
 export interface CourseDef {
