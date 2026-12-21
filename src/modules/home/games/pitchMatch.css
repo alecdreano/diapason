@@ -189,45 +189,7 @@
   transform: scale(0.94);
 }
 .g-pitch-go svg,
-.g-pitch-ear svg {
-  width: 26px;
-  height: 26px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.g-pitch-ear {
-  flex: none;
-  align-self: center;
-  width: 44px;
-  height: 44px;
-  margin-left: var(--s-1);
-  border: 1px solid rgb(241 237 228 / 0.3);
-  border-radius: 50%;
-  background: transparent;
-  color: var(--paper);
-  display: grid;
-  place-items: center;
-  cursor: pointer;
-}
-.g-pitch-ear svg {
-  width: 18px;
-  height: 18px;
-  fill: currentColor;
-  stroke: none;
-}
-.g-pitch-ear[data-on='true'] {
-  background: var(--paper);
-  color: var(--ink);
-}
 .g-pitch-go:focus-visible,
-.g-pitch-ear:focus-visible,
-.g-pitch-cta:focus-visible {
-  outline: 2px solid var(--paper);
-  outline-offset: 3px;
-}
 
 /* Écoute : barre de progression du son en cours. */
 .g-pitch-progress {

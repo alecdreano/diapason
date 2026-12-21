@@ -50,7 +50,6 @@ export function PitchMatchGame() {
   const [value, setValueState] = useState(0);
   const [touched, setTouched] = useState(false);
   const [last, setLast] = useState<RoundResult | null>(null);
-  const [heard, setHeard] = useState<'target' | 'yours' | null>(null);
   const phaseRef = useRef<Phase>('idle');
   const specRef = useRef<RoundSpec | null>(null);
   const valueRef = useRef(0);
@@ -81,7 +80,6 @@ export function PitchMatchGame() {
     () =>
       onStopAll(() => {
         toneRef.current = false;
-        setHeard(null);
         viz.current.energy = phaseRef.current === 'adjust' ? 0.25 : viz.current.energy;
       }),
     [],
@@ -106,7 +104,6 @@ export function PitchMatchGame() {
     valueRef.current = sp.start;
     setValueState(sp.start);
     setTouched(false);
-    setHeard(null);
     viz.current.hz = pitchToHz(sp.start);
     viz.current.targetHz = null;
     viz.current.energy = 0.14;
@@ -156,31 +153,11 @@ export function PitchMatchGame() {
     setLast({ ...score, answer: valueRef.current, target: sp.target });
     viz.current.targetHz = pitchToHz(sp.target);
     viz.current.energy = 1;
-    setHeard(null);
     phaseRef.current = 'result';
     setPhase('result');
   };
 
   const next = (): void => startRound(specRef.current?.target);
-
-  /** Comparer à l'oreille : la cible ou ta réponse, 1,6 s ; un second appui coupe. */
-  const audition = (which: 'target' | 'yours'): void => {
-    const r = last;
-    if (!r) return;
-    clearTimers();
-    if (heard === which) {
-      hush();
-      setHeard(null);
-      return;
-    }
-    hush();
-    sing(which === 'target' ? r.target : r.answer);
-    setHeard(which);
-    later(() => {
-      hush();
-      setHeard(null);
-    }, 1600);
-  };
 
   // --- Geste : glisser n'importe où, vitesse = précision -----------------------------------------------------
 
@@ -399,32 +376,11 @@ export function PitchMatchGame() {
               <span className="g-pitch-tag">{t('home-pitch.target')}</span>
               <span className="g-pitch-hz">{last && spec ? hz(last.target) : '0,00'}</span>
               <span className="g-pitch-unit">{t('home-pitch.hz')}</span>
-              <button
-                type="button"
-                className="g-pitch-ear"
-                data-on={heard === 'target'}
-                tabIndex={phase === 'result' ? 0 : -1}
-                aria-label={t('home-pitch.hear-target')}
-                onClick={() => audition('target')}
-              >
-                <PlayIcon on={heard === 'target'} />
-              </button>
             </div>
             <div className="g-pitch-row">
               <div className="g-pitch-line" data-dim={phase === 'adjust' && !touched}>
                 <span className="g-pitch-hz">{hz(phase === 'result' && last ? last.answer : value)}</span>
                 <span className="g-pitch-unit">{t('home-pitch.hz')}</span>
-                {phase === 'result' && (
-                  <button
-                    type="button"
-                    className="g-pitch-ear"
-                    data-on={heard === 'yours'}
-                    aria-label={t('home-pitch.hear-yours')}
-                    onClick={() => audition('yours')}
-                  >
-                    <PlayIcon on={heard === 'yours'} />
-                  </button>
-                )}
               </div>
               {phase === 'adjust' ? (
                 <button type="button" className="g-pitch-go" aria-label={t('home-pitch.confirm')} onClick={validate}>
@@ -460,14 +416,6 @@ function Arrow() {
   return (
     <svg viewBox="0 0 24 24" aria-hidden="true">
       <path d="M5 12h14M13 6l6 6-6 6" />
-    </svg>
-  );
-}
-
-function PlayIcon({ on }: { on: boolean }) {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden="true">
-      {on ? <path d="M8 6h3v12H8zM14 6h3v12h-3z" /> : <path d="M8 5l11 7-11 7z" />}
     </svg>
   );
 }

@@ -7,8 +7,6 @@ export default {
   confirm: 'Valider',
   next: 'Son suivant',
   target: 'Cible',
-  'hear-target': 'Écouter la cible',
-  'hear-yours': 'Écouter ta réponse',
   'too-high': 'trop aigu',
   'too-low': 'trop grave',
   nearest: 'Proche de {note}',
