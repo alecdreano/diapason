@@ -266,23 +266,75 @@ export function playSequence(midis: readonly number[], stepMs = 380): void {
   midis.forEach((m, i) => playNote(m, { delay: (i * stepMs) / 1000 }));
 }
 
-export type ClickKind = 'accent' | 'beat' | 'sub';
+export type ClickKind = 'accent' | 'medium' | 'beat' | 'sub';
+/** Timbre du clic : classique (carré), doux (sinus), bois (« toc »), charleston (bruit filtré). */
+export type ClickTimbre = 'classic' | 'soft' | 'wood' | 'hat';
+export const CLICK_TIMBRES: readonly ClickTimbre[] = ['classic', 'soft', 'wood', 'hat'];
+
+/** Hauteur de base du clic selon son niveau (Hz) et force relative. */
+const CLICK_PITCH: Record<ClickKind, number> = { accent: 1760, medium: 1397, beat: 1175, sub: 880 };
+const CLICK_PEAK: Record<ClickKind, number> = { accent: 0.5, medium: 0.44, beat: 0.38, sub: 0.2 };
+
+let noise: AudioBuffer | null = null;
+const noiseBuffer = (c: AudioContext): AudioBuffer => {
+  if (noise && noise.sampleRate === c.sampleRate) return noise;
+  const len = Math.floor(c.sampleRate * 0.08);
+  const buf = c.createBuffer(1, len, c.sampleRate);
+  const data = buf.getChannelData(0);
+  for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+  noise = buf;
+  return buf;
+};
 
 /** Programme un « clic » de métronome à l'instant `time` (horloge audio, en secondes). */
-export function scheduleClick(time: number, kind: ClickKind, volume = 1, cuttable = false): void {
+export function scheduleClick(time: number, kind: ClickKind, volume = 1, cuttable = false, timbre: ClickTimbre = 'classic'): void {
   const { ctx: c, master: out } = ensureContext();
-  const osc = c.createOscillator();
   const g = c.createGain();
-  osc.type = 'square';
-  osc.frequency.value = kind === 'accent' ? 1760 : kind === 'beat' ? 1175 : 880;
-  const peak = (kind === 'accent' ? 0.5 : kind === 'beat' ? 0.38 : 0.2) * volume;
+  const peak = Math.max(CLICK_PEAK[kind] * volume, 0.0002);
+  const f = CLICK_PITCH[kind];
   g.gain.setValueAtTime(0.0001, time);
-  g.gain.exponentialRampToValueAtTime(Math.max(peak, 0.0002), time + 0.002);
-  g.gain.exponentialRampToValueAtTime(0.0001, time + 0.05);
-  osc.connect(g).connect(out);
+  g.connect(out);
+
+  if (timbre === 'hat') {
+    // Charleston : un souffle bref filtré dans les aigus ; le niveau change la brillance.
+    const src = c.createBufferSource();
+    src.buffer = noiseBuffer(c);
+    const hp = c.createBiquadFilter();
+    hp.type = 'bandpass';
+    hp.frequency.value = f * 5;
+    hp.Q.value = 0.9;
+    g.gain.exponentialRampToValueAtTime(peak * 1.3, time + 0.002);
+    g.gain.exponentialRampToValueAtTime(0.0001, time + 0.05);
+    src.connect(hp).connect(g);
+    src.start(time);
+    src.stop(time + 0.07);
+    if (cuttable) track(src, time + 0.07);
+    return;
+  }
+
+  const osc = c.createOscillator();
+  if (timbre === 'soft') {
+    osc.type = 'sine';
+    osc.frequency.value = f / 2;
+    g.gain.exponentialRampToValueAtTime(peak * 1.1, time + 0.004);
+    g.gain.exponentialRampToValueAtTime(0.0001, time + 0.11);
+  } else if (timbre === 'wood') {
+    // « Toc » : triangle dont la hauteur chute vite.
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(f * 0.8, time);
+    osc.frequency.exponentialRampToValueAtTime(f * 0.35, time + 0.03);
+    g.gain.exponentialRampToValueAtTime(peak * 1.2, time + 0.002);
+    g.gain.exponentialRampToValueAtTime(0.0001, time + 0.07);
+  } else {
+    osc.type = 'square';
+    osc.frequency.value = f;
+    g.gain.exponentialRampToValueAtTime(peak, time + 0.002);
+    g.gain.exponentialRampToValueAtTime(0.0001, time + 0.05);
+  }
+  osc.connect(g);
   osc.start(time);
-  osc.stop(time + 0.06);
-  if (cuttable) track(osc, time + 0.06);
+  osc.stop(time + 0.12);
+  if (cuttable) track(osc, time + 0.12);
 }
 
 /** Heure courante de l'horloge audio (secondes). */

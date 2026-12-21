@@ -1,11 +1,15 @@
 import { BeatClock, type ClockConfig, type Tick } from './beatClock';
-import { audioNow, onStopAll, scheduleClick, setBusy } from './engine';
+import { type ClickKind, type ClickTimbre, audioNow, onStopAll, scheduleClick, setBusy } from './engine';
 
 export interface MetronomeConfig extends ClockConfig {
   /** Marquer le premier temps de chaque mesure. */
   accent: boolean;
   /** 0 à 1. */
   volume: number;
+  /** Force de chaque temps de la mesure (3 fort, 2 moyen, 1 faible, 0 muet). Sans cette liste : fort sur le premier temps si `accent`, faible ailleurs. */
+  accents?: readonly number[];
+  /** Timbre du clic (classique par défaut). */
+  timbre?: ClickTimbre;
 }
 
 const LOOKAHEAD = 0.12; // secondes planifiées à l'avance
@@ -67,9 +71,11 @@ export class Metronome {
     if (!this.clock || !this.cfg) return;
     const now = audioNow();
     for (const tick of this.clock.collect(now + LOOKAHEAD)) {
-      const { accent, volume } = this.cfg;
-      const kind = tick.sub > 0 ? 'sub' : tick.beat === 0 && accent ? 'accent' : 'beat';
-      if (volume > 0) scheduleClick(tick.time, kind, volume);
+      const { accent, volume, accents, timbre } = this.cfg;
+      const level = accents?.[tick.beat] ?? (tick.beat === 0 && accent ? 3 : 1);
+      const kind: ClickKind = tick.sub > 0 ? 'sub' : level >= 3 ? 'accent' : level === 2 ? 'medium' : 'beat';
+      // Un temps muet ne sonne pas (ses subdivisions, elles, sonnent) ; l'affichage, lui, suit toujours.
+      if (volume > 0 && (tick.sub > 0 || level > 0)) scheduleClick(tick.time, kind, volume, false, timbre);
       this.onSchedule?.(tick, now);
       const id = window.setTimeout(
         () => {
