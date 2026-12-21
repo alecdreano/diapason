@@ -1,6 +1,7 @@
 import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { useI18n, LOCALES } from '@/i18n';
 import { Segmented } from '@/ui/Controls';
+import { Dropdown } from '@/ui/Dropdown';
 import { loadVoice, playChord } from '@/audio/engine';
 import { getVoice, setVoice, VOICES, type Voice } from '@/audio/voice';
 import { InstallSection } from './InstallSection';
@@ -154,13 +155,13 @@ export function SettingsMenu() {
                 <path d="M5 19V13M12 19V8M19 19V4" />
               </Icon>
               <label htmlFor="st-level">{t('app.settings.level')}</label>
-              <select id="st-level" className="st-select" value={level} onChange={(e) => setLevel(Number(e.target.value) as Level)}>
-                {([1, 2, 3] as const).map((l) => (
-                  <option key={l} value={l}>
-                    {t(`app.level.${l}`)}
-                  </option>
-                ))}
-              </select>
+              <Dropdown
+                id="st-level"
+                label={t('app.settings.level')}
+                value={level}
+                onChange={(l) => setLevel(l as Level)}
+                options={([1, 2, 3] as const).map((l) => ({ value: l, label: t(`app.level.${l}`) }))}
+              />
             </div>
             <div className="st-row">
               <Icon>
@@ -230,19 +231,14 @@ export function SettingsMenu() {
               </Icon>
               <label htmlFor="st-voice">{t('app.settings.voice')}</label>
               <div className="st-voice">
-                <select
+                <Dropdown
                   id="st-voice"
-                  className="st-select"
+                  label={t('app.settings.voice')}
                   value={voice}
-                  aria-busy={loadingVoice !== null}
-                  onChange={(e) => void chooseVoice(e.target.value as Voice)}
-                >
-                  {VOICES.map((v) => (
-                    <option key={v.id} value={v.id}>
-                      {t(`app.voice.${v.id}.name`)}
-                    </option>
-                  ))}
-                </select>
+                  busy={loadingVoice !== null}
+                  onChange={(v) => void chooseVoice(v as Voice)}
+                  options={VOICES.map((v) => ({ value: v.id, label: t(`app.voice.${v.id}.name`) }))}
+                />
                 {loadingVoice ? (
                   <span className="voice-spinner" role="status" aria-label={t('app.settings.loading')} />
                 ) : (

@@ -23,75 +23,8 @@
   padding: 6px 16px;
 }
 
-/* ---- Panneau de réglages (replié par défaut) ---- */
-.g-rec-panelwrap {
-  display: grid;
-  grid-template-rows: 0fr;
-  transition: grid-template-rows var(--t-slow) var(--ease);
-}
-.g-rec-panelwrap[data-open='true'] {
-  grid-template-rows: 1fr;
-}
-.g-rec-panelclip {
-  overflow: hidden;
-  min-height: 0;
-}
-.g-rec-panel {
-  display: flex;
-  flex-direction: column;
-  gap: var(--s-4);
-  padding: var(--s-4);
-  border: 1px solid var(--line);
-  border-radius: var(--r-sm);
-  background: var(--paper);
-  opacity: 0;
-  transform: translateY(-6px);
-  transition:
-    opacity var(--t-base) var(--ease),
-    transform var(--t-base) var(--ease);
-}
-.g-rec-panelwrap[data-open='true'] .g-rec-panel {
-  opacity: 1;
-  transform: none;
-}
-.g-rec-grid {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--s-4) var(--s-5);
-}
-.g-rec-field {
-  display: flex;
-  flex-direction: column;
-  gap: var(--s-2);
-  min-width: 0;
-}
-.g-rec-flabel {
-  font: 500 var(--fs-label) var(--font-ui);
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--ink-3);
-}
-.g-rec-rootrow {
-  display: flex;
-  align-items: center;
-  gap: var(--s-2);
-}
-.g-rec-select {
-  border: 1px solid var(--ink);
-  background: none;
-  border-radius: var(--r-pill);
-  padding: 5px 12px;
-  font: 500 13px var(--font-ui);
-  color: var(--ink);
-}
 .g-rec .chip[aria-disabled='true'] {
   cursor: not-allowed;
-}
-.g-rec-panelfoot {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--s-3);
 }
 .g-rec-hint {
   margin: 0;
@@ -131,24 +64,6 @@
 }
 .g-rec-mid {
   font: 500 28px/1.1 var(--font-display);
-}
-.g-rec-hist {
-  display: flex;
-  align-items: flex-end;
-  gap: 3px;
-  margin-left: auto;
-  height: 22px;
-}
-.g-rec-hist i {
-  width: 6px;
-  height: 18px;
-  border-radius: var(--r-pill);
-  background: var(--ok);
-  animation: g-rec-tick var(--t-base) var(--ease);
-}
-.g-rec-hist i[data-ok='false'] {
-  background: var(--ko);
-  height: 10px;
 }
 
 /* ---- Début / vide ---- */
@@ -673,7 +588,6 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .g-rec-big,
-  .g-rec-hist i,
   .g-rec-note,
   .g-rec-card,
   .g-rec-pill,
@@ -715,9 +629,6 @@
   .g-rec-slots {
     grid-auto-columns: minmax(52px, 1fr);
     overflow-x: auto;
-  }
-  .g-rec-hist {
-    margin-left: 0;
   }
 }
 
@@ -1220,9 +1131,6 @@
   background: var(--accent-soft);
   border-color: var(--accent-deep);
 }
-.g-rec-select {
-  font-size: 16px; /* évite le zoom iOS à l'ouverture */
-}
 .g-rec-board,
 .g-rec-slots {
   overscroll-behavior-x: contain;
@@ -1297,9 +1205,6 @@
   .g-rec-roman {
     min-height: 48px;
     min-width: 56px;
-  }
-  .g-rec-select {
-    min-height: 44px;
   }
   .g-rec-palette {
     gap: var(--s-3);
@@ -1424,4 +1329,17 @@
   .g-rec-fq {
     font-size: 24px;
   }
+}
+
+/* ---- Écran de réglages (même esprit que le métronome : classes ms-*) ---- */
+.g-rec-settings {
+  display: flex;
+  flex-direction: column;
+}
+.g-rec-settings .ms-chips button[aria-disabled='true'] {
+  cursor: not-allowed;
+}
+.g-rec-reset {
+  align-self: center;
+  margin-top: var(--s-4);
 }

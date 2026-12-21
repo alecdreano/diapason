@@ -76,7 +76,7 @@ function Stepper({
  * Section repliable : fermée, elle affiche son titre et sa valeur actuelle ; on la touche pour la régler.
  * Une seule section est ouverte à la fois, pour que le bouton « Terminé » reste à portée.
  */
-function Section({
+export function Section({
   id,
   title,
   summary,

@@ -1940,22 +1940,82 @@ footer.foot {
   padding: 4px 10px;
   font-size: 13px;
 }
-.st-select {
-  appearance: none;
+/* Liste déroulante sur mesure (ui/Dropdown.tsx) : bouton pilule + carte « papier » qui s'ouvre dessous */
+.dd {
+  position: relative;
+  display: inline-block;
+}
+.dd-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
   border: 1px solid var(--line);
   border-radius: var(--r-pill);
-  background: var(--paper)
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23888' stroke-width='1.5'/%3E%3C/svg%3E")
-    no-repeat right 12px center / 10px;
+  background: var(--paper);
   color: var(--ink);
   font: inherit;
-  padding: 5px 30px 5px 14px;
+  padding: 5px 14px;
   min-height: 34px;
   cursor: pointer;
+  transition: border-color var(--t-fast);
 }
-.st-select:hover,
-.st-select:focus-visible {
+.dd-btn svg {
+  color: var(--ink-3);
+  transition: transform var(--t-fast) var(--ease);
+}
+.dd[data-open='true'] .dd-btn svg {
+  transform: rotate(180deg);
+}
+.dd-btn:hover,
+.dd-btn:focus-visible,
+.dd[data-open='true'] .dd-btn {
   border-color: var(--ink);
+}
+.dd-list {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 6px);
+  z-index: 30;
+  min-width: 100%;
+  width: max-content;
+  max-width: 260px;
+  margin: 0;
+  padding: var(--s-1);
+  list-style: none;
+  background: var(--paper);
+  border: 1px solid var(--ink);
+  border-radius: var(--r-sm);
+  outline: none;
+  animation: dd-in var(--t-base) var(--ease);
+}
+@keyframes dd-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+.dd-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-4);
+  min-height: 36px;
+  padding: 6px 10px;
+  border-radius: 4px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.dd-list li[data-active='true'] {
+  background: var(--surface);
+}
+.dd-list li[aria-selected='true'] {
+  color: var(--accent-deep);
+  font-weight: 500;
+}
+@media (prefers-reduced-motion: reduce) {
+  .dd-list {
+    animation: none;
+  }
 }
 .st-icons {
   display: inline-flex;
@@ -2648,8 +2708,11 @@ footer.foot {
   .st-row {
     min-height: 48px;
   }
-  .st-select,
+  .dd-btn,
   .st-play {
+    min-height: 44px;
+  }
+  .dd-list li {
     min-height: 44px;
   }
   .st-icons button {
@@ -3038,7 +3101,6 @@ footer.foot {
   text-align: left;
   cursor: pointer;
 }
-
 
 .fretboard.pannable {
   cursor: grab;
