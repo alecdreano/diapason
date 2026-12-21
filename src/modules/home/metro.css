@@ -1,0 +1,688 @@
+/* ---------- Métronome : un seul écran, positions fixes, une seule animation (le balancier) ---------- */
+.hm-metro {
+  width: 100%;
+  gap: var(--s-4);
+}
+
+/* Barre du haut : mesure à gauche, subdivision à droite (même langage que l'accordeur) */
+.mt-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-3);
+}
+.mt-pill,
+.mt-icon,
+.mt-step,
+.mt-tap {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  color: inherit;
+  transition:
+    background var(--t-fast),
+    color var(--t-fast),
+    border-color var(--t-fast),
+    transform var(--t-fast) var(--ease);
+}
+.mt-pill:hover,
+.mt-icon:hover,
+.mt-step:hover,
+.mt-tap:hover {
+  border-color: var(--ink);
+}
+.mt-pill:active,
+.mt-icon:active,
+.mt-step:active,
+.mt-tap:active {
+  transform: scale(0.96);
+}
+.mt-pill {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--s-2);
+  min-height: 52px;
+  padding: 0 var(--s-5);
+  border-radius: var(--r-pill);
+  align-items: center;
+}
+.mt-pill b {
+  font: 400 24px / 1 var(--font-display);
+}
+.mt-pill svg {
+  color: var(--ink-3);
+}
+.mt-tags {
+  display: inline-flex;
+  gap: 6px;
+  font: 400 18px / 1 var(--font-display);
+  color: var(--ink-2);
+}
+.mt-tags em {
+  font-style: normal;
+}
+.mt-pill span {
+  font: 500 14px var(--font-ui);
+  color: var(--ink-2);
+}
+.mt-icon {
+  flex: none;
+  width: 52px;
+  height: 52px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+}
+.mt-icon span {
+  font: 400 26px / 1 var(--font-display);
+}
+
+/* Tempo : grand nombre au centre, −5 / +5 de chaque côté */
+.mt-tempo {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr) 52px;
+  align-items: center;
+  gap: var(--s-2);
+}
+.mt-step {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  font: 500 15px var(--font-ui);
+}
+.mt-bpm {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.hm-metro input.mt-bpm-input {
+  /* plus spécifique que la règle globale « champs tactiles ≥ 16 px » (anti-zoom iOS), qui écraserait la taille */
+  width: 3.2ch;
+  height: 88px;
+  border: 0;
+  background: none;
+  padding: 0;
+  text-align: center;
+  font-family: var(--font-display);
+  font-size: 88px;
+  font-weight: 300;
+  line-height: 88px;
+  letter-spacing: -0.04em;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  border-bottom: 1px dashed transparent;
+  transition: border-color var(--t-fast);
+  min-width: 0;
+}
+.hm-metro input.mt-bpm-input:hover {
+  border-bottom-color: var(--line);
+}
+.hm-metro input.mt-bpm-input:focus {
+  outline: none;
+  border-bottom-color: var(--ink);
+}
+.mt-bpm-unit {
+  height: 18px;
+  font: 500 var(--fs-label) / 18px var(--font-ui);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  white-space: nowrap;
+}
+
+/* Balancier */
+.mt-stage {
+  position: relative;
+  flex: 1;
+  min-height: 260px; /* fenêtre de bureau : elle épouse son contenu, le balancier garde une belle taille */
+}
+/* Le dessin remplit la zone libre (il s'adapte, il n'impose pas sa hauteur) */
+.mt-stage svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.mt-track {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 1.5;
+  stroke-dasharray: 1 7;
+  stroke-linecap: round;
+}
+.mt-end {
+  fill: var(--line);
+}
+.mt-base {
+  stroke: var(--line);
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+.mt-arm {
+  transition-property: transform;
+  transition-timing-function: cubic-bezier(0.37, 0, 0.63, 1); /* sinus : le bras ralentit aux extrémités, comme un vrai pendule */
+}
+.mt-rod {
+  stroke: var(--ink);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+.mt-weight-g {
+  cursor: ns-resize;
+  touch-action: none; /* le glissement vertical appartient au poids, pas au défilement */
+  outline: none;
+}
+.mt-weight-hit {
+  fill: transparent;
+}
+.mt-weight {
+  fill: var(--ink-2);
+  transition: fill var(--t-fast);
+}
+.mt-grip {
+  stroke: var(--paper);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  opacity: 0.6;
+  pointer-events: none;
+}
+.mt-weight-g:hover .mt-weight,
+.mt-weight-g.grabbing .mt-weight {
+  fill: var(--ink);
+}
+.mt-weight-g:focus-visible .mt-weight {
+  stroke: var(--accent-deep);
+  stroke-width: 2.5;
+}
+.mt-tip {
+  fill: var(--ink-3);
+  transition: fill 90ms linear;
+}
+.mt-tip.beat {
+  fill: var(--ink);
+}
+.mt-tip.down {
+  fill: var(--accent-deep);
+}
+.mt-pivot {
+  fill: var(--paper);
+  stroke: var(--ink);
+  stroke-width: 3;
+}
+
+/* Position dans la mesure */
+.mt-dots {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  height: 20px;
+}
+.mt-dots i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 1.5px solid var(--ink-3);
+  transition: background 90ms linear;
+}
+/* La forme dit la force du temps : fort = gros anneau d'accent, moyen = anneau plein, faible = petit, muet = pointillé */
+.mt-dots i.l3,
+.ms-beats .l3 {
+  border-color: var(--accent-deep);
+}
+.mt-dots i.l3 {
+  width: 14px;
+  height: 14px;
+}
+.mt-dots i.l1 {
+  width: 8px;
+  height: 8px;
+}
+.mt-dots i.l0 {
+  width: 8px;
+  height: 8px;
+  border-style: dashed;
+  opacity: 0.55;
+}
+.mt-dots i.on {
+  background: var(--ink);
+}
+.mt-dots i.l3.on {
+  background: var(--accent-deep);
+}
+
+/* Commandes au pouce : Tap tempo + Démarrer (la place est toujours la même) */
+.mt-actions {
+  display: flex;
+  gap: var(--s-3);
+  min-height: 56px;
+}
+.mt-tap {
+  flex: none;
+  min-height: 52px;
+  padding: 0 var(--s-5);
+  border-radius: var(--r-pill);
+  font: 500 15px var(--font-ui);
+}
+.mt-go {
+  flex: 1;
+  min-height: 52px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  border: 1px solid var(--ink);
+  border-radius: var(--r-pill);
+  background: var(--ink);
+  color: var(--paper);
+  font: 500 16px var(--font-ui);
+  transition:
+    background var(--t-base),
+    color var(--t-base),
+    transform var(--t-fast) var(--ease);
+}
+.mt-go:active {
+  transform: scale(0.98);
+}
+.mt-go.on {
+  background: none;
+  color: var(--ink);
+}
+.mt-play {
+  width: 0;
+  height: 0;
+  border-style: solid;
+  border-width: 7px 0 7px 12px;
+  border-color: transparent transparent transparent currentColor;
+}
+.mt-stop {
+  width: 12px;
+  height: 12px;
+  background: currentColor;
+  border-radius: 2px;
+}
+
+/* Téléphone : la feuille est remplie de haut en bas */
+@media (max-width: 640px), (max-height: 520px) {
+  .modal[data-size='sm'] .modal-body > .hl-content[data-id='metronome'] {
+    flex: 1;
+    margin-block: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .hl-content[data-id='metronome'] > .hm-metro {
+    flex: 1;
+  }
+}
+/* Écrans courts (Safari iPhone avec sa barre d'adresse) : tout doit tenir sans défiler */
+@media (max-height: 760px) {
+  .hm-metro {
+    gap: var(--s-3);
+  }
+  .mt-pill,
+  .mt-icon,
+  .mt-tap,
+  .mt-go {
+    min-height: 48px;
+  }
+  .mt-icon,
+  .mt-step {
+    width: 48px;
+    height: 48px;
+  }
+  .mt-tempo {
+    grid-template-columns: 48px minmax(0, 1fr) 48px;
+  }
+  .hm-metro input.mt-bpm-input {
+    height: 68px;
+    font-size: 68px;
+    line-height: 68px;
+  }
+  .mt-stage {
+    min-height: 120px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mt-arm {
+    transition: none !important;
+  }
+}
+
+/* ---------- Réglages détaillés (remplacent l'écran de base dans la fenêtre) ---------- */
+.ms {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-5);
+  animation: hm-fade var(--t-slow) var(--ease);
+}
+.ms-head {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+}
+.ms-head h3 {
+  margin: 0;
+  font: 400 24px var(--font-display);
+  letter-spacing: -0.01em;
+}
+.ms-back {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+}
+.ms {
+  gap: 0;
+}
+.ms-head {
+  margin-bottom: var(--s-3);
+}
+.ms-block {
+  border-top: 1px solid var(--line);
+}
+.ms-block-h {
+  margin: 0;
+  font: inherit;
+}
+/* Ligne repliée : le nom du réglage, sa valeur actuelle, et une flèche */
+.ms-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+  width: 100%;
+  min-height: 68px;
+  padding: var(--s-3) 0;
+  background: none;
+  border: 0;
+  color: inherit;
+  text-align: left;
+}
+.ms-toggle-text {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.ms-toggle-title {
+  font: 500 var(--fs-label) var(--font-ui);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+.ms-toggle-value {
+  display: block;
+  font: 400 20px / 1.25 var(--font-display);
+  color: var(--ink);
+}
+.ms-toggle svg {
+  flex: none;
+  color: var(--ink-3);
+}
+.ms-block.open .ms-toggle svg {
+  transform: rotate(180deg);
+}
+.ms-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+  padding-bottom: var(--s-4);
+}
+/* Aperçu des accents quand la ligne est repliée */
+.ms-mini {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 26px;
+}
+.ms-mini i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 1.5px solid var(--ink-3);
+}
+.ms-mini .l3 {
+  width: 14px;
+  height: 14px;
+  border-color: var(--accent-deep);
+  border-width: 2.5px;
+}
+.ms-mini .l2 {
+  border-color: var(--ink);
+  background: color-mix(in srgb, var(--ink) 30%, transparent);
+}
+.ms-mini .l1 {
+  width: 8px;
+  height: 8px;
+}
+.ms-mini .l0 {
+  width: 8px;
+  height: 8px;
+  border-style: dashed;
+  opacity: 0.55;
+}
+.ms-hint {
+  margin: 0;
+  font-size: var(--fs-small);
+  color: var(--ink-3);
+}
+.ms-chips {
+  display: grid;
+  gap: var(--s-2);
+}
+.ms-chips.c3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.ms-chips.c2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.ms-chips button,
+.ms-seg button {
+  min-height: 48px;
+  padding: var(--s-2) var(--s-3);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-2);
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: none;
+  color: inherit;
+  font: 500 15px / 1.2 var(--font-ui);
+  transition:
+    background var(--t-fast),
+    color var(--t-fast),
+    border-color var(--t-fast);
+}
+.ms-chips.c3 button {
+  font: 400 20px / 1 var(--font-display);
+}
+.ms-chips.c3 .ms-other {
+  font: 500 15px var(--font-ui);
+}
+.ms-chips em {
+  font: 400 20px / 1 var(--font-display);
+  font-style: normal;
+}
+.ms-chips button:hover,
+.ms-seg button:hover {
+  border-color: var(--ink);
+}
+.ms-chips button[aria-pressed='true'],
+.ms-seg button[aria-pressed='true'] {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--paper);
+}
+.ms-custom {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+}
+.ms-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+  min-height: 52px;
+}
+.ms-row-label {
+  font: 500 15px var(--font-ui);
+  color: var(--ink-2);
+}
+.ms-stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-3);
+}
+.ms-stepper button {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--ink);
+  border-radius: 50%;
+  background: none;
+  color: inherit;
+  font: 300 24px / 1 var(--font-display);
+}
+.ms-stepper button:active:not(:disabled) {
+  background: var(--ink);
+  color: var(--paper);
+}
+.ms-stepper button:disabled {
+  opacity: 0.3;
+}
+.ms-stepper output {
+  min-width: 4.5em;
+  text-align: center;
+  font: 400 20px var(--font-display);
+  white-space: nowrap;
+}
+.ms-seg {
+  display: inline-grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3px;
+  padding: 3px;
+  border: 1px solid var(--ink);
+  border-radius: var(--r-pill);
+}
+.ms-seg button {
+  min-height: 38px;
+  min-width: 64px;
+  border: 0;
+  border-radius: var(--r-pill);
+}
+.ms-seg button span {
+  font: 400 18px var(--font-display);
+}
+/* Accents : un rond par temps, sa forme dit sa force */
+.ms-beats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+}
+.ms-beats button {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border: 1.5px solid var(--ink-3);
+  border-radius: 50%;
+  background: none;
+  color: inherit;
+  font: 400 18px var(--font-display);
+}
+.ms-beats .l3 {
+  background: color-mix(in srgb, var(--accent-deep) 22%, transparent);
+  border-width: 2.5px;
+}
+.ms-beats .l2 {
+  background: color-mix(in srgb, var(--ink) 16%, transparent);
+  border-color: var(--ink);
+}
+.ms-beats .l1 {
+  font-size: 15px;
+  color: var(--ink-2);
+}
+.ms-beats .l0 {
+  border-style: dashed;
+  opacity: 0.5;
+  color: var(--ink-3);
+}
+.ms-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2) var(--s-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+  color: var(--ink-3);
+}
+.ms-legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.ms-legend i {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 1.5px solid var(--ink-3);
+}
+.ms-legend .l3 {
+  border-color: var(--accent-deep);
+  border-width: 2.5px;
+}
+.ms-legend .l2 {
+  border-color: var(--ink);
+  background: color-mix(in srgb, var(--ink) 16%, transparent);
+}
+.ms-legend .l0 {
+  border-style: dashed;
+  opacity: 0.6;
+}
+/* Interrupteur */
+.ms-switch {
+  position: relative;
+  width: 52px;
+  height: 30px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--ink);
+  background: none;
+  transition: background var(--t-base) var(--ease);
+}
+.ms-switch span {
+  position: absolute;
+  left: 3px;
+  top: 3px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--ink);
+  transition:
+    transform var(--t-base) var(--ease),
+    background var(--t-base);
+}
+.ms-switch[aria-checked='true'] {
+  background: var(--ink);
+}
+.ms-switch[aria-checked='true'] span {
+  transform: translateX(22px);
+  background: var(--paper);
+}
+.ms-done {
+  width: 100%;
+  margin-top: var(--s-4);
+}
+@media (prefers-reduced-motion: reduce) {
+  .ms {
+    animation: none;
+  }
+}

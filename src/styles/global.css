@@ -1328,93 +1328,6 @@ footer.foot {
   }
 }
 
-.dial-wrap {
-  position: relative;
-  width: 100%;
-  max-width: 420px;
-}
-.dial {
-  display: block;
-  width: 100%;
-}
-.dial-track {
-  fill: none;
-  stroke: var(--line);
-  stroke-width: 10;
-  stroke-linecap: round;
-}
-.dial-zone {
-  fill: none;
-  stroke: var(--accent-soft);
-  stroke-width: 10;
-}
-.dial.in-tune .dial-zone {
-  stroke: var(--ok);
-}
-.dial-tick {
-  stroke: var(--ink-3);
-  stroke-width: 1;
-}
-.dial-tick.major {
-  stroke: var(--ink);
-  stroke-width: 1.5;
-}
-.dial-label {
-  font: 500 10px var(--font-ui);
-  fill: var(--ink-3);
-}
-.dial-needle {
-  transition: transform 160ms var(--ease);
-}
-.dial-needle line {
-  stroke: var(--ink-3);
-  stroke-width: 3;
-  stroke-linecap: round;
-}
-.dial-needle circle {
-  fill: var(--ink-3);
-}
-.dial.live .dial-needle line {
-  stroke: var(--accent-deep);
-}
-.dial.live .dial-needle circle {
-  fill: var(--accent-deep);
-}
-.dial.in-tune .dial-needle line {
-  stroke: var(--ok);
-}
-.dial.in-tune .dial-needle circle {
-  fill: var(--ok);
-}
-.dial-halo {
-  fill: none;
-  stroke: var(--ok);
-  stroke-width: 2;
-  transform-origin: 160px 150px;
-  animation: dial-halo 1.2s var(--ease) infinite;
-}
-@keyframes dial-halo {
-  from {
-    opacity: 0.8;
-    transform: scale(1);
-  }
-  to {
-    opacity: 0;
-    transform: scale(4.5);
-  }
-}
-.dial-wrap .tuner-note {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: -4px;
-  justify-content: center;
-  min-height: 0;
-}
-.dial-wrap .tuner-note b {
-  font-size: 72px;
-  animation: note-in 220ms var(--ease);
-}
 @keyframes note-in {
   from {
     opacity: 0;
@@ -1424,22 +1337,16 @@ footer.foot {
 .tuner {
   align-items: center;
 }
-.tuner.idle .dial {
-  opacity: 0.55;
-}
 .tuner-hz {
   min-height: 1.4em;
   margin: 0;
 }
 @media (prefers-reduced-motion: reduce) {
   .metro-ring,
-  .dial-halo,
-  .vstring.vibrating path,
-  .dial-wrap .tuner-note b {
+  .vstring.vibrating path {
     animation: none;
   }
-  .pendulum-arm,
-  .dial-needle {
+  .pendulum-arm {
     transition: none;
   }
 }

@@ -13,6 +13,7 @@ export function useMicrophonePitch() {
   const [status, setStatus] = useState<MicStatus>('idle');
   const [reading, setReading] = useState<PitchResult | null>(null);
   const cleanup = useRef<(() => void) | null>(null);
+  const unmounted = useRef(false);
 
   const stop = useCallback(() => {
     cleanup.current?.();
@@ -33,6 +34,11 @@ export function useMicrophonePitch() {
       const stream = await navigator.mediaDevices.getUserMedia({
         audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false },
       });
+      if (unmounted.current) {
+        // Fenêtre fermée pendant la demande d'autorisation : on libère le micro tout de suite.
+        stream.getTracks().forEach((t) => t.stop());
+        return;
+      }
       const ctx = getAudioContext();
       const source = ctx.createMediaStreamSource(stream);
       const analyser = ctx.createAnalyser();
@@ -51,7 +57,7 @@ export function useMicrophonePitch() {
         if (now - lastFrame < FRAME_MS) return;
         lastFrame = now;
         analyser.getFloatTimeDomainData(buffer);
-        const r = detectPitch(buffer, ctx.sampleRate);
+        const r = detectPitch(buffer, ctx.sampleRate, { minFrequency: 40 });
         if (r) {
           recent.push(r.frequency);
           if (recent.length > MEDIAN) recent.shift();
@@ -77,6 +83,12 @@ export function useMicrophonePitch() {
     }
   }, []);
 
-  useEffect(() => () => cleanup.current?.(), []);
+  useEffect(() => {
+    unmounted.current = false;
+    return () => {
+      unmounted.current = true;
+      cleanup.current?.();
+    };
+  }, []);
   return { status, reading, start, stop };
 }

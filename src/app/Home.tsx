@@ -19,7 +19,7 @@ interface Entry {
   blurbKey: string;
   icon: ReactNode;
   Component: ComponentType<{ sub?: string }>;
-  size?: 'md' | 'lg';
+  size?: 'sm' | 'md' | 'lg';
   fixed?: boolean;
 }
 
@@ -35,6 +35,7 @@ const TOOLS: Entry[] = [
     titleKey: 'home.tool-tuner-title',
     blurbKey: 'home.tool-tuner-blurb',
     Component: MiniTuner,
+    size: 'sm',
     icon: svg(
       <>
         <path d="M6 26 A18 18 0 0 1 42 26" />
@@ -48,6 +49,7 @@ const TOOLS: Entry[] = [
     titleKey: 'home.tool-metronome-title',
     blurbKey: 'home.tool-metronome-blurb',
     Component: MiniMetronome,
+    size: 'sm',
     icon: svg(
       <>
         <path d="M14 28 L19 4 H29 L34 28 Z" />
@@ -92,13 +94,14 @@ const TOOLS: Entry[] = [
 const EAR: Entry[] = GAMES.map((g) => ({ ...g, size: 'lg' as const }));
 const PLAYING: Entry[] = PLAY.map((p) => ({ ...p }));
 
-function Tile({ e, onOpen }: { e: Entry; onOpen: () => void }) {
+/** `bare` : sans description (les outils parlent d'eux-mêmes). */
+function Tile({ e, onOpen, bare = false }: { e: Entry; onOpen: () => void; bare?: boolean }) {
   const { t } = useI18n();
   return (
-    <button type="button" className="hl-tile" onClick={onOpen} aria-haspopup="dialog">
+    <button type="button" className={'hl-tile' + (bare ? ' bare' : '')} onClick={onOpen} aria-haspopup="dialog">
       <span className="hl-icon">{e.icon}</span>
       <b>{t(e.titleKey)}</b>
-      <span className="hl-blurb">{t(e.blurbKey)}</span>
+      {!bare && <span className="hl-blurb">{t(e.blurbKey)}</span>}
       <span className="hl-go" aria-hidden="true">
         →
       </span>
@@ -127,7 +130,7 @@ export function Home({ initialOpen = null, sub }: { initialOpen?: string | null;
         </h2>
         <div className="hl-grid hl-tools">
           {tools.map((e) => (
-            <Tile key={e.id} e={e} onOpen={() => setOpenId(e.id)} />
+            <Tile key={e.id} e={e} bare onOpen={() => setOpenId(e.id)} />
           ))}
         </div>
       </section>
