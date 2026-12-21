@@ -124,6 +124,12 @@
   letter-spacing: -0.04em;
   color: var(--accent);
 }
+.bk-key-name small {
+  margin-left: var(--s-3);
+  font-size: 0.22em;
+  letter-spacing: 0;
+  color: var(--ink-2);
+}
 .bk-cta {
   min-width: 160px;
 }
@@ -187,10 +193,20 @@
   align-items: baseline;
   gap: var(--s-2);
 }
-.bk-bpm output {
+.bk-bpm input {
+  width: 3.4ch;
+  padding: 2px 4px;
   font: 300 32px / 1 var(--font-display);
-  min-width: 2.2ch;
   text-align: right;
+  color: inherit;
+  background: none;
+  border: 0;
+  border-bottom: 1px dashed var(--line);
+  border-radius: 0;
+}
+.bk-bpm input:focus {
+  outline: none;
+  border-bottom-color: var(--accent);
 }
 .bk-bpm small {
   color: var(--ink-3);

@@ -20,7 +20,7 @@ import {
 import { useI18n } from '@/i18n';
 import { scaleName } from '@/i18n/names';
 import { RootPicker } from '@/modules/shared/RootPicker';
-import { ChipGroup } from '@/ui/Controls';
+import { ChipGroup, Segmented } from '@/ui/Controls';
 import { DegreeLegend } from '@/ui/DegreeLegend';
 import { type FretMark, Fretboard } from '@/ui/Fretboard';
 import { COMMON_ROOTS, type Note, SCALES, degreeLabel, midiAt, mod, pitchClass, scaleTones, simpleDegree } from '@/theory';
@@ -30,6 +30,7 @@ interface Saved {
   style: StyleId;
   grid: GridId;
   root: number;
+  minor: boolean;
   bpm: number;
   mix: { drums: boolean; bass: boolean; keys: boolean };
 }
@@ -37,9 +38,11 @@ interface Saved {
 function load(): Saved {
   const s = loadJson<Partial<Saved>>(KEY, {});
   const style = s.style && s.style in STYLES ? s.style : 'blues';
+  const grid = s.grid && s.grid in GRIDS ? s.grid : STYLES[style].grid;
   return {
     style,
-    grid: s.grid && s.grid in GRIDS ? s.grid : STYLES[style].grid,
+    grid,
+    minor: GRIDS[grid].mode === 'minor',
     root: typeof s.root === 'number' && s.root >= 0 && s.root < 12 ? s.root : 9,
     bpm: clampBackingBpm(s.bpm ?? STYLES[style].bpm),
     mix: { drums: s.mix?.drums ?? true, bass: s.mix?.bass ?? true, keys: s.mix?.keys ?? true },
@@ -64,7 +67,7 @@ export function BackingTrack() {
   const [cfg, setCfg] = useState<Saved>(load);
   const [step, setStep] = useState<Step>('style');
   const [pos, setPos] = useState<Pos | null>(null);
-  const [tipIdx, setTipIdx] = useState(0);
+  const [tipIdx, setTipIdx] = useState(-1);
   const root: Note = COMMON_ROOTS[cfg.root]!;
   const style = STYLES[cfg.style];
   const grid = GRIDS[cfg.grid];
@@ -99,6 +102,13 @@ export function BackingTrack() {
   };
   const idx = STEPS.indexOf(step);
   const back = () => go(STEPS[Math.max(0, idx - 1)]!);
+  const mode = cfg.minor ? 'minor' : 'major';
+  const pickMode = (minor: boolean) => {
+    const m = minor ? 'minor' : 'major';
+    const own = GRIDS[STYLES[cfg.style].grid].mode === m ? STYLES[cfg.style].grid : GRID_ORDER.find((g) => GRIDS[g].mode === m)!;
+    setTipIdx(-1);
+    patch({ minor, grid: GRIDS[cfg.grid].mode === m ? cfg.grid : own });
+  };
   const setBpm = (n: number) => patch({ bpm: clampBackingBpm(n) });
   const rootNote = (n: Note) => patch({ root: COMMON_ROOTS.findIndex((r) => r.letter === n.letter && r.accidental === n.accidental) });
 
@@ -115,10 +125,7 @@ export function BackingTrack() {
       <button type="button" className="btn ghost" onClick={() => setBpm(cfg.bpm - 5)} aria-label={t('backing.slower')}>
         −5
       </button>
-      <span className="bk-bpm">
-        <output>{cfg.bpm}</output>
-        <small>BPM</small>
-      </span>
+      <BpmField bpm={cfg.bpm} onChange={setBpm} label={t('backing.tempo')} />
       <button type="button" className="btn ghost" onClick={() => setBpm(cfg.bpm + 5)} aria-label={t('backing.faster')}>
         +5
       </button>
@@ -172,8 +179,8 @@ export function BackingTrack() {
                 type="button"
                 className={'bk-card' + (cfg.style === id ? ' sel' : '')}
                 onClick={() => {
-                  setTipIdx(0);
-                  patch({ style: id, grid: STYLES[id].grid, bpm: STYLES[id].bpm });
+                  setTipIdx(-1);
+                  patch({ style: id, grid: STYLES[id].grid, minor: GRIDS[STYLES[id].grid].mode === 'minor', bpm: STYLES[id].bpm });
                   go('key');
                 }}
               >
@@ -186,8 +193,20 @@ export function BackingTrack() {
 
         {step === 'key' && (
           <div className="bk-key">
-            <p className="bk-key-name">{fmt(root)}</p>
+            <p className="bk-key-name">
+              {fmt(root)}
+              <small>{t(`backing.mode-${mode}`)}</small>
+            </p>
             <RootPicker value={root} onChange={rootNote} />
+            <Segmented
+              label={t('backing.mode')}
+              value={mode}
+              onChange={(m) => pickMode(m === 'minor')}
+              options={[
+                { value: 'major', label: t('backing.mode-major') },
+                { value: 'minor', label: t('backing.mode-minor') },
+              ]}
+            />
             <button type="button" className="btn primary bk-cta" onClick={() => go('chart')}>
               {t('backing.next')}
             </button>
@@ -196,13 +215,13 @@ export function BackingTrack() {
 
         {step === 'chart' && (
           <div className="bk-cards">
-            {GRID_ORDER.map((id) => (
+            {GRID_ORDER.filter((id) => GRIDS[id].mode === mode).map((id) => (
               <button
                 key={id}
                 type="button"
                 className={'bk-card' + (cfg.grid === id ? ' sel' : '')}
                 onClick={() => {
-                  setTipIdx(0);
+                  setTipIdx(-1);
                   patch({ grid: id });
                   go('ready');
                 }}
@@ -221,7 +240,7 @@ export function BackingTrack() {
 
         {step === 'ready' && (
           <Ready
-            summary={`${t(`backing.style-${cfg.style}`)} · ${fmt(root)} · ${t(`backing.grid-${cfg.grid}`)}`}
+            summary={`${t(`backing.style-${cfg.style}`)} · ${fmt(root)} ${t(`backing.mode-${mode}`)} · ${t(`backing.grid-${cfg.grid}`)}`}
             grid={cfg.grid}
             root={root}
             tipIdx={tipIdx}
@@ -253,12 +272,11 @@ function Ready(props: {
   const { t, locale } = useI18n();
   const { fmt } = usePreferences();
   const tips = GRID_SCALES[props.grid];
-  const i = Math.min(props.tipIdx, tips.length - 1);
-  const tip = tips[i]!;
+  const i = props.tipIdx >= 0 ? Math.min(props.tipIdx, tips.length - 1) : -1;
+  const tip = tips[Math.max(0, i)]!;
   const scale = SCALES[tip.scale];
   const scaleRoot = slotRoot(props.root, tip.semis);
   const tones = useMemo(() => scaleTones(scaleRoot, scale), [scaleRoot, scale]);
-  const [showScale, setShowScale] = useState(false);
   const marks = useMemo<FretMark[]>(() => {
     const byPc = new Map(tones.map((tn) => [pitchClass(tn.note), tn] as const));
     const out: FretMark[] = [];
@@ -285,21 +303,14 @@ function Ready(props: {
         <ChipGroup
           label={t('backing.scaleTitle')}
           value={i}
-          onChange={(v) => {
-            props.setTipIdx(v);
-            setShowScale(true);
-          }}
+          onChange={(v) => props.setTipIdx(v === i ? -1 : v)}
           options={tips.map((tp, k) => ({ value: k, label: `${fmt(slotRoot(props.root, tp.semis))} ${scaleName(locale, tp.scale)}` }))}
         />
-        {showScale ? (
+        {i >= 0 && (
           <>
             <Fretboard marks={marks} maxFret={12} ariaLabel={t('backing.board', { name: scaleName(locale, tip.scale), root: fmt(scaleRoot) })} />
             <DegreeLegend degrees={tones.map((tn) => simpleDegree(tn.interval))} />
           </>
-        ) : (
-          <button type="button" className="btn ghost bk-show" onClick={() => setShowScale(true)}>
-            {t('backing.showScale')}
-          </button>
         )}
       </section>
       <div className="bk-opts">
@@ -375,5 +386,35 @@ function Playing(props: {
         </button>
       </div>
     </div>
+  );
+}
+
+/** Tempo éditable à la main : on tape, la valeur est validée (bornée) à Entrée ou en quittant le champ. */
+function BpmField({ bpm, onChange, label }: { bpm: number; onChange: (n: number) => void; label: string }) {
+  const [draft, setDraft] = useState<string | null>(null);
+  const commit = () => {
+    if (draft === null) return;
+    const n = Number.parseInt(draft, 10);
+    if (Number.isFinite(n)) onChange(n);
+    setDraft(null);
+  };
+  return (
+    <label className="bk-bpm">
+      <input
+        type="text"
+        inputMode="numeric"
+        pattern="[0-9]*"
+        value={draft ?? String(bpm)}
+        aria-label={label}
+        onFocus={(e) => e.currentTarget.select()}
+        onChange={(e) => setDraft(e.target.value.replace(/\D/g, '').slice(0, 3))}
+        onBlur={commit}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter') e.currentTarget.blur();
+          if (e.key === 'Escape') setDraft(null);
+        }}
+      />
+      <small>BPM</small>
+    </label>
   );
 }

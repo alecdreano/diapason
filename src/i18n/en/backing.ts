@@ -50,7 +50,6 @@ export default {
   'step-chart': 'Chart',
   'step-ready': 'Ready',
   'step-play': 'Playing',
-  'showScale': 'Show the scale on the fretboard',
   'style-desc-blues': 'Triplet swing, walking bass.',
   'style-desc-rock': 'Straight eighths, pad and sustained bass.',
   'style-desc-bossa': 'Cross-stick and alternating bass, light piano.',
@@ -58,4 +57,7 @@ export default {
   'style-desc-funk': 'Syncopated sixteenths, staccato keys.',
   'style-desc-ballad': 'Slow and airy, soft pad.',
   'style-desc-drone': 'No drums: a pad and a held bass note.',
+  'mode': 'Mode',
+  'mode-major': 'Major',
+  'mode-minor': 'Minor',
 } as Record<string, string>;

@@ -50,7 +50,6 @@ export default {
   'step-chart': 'Grille',
   'step-ready': 'Prêt',
   'step-play': 'Lecture',
-  'showScale': 'Voir la gamme sur le manche',
   'style-desc-blues': 'Swing ternaire, basse qui marche.',
   'style-desc-rock': 'Croches droites, pad et basse tenue.',
   'style-desc-bossa': 'Cross-stick et basse alternée, piano léger.',
@@ -58,4 +57,7 @@ export default {
   'style-desc-funk': 'Seizièmes syncopées, clavier piqué.',
   'style-desc-ballad': 'Lent et aéré, nappe douce.',
   'style-desc-drone': 'Pas de batterie : une nappe et une basse tenue.',
+  'mode': 'Mode',
+  'mode-major': 'Majeur',
+  'mode-minor': 'Mineur',
 } as Record<string, string>;
