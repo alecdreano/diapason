@@ -135,7 +135,6 @@ export function MelodyGame() {
 
   const onPosition = (pos: FretPosition) => {
     if (!question || phase !== 'asking') return;
-    if (found.some((f) => f.string === pos.string && f.fret === pos.fret)) return;
     const expected = question.midis[found.length]!;
     playNote(midiAt(pos.string, pos.fret, tuning));
     if (isRightPosition(pos, expected)) {
@@ -178,7 +177,17 @@ export function MelodyGame() {
 
   const marks: FretMark[] = [];
   if (question) {
-    found.forEach((p, i) => marks.push({ ...p, variant: i === 0 ? 'root' : 'ok', label: noteLabel(i) }));
+    // Une même case peut servir plusieurs fois (note répétée) : une seule marque, avec « ×2 », « ×3 »…
+    const at = new Map<string, { pos: FretPosition; first: number; count: number }>();
+    found.forEach((p, i) => {
+      const key = `${p.string}:${p.fret}`;
+      const cur = at.get(key);
+      if (cur) cur.count += 1;
+      else at.set(key, { pos: p, first: i, count: 1 });
+    });
+    at.forEach(({ pos, first, count }) =>
+      marks.push({ ...pos, variant: first === 0 ? 'root' : 'ok', label: count > 1 ? `${noteLabel(first)}×${count}` : noteLabel(first) }),
+    );
     if (revealed) {
       // Notes manquantes : une position par note, la plus proche du sillet.
       question.midis.forEach((m, i) => {
@@ -257,6 +266,23 @@ export function MelodyGame() {
                 value={settings.mode}
                 onChange={(mode: MelodyMode) => update({ mode, custom: true })}
                 options={(['major', 'minor', 'both'] as const).map((m) => ({ value: m, label: t(`ear.melody.mode.${m}`) }))}
+              />
+            ),
+          },
+          {
+            id: 'repeats',
+            title: t('ear.melody.fm.repeats'),
+            summary: settings.repeats ? t('ear.melody.fm.repeatsOn') : t('ear.melody.fm.repeatsOff'),
+            hint: t('ear.melody.fm.repeatsHint'),
+            body: (
+              <Choices
+                label={t('ear.melody.fm.repeats')}
+                value={settings.repeats ? 'yes' : 'no'}
+                onChange={(v) => update({ repeats: v === 'yes', custom: true })}
+                options={[
+                  { value: 'no', label: t('ear.melody.fm.repeatsOff') },
+                  { value: 'yes', label: t('ear.melody.fm.repeatsOn') },
+                ]}
               />
             ),
           },

@@ -81,4 +81,8 @@ export default {
   'melody.fm.zone': 'Fretboard zone',
   'melody.fm.zoneTo': 'Up to fret {n}',
   'melody.fm.lengthHint': 'Total number of notes, the starting note included.',
+  'melody.fm.repeats': 'Repeated notes',
+  'melody.fm.repeatsOn': 'Allowed',
+  'melody.fm.repeatsOff': 'Never',
+  'melody.fm.repeatsHint': 'The same note can come back twice in a row: touch the same spot several times (×2, ×3…).',
 } as Record<string, string>;

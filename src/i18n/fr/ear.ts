@@ -81,4 +81,8 @@ export default {
   'melody.fm.zone': 'Zone du manche',
   'melody.fm.zoneTo': 'Jusqu’à la frette {n}',
   'melody.fm.lengthHint': 'Nombre total de notes, la note de départ comprise.',
+  'melody.fm.repeats': 'Notes répétées',
+  'melody.fm.repeatsOn': 'Autorisées',
+  'melody.fm.repeatsOff': 'Jamais',
+  'melody.fm.repeatsHint': 'La même note peut revenir deux fois de suite : touche alors la même case plusieurs fois (×2, ×3…).',
 } as Record<string, string>;
