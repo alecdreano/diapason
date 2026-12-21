@@ -1,5 +1,6 @@
 import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { stopAll } from '@/audio/engine';
+import { CLICK_TIMBRES, type ClickTimbre, stopAll } from '@/audio/engine';
+import { loadJson, saveJson } from '@/app/storage';
 import { useI18n } from '@/i18n';
 import type { Locale } from '@/i18n';
 import { Metronome } from '@/audio/metronome';
@@ -10,7 +11,9 @@ import {
   appendTap,
   clampGuess,
   deviationPct,
+  TEMPO_RANGES,
   pickTempo,
+  type RangeId,
   steadinessOf,
   tapDeviations,
   tapEstimate,
@@ -21,6 +24,10 @@ import {
 } from './tempoLogic';
 import './tempo.css';
 import { GameActions } from './GameActions';
+import { Choices, GameSettings } from './kit/GameSettings';
+import { GameTop } from './kit/GameTop';
+import { ScoreBar } from './kit/ScoreBar';
+import { useScore } from './kit/useScore';
 
 type Mode = 'guess' | 'tap' | 'repro';
 type Phase = 'idle' | 'play' | 'result';
@@ -149,6 +156,20 @@ function Frieze({ devs }: { devs: number[] }) {
   );
 }
 
+interface TempoSettings {
+  range: RangeId;
+  timbre: ClickTimbre;
+}
+const SETTINGS_KEY = 'game.tempo.settings';
+const RANGE_IDS = Object.keys(TEMPO_RANGES) as RangeId[];
+function loadSettings(): TempoSettings {
+  const raw = loadJson<Partial<TempoSettings> | null>(SETTINGS_KEY, null);
+  return {
+    range: raw && RANGE_IDS.includes(raw.range as RangeId) ? (raw.range as RangeId) : 'all',
+    timbre: raw && CLICK_TIMBRES.includes(raw.timbre as ClickTimbre) ? (raw.timbre as ClickTimbre) : 'classic',
+  };
+}
+
 export function TempoGame() {
   const { t, tr, locale } = useI18n();
   const [mode, setMode] = useState<Mode>('guess');
@@ -161,6 +182,15 @@ export function TempoGame() {
   const [playing, setPlaying] = useState(false);
   const [beat, setBeat] = useState(0);
   const [pulse, setPulse] = useState(0);
+  const [settings, setSettings] = useState<TempoSettings>(loadSettings);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const { score, best, record, reset } = useScore('tempo');
+  const update = (p: Partial<TempoSettings>) =>
+    setSettings((cur) => {
+      const next = { ...cur, ...p };
+      saveJson(SETTINGS_KEY, next);
+      return next;
+    });
 
   const metroRef = useRef<Metronome | null>(null);
   const prevTempo = useRef<number | null>(null);
@@ -197,17 +227,17 @@ export function TempoGame() {
       countRef.current = 0;
       countLimit.current = beats;
       setBeat(0);
-      getMetro().start({ bpm, beatsPerBar: 4, subdivision: 1, accent: false, volume: 0.85 });
+      getMetro().start({ bpm, beatsPerBar: 4, subdivision: 1, accent: false, volume: 0.85, timbre: settings.timbre });
       setPlaying(true);
     },
-    [getMetro],
+    [getMetro, settings.timbre],
   );
 
   useEffect(() => () => metroRef.current?.stop(), []);
 
   const beginRound = useCallback(
     (m: Mode) => {
-      const tgt = pickTempo('all', prevTempo.current);
+      const tgt = pickTempo(settings.range, prevTempo.current);
       prevTempo.current = tgt;
       finished.current = false;
       setTarget(tgt);
@@ -219,7 +249,7 @@ export function TempoGame() {
       else if (m === 'repro') startClicks(tgt, 4);
       else stopClicks();
     },
-    [startClicks, stopClicks],
+    [startClicks, stopClicks, settings.range],
   );
 
   const leave = () => {
@@ -239,6 +269,7 @@ export function TempoGame() {
     stopClicks();
     setResult(r);
     setPhase('result');
+    record(r.value !== null && r.verdict !== 'far');
   };
 
   /* ---- Devine ---- */
@@ -302,6 +333,44 @@ export function TempoGame() {
 
   const showBpm = mode !== 'guess' || phase === 'result';
 
+  if (settingsOpen) {
+    return (
+      <GameSettings
+        title={t('game-kit.settings')}
+        onDone={() => setSettingsOpen(false)}
+        onReset={reset}
+        rows={[
+          {
+            id: 'range',
+            title: t('home-tempo.range'),
+            summary: t(`home-tempo.range-${settings.range}`),
+            body: (
+              <Choices
+                label={t('home-tempo.range')}
+                value={settings.range}
+                onChange={(range) => update({ range })}
+                options={RANGE_IDS.map((r) => ({ value: r, label: t(`home-tempo.range-${r}`) }))}
+              />
+            ),
+          },
+          {
+            id: 'timbre',
+            title: t('home-tempo.timbre'),
+            summary: t(`home.sound-${settings.timbre}`),
+            body: (
+              <Choices
+                label={t('home-tempo.timbre')}
+                value={settings.timbre}
+                onChange={(timbre) => update({ timbre })}
+                options={CLICK_TIMBRES.map((c) => ({ value: c, label: t(`home.sound-${c}`) }))}
+              />
+            ),
+          },
+        ]}
+      />
+    );
+  }
+
   if (!chosen) {
     return (
       <div className="g-tempo g-tempo-funnel">
@@ -330,12 +399,16 @@ export function TempoGame() {
 
   return (
     <div className="g-tempo">
-      <div className="g-tempo-top">
-        <button type="button" className="g-tempo-crumb" onClick={leave} aria-label={t('home-tempo.change-mode')}>
-          <span aria-hidden="true">←</span>
-          <b>{t(`home-tempo.mode-${mode}`)}</b>
-        </button>
-      </div>
+      <GameTop
+        mode={t(`home-tempo.mode-${mode}`)}
+        backLabel={t('home-tempo.change-mode')}
+        onBack={leave}
+        onSettings={() => {
+          stop();
+          setSettingsOpen(true);
+        }}
+      />
+      <ScoreBar score={score} best={best} />
 
       <div className={`g-tempo-stage ${phase === 'result' ? 'solved' : ''}`}>
         {phase === 'result' && result ? (

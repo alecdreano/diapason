@@ -6,6 +6,10 @@ import {
   degreeNotes,
   drawDegrees,
   drawMelody,
+  drawMelodyFrom,
+  sanitizeMelodySettings,
+  settingsFromLevel,
+  specOf,
   melodyPlan,
   sanitizeLevel,
   tonicMidiFor,
@@ -100,5 +104,26 @@ describe('dictée mélodique', () => {
   it('niveau stocké corrompu : retombe sur 1', () => {
     expect(sanitizeLevel('x')).toBe(1);
     expect(sanitizeLevel(3)).toBe(3);
+  });
+
+  it('réglages : par défaut le niveau décide, même si une ancienne liste est stockée', () => {
+    expect(sanitizeMelodySettings({ custom: false, length: 6, maxLeap: 6, mode: 'minor' }, 1)).toEqual(settingsFromLevel(1));
+    expect(settingsFromLevel(3)).toEqual({ custom: false, length: 5, maxLeap: 4, mode: 'both' });
+  });
+  it('réglages à la carte : gardés tels quels (valeurs valides), sinon retour au niveau', () => {
+    const s = sanitizeMelodySettings({ custom: true, length: 6, maxLeap: 6, mode: 'minor' }, 1);
+    expect(s).toEqual({ custom: true, length: 6, maxLeap: 6, mode: 'minor' });
+    const bad = sanitizeMelodySettings({ custom: true, length: 99, maxLeap: 'x', mode: 'dorian' }, 2);
+    expect(bad).toEqual({ ...settingsFromLevel(2), custom: true });
+  });
+  it('le tirage suit les réglages à la carte (longueur, écart, mode)', () => {
+    const rng = seeded(11);
+    const spec = specOf({ custom: true, length: 6, maxLeap: 1, mode: 'minor' });
+    for (let i = 0; i < 100; i++) {
+      const q = drawMelodyFrom(spec, null, rng);
+      expect(q.mode).toBe('minor');
+      expect(q.degrees).toHaveLength(6);
+      q.degrees.forEach((d, j) => j > 0 && expect(Math.abs(d - q.degrees[j - 1]!)).toBe(1));
+    }
   });
 });

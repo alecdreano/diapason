@@ -63,7 +63,11 @@ export function drawDegrees(spec: LevelSpec, rng: () => number = Math.random): n
 }
 
 export function drawMelody(level: MelodyLevel, previousKey: string | null, rng: () => number = Math.random): MelodyQuestion {
-  const spec = LEVEL_SPECS[level];
+  return drawMelodyFrom(LEVEL_SPECS[level], previousKey, rng);
+}
+
+/** Tirage d'après un cahier des charges quelconque (réglages à la carte). */
+export function drawMelodyFrom(spec: LevelSpec, previousKey: string | null, rng: () => number = Math.random): MelodyQuestion {
   for (let attempt = 0; ; attempt++) {
     const mode = spec.modes[Math.floor(rng() * spec.modes.length)]!;
     const keys = usableKeys(mode);
@@ -113,3 +117,41 @@ export function melodyPlan(q: MelodyQuestion): MelodyPlan {
 export function sanitizeLevel(raw: unknown): MelodyLevel {
   return raw === 2 || raw === 3 ? raw : 1;
 }
+
+/** Réglages à la carte : par défaut le niveau de l'utilisateur, mais tout se règle quel que soit le niveau. */
+export type MelodyMode = 'major' | 'minor' | 'both';
+export interface MelodySettings {
+  custom: boolean;
+  length: number;
+  maxLeap: number;
+  mode: MelodyMode;
+}
+export const MELODY_LENGTHS = [2, 3, 4, 5, 6] as const;
+export const MELODY_LEAPS = [1, 2, 3, 4, 6] as const;
+
+/** Réglages tirés d'un niveau (point de départ des réglages à la carte). */
+export function settingsFromLevel(level: MelodyLevel, custom = false): MelodySettings {
+  const spec = LEVEL_SPECS[level];
+  return { custom, length: spec.length, maxLeap: spec.maxLeap, mode: spec.modes.length > 1 ? 'both' : spec.modes[0]! };
+}
+
+/** Lit les réglages mémorisés : hors « à la carte », c'est toujours le niveau qui décide. */
+export function sanitizeMelodySettings(raw: unknown, level: MelodyLevel): MelodySettings {
+  const base = settingsFromLevel(level);
+  if (!raw || typeof raw !== 'object') return base;
+  const r = raw as Record<string, unknown>;
+  if (r.custom !== true) return base;
+  const pick = <T extends number>(v: unknown, list: readonly T[], d: T): T => (list.includes(v as T) ? (v as T) : d);
+  return {
+    custom: true,
+    length: pick(r.length, MELODY_LENGTHS, base.length as (typeof MELODY_LENGTHS)[number]),
+    maxLeap: pick(r.maxLeap, MELODY_LEAPS, base.maxLeap as (typeof MELODY_LEAPS)[number]),
+    mode: r.mode === 'major' || r.mode === 'minor' || r.mode === 'both' ? r.mode : base.mode,
+  };
+}
+
+export const specOf = (s: MelodySettings): LevelSpec => ({
+  length: s.length,
+  maxLeap: s.maxLeap,
+  modes: s.mode === 'both' ? ['major', 'minor'] : [s.mode],
+});

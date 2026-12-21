@@ -35,4 +35,10 @@ export default {
   next: 'Continuer',
   cut: 'Couper',
   listen: 'Écouter le tempo',
+  range: 'Plage de tempos',
+  'range-slow': 'Lent (50–80)',
+  'range-mid': 'Moyen (80–120)',
+  'range-fast': 'Rapide (120–180)',
+  'range-all': 'Tous (50–180)',
+  timbre: 'Son du clic',
 } as Record<string, string>;

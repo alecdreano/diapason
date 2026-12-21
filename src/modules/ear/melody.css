@@ -9,91 +9,12 @@
   outline: 2px solid var(--accent-deep);
   outline-offset: 2px;
 }
-.ear-mel-top {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--s-3) var(--s-5);
-  padding-bottom: var(--s-3);
-  border-bottom: 1px solid var(--line);
-}
-.ear-mel-scores {
-  display: flex;
-  gap: var(--s-5);
-  font: 500 var(--fs-label) var(--font-ui);
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--ink-3);
-}
-.ear-mel-scores b {
-  margin-left: var(--s-1);
-  font: 500 20px var(--font-display);
-  letter-spacing: 0;
-  color: var(--ink);
-}
-.ear-mel-scores b[data-hot='true'] {
-  color: var(--accent-deep);
-}
-.ear-mel-start {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--s-4);
-  padding: var(--s-5) 0;
+.ear-mel-head {
+  text-align: center;
 }
 .ear-mel-prompt {
   margin: 0;
   font: 400 var(--fs-h3) / 1.15 var(--font-display);
-}
-.ear-mel-key {
-  font-size: var(--fs-body);
-  color: var(--ink-3);
-  font-family: var(--font-ui);
-}
-.ear-mel-card {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--s-5);
-  padding: var(--s-5);
-  border: 1px solid var(--line);
-  border-radius: var(--r-sm);
-  background: var(--surface);
-}
-.ear-mel-listen {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--s-2);
-}
-.ear-mel-play {
-  width: 72px;
-  height: 72px;
-  border-radius: var(--r-pill);
-  border: 1px solid var(--ink);
-  background: var(--ink);
-  color: var(--paper);
-  font-size: 22px;
-  transition:
-    transform var(--t-fast) var(--ease),
-    background var(--t-base);
-}
-.ear-mel-play:hover {
-  background: var(--accent-deep);
-  border-color: var(--accent-deep);
-}
-.ear-mel-play:active {
-  transform: scale(0.95);
-}
-.ear-mel-play[data-playing='true'] {
-  background: var(--accent-deep);
-  border-color: var(--accent-deep);
-}
-.ear-mel-caption {
-  margin: 0;
-  font-size: var(--fs-small);
-  color: var(--ink-3);
 }
 .ear-mel-slots {
   display: flex;
@@ -159,40 +80,6 @@
 .ear-mel-slot[data-state='ok'] .ear-mel-fix {
   color: var(--paper);
 }
-.ear-mel-keys {
-  display: grid;
-  grid-template-columns: repeat(8, minmax(0, 1fr));
-  gap: var(--s-2);
-  max-width: 560px;
-}
-.ear-mel-key-btn {
-  min-height: 52px;
-  border: 1px solid var(--ink);
-  border-radius: var(--r-pill);
-  background: none;
-  color: var(--ink);
-  font: 500 22px var(--font-display);
-  transition:
-    background var(--t-base),
-    transform var(--t-fast) var(--ease);
-}
-.ear-mel-key-btn:hover {
-  background: var(--accent-soft);
-  border-color: var(--accent-deep);
-}
-.ear-mel-key-btn:active {
-  transform: scale(0.95);
-}
-.ear-mel-erase {
-  border-color: var(--line);
-  color: var(--ink-2);
-  font-size: 18px;
-}
-.ear-mel-actions {
-  display: flex;
-  gap: var(--s-3);
-  min-height: 44px;
-}
 .ear-mel-status {
   margin: 0;
   min-height: 1.4em;
@@ -209,32 +96,15 @@
     transform: none;
   }
 }
-@media (hover: none) {
-  .ear-mel-key-btn:hover,
-  .ear-mel-play:hover:not([data-playing='true']) {
-    background: none;
-    border-color: var(--ink);
-  }
-  .ear-mel-play:hover:not([data-playing='true']) {
-    background: var(--ink);
-  }
-}
-.ear-mel-key-btn:active {
-  background: var(--accent-soft);
-  border-color: var(--accent-deep);
-}
-.ear-mel-key-btn,
-.ear-mel-slot,
-.ear-mel-play {
+.ear-mel-slot {
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
 }
+/* Degrés : les cases à remplir au-dessus de la roue, qui reste compacte pour garder « Valider » visible */
+.ear-mel-slots + .rw {
+  width: min(100%, 320px);
+}
 @media (max-width: 560px) {
-  .ear-mel-card {
-    padding: var(--s-4) var(--s-3);
-    width: 100%;
-    box-sizing: border-box;
-  }
   .ear-mel-slots {
     gap: var(--s-2);
   }
@@ -246,34 +116,10 @@
   .ear-mel-slotv {
     font-size: 28px;
   }
-  .ear-mel-keys {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: var(--s-3);
-    width: 100%;
-  }
-  .ear-mel-key-btn {
-    min-height: 56px;
-  }
-  .ear-mel-actions {
-    flex-wrap: wrap;
-    width: 100%;
-  }
-  .ear-mel-actions .btn {
-    min-height: 44px;
-  }
-  .ear-mel-play {
-    width: 80px;
-    height: 80px;
-  }
-  .ear-mel-scores {
-    gap: var(--s-4);
-  }
 }
 @media (prefers-reduced-motion: reduce) {
   .ear-mel,
-  .ear-mel-slot,
-  .ear-mel-key-btn,
-  .ear-mel-play {
+  .ear-mel-slot {
     animation: none !important;
     transition: none !important;
   }

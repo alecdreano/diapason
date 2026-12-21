@@ -4,34 +4,43 @@ import { usePreferences } from '@/app/preferences';
 import { loadJson, saveJson } from '@/app/storage';
 import { useI18n } from '@/i18n';
 import { onStopAll, playChord, playNote, stopAll } from '@/audio/engine';
-import { type Score, applyResult, emptyScore } from '@/modules/home/games/recognizeLogic';
+import { GameActions } from '@/modules/home/games/GameActions';
+import { IntervalWheel } from '@/modules/home/games/IntervalWheel';
+import { Choices, GameSettings } from '@/modules/home/games/kit/GameSettings';
+import { GameTop } from '@/modules/home/games/kit/GameTop';
+import { ScoreBar } from '@/modules/home/games/kit/ScoreBar';
+import { useScore } from '@/modules/home/games/kit/useScore';
 import {
-  MELODY_LEVELS,
+  MELODY_LEAPS,
+  MELODY_LENGTHS,
   type MelodyLevel,
+  type MelodyMode,
   type MelodyQuestion,
+  type MelodySettings,
   checkMelody,
   degreeNotes,
-  drawMelody,
+  drawMelodyFrom,
   melodyPlan,
-  sanitizeLevel,
+  sanitizeMelodySettings,
+  settingsFromLevel,
+  specOf,
 } from './melodyLogic';
 
-const LEVEL_KEY = 'ear.melody.level';
-export const MELODY_BEST_KEY = 'ear.melody.best';
+const SETTINGS_KEY = 'game.melody.settings';
 const DEGREES = [1, 2, 3, 4, 5, 6, 7];
+const WHEEL_ITEMS = DEGREES.map((d) => ({ id: String(d), short: String(d), name: '' }));
 
 type Phase = 'idle' | 'asking' | 'answered';
 
-/** Dictée mélodique : on entend un repère puis quelques notes, on saisit leurs degrés. Sans fin, sans bilan. */
+/** Dictée mélodique : on entend un repère puis quelques notes, on saisit leurs degrés sur la roue. Sans fin, sans bilan. */
 export function MelodyGame() {
   const { fmt, level: userLevel } = usePreferences();
   const { t } = useI18n();
-  const [level, setLevel] = useState<MelodyLevel>(() => Math.min(sanitizeLevel(loadJson(LEVEL_KEY, 1)), userLevel) as MelodyLevel);
-  const [bests, setBests] = useState<Record<string, number>>(() => {
-    const raw = loadJson<unknown>(MELODY_BEST_KEY, {});
-    return raw && typeof raw === 'object' ? (raw as Record<string, number>) : {};
-  });
-  const [score, setScore] = useState<Score>(() => emptyScore(0));
+  const [settings, setSettings] = useState<MelodySettings>(() =>
+    sanitizeMelodySettings(loadJson(SETTINGS_KEY, null), userLevel as MelodyLevel),
+  );
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const { score, best, record, reset } = useScore('melody');
   const [phase, setPhase] = useState<Phase>('idle');
   const [question, setQuestion] = useState<MelodyQuestion | null>(null);
   const [given, setGiven] = useState<(number | null)[]>([]);
@@ -44,8 +53,8 @@ export function MelodyGame() {
   const timers = useRef<number[]>([]);
   const questionRef = useRef<MelodyQuestion | null>(null);
   questionRef.current = question;
-  const levelRef = useRef(level);
-  levelRef.current = level;
+  const settingsRef = useRef(settings);
+  settingsRef.current = settings;
   const nextRef = useRef<HTMLButtonElement>(null);
 
   const clearTimers = useCallback(() => {
@@ -85,33 +94,35 @@ export function MelodyGame() {
     [clearTimers],
   );
 
-  const next = useCallback(
-    (lv: MelodyLevel = levelRef.current) => {
-      clearTimers();
-      stopAll();
-      const q = drawMelody(lv, questionRef.current?.key ?? null);
-      setQuestion(q);
-      setPhase('asking');
-      setGiven(q.degrees.map(() => null));
-      setActive(0);
-      setResult([]);
-      setAnnounce('');
-      timers.current.push(window.setTimeout(() => play(q), 250));
-    },
-    [clearTimers, play],
-  );
+  const next = useCallback(() => {
+    clearTimers();
+    stopAll();
+    const q = drawMelodyFrom(specOf(settingsRef.current), questionRef.current?.key ?? null);
+    setQuestion(q);
+    setPhase('asking');
+    setGiven(q.degrees.map(() => null));
+    setActive(0);
+    setResult([]);
+    setAnnounce('');
+    timers.current.push(window.setTimeout(() => play(q), 250));
+  }, [clearTimers, play]);
 
   useEffect(() => {
     if (phase === 'answered') nextRef.current?.focus({ preventScroll: true });
   }, [phase]);
 
-  const chooseLevel = (lv: MelodyLevel) => {
-    if (lv === level) return;
-    setLevel(lv);
-    saveJson(LEVEL_KEY, lv);
-    setScore(emptyScore(bests[lv] ?? 0));
-    if (phase !== 'idle') next(lv);
-  };
+  // Entrée directe : la première mélodie démarre dès l'ouverture (le geste qui a ouvert la fenêtre débloque le son).
+  useEffect(() => {
+    next();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const update = (patch: Partial<MelodySettings>) =>
+    setSettings((cur) => {
+      const next = { ...cur, ...patch };
+      saveJson(SETTINGS_KEY, next);
+      return next;
+    });
 
   const pick = (degree: number) => {
     if (phase !== 'asking' || !question) return;
@@ -134,13 +145,7 @@ export function MelodyGame() {
     stopAll();
     const res = checkMelody(given, question.degrees);
     const right = res.every(Boolean);
-    const updated = applyResult(score, right);
-    setScore(updated);
-    if (updated.best > (bests[level] ?? 0)) {
-      const b = { ...bests, [level]: updated.best };
-      setBests(b);
-      saveJson(MELODY_BEST_KEY, b);
-    }
+    record(right);
     setResult(res);
     setPhase('answered');
     setAnnounce(right ? t('ear.melody.right') : t('ear.melody.wrong', { d: question.degrees.join(' ') }));
@@ -183,115 +188,173 @@ export function MelodyGame() {
   }, []);
 
   const names = useMemo(() => (question ? degreeNotes(question.tonic, question.mode) : []), [question]);
-  const best = Math.max(score.best, bests[level] ?? 0);
+
+  if (settingsOpen) {
+    const leapLabel = (l: number) => t(`ear.melody.leap.${l}`);
+    return (
+      <GameSettings
+        title={t('ear.melody.settings')}
+        onDone={() => {
+          setSettingsOpen(false);
+          next();
+        }}
+        onReset={reset}
+        rows={[
+          {
+            id: 'difficulty',
+            title: t('ear.melody.difficulty'),
+            summary: settings.custom ? t('ear.melody.custom') : t('ear.melody.byLevel'),
+            body: (
+              <Choices
+                label={t('ear.melody.difficulty')}
+                value={settings.custom ? 'custom' : 'level'}
+                onChange={(v) => update(v === 'level' ? settingsFromLevel(userLevel as MelodyLevel) : { custom: true })}
+                options={[
+                  { value: 'level', label: t('ear.melody.byLevel') },
+                  { value: 'custom', label: t('ear.melody.custom') },
+                ]}
+              />
+            ),
+          },
+          {
+            id: 'length',
+            title: t('ear.melody.length'),
+            summary: t('ear.melody.notes', { n: settings.length }),
+            body: (
+              <Choices
+                cols={3}
+                label={t('ear.melody.length')}
+                value={settings.length}
+                onChange={(length) => update({ length, custom: true })}
+                options={MELODY_LENGTHS.map((n) => ({ value: n, label: String(n) }))}
+              />
+            ),
+          },
+          {
+            id: 'leap',
+            title: t('ear.melody.leap'),
+            summary: leapLabel(settings.maxLeap),
+            body: (
+              <Choices
+                label={t('ear.melody.leap')}
+                value={settings.maxLeap}
+                onChange={(maxLeap) => update({ maxLeap, custom: true })}
+                options={MELODY_LEAPS.map((l) => ({ value: l, label: leapLabel(l) }))}
+              />
+            ),
+          },
+          {
+            id: 'mode',
+            title: t('ear.melody.mode'),
+            summary: t(`ear.melody.mode.${settings.mode}`),
+            body: (
+              <Choices
+                cols={3}
+                label={t('ear.melody.mode')}
+                value={settings.mode}
+                onChange={(mode: MelodyMode) => update({ mode, custom: true })}
+                options={(['major', 'minor', 'both'] as const).map((m) => ({ value: m, label: t(`ear.melody.mode.${m}`) }))}
+              />
+            ),
+          },
+        ]}
+      />
+    );
+  }
 
   return (
     <section className="ear-mel" aria-label={t('ear.melody.aria')}>
-      <div className="ear-mel-top">
-        <div className="chips" role="group" aria-label={t('ear.melody.level')}>
-          {MELODY_LEVELS.filter((lv) => lv <= userLevel).map((lv) => (
-            <button key={lv} type="button" className="chip" aria-pressed={lv === level} onClick={() => chooseLevel(lv)}>
-              {t(`ear.melody.level.${lv}`)}
-            </button>
-          ))}
-        </div>
-        <div className="ear-mel-scores">
-          <span>
-            {t('ear.melody.correct')} <b>{score.correct}</b>
-          </span>
-          <span>
-            {t('ear.melody.streak')} <b data-hot={score.streak > 0}>{score.streak}</b>
-          </span>
-          <span>
-            {t('ear.melody.best')} <b>{best}</b>
-          </span>
-        </div>
-      </div>
+      <GameTop
+        onSettings={() => {
+          stopAll();
+          clearTimers();
+          setSettingsOpen(true);
+        }}
+      />
+      <ScoreBar score={score} best={best} />
 
-      {phase === 'idle' || !question ? (
-        <div className="ear-mel-start">
-          <p className="ear-mel-prompt">{t('ear.melody.prompt')}</p>
-          <button type="button" className="btn" onClick={() => next()}>
-            {t('ear.melody.start')}
-          </button>
-        </div>
-      ) : (
+      {phase === 'idle' || !question ? null : (
         <>
-          <div className="ear-mel-card">
-            <p className="ear-mel-prompt">
-              {t('ear.melody.question')}
-              {phase === 'answered' && (
-                <span className="ear-mel-key">
-                  {' '}
-                  {t(question.mode === 'major' ? 'ear.melody.keyMajor' : 'ear.melody.keyMinor', { tonic: fmt(question.tonic) })}
-                </span>
-              )}
-            </p>
-            <div className="ear-mel-listen">
-              <button
-                type="button"
-                className="ear-mel-play"
-                data-playing={listening}
-                onClick={onPlayClick}
-                aria-label={listening ? t('ear.melody.stopSound') : t('ear.melody.listenAgain')}
-              >
-                <span aria-hidden="true">{listening ? '■' : '▶'}</span>
-              </button>
-              <p className="ear-mel-caption">
-                {listening ? (step === -2 ? t('ear.melody.capCue') : t('ear.melody.capListening')) : t('ear.melody.capReplay')}
-              </p>
-            </div>
-
-            <div className="ear-mel-slots" role="group" aria-label={t('ear.melody.slots')}>
-              {question.degrees.map((d, i) => {
-                const state = phase === 'answered' ? (result[i] ? 'ok' : 'ko') : i === active ? 'active' : undefined;
-                return (
-                  <button
-                    key={i}
-                    type="button"
-                    className="ear-mel-slot"
-                    data-state={state}
-                    data-lit={listening && step === i}
-                    disabled={phase !== 'asking'}
-                    aria-label={given[i] ? t('ear.melody.slotFilled', { n: i + 1, d: given[i]! }) : t('ear.melody.slotEmpty', { n: i + 1 })}
-                    onClick={() => setActive(i)}
-                  >
-                    <span className="ear-mel-slotn">{i + 1}</span>
-                    <span className="ear-mel-slotv">{given[i] ?? '?'}</span>
-                    {phase === 'answered' && (
-                      <span className="ear-mel-fix">{result[i] ? fmt(names[d - 1]!) : `${d} · ${fmt(names[d - 1]!)}`}</span>
-                    )}
-                  </button>
-                );
-              })}
-            </div>
+          <div className="ear-mel-head">
+            <p className="ear-mel-prompt">{t('ear.melody.question')}</p>
           </div>
 
-          {phase === 'asking' && (
-            <div className="ear-mel-keys" role="group" aria-label={t('ear.melody.degrees')}>
-              {DEGREES.map((d) => (
-                <button key={d} type="button" className="ear-mel-key-btn" onClick={() => pick(d)}>
-                  {d}
+          <div className="ear-mel-slots" role="group" aria-label={t('ear.melody.slots')}>
+            {question.degrees.map((d, i) => {
+              const state = phase === 'answered' ? (result[i] ? 'ok' : 'ko') : i === active ? 'active' : undefined;
+              return (
+                <button
+                  key={i}
+                  type="button"
+                  className="ear-mel-slot"
+                  data-state={state}
+                  data-lit={listening && step === i}
+                  disabled={phase !== 'asking'}
+                  aria-label={given[i] ? t('ear.melody.slotFilled', { n: i + 1, d: given[i]! }) : t('ear.melody.slotEmpty', { n: i + 1 })}
+                  onClick={() => setActive(i)}
+                >
+                  <span className="ear-mel-slotn">{i + 1}</span>
+                  <span className="ear-mel-slotv">{given[i] ?? '?'}</span>
+                  {phase === 'answered' && !result[i] && <span className="ear-mel-fix">{`${d} · ${fmt(names[d - 1]!)}`}</span>}
                 </button>
-              ))}
-              <button type="button" className="ear-mel-key-btn ear-mel-erase" onClick={erase} aria-label={t('ear.melody.erase')}>
-                ⌫
-              </button>
-            </div>
-          )}
+              );
+            })}
+          </div>
 
-          <div className="ear-mel-actions">
+          <IntervalWheel
+            label={t('ear.melody.degrees')}
+            items={WHEEL_ITEMS}
+            stateOf={() => undefined}
+            onPick={(id) => pick(Number(id))}
+            disabled={phase !== 'asking'}
+            center={
+              phase === 'answered' ? (
+                <>
+                  <span className="rw-mark" data-right={result.every(Boolean)} aria-hidden="true">
+                    {result.every(Boolean) ? '✓' : '✕'}
+                  </span>
+                  <b className="rw-answer">
+                    {t(question.mode === 'major' ? 'ear.melody.keyMajor' : 'ear.melody.keyMinor', { tonic: fmt(question.tonic) })}
+                  </b>
+                </>
+              ) : (
+                <>
+                  <button
+                    type="button"
+                    className="rw-play"
+                    data-playing={listening}
+                    onClick={onPlayClick}
+                    aria-label={listening ? t('ear.melody.stopSound') : t('ear.melody.listenAgain')}
+                  >
+                    <span aria-hidden="true">{listening ? '■' : '▶'}</span>
+                  </button>
+                  <p className="rw-caption">
+                    {listening ? (step === -2 ? t('ear.melody.capCue') : t('ear.melody.capListening')) : t('ear.melody.capReplay')}
+                  </p>
+                </>
+              )
+            }
+          />
+          {phase === 'answered' && <p className="rw-notes">{question.degrees.map((d) => fmt(names[d - 1]!)).join(' · ')}</p>}
+
+          <GameActions
+            primary={
+              phase === 'answered'
+                ? { label: t('ear.melody.next'), onClick: () => next(), ref: nextRef }
+                : { label: t('ear.melody.check'), onClick: validate, disabled: !complete }
+            }
+          >
             {phase === 'asking' && (
-              <button type="button" className="btn" onClick={validate} disabled={!complete}>
-                {t('ear.melody.check')}
+              <button type="button" className="btn ghost" onClick={erase} aria-label={t('ear.melody.erase')}>
+                ⌫
               </button>
             )}
             {phase === 'answered' && (
-              <button type="button" className="btn" ref={nextRef} onClick={() => next()}>
-                {t('ear.melody.next')}
+              <button type="button" className="btn ghost" onClick={onPlayClick}>
+                {listening ? t('ear.melody.stopSound') : t('ear.melody.listenAgain')}
               </button>
             )}
-          </div>
+          </GameActions>
           <p className="ear-mel-status" role="status" aria-live="polite">
             {announce}
           </p>
