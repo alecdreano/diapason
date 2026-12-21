@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import './backing.css';
 import { usePreferences } from '@/app/preferences';
 import { loadJson, saveJson } from '@/app/storage';
@@ -7,8 +7,8 @@ import {
   BACKING_BPM_MAX,
   BACKING_BPM_MIN,
   GRIDS,
-  GRID_SCALES,
   GRID_ORDER,
+  GRID_SCALES,
   type GridId,
   STYLES,
   STYLE_ORDER,
@@ -18,12 +18,12 @@ import {
   slotRoot,
 } from '@/data/backing';
 import { useI18n } from '@/i18n';
+import { scaleName } from '@/i18n/names';
 import { RootPicker } from '@/modules/shared/RootPicker';
 import { ChipGroup } from '@/ui/Controls';
-import { scaleName } from '@/i18n/names';
-import { type FretMark, Fretboard } from '@/ui/Fretboard';
 import { DegreeLegend } from '@/ui/DegreeLegend';
-import { CHORD_TYPES, COMMON_ROOTS, type Note, SCALES, degreeLabel, midiAt, mod, pitchClass, scaleTones, simpleDegree } from '@/theory';
+import { type FretMark, Fretboard } from '@/ui/Fretboard';
+import { COMMON_ROOTS, type Note, SCALES, degreeLabel, midiAt, mod, pitchClass, scaleTones, simpleDegree } from '@/theory';
 
 const KEY = 'backing';
 interface Saved {
@@ -46,13 +46,25 @@ function load(): Saved {
   };
 }
 
-/** Backing track : une grille d'accords qui tourne en boucle avec batterie, basse et clavier synthétiques, pour improviser dessus. */
+/** Les étapes de l'entonnoir : style → tonalité → grille → « prêt ? » → lecture. */
+const STEPS = ['style', 'key', 'chart', 'ready', 'play'] as const;
+type Step = (typeof STEPS)[number];
+
+interface Pos {
+  bar: number;
+  slot: number;
+  /** Compteur : change à chaque accord, même quand la grille n'a qu'un accord (relance les animations). */
+  n: number;
+}
+
+/** Backing track en entonnoir : on choisit le style, la tonalité, la grille, on découvre quoi jouer, puis la grille défile seule. */
 export function BackingTrack() {
-  const { t, locale } = useI18n();
+  const { t } = useI18n();
   const { fmt, notation } = usePreferences();
   const [cfg, setCfg] = useState<Saved>(load);
-  const [playing, setPlaying] = useState(false);
-  const [pos, setPos] = useState<{ bar: number; slot: number } | null>(null);
+  const [step, setStep] = useState<Step>('style');
+  const [pos, setPos] = useState<Pos | null>(null);
+  const [tipIdx, setTipIdx] = useState(0);
   const root: Note = COMMON_ROOTS[cfg.root]!;
   const style = STYLES[cfg.style];
   const grid = GRIDS[cfg.grid];
@@ -61,15 +73,18 @@ export function BackingTrack() {
   const plan = useRef<BackingPlan>({ style, bars, bpm: cfg.bpm, mix: cfg.mix });
   plan.current = { style, bars, bpm: cfg.bpm, mix: cfg.mix };
   const player = useRef<BackingPlayer | null>(null);
+  const counter = useRef(0);
+  const stepRef = useRef(step);
+  stepRef.current = step;
 
   useEffect(() => saveJson(KEY, cfg), [cfg]);
   useEffect(() => {
     const p = createBackingPlayer({
       getPlan: () => plan.current,
-      onPosition: (bar, slot) => setPos({ bar, slot }),
+      onPosition: (bar, slot) => setPos({ bar, slot, n: ++counter.current }),
       onStop: () => {
-        setPlaying(false);
         setPos(null);
+        if (stepRef.current === 'play') setStep('ready'); // coupé de l'extérieur (pastille de son, Échap) : on revient à « Prêt ? »
       },
     });
     player.current = p;
@@ -77,137 +92,287 @@ export function BackingTrack() {
   }, []);
 
   const patch = (p: Partial<Saved>) => setCfg((c) => ({ ...c, ...p }));
-  const toggle = () => {
-    const p = player.current!;
-    if (p.running) p.stop();
-    else {
-      p.start();
-      setPlaying(true);
-    }
+  const go = (s: Step) => {
+    if (s !== 'play') player.current?.stop();
+    setStep(s);
+    if (s === 'play') player.current!.start();
   };
-  const setBpm = useCallback((n: number) => patch({ bpm: clampBackingBpm(n) }), []);
-  const pickGrid = (g: GridId) => {
-    setTipIdx(0);
-    patch({ grid: g });
-  };
-  const pickStyle = (id: StyleId) => {
-    setTipIdx(0);
-    patch({ style: id, grid: STYLES[id].grid, bpm: STYLES[id].bpm });
-  };
+  const idx = STEPS.indexOf(step);
+  const back = () => go(STEPS[Math.max(0, idx - 1)]!);
+  const setBpm = (n: number) => patch({ bpm: clampBackingBpm(n) });
   const rootNote = (n: Note) => patch({ root: COMMON_ROOTS.findIndex((r) => r.letter === n.letter && r.accidental === n.accidental) });
-  const cols = Math.min(4, bars.length);
 
-  // Gamme conseillée, dessinée sur le manche ; pendant la lecture, les notes de l'accord en cours ressortent.
-  const tips = GRID_SCALES[cfg.grid];
-  const [tipIdx, setTipIdx] = useState(0);
-  const tip = tips[Math.min(tipIdx, tips.length - 1)]!;
+  const title: Record<Step, string> = {
+    style: t('backing.q-style'),
+    key: t('backing.q-key'),
+    chart: t('backing.q-chart'),
+    ready: t('backing.q-ready'),
+    play: '',
+  };
+
+  const tempoControls = (
+    <div className="bk-tempo">
+      <button type="button" className="btn ghost" onClick={() => setBpm(cfg.bpm - 5)} aria-label={t('backing.slower')}>
+        −5
+      </button>
+      <span className="bk-bpm">
+        <output>{cfg.bpm}</output>
+        <small>BPM</small>
+      </span>
+      <button type="button" className="btn ghost" onClick={() => setBpm(cfg.bpm + 5)} aria-label={t('backing.faster')}>
+        +5
+      </button>
+      {step === 'ready' && (
+        <input
+          className="bk-range"
+          type="range"
+          min={BACKING_BPM_MIN}
+          max={BACKING_BPM_MAX}
+          value={cfg.bpm}
+          onChange={(e) => setBpm(Number(e.target.value))}
+          aria-label={t('backing.tempo')}
+        />
+      )}
+    </div>
+  );
+
+  return (
+    <div className={'bk bk-' + step}>
+      <header className="bk-top">
+        {idx > 0 ? (
+          <button type="button" className="btn ghost bk-back" onClick={back}>
+            ← {t(step === 'play' ? 'backing.stop' : 'backing.back')}
+          </button>
+        ) : (
+          <span />
+        )}
+        <ol className="bk-dots" aria-label={t('backing.progress')}>
+          {STEPS.map((s, i) => (
+            <li key={s}>
+              <button
+                type="button"
+                className={'bk-dot' + (i === idx ? ' on' : i < idx ? ' done' : '')}
+                disabled={i >= idx}
+                onClick={() => go(s)}
+                aria-label={t(`backing.step-${s}`)}
+                aria-current={i === idx ? 'step' : undefined}
+              />
+            </li>
+          ))}
+        </ol>
+      </header>
+
+      <div className="bk-step" key={step}>
+        {title[step] && <h3 className="bk-title">{title[step]}</h3>}
+        {step === 'style' && (
+          <div className="bk-cards">
+            {STYLE_ORDER.map((id) => (
+              <button
+                key={id}
+                type="button"
+                className={'bk-card' + (cfg.style === id ? ' sel' : '')}
+                onClick={() => {
+                  setTipIdx(0);
+                  patch({ style: id, grid: STYLES[id].grid, bpm: STYLES[id].bpm });
+                  go('key');
+                }}
+              >
+                <b>{t(`backing.style-${id}`)}</b>
+                <span>{t(`backing.style-desc-${id}`)}</span>
+              </button>
+            ))}
+          </div>
+        )}
+
+        {step === 'key' && (
+          <div className="bk-key">
+            <p className="bk-key-name">{fmt(root)}</p>
+            <RootPicker value={root} onChange={rootNote} />
+            <button type="button" className="btn primary bk-cta" onClick={() => go('chart')}>
+              {t('backing.next')}
+            </button>
+          </div>
+        )}
+
+        {step === 'chart' && (
+          <div className="bk-cards">
+            {GRID_ORDER.map((id) => (
+              <button
+                key={id}
+                type="button"
+                className={'bk-card' + (cfg.grid === id ? ' sel' : '')}
+                onClick={() => {
+                  setTipIdx(0);
+                  patch({ grid: id });
+                  go('ready');
+                }}
+              >
+                <b>{t(`backing.grid-${id}`)}</b>
+                <span className="bk-preview">
+                  {resolveGrid(root, GRIDS[id].bars, notation)
+                    .slice(0, 4)
+                    .map((b) => b.map((s) => s.symbol).join(' ')).join(' · ')}
+                  {GRIDS[id].bars.length > 4 ? ' …' : ''}
+                </span>
+              </button>
+            ))}
+          </div>
+        )}
+
+        {step === 'ready' && (
+          <Ready
+            summary={`${t(`backing.style-${cfg.style}`)} · ${fmt(root)} · ${t(`backing.grid-${cfg.grid}`)}`}
+            grid={cfg.grid}
+            root={root}
+            tipIdx={tipIdx}
+            setTipIdx={setTipIdx}
+            tempo={tempoControls}
+            mix={cfg.mix}
+            setMix={(mix) => patch({ mix })}
+            go={() => go('play')}
+          />
+        )}
+
+        {step === 'play' && <Playing bars={bars} pos={pos} bpm={cfg.bpm} tempo={tempoControls} stop={() => go('ready')} />}
+      </div>
+    </div>
+  );
+}
+
+function Ready(props: {
+  summary: string;
+  grid: GridId;
+  root: Note;
+  tipIdx: number;
+  setTipIdx: (i: number) => void;
+  tempo: React.ReactNode;
+  mix: Saved['mix'];
+  setMix: (m: Saved['mix']) => void;
+  go: () => void;
+}) {
+  const { t, locale } = useI18n();
+  const { fmt } = usePreferences();
+  const tips = GRID_SCALES[props.grid];
+  const i = Math.min(props.tipIdx, tips.length - 1);
+  const tip = tips[i]!;
   const scale = SCALES[tip.scale];
-  const scaleRoot = slotRoot(root, tip.semis);
+  const scaleRoot = slotRoot(props.root, tip.semis);
   const tones = useMemo(() => scaleTones(scaleRoot, scale), [scaleRoot, scale]);
-  const current = pos ? bars[pos.bar]?.[pos.slot] : undefined;
+  const [showScale, setShowScale] = useState(false);
   const marks = useMemo<FretMark[]>(() => {
     const byPc = new Map(tones.map((tn) => [pitchClass(tn.note), tn] as const));
-    const chordPcs = new Set(current ? CHORD_TYPES[current.type].intervals.map((iv) => (current.pc + iv.semitones) % 12) : []);
     const out: FretMark[] = [];
     for (let s = 1; s <= 6; s++)
       for (let f = 0; f <= 12; f++) {
-        const pc = mod(midiAt(s as 1, f), 12);
-        const tone = byPc.get(pc);
+        const tone = byPc.get(mod(midiAt(s as 1, f), 12));
         if (!tone) continue;
-        const isChordRoot = current ? pc === current.pc : tone.interval.semitones === 0;
         out.push({
           string: s as 1,
           fret: f,
-          variant: isChordRoot ? 'root' : chordPcs.has(pc) ? 'selected' : 'note',
+          variant: tone.interval.semitones === 0 ? 'root' : 'note',
           degree: simpleDegree(tone.interval),
           label: degreeLabel(tone.interval),
         });
       }
     return out;
-  }, [tones, current]);
+  }, [tones]);
 
   return (
-    <div className="bk">
-      <section className="bk-stage" aria-label={t('backing.grid')}>
-        <ol className="bk-grid" style={{ ['--bk-cols' as string]: cols }}>
-          {bars.map((b, i) => (
-            <li key={i} className={'bk-bar' + (pos?.bar === i ? ' on' : '')} aria-current={pos?.bar === i ? 'step' : undefined}>
-              <span className="bk-num">{i + 1}</span>
-              <span className={'bk-chords n' + b.length}>
-                {b.map((s, j) => (
-                  <b key={j} className={pos?.bar === i && pos.slot === j ? 'now' : undefined}>
-                    {s.symbol}
-                  </b>
-                ))}
-              </span>
-            </li>
-          ))}
-        </ol>
-        <div className="bk-transport">
-          <button type="button" className="btn primary bk-play" onClick={toggle} aria-pressed={playing}>
-            {playing ? t('backing.stop') : t('backing.play')}
-          </button>
-          <div className="bk-tempo">
-            <button type="button" className="btn ghost" onClick={() => setBpm(cfg.bpm - 5)} aria-label={t('backing.slower')}>
-              −5
-            </button>
-            <span className="bk-bpm">
-              <output>{cfg.bpm}</output>
-              <small>BPM</small>
-            </span>
-            <button type="button" className="btn ghost" onClick={() => setBpm(cfg.bpm + 5)} aria-label={t('backing.faster')}>
-              +5
-            </button>
-            <input
-              className="bk-range"
-              type="range"
-              min={BACKING_BPM_MIN}
-              max={BACKING_BPM_MAX}
-              value={cfg.bpm}
-              onChange={(e) => setBpm(Number(e.target.value))}
-              aria-label={t('backing.tempo')}
-            />
-          </div>
-        </div>
-      </section>
-
+    <div className="bk-ready">
+      <p className="bk-summary">{props.summary}</p>
       <section className="bk-scale" aria-label={t('backing.scaleTitle')}>
-        <h3>{t('backing.scaleTitle')}</h3>
+        <h4>{t('backing.scaleTitle')}</h4>
         <ChipGroup
           label={t('backing.scaleTitle')}
-          value={Math.min(tipIdx, tips.length - 1)}
-          onChange={setTipIdx}
-          options={tips.map((tp, i) => ({ value: i, label: `${fmt(slotRoot(root, tp.semis))} ${scaleName(locale, tp.scale)}` }))}
+          value={i}
+          onChange={(v) => {
+            props.setTipIdx(v);
+            setShowScale(true);
+          }}
+          options={tips.map((tp, k) => ({ value: k, label: `${fmt(slotRoot(props.root, tp.semis))} ${scaleName(locale, tp.scale)}` }))}
         />
-        <p className="muted bk-note">{t(current ? 'backing.scaleLive' : 'backing.scaleHint')}</p>
-        <Fretboard marks={marks} maxFret={12} ariaLabel={t('backing.board', { name: scaleName(locale, tip.scale), root: fmt(scaleRoot) })} />
-        <DegreeLegend degrees={tones.map((tn) => simpleDegree(tn.interval))} />
+        {showScale ? (
+          <>
+            <Fretboard marks={marks} maxFret={12} ariaLabel={t('backing.board', { name: scaleName(locale, tip.scale), root: fmt(scaleRoot) })} />
+            <DegreeLegend degrees={tones.map((tn) => simpleDegree(tn.interval))} />
+          </>
+        ) : (
+          <button type="button" className="btn ghost bk-show" onClick={() => setShowScale(true)}>
+            {t('backing.showScale')}
+          </button>
+        )}
       </section>
-
-      <div className="bk-controls">
+      <div className="bk-opts">
         <div className="bk-field">
-          <span className="bk-label">{t('backing.style')}</span>
-          <ChipGroup label={t('backing.style')} value={cfg.style} onChange={pickStyle} options={STYLE_ORDER.map((id) => ({ value: id, label: t(`backing.style-${id}`) }))} />
-        </div>
-        <div className="bk-field">
-          <span className="bk-label">{t('backing.gridLabel')}</span>
-          <ChipGroup label={t('backing.gridLabel')} value={cfg.grid} onChange={pickGrid} options={GRID_ORDER.map((id) => ({ value: id, label: t(`backing.grid-${id}`) }))} />
-        </div>
-        <div className="bk-field">
-          <span className="bk-label">{t('backing.key')}</span>
-          <RootPicker value={root} onChange={rootNote} />
+          <span className="bk-label">{t('backing.tempo')}</span>
+          {props.tempo}
         </div>
         <div className="bk-field">
           <span className="bk-label">{t('backing.mix')}</span>
           <div className="chips" role="group" aria-label={t('backing.mix')}>
             {(['drums', 'bass', 'keys'] as const).map((k) => (
-              <button key={k} type="button" className="chip" aria-pressed={cfg.mix[k]} onClick={() => patch({ mix: { ...cfg.mix, [k]: !cfg.mix[k] } })}>
+              <button key={k} type="button" className="chip" aria-pressed={props.mix[k]} onClick={() => props.setMix({ ...props.mix, [k]: !props.mix[k] })}>
                 {t(`backing.mix-${k}`)}
               </button>
             ))}
           </div>
         </div>
-        <p className="muted bk-note">{t('backing.note', { key: fmt(root) })}</p>
+      </div>
+      <button type="button" className="btn primary bk-cta bk-go" onClick={props.go}>
+        {t('backing.go')}
+      </button>
+    </div>
+  );
+}
+
+function Playing(props: {
+  bars: ReturnType<typeof resolveGrid>;
+  pos: Pos | null;
+  bpm: number;
+  tempo: React.ReactNode;
+  stop: () => void;
+}) {
+  const { t } = useI18n();
+  const { bars, pos } = props;
+  const barSecs = 240 / props.bpm;
+  const flat = bars.flatMap((b, bi) => b.map((s, si) => ({ bi, si, s })));
+  const at = pos ? flat.findIndex((f) => f.bi === pos.bar && f.si === pos.slot) : -1;
+  const cur = at >= 0 ? flat[at]! : null;
+  const next = cur ? flat[(at + 1) % flat.length]! : flat[0]!;
+  const cols = Math.min(4, bars.length);
+  return (
+    <div className="bk-playing">
+      <div className="bk-hero" aria-live="off">
+        <div className="bk-hero-chord" key={pos ? pos.n : 'wait'}>
+          {cur ? cur.s.symbol : '…'}
+        </div>
+        <p className="bk-next">
+          {t('backing.next-chord')} <b>{next.s.symbol}</b>
+        </p>
+      </div>
+      <ol className="bk-grid" style={{ ['--bk-cols' as string]: cols }}>
+        {bars.map((b, i) => (
+          <li key={i} className={'bk-bar' + (pos?.bar === i ? ' on' : '')} aria-current={pos?.bar === i ? 'step' : undefined}>
+            <span className="bk-num">{i + 1}</span>
+            <span className={'bk-chords n' + b.length}>
+              {b.map((s, j) => {
+                const active = pos?.bar === i && pos.slot === j;
+                return (
+                  <span key={j} className={'bk-c' + (active ? ' now' : '')}>
+                    <b>{s.symbol}</b>
+                    {active && <i key={pos.n} style={{ animationDuration: `${barSecs / b.length}s` }} />}
+                  </span>
+                );
+              })}
+            </span>
+          </li>
+        ))}
+      </ol>
+      <div className="bk-foot">
+        {props.tempo}
+        <button type="button" className="btn primary bk-stop" onClick={props.stop}>
+          {t('backing.stop')}
+        </button>
       </div>
     </div>
   );
