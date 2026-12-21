@@ -160,5 +160,5 @@ export function formatScore(score: number, locale: 'fr' | 'en' = 'fr'): string {
 
 /** Nombre de ventres dessinés sur la corde : une octave de plus = 2,4 ventres de plus (continu, pour que les nœuds glissent). */
 export function wavesFor(hz: number): number {
-  return 1 + 2.4 * Math.log2(clamp(hz, 60, 1600) / 110);
+  return Math.max(0.5, 1 + 2.4 * Math.log2(clamp(hz, 60, 1600) / 110));
 }
