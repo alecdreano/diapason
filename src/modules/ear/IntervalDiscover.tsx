@@ -4,7 +4,7 @@ import { RootPicker } from '@/modules/shared/RootPicker';
 import { PlayButton } from '@/ui/PlayButton';
 import { playNote } from '@/audio/engine';
 import { usePreferences } from '@/app/preferences';
-import { INTERVAL_LESSONS, exampleNotes, lessonById, lessonView } from '@/data/intervalLessons';
+import { INTERVAL_LESSONS, exampleNotes, exampleTempo, lessonById, lessonView } from '@/data/intervalLessons';
 import { useI18n } from '@/i18n';
 import { ChipGroup } from '@/ui/Controls';
 import { Fretboard, type FretMark } from '@/ui/Fretboard';
@@ -131,7 +131,7 @@ export function IntervalDiscover() {
               <li key={ex.title}>
                 <PlayButton
                   className="btn ghost ear-song-play"
-                  start={() => playExample(exampleNotes(ex))}
+                  start={() => playExample(exampleNotes(ex), exampleTempo(ex))}
                   ariaLabel={t('ear.disc.listenExample', { title: ex.title })}
                 >
                   ▶ {t('ear.disc.listenShort')}
