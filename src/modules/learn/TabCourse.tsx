@@ -1,5 +1,6 @@
 import * as T from '@/data/courseTabs';
 import type { CourseDef, Lesson } from './Course';
+import { TAB_EN } from './TabCourse.en';
 import { Callout, SymbolTable, TabPlayer, GoTo } from './blocks';
 
 const LESSONS: Lesson[] = [
@@ -375,5 +376,5 @@ export const TAB_COURSE: CourseDef = {
   group: 'read',
   title: 'Lire les tablatures',
   blurb: 'Des chiffres sur six lignes aux symboles de technique, avec des exemples à écouter.',
-  lessons: LESSONS,
+  lessons: LESSONS.map((l) => ({ ...l, en: TAB_EN[l.id] })),
 };

@@ -1,4 +1,5 @@
 import './scales.css';
+import { ScaleSongs } from './ScaleSongs';
 import { RootPicker } from '@/modules/shared/RootPicker';
 import { PlayButton } from '@/ui/PlayButton';
 import { useMemo, useState } from 'react';
@@ -20,18 +21,24 @@ import {
   scaleBoxes,
   scaleRunMidi,
   scaleTones,
+  simpleDegree,
 } from '@/theory';
+import { SCALE_LEVEL, forLevel } from '@/data/levels';
+import { DegreeLegend } from '@/ui/DegreeLegend';
+import { useI18n } from '@/i18n';
+import { scaleName } from '@/i18n/names';
 
 const SCALE_ORDER: ScaleId[] = ['pentatonicMinor', 'pentatonicMajor', 'major', 'naturalMinor', 'blues'];
-/** Modes : réservés au mode expert. */
+/** Modes et mineure harmonique : niveau avancé (voir `SCALE_LEVEL`). */
 const EXPERT_SCALES: ScaleId[] = ['dorian', 'phrygian', 'lydian', 'mixolydian', 'locrian', 'harmonicMinor'];
 
 export function ScalesModule() {
-  const { fmt, expert } = usePreferences();
+  const { fmt, level } = usePreferences();
+  const { t, l, locale } = useI18n();
   const [root, setRoot] = useState<Note>(note(5)); // La
   const pc = pitchClass(root);
   const [scaleChoice, setScaleId] = useState<ScaleId>('pentatonicMinor');
-  const scaleOrder = expert ? [...SCALE_ORDER, ...EXPERT_SCALES] : SCALE_ORDER;
+  const scaleOrder = forLevel([...SCALE_ORDER, ...EXPERT_SCALES], (id) => SCALE_LEVEL[id], level);
   const scaleId = scaleOrder.includes(scaleChoice) ? scaleChoice : 'pentatonicMinor';
   const [labels, setLabels] = useState<'notes' | 'degrees'>('notes');
   const [boxIndex, setBoxIndex] = useState(-1); // -1 = tout le manche
@@ -55,11 +62,13 @@ export function ScalesModule() {
           string: s as 1,
           fret: f,
           variant: outside ? 'ghost' : tone.interval.semitones === 0 ? 'root' : 'note',
+          degree: simpleDegree(tone.interval),
           label: labels === 'notes' ? fmt(tone.note) : degreeLabel(tone.interval),
         });
       }
     return out;
   }, [tones, box, labels, fmt, others]);
+  const nameInSentence = (id: ScaleId) => (locale === 'fr' ? scaleName(locale, id).toLowerCase() : scaleName(locale, id));
 
   const rootMidi = 48 + pc; // Do3 + hauteur
   const playScale = (down: boolean) => {
@@ -74,90 +83,114 @@ export function ScalesModule() {
   return (
     <>
       <div className="page-title">
-        <h1>Les gammes</h1>
+        <h1>{t('scales.title')}</h1>
       </div>
       <div className="tool">
         <div className="tool-head">
           <div className="field">
-            <span className="eyebrow">Fondamentale</span>
+            <span className="eyebrow">{t('scales.root')}</span>
             <RootPicker value={root} onChange={setRoot} />
           </div>
           <div className="field">
-            <span className="eyebrow">Gamme</span>
+            <span className="eyebrow">{t('scales.scale')}</span>
             <ChipGroup
-              label="Gamme"
+              label={t('scales.scale')}
               value={scaleId}
               onChange={(v) => {
                 setScaleId(v);
                 setBoxIndex(-1);
               }}
-              options={scaleOrder.map((id) => ({ value: id, label: SCALES[id].name }))}
+              options={scaleOrder.map((id) => ({ value: id, label: scaleName(locale, id) }))}
             />
           </div>
         </div>
         <div className="tool-head">
           <div className="field">
-            <span className="eyebrow">Zone</span>
+            <span className="eyebrow">{t('scales.zone')}</span>
             <ChipGroup
-              label="Zone du manche"
+              label={t('scales.zoneAria')}
               value={boxIndex}
               onChange={setBoxIndex}
-              options={[{ value: -1, label: 'Tout le manche' }, ...boxes.map((b, i) => ({ value: i, label: `Frettes ${b.from}–${b.to}` }))]}
+              options={[
+                { value: -1, label: t('scales.wholeNeck') },
+                ...boxes.map((b, i) => ({ value: i, label: t('scales.frets', { from: b.from, to: b.to }) })),
+              ]}
             />
           </div>
           {box && (
             <div className="field">
-              <span className="eyebrow">Autres zones</span>
+              <span className="eyebrow">{t('scales.others')}</span>
               <Segmented
-                label="Autres zones"
+                label={t('scales.others')}
                 value={others ? 'on' : 'off'}
                 onChange={(v) => setOthers(v === 'on')}
                 options={[
-                  { value: 'on', label: 'En filigrane' },
-                  { value: 'off', label: 'Cachées' },
+                  { value: 'on', label: t('scales.others.on') },
+                  { value: 'off', label: t('scales.others.off') },
                 ]}
               />
             </div>
           )}
           <div className="field">
-            <span className="eyebrow">Étiquettes</span>
+            <span className="eyebrow">{t('scales.labels')}</span>
             <Segmented
-              label="Étiquettes"
+              label={t('scales.labels')}
               value={labels}
               onChange={setLabels}
               options={[
-                { value: 'notes', label: 'Notes' },
-                { value: 'degrees', label: 'Degrés' },
+                { value: 'notes', label: t('scales.labels.notes') },
+                { value: 'degrees', label: t('scales.labels.degrees') },
               ]}
             />
           </div>
         </div>
-        <Fretboard marks={marks} onPositionClick={onPositionClick} ariaLabel={`${SCALES[scaleId].name} de ${fmt(root)} sur le manche`} />
+        <Fretboard
+          marks={marks}
+          onPositionClick={onPositionClick}
+          ariaLabel={t('scales.fretboardAria', { scale: scaleName(locale, scaleId), root: fmt(root) })}
+        />
+        <DegreeLegend degrees={tones.map((t) => simpleDegree(t.interval))} />
         <div className="legend">
           <div className="sc-name">
-            {fmt(root)} — {scale.name.toLowerCase()}
+            {fmt(root)} — {nameInSentence(scaleId)}
           </div>
           <div className="sc-actions">
-            <PlayButton start={() => playScale(false)}>▶ Monter</PlayButton>
+            <PlayButton start={() => playScale(false)}>{t('scales.ascend')}</PlayButton>
             <PlayButton className="btn ghost" start={() => playScale(true)}>
-              ▶ Descendre
+              {t('scales.descend')}
             </PlayButton>
           </div>
         </div>
       </div>
       <div className="sc-facts">
         <div>
-          <p className="eyebrow">Les notes</p>
-          <p className="sc-notes">{tones.map((t) => fmt(t.note)).join(' · ')}</p>
-          <p className="sc-small">Degrés : {tones.map((t) => degreeLabel(t.interval)).join(' · ')}</p>
-          <p className="sc-small">Écarts en tons : {steps.map(stepName).join(' – ')}</p>
+          <p className="eyebrow">{t('scales.theNotes')}</p>
+          <p className="sc-notes">
+            {tones.map((t, i) => (
+              <span key={i}>
+                {i > 0 && ' · '}
+                <span className={`dt d${simpleDegree(t.interval)}`}>{fmt(t.note)}</span>
+              </span>
+            ))}
+          </p>
+          <p className="sc-small">
+            {t('scales.degreesLine')}{' '}
+            {tones.map((t, i) => (
+              <span key={i}>
+                {i > 0 && ' · '}
+                <span className={`dt d${simpleDegree(t.interval)}`}>{degreeLabel(t.interval)}</span>
+              </span>
+            ))}
+          </p>
+          <p className="sc-small">{t('scales.stepsLine', { steps: steps.map(stepName).join(' – ') })}</p>
         </div>
         <div>
-          <p className="eyebrow">À quoi ça sert</p>
-          <p>{SCALE_INFO[scaleId].use}</p>
-          <p className="sc-small">{SCALE_INFO[scaleId].tip}</p>
+          <p className="eyebrow">{t('scales.whatFor')}</p>
+          <p>{l(SCALE_INFO[scaleId].use)}</p>
+          <p className="sc-small">{l(SCALE_INFO[scaleId].tip)}</p>
         </div>
       </div>
+      <ScaleSongs scaleId={scaleId} />
     </>
   );
 }

@@ -5,6 +5,7 @@ import { clampBpm } from '@/audio/beatClock';
 import { Metronome } from '@/audio/metronome';
 import { loadJson, saveJson } from '@/app/storage';
 import { usePreferences } from '@/app/preferences';
+import { useI18n } from '@/i18n';
 import { simplestPosition } from '@/data/chordPositions';
 import { ChordCard } from '@/modules/shared/ChordCard';
 import { ChipGroup, Segmented } from '@/ui/Controls';
@@ -33,6 +34,7 @@ const CHALLENGE_SECONDS = 60;
 
 export function ChangesTool() {
   const { notation } = usePreferences();
+  const { t } = useI18n();
   const [aId, setA] = useState('G:major');
   const [bId, setB] = useState('C:major');
   const [bpm, setBpm] = useState(60);
@@ -133,48 +135,48 @@ export function ChangesTool() {
     <div className="tool">
       <div className="tool-head">
         <div className="field">
-          <span className="eyebrow">Accord A</span>
-          <ChipGroup square label="Accord A" value={aId} onChange={setA} options={chordOpts} />
+          <span className="eyebrow">{t('technique.ch.chordA')}</span>
+          <ChipGroup square label={t('technique.ch.chordA')} value={aId} onChange={setA} options={chordOpts} />
         </div>
         <div className="field">
-          <span className="eyebrow">Accord B</span>
-          <ChipGroup square label="Accord B" value={bId} onChange={setB} options={chordOpts} />
+          <span className="eyebrow">{t('technique.ch.chordB')}</span>
+          <ChipGroup square label={t('technique.ch.chordB')} value={bId} onChange={setB} options={chordOpts} />
         </div>
       </div>
       <div className="tool-head">
         <Segmented
-          label="Mode"
+          label={t('technique.ch.mode')}
           value={mode}
           onChange={setMode}
           options={[
-            { value: 'guided', label: 'Guidé au métronome' },
-            { value: 'challenge', label: 'Défi 1 minute' },
+            { value: 'guided', label: t('technique.ch.guided') },
+            { value: 'challenge', label: t('technique.ch.challenge') },
           ]}
         />
-        {aId === bId && <span className="tag">Choisis deux accords différents</span>}
+        {aId === bId && <span className="tag">{t('technique.ch.pickTwo')}</span>}
       </div>
       {mode === 'guided' ? (
         <>
           <div className="tool-body changes-stage">
             <div className="changes-now">
-              <p className="eyebrow">{running ? 'Joue' : 'Accord A'}</p>
+              <p className="eyebrow">{running ? t('technique.ch.play') : t('technique.ch.chordA')}</p>
               <ChordCard root={(running ? current : a).root} type={(running ? current : a).type} symbol={label(running ? current : a)} />
             </div>
             <div className="changes-count" aria-live="off">
               {running ? remainingBeats : '—'}
-              <span>temps</span>
+              <span>{t('technique.ch.beats')}</span>
             </div>
             <div className="changes-next">
-              <p className="eyebrow">Ensuite</p>
+              <p className="eyebrow">{t('technique.ch.next')}</p>
               <ChordCard root={(running ? next : b).root} type={(running ? next : b).type} symbol={label(running ? next : b)} />
             </div>
           </div>
           <p className="legend-text" style={{ padding: '0 var(--s-5)' }}>
-            Change d’accord sur le premier temps (le clic le plus fort). Trop juste ? Ralentis.
+            {t('technique.ch.guidedHint')}
           </p>
           <div className="legend">
             <div className="bpm-line">
-              <button type="button" className="btn ghost" onClick={() => setBpm((v) => clampBpm(v - 5))} aria-label="Ralentir">
+              <button type="button" className="btn ghost" onClick={() => setBpm((v) => clampBpm(v - 5))} aria-label={t('technique.slower')}>
                 −
               </button>
               <label className="bpm-field">
@@ -185,24 +187,24 @@ export function ChangesTool() {
                   max={140}
                   value={bpm}
                   onChange={(e) => setBpm(clampBpm(Number(e.target.value)))}
-                  aria-label="Tempo"
+                  aria-label={t('technique.tempo')}
                 />
               </label>
-              <button type="button" className="btn ghost" onClick={() => setBpm((v) => clampBpm(v + 5))} aria-label="Accélérer">
+              <button type="button" className="btn ghost" onClick={() => setBpm((v) => clampBpm(v + 5))} aria-label={t('technique.faster')}>
                 +
               </button>
               <Segmented
-                label="Temps par accord"
+                label={t('technique.ch.beatsPerChord')}
                 value={beats}
                 onChange={setBeats}
                 options={[
-                  { value: 2, label: '2 temps' },
-                  { value: 4, label: '4 temps' },
+                  { value: 2, label: t('technique.ch.twoBeats') },
+                  { value: 4, label: t('technique.ch.fourBeats') },
                 ]}
               />
             </div>
             <button type="button" className="btn" onClick={toggleGuided} disabled={aId === bId}>
-              {running ? '■ Arrêter' : '▶ Lancer'}
+              {running ? t('technique.stop') : t('technique.launch')}
             </button>
           </div>
         </>
@@ -214,30 +216,30 @@ export function ChangesTool() {
             </div>
             <div className="changes-count">
               {left ?? CHALLENGE_SECONDS}
-              <span>secondes</span>
+              <span>{t('technique.ch.seconds')}</span>
             </div>
             <div className="changes-next">
               <ChordCard root={b.root} type={b.type} symbol={label(b)} />
             </div>
           </div>
           <p className="legend-text" style={{ padding: '0 var(--s-5)' }}>
-            Combien de changements propres en une minute ? Appuie sur « Changé ! » (ou espace) à chaque réussite.
+            {t('technique.ch.challengeHint')}
           </p>
           <div className="legend">
             <div className="scoreline">
               <div className="score">
                 <b>{left !== null ? score : finished ? finished.score : 0}</b>
-                <span>Changements</span>
+                <span>{t('technique.ch.changes')}</span>
               </div>
               <div className="score">
                 <b>{best[pairKey] ?? '—'}</b>
-                <span>Meilleure</span>
+                <span>{t('technique.ch.best')}</span>
               </div>
             </div>
-            {finished && <span className="tag acc">{finished.record ? 'Nouvelle meilleure !' : 'Terminé'}</span>}
+            {finished && <span className="tag acc">{finished.record ? t('technique.ch.newBest') : t('technique.ch.done')}</span>}
             {left === null ? (
               <button type="button" className="btn" onClick={startChallenge} disabled={aId === bId}>
-                ▶ Démarrer
+                {t('technique.ch.startChallenge')}
               </button>
             ) : (
               <button
@@ -252,16 +254,16 @@ export function ChangesTool() {
                 }}
                 autoFocus
               >
-                Changé !
+                {t('technique.ch.switched')}
               </button>
             )}
           </div>
           <div className="legend" style={{ borderTop: 0, marginTop: 0, paddingTop: 0 }}>
             <PlayButton className="btn ghost" start={() => playOf(a)}>
-              Écouter {label(a)}
+              {t('technique.ch.listenTo', { chord: label(a) })}
             </PlayButton>
             <PlayButton className="btn ghost" start={() => playOf(b)}>
-              Écouter {label(b)}
+              {t('technique.ch.listenTo', { chord: label(b) })}
             </PlayButton>
           </div>
         </>

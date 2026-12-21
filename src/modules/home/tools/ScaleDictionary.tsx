@@ -1,6 +1,8 @@
 import { useMemo, useState } from 'react';
 import './dictionary.css';
 import { usePreferences } from '@/app/preferences';
+import { useI18n } from '@/i18n';
+import { scaleName } from '@/i18n/names';
 import { playNote, playSequence } from '@/audio/engine';
 import { RootPicker } from '@/modules/shared/RootPicker';
 import { ChipGroup, Segmented } from '@/ui/Controls';
@@ -17,22 +19,26 @@ import {
   pitchClass,
   scaleRunMidi,
   scaleTones,
+  simpleDegree,
 } from '@/theory';
+import { SCALE_LEVEL, forLevel } from '@/data/levels';
+import { DegreeLegend } from '@/ui/DegreeLegend';
 
 const SIMPLE: ScaleId[] = ['pentatonicMinor', 'pentatonicMajor', 'major', 'naturalMinor', 'blues'];
 const EXPERT: ScaleId[] = ['dorian', 'phrygian', 'lydian', 'mixolydian', 'locrian', 'harmonicMinor'];
 
 /** Dictionnaire de gammes : à gauche les choix, à droite le résultat. On part de rien. */
 export function ScaleDictionary() {
-  const { fmt, expert } = usePreferences();
+  const { fmt, level } = usePreferences();
+  const { t, locale } = useI18n();
   const [root, setRoot] = useState<Note | null>(null);
   const [id, setId] = useState<ScaleId | null>(null);
   const [labels, setLabels] = useState<'notes' | 'degrees'>('notes');
-  const list = expert ? [...SIMPLE, ...EXPERT] : SIMPLE;
+  const list = forLevel([...SIMPLE, ...EXPERT], (id) => SCALE_LEVEL[id], level);
   const scale = id ? SCALES[id] : null;
   const tones = useMemo(() => (root && scale ? scaleTones(root, scale) : []), [root, scale]);
   const marks = useMemo<FretMark[]>(() => {
-    const byPc = new Map(tones.map((t) => [pitchClass(t.note), t] as const));
+    const byPc = new Map(tones.map((tn) => [pitchClass(tn.note), tn] as const));
     const out: FretMark[] = [];
     for (let s = 1; s <= 6; s++)
       for (let f = 0; f <= 12; f++) {
@@ -42,6 +48,7 @@ export function ScaleDictionary() {
           string: s as 1,
           fret: f,
           variant: tone.interval.semitones === 0 ? 'root' : 'note',
+          degree: simpleDegree(tone.interval),
           label: labels === 'notes' ? fmt(tone.note) : degreeLabel(tone.interval),
         });
       }
@@ -52,16 +59,16 @@ export function ScaleDictionary() {
     <div className="dict2">
       <aside className="dict2-side">
         <div className="dict2-block">
-          <span className="eyebrow">Fondamentale</span>
+          <span className="eyebrow">{t('home-tools.root')}</span>
           <RootPicker value={root} onChange={setRoot} />
         </div>
         <div className="dict2-block">
-          <span className="eyebrow">Gamme</span>
+          <span className="eyebrow">{t('home-tools.scale')}</span>
           <ChipGroup
-            label="Gamme"
+            label={t('home-tools.scale')}
             value={id as ScaleId}
             onChange={setId}
-            options={list.map((s) => ({ value: s, label: SCALES[s].name }))}
+            options={list.map((s) => ({ value: s, label: scaleName(locale, s) }))}
           />
         </div>
       </aside>
@@ -70,19 +77,19 @@ export function ScaleDictionary() {
         {!root || !scale ? (
           <div className="dict2-empty">
             <span aria-hidden="true">♪</span>
-            <p>Choisis une fondamentale et une gamme.</p>
+            <p>{t('home-tools.scale-empty')}</p>
           </div>
         ) : (
           <>
             <header className="dict2-hero">
               <h3 className="dict-name">
-                {fmt(root)} <span>{scale.name.toLowerCase()}</span>
+                {fmt(root)} <span>{scaleName(locale, id!).toLowerCase()}</span>
               </h3>
-              <ul className="dict-notes" aria-label="Notes de la gamme">
-                {tones.map((t, i) => (
+              <ul className="dict-notes" aria-label={t('home-tools.scale-notes')}>
+                {tones.map((tn, i) => (
                   <li key={i} data-root={i === 0}>
-                    <b>{fmt(t.note)}</b>
-                    <small>{degreeLabel(t.interval)}</small>
+                    <b>{fmt(tn.note)}</b>
+                    <small>{degreeLabel(tn.interval)}</small>
                   </li>
                 ))}
               </ul>
@@ -92,18 +99,21 @@ export function ScaleDictionary() {
                 marks={marks}
                 maxFret={12}
                 onPositionClick={(p: FretPosition) => playNote(midiAt(p.string, p.fret))}
-                ariaLabel={`Manche : ${scale.name} de ${fmt(root)}`}
+                ariaLabel={t('home-tools.board', { name: scaleName(locale, id!), root: fmt(root) })}
               />
             </div>
+            <DegreeLegend degrees={tones.map((tn) => simpleDegree(tn.interval))} />
             <div className="dict-actions">
-              <PlayButton start={() => playSequence(scaleRunMidi(48 + pitchClass(root), scale), 330)}>Écouter la gamme</PlayButton>
+              <PlayButton start={() => playSequence(scaleRunMidi(48 + pitchClass(root), scale), 330)}>
+                {t('home-tools.listen-scale')}
+              </PlayButton>
               <Segmented
-                label="Étiquettes"
+                label={t('home-tools.labels')}
                 value={labels}
                 onChange={setLabels}
                 options={[
-                  { value: 'notes', label: 'Notes' },
-                  { value: 'degrees', label: 'Degrés' },
+                  { value: 'notes', label: t('home-tools.notes') },
+                  { value: 'degrees', label: t('home-tools.degrees') },
                 ]}
               />
             </div>

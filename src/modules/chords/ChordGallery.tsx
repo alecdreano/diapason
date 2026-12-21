@@ -1,5 +1,7 @@
 import { useMemo, useState } from 'react';
 import { usePreferences } from '@/app/preferences';
+import { useI18n } from '@/i18n';
+import { chordTypeName } from '@/i18n/names';
 import { type ChordPosition, positionsFor } from '@/data/chordPositions';
 import { ChipGroup, Segmented } from '@/ui/Controls';
 import { ChordDiagram } from '@/ui/ChordDiagram';
@@ -17,10 +19,11 @@ function pick(positions: ChordPosition[], filter: Filter): ChordPosition | undef
 }
 
 export function ChordGallery({ onOpen }: { onOpen: (pc: number, type: ChordTypeId, positionId: string) => void }) {
-  const { fmt, notation, expert } = usePreferences();
+  const { fmt, notation, level } = usePreferences();
+  const { t, locale } = useI18n();
   const [typeChoice, setType] = useState<ChordTypeId>('major');
-  // Mode expert désactivé : un type avancé choisi auparavant retombe sur « majeur ».
-  const type = availableTypes(expert).includes(typeChoice) ? typeChoice : 'major';
+  // Niveau trop bas pour ce type (choisi auparavant) : retombe sur « majeur ».
+  const type = availableTypes(level).includes(typeChoice) ? typeChoice : 'major';
   const [filter, setFilter] = useState<Filter>('all');
 
   const cards = useMemo(
@@ -35,25 +38,25 @@ export function ChordGallery({ onOpen }: { onOpen: (pc: number, type: ChordTypeI
     <div className="tool">
       <div className="tool-head">
         <div className="field">
-          <span className="eyebrow">Type d’accord</span>
+          <span className="eyebrow">{t('chords.field.type')}</span>
           <ChipGroup
-            label="Type d'accord"
+            label={t('chords.field.typeAria')}
             value={type}
             onChange={setType}
-            options={availableTypes(expert).map((t) => ({ value: t, label: typeLabel(t) }))}
+            options={availableTypes(level).map((ty) => ({ value: ty, label: typeLabel(ty, locale) }))}
           />
         </div>
         <div className="field">
-          <span className="eyebrow">Position</span>
+          <span className="eyebrow">{t('chords.gallery.position')}</span>
           <Segmented
-            label="Type de position"
+            label={t('chords.gallery.positionAria')}
             value={filter}
             onChange={setFilter}
             options={[
-              { value: 'all', label: 'Toutes' },
-              { value: 'open', label: 'Ouvertes' },
-              { value: 'E', label: `Barré forme ${fmt(note(2))}` },
-              { value: 'A', label: `Barré forme ${fmt(note(5))}` },
+              { value: 'all', label: t('chords.gallery.all') },
+              { value: 'open', label: t('chords.gallery.open') },
+              { value: 'E', label: t('chords.gallery.barre', { note: fmt(note(2)) }) },
+              { value: 'A', label: t('chords.gallery.barre', { note: fmt(note(5)) }) },
             ]}
           />
         </div>
@@ -61,9 +64,9 @@ export function ChordGallery({ onOpen }: { onOpen: (pc: number, type: ChordTypeI
       <div className="tool-body">
         {cards.length === 0 ? (
           <div className="gallery-empty">
-            <p className="muted">Pas d’accord {CHORD_TYPES[type].name} dans cette position.</p>
+            <p className="muted">{t('chords.gallery.empty', { type: chordTypeName(locale, CHORD_TYPES[type]) })}</p>
             <button type="button" className="btn ghost" onClick={() => setFilter('all')}>
-              Voir toutes les positions
+              {t('chords.gallery.showAll')}
             </button>
           </div>
         ) : (
@@ -74,16 +77,16 @@ export function ChordGallery({ onOpen }: { onOpen: (pc: number, type: ChordTypeI
                 type="button"
                 className="gcard"
                 onClick={() => onOpen(pitchClass(root), type, position.id)}
-                aria-label={`Ouvrir ${chordSymbol(root, CHORD_TYPES[type], notation)} dans l'explorateur`}
+                aria-label={t('chords.gallery.openAria', { name: chordSymbol(root, CHORD_TYPES[type], notation) })}
               >
                 <span className="gcard-name">{chordSymbol(root, CHORD_TYPES[type], notation)}</span>
                 <ChordDiagram
                   frets={position.voicing.frets}
                   fingers={position.voicing.fingers}
                   barre={position.voicing.barre}
-                  ariaLabel={`Diagramme de ${chordSymbol(root, CHORD_TYPES[type], notation)}`}
+                  ariaLabel={t('chords.diagram', { name: chordSymbol(root, CHORD_TYPES[type], notation) })}
                 />
-                <span className="gcard-pos">{positionLabel(position, fmt, true)}</span>
+                <span className="gcard-pos">{positionLabel(position, fmt, true, locale)}</span>
               </button>
             ))}
           </div>

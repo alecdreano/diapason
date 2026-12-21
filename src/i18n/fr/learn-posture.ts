@@ -1,0 +1,63 @@
+export default {
+  'fig.seatedC.aria':
+    'Guitariste droitier assis, vue de face : la guitare repose sur la cuisse gauche, le pied gauche est surélevé sur un repose-pied, le manche monte à environ 45 degrés',
+  'fig.seatedF.aria':
+    'Guitariste droitier assis, vue de face : la guitare repose sur la cuisse droite, le manche part vers la gauche en montant légèrement',
+  'fig.seated.leftThigh': 'Guitare sur la cuisse gauche',
+  'fig.seated.footRaised': 'Pied gauche surélevé',
+  'fig.seated.neck45': 'Manche à ~45°',
+  'fig.seated.rightThigh': 'Guitare sur la cuisse droite',
+  'fig.seated.bodyBelly': 'Caisse contre le ventre',
+  'fig.seated.neckUp': 'Manche un peu relevé',
+  'fig.side.aria':
+    'Guitariste assis, vu de profil : dos droit contre un dossier, épaules basses, tête dans l’alignement, guitare contre le ventre et sur la cuisse, avant-bras droit posé sur le bord de la caisse, pied à plat',
+  'fig.side.head': 'Tête dans l’axe',
+  'fig.side.headSub': '(ni en avant, ni penchée)',
+  'fig.side.shoulders': 'Épaules basses',
+  'fig.side.arm1': 'Avant-bras sur',
+  'fig.side.arm2': 'le bord de la caisse',
+  'fig.side.back1': 'Dos soutenu',
+  'fig.side.back2': 'par le dossier',
+  'fig.side.foot': 'Pied à plat',
+  'fig.left.aria':
+    'Schéma de la main gauche : vue en coupe du manche, le pouce est derrière le manche à peu près en face de l’index et du majeur, les doigts sont arqués et tombent perpendiculairement aux cordes, près de la frette',
+  'fig.left.title': 'Vue en coupe du manche (côté caisse)',
+  'fig.left.thumb': 'Pouce derrière, détendu',
+  'fig.left.thumbSub': 'à peu près en face de l’index et du majeur',
+  'fig.left.fingers1': 'Doigts arqués,',
+  'fig.left.fingers2': 'bouts sur la touche',
+  'fig.left.foot': 'Les doigts tombent d’aplomb, près de la frette, pas dessus.',
+  'fig.right.aria':
+    'Schéma de la main droite vu de dessus : l’avant-bras est posé sur le bord de la caisse, le poignet est dans le prolongement de l’avant-bras, la main arrive au-dessus de la rosace, les doigts ou le médiator touchent les cordes',
+  'fig.right.title': 'Vue d’en haut, côté caisse',
+  'fig.right.rest': 'Le bras repose ici',
+  'fig.right.restSub': '(poids du bras, sans serrer)',
+  'fig.right.foot': 'Poignet droit dans le prolongement de l’avant-bras, jamais cassé.',
+  'fig.strapH.aria':
+    'Deux guitaristes debout, vue de face : à gauche une sangle courte, la guitare à hauteur de la ceinture avec le manche relevé ; à droite une sangle longue, la guitare sur les hanches avec le manche presque horizontal',
+  'fig.strapH.belt': 'ceinture',
+  'fig.strapH.high': 'Haute',
+  'fig.strapH.low': 'Basse',
+  'fig.pins.aria':
+    'Guitare acoustique vue de face avec ses points d’attache : un bouton de sangle sur l’éclisse tout en bas de la caisse, et deux solutions en haut, soit un lacet attaché à la tête au-dessus du sillet, soit un second bouton au talon du manche',
+  'fig.pins.a': 'A · Bouton à l’éclisse (bas)',
+  'fig.pins.b': 'B · Lacet autour de la tête',
+  'fig.pins.bSub': '(au-dessus du sillet)',
+  'fig.pins.c': 'C · 2ᵉ bouton au talon',
+  'fig.pins.cSub': '(pose par un luthier)',
+  'fig.steps.aria':
+    'Quatre étapes pour régler la sangle : 1 rallonger la sangle, 2 l’accrocher aux deux points, 3 la raccourcir par petits crans, 4 tester en lâchant les mains',
+  'fig.steps.max': 'au maximum de sa longueur',
+  'fig.balance.aria':
+    'Deux guitares tenues par la sangle, mains lâchées : à gauche le manche reste à peu près en place, c’est bon ; à droite la tête plonge vers le bas, la guitare est déséquilibrée, c’est à corriger',
+  'fig.balance.ok': 'Reste en place',
+  'fig.balance.ko': 'La tête plonge',
+  'fig.steps.t1': 'Rallonge',
+  'fig.steps.s1': 'Mets la sangle',
+  'fig.steps.t2': 'Accroche',
+  'fig.steps.s2': 'Aux deux points',
+  'fig.steps.t3': 'Raccourcis',
+  'fig.steps.s3': 'Par petits crans',
+  'fig.steps.t4': 'Teste',
+  'fig.steps.s4': 'Lâche les mains',
+} as Record<string, string>;

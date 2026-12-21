@@ -1,10 +1,12 @@
 import type { CourseDef, Lesson } from './Course';
 import { Callout, Figure, SymbolTable, VideoLinks, GoTo } from './blocks';
+import { POSTURE_EN } from './PostureCourse.en';
 import { BalanceTest, LeftHand, RightArm, SeatedFront, SeatedSide, StrapHeights, StrapPins, StrapSteps } from './figures/posture';
 
 const LESSONS: Lesson[] = [
   {
     id: 'why',
+    en: POSTURE_EN.why!,
     title: 'Pourquoi la posture compte',
     goal: 'Comprendre ce que change une bonne posture et retenir les règles d’or.',
     body: (
@@ -57,6 +59,7 @@ const LESSONS: Lesson[] = [
   },
   {
     id: 'seated',
+    en: POSTURE_EN.seated!,
     title: 'Tenir sa guitare assis',
     goal: 'Choisir et installer une posture assise stable : folk ou classique.',
     body: (
@@ -109,6 +112,7 @@ const LESSONS: Lesson[] = [
   },
   {
     id: 'left',
+    en: POSTURE_EN.left!,
     title: 'La main gauche',
     goal: 'Placer le pouce, le poignet et les doigts pour appuyer sans effort.',
     body: (
@@ -155,6 +159,7 @@ const LESSONS: Lesson[] = [
   },
   {
     id: 'right',
+    en: POSTURE_EN.right!,
     title: 'La main droite et le bras',
     goal: 'Poser l’avant-bras, aligner le poignet et tenir le médiator ou les doigts.',
     body: (
@@ -200,6 +205,7 @@ const LESSONS: Lesson[] = [
   },
   {
     id: 'strap',
+    en: POSTURE_EN.strap!,
     title: 'Debout : à quoi sert une sangle',
     goal: 'Comprendre le rôle de la sangle et où elle s’attache sur une acoustique.',
     body: (
@@ -255,6 +261,7 @@ const LESSONS: Lesson[] = [
   },
   {
     id: 'adjust',
+    en: POSTURE_EN.adjust!,
     title: 'Régler la longueur de la sangle',
     goal: 'Trouver la bonne hauteur, choisir sa sangle et tester le réglage en toute sécurité.',
     body: (
@@ -326,6 +333,7 @@ const LESSONS: Lesson[] = [
   },
   {
     id: 'checklist',
+    en: POSTURE_EN.checklist!,
     title: 'Check-list, échauffement et durée',
     goal: 'Avoir une routine simple avant de jouer et savoir quand s’arrêter.',
     body: (

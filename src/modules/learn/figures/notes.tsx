@@ -1,4 +1,5 @@
 import { usePreferences } from '@/app/preferences';
+import { useI18n } from '@/i18n';
 import {
   CHROMATIC_FLATS,
   CHROMATIC_SHARPS,
@@ -13,9 +14,30 @@ import {
 import { SCALES, pitchClass, scaleTones, note, type StringNumber } from '@/theory';
 import './notes.css';
 
+/** Noms de notes en texte simple pour les `aria-label` (selon la notation choisie). */
+function useNames(): Record<string, string> {
+  const { fmt } = usePreferences();
+  const out: Record<string, string> = {};
+  for (const [k, n] of Object.entries({
+    c: note(0),
+    d: note(1),
+    e: note(2),
+    f: note(3),
+    g: note(4),
+    a: note(5),
+    b: note(6),
+    fs: note(3, 1),
+    gb: note(4, -1),
+  }))
+    out[k] = fmt(n);
+  return out;
+}
+
 /** Un octave de clavier de piano : la meilleure image pour « demi-ton » (deux touches voisines, noires comprises). */
 export function PianoFigure({ blackLabels = false, steps = false }: { blackLabels?: boolean; steps?: boolean }) {
   const { fmt } = usePreferences();
+  const { t } = useI18n();
+  const nn = useNames();
   const x0 = 5;
   const w = 40;
   const whites = [...NATURALS, NATURALS[0]!]; // Do … Si, Do (octave)
@@ -26,11 +48,7 @@ export function PianoFigure({ blackLabels = false, steps = false }: { blackLabel
       className="nfig"
       viewBox="0 0 330 175"
       role="img"
-      aria-label={
-        steps
-          ? 'Un octave de clavier de piano, de Do à Do. Entre deux touches blanches voisines il y a un ton, sauf entre Mi et Fa et entre Si et Do où il y a un demi-ton.'
-          : 'Un octave de clavier de piano, de Do à Do, avec les touches blanches et noires.'
-      }
+      aria-label={t(steps ? 'learn-notes.fig.piano.aria-steps' : 'learn-notes.fig.piano.aria', nn)}
     >
       {whites.map((n, i) => (
         <g key={i}>
@@ -81,21 +99,18 @@ export function PianoFigure({ blackLabels = false, steps = false }: { blackLabel
 /** Les notes naturelles des frettes 0 à 12 sur les cordes de La et de Mi grave. */
 export function LowStringsFigure() {
   const { fmt } = usePreferences();
+  const { t } = useI18n();
+  const nn = useNames();
   const cell = 38;
   const nut = 52;
   const xAt = (f: number) => (f === 0 ? 28 : nut + (f - 0.5) * cell);
   const rows: { s: StringNumber; y: number; label: string }[] = [
-    { s: 5, y: 40, label: 'corde 5' },
-    { s: 6, y: 80, label: 'corde 6' },
+    { s: 5, y: 40, label: t('learn-notes.fig.low.string', { n: 5 }) },
+    { s: 6, y: 80, label: t('learn-notes.fig.low.string', { n: 6 }) },
   ];
   const markers = [3, 5, 7, 9, 12];
   return (
-    <svg
-      className="nfig"
-      viewBox="0 0 530 130"
-      role="img"
-      aria-label="Les notes naturelles sur la corde de La (corde 5) et la corde de Mi grave (corde 6), de la frette 0 à la frette 12. Mi grave : Mi, Fa à la frette 1, Sol à la 3, La à la 5, Si à la 7, Do à la 8, Ré à la 10, Mi à la 12. La : La, Si à la frette 2, Do à la 3, Ré à la 5, Mi à la 7, Fa à la 8, Sol à la 10, La à la 12."
-    >
+    <svg className="nfig" viewBox="0 0 530 130" role="img" aria-label={t('learn-notes.fig.low.aria', nn)}>
       {Array.from({ length: 13 }, (_, f) => (
         <line
           key={f}
@@ -140,6 +155,8 @@ export function LowStringsFigure() {
 /** Do majeur sur une seule corde : les écarts de 2 frettes (ton) et 1 frette (demi-ton). */
 export function OneStringFigure() {
   const { fmt } = usePreferences();
+  const { t } = useI18n();
+  const nn = useNames();
   const unit = 42;
   const x = (fret: number) => 30 + (fret - 3) * unit;
   const tones = scaleTones(note(0), SCALES.major).map((t) => t.note);
@@ -151,7 +168,7 @@ export function OneStringFigure() {
       className="nfig"
       viewBox="0 0 560 130"
       role="img"
-      aria-label={`Do majeur sur la corde de La, de la frette 3 à la frette 15. Écarts entre les notes : ${MAJOR_FORMULA.join(', ')} (T = ton = 2 frettes, ½ = demi-ton = 1 frette).`}
+      aria-label={t('learn-notes.fig.one.aria', { ...nn, formula: MAJOR_FORMULA.join(', ') })}
     >
       {Array.from({ length: 14 }, (_, k) => (
         <line key={k} x1={x(3 + k) - unit / 2} x2={x(3 + k) - unit / 2} y1={58} y2={98} stroke="var(--line)" />
@@ -187,7 +204,7 @@ export function OneStringFigure() {
         );
       })}
       <text x={4} y={126} fontSize={9} className="nfig-muted">
-        frette
+        {t('learn-notes.fig.one.fret')}
       </text>
     </svg>
   );
@@ -196,6 +213,8 @@ export function OneStringFigure() {
 /** Le cycle des quintes : tonalités majeures à l'extérieur, leur relative mineure à l'intérieur (facultative). */
 export function CircleOfFifthsFigure({ minors = false }: { minors?: boolean }) {
   const { fmt } = usePreferences();
+  const { t } = useI18n();
+  const nn = useNames();
   const cx = 170;
   const cy = 172;
   const pos = (i: number, r: number) => {
@@ -204,13 +223,7 @@ export function CircleOfFifthsFigure({ minors = false }: { minors?: boolean }) {
   };
   const sig = (k: { sharps: number; flats: number }) => (k.sharps ? `${k.sharps}♯` : k.flats ? `${k.flats}♭` : '0');
   return (
-    <svg
-      className="nfig"
-      viewBox="0 0 340 344"
-      style={{ maxWidth: 420 }}
-      role="img"
-      aria-label="Le cycle des quintes : douze tonalités majeures disposées en cercle. En tournant vers la droite à partir de Do en haut, on monte d'une quinte et on ajoute un dièse à chaque pas ; en tournant vers la gauche, on ajoute un bémol. Fa dièse et Sol bémol se rejoignent en bas."
-    >
+    <svg className="nfig" viewBox="0 0 340 344" style={{ maxWidth: 420 }} role="img" aria-label={t('learn-notes.fig.circle.aria', nn)}>
       <circle cx={cx} cy={cy} r={118} fill="none" stroke="var(--line)" />
       {minors && <circle cx={cx} cy={cy} r={70} fill="none" stroke="var(--line)" />}
       {CIRCLE_OF_FIFTHS.map((k, i) => {
@@ -247,10 +260,10 @@ export function CircleOfFifthsFigure({ minors = false }: { minors?: boolean }) {
       {minors ? null : (
         <>
           <text x={cx} y={cy - 6} textAnchor="middle" fontSize={11} className="nfig-muted">
-            vers la droite : +1 ♯
+            {t('learn-notes.fig.circle.right')}
           </text>
           <text x={cx} y={cy + 12} textAnchor="middle" fontSize={11} className="nfig-muted">
-            vers la gauche : +1 ♭
+            {t('learn-notes.fig.circle.left')}
           </text>
         </>
       )}

@@ -18,6 +18,22 @@
   --accent-soft: #f7ddd6; /* halo, survol, fond d'état */
   --ok: #2f7d4f; /* bonne réponse */
   --ko: #b3261e; /* mauvaise réponse */
+  --on-color: #ffffff; /* texte posé sur une couleur pleine (ok, ko, accent) */
+  --ok-soft: #cfe6d7; /* fond « juste » (accordeur) */
+  --fb-string: #8a8476; /* manche : cordes, frettes, repères, notes grisées */
+  --fb-fret: #bdb6a4;
+  --fb-inlay: #d4cdba;
+  --dim: #d9d4c6;
+  color-scheme: light;
+
+  /* Degrés : UNE couleur par degré, la même partout (manche, diagrammes, légendes). Chaque couleur porte du texte clair (≥ 4,6:1). */
+  --deg-1: var(--accent-deep); /* fondamentale (orange-vermillon) */
+  --deg-2: #8a6200; /* seconde (ocre) */
+  --deg-3: #2c62a8; /* tierce (bleu) */
+  --deg-4: #7a4aa6; /* quarte (violet) */
+  --deg-5: #1b7a6e; /* quinte (sarcelle) */
+  --deg-6: #b02e6a; /* sixte (rose) */
+  --deg-7: #4f5b66; /* septième (ardoise) */
 
   /* Typographie */
   --font-display: 'Fraunces Variable', Fraunces, 'Iowan Old Style', Georgia, serif;
@@ -55,6 +71,40 @@
   /* Mise en page */
   --wrap: 1180px;
   --gutter: 40px;
+}
+
+/* Thème sombre : mêmes noms de jetons, valeurs recalculées (contrastes vérifiés par tests/degree-colors.test.ts).
+ * Appliqué par `data-theme="dark"` sur <html> (posé avant l'affichage par index.html, puis suivi par preferences.tsx). */
+:root[data-theme='dark'] {
+  --paper: #17150f;
+  --paper-2: #2a261d;
+  --surface: #211e17;
+  --ink: #f1ede4;
+  --ink-2: #b8b2a2;
+  --ink-3: #a29c8c;
+  --line: #3a352a;
+  --line-strong: #f1ede4;
+  --accent: #ff6a4d;
+  --accent-deep: #ff7b5c;
+  --stage: #0e0d09;
+  --stage-raised: #1c1a13;
+  --stage-ink: #f1ede4;
+  --accent-soft: #3a211b;
+  --ok: #5ccf8c;
+  --ko: #ff7f76;
+  --on-color: #14130e;
+  --ok-soft: #1f3a2a;
+  --fb-string: #6d675a;
+  --fb-fret: #4a4538;
+  --fb-inlay: #3a352a;
+  --dim: #3d3829;
+  --deg-2: #e2b43c;
+  --deg-3: #6fa5f2;
+  --deg-4: #b996e8;
+  --deg-5: #46c3ae;
+  --deg-6: #f27aa9;
+  --deg-7: #a3b0bc;
+  color-scheme: dark;
 }
 
 @media (prefers-reduced-motion: reduce) {

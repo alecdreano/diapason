@@ -1,5 +1,6 @@
 import { type StatMap, pickWeighted } from '@/app/adaptive';
 import { positionsFor } from '@/data/chordPositions';
+import { CHORD_LEVEL, SCALE_LEVEL, type Level, forLevel } from '@/data/levels';
 import { INTERVAL_LESSONS, type IntervalLesson, PRESETS, lessonById } from '@/data/intervalLessons';
 import { type ChordQuestion, type IntervalQuestion, type PlayMode, drawChordQuestion, drawIntervalQuestion } from '@/modules/ear/earLogic';
 import {
@@ -129,23 +130,24 @@ const SCALE_ORDER: readonly ScaleId[] = [
   'locrian',
   'harmonicMinor',
 ];
-const EXPERT_SCALES: readonly ScaleId[] = ['dorian', 'mixolydian', 'lydian', 'phrygian', 'locrian', 'harmonicMinor'];
-const EXPERT_CHORDS: readonly ChordTypeId[] = ['add9', 'halfDiminished', 'major6', 'minor6', 'dominant9', 'sus7'];
 
 /** Intervalles proposés (l'unisson est exclu : rien à reconnaître). */
 const INTERVAL_IDS: readonly string[] = INTERVAL_LESSONS.filter((l) => l.id !== 'P1').map((l) => l.id);
 
-/** Identifiants disponibles pour une famille, dans l'ordre d'affichage ; le mode expert débride les plus avancés. */
-export function allowedIds(family: Family, expert: boolean): string[] {
+/** Identifiants disponibles pour une famille, dans l'ordre d'affichage ; le niveau de l'utilisateur débride les plus avancés. */
+export function allowedIds(family: Family, level: Level): string[] {
   switch (family) {
     case 'intervals':
-      return [...INTERVAL_IDS];
+      // Débutant : les intervalles du préréglage « Intermédiaire » (9) ; ensuite, tous.
+      return level === 1
+        ? INTERVAL_IDS.filter((id) => PRESETS.find((p) => p.id === 'intermediate')!.intervals.includes(id))
+        : [...INTERVAL_IDS];
     case 'scales':
-      return SCALE_ORDER.filter((id) => expert || !EXPERT_SCALES.includes(id));
+      return forLevel(SCALE_ORDER, (id) => SCALE_LEVEL[id], level);
     case 'chords':
-      return CHORD_TYPE_ORDER.filter((id) => expert || !EXPERT_CHORDS.includes(id));
+      return forLevel(CHORD_TYPE_ORDER, (id) => CHORD_LEVEL[id], level);
     case 'progressions':
-      return REC_PROGRESSIONS.filter((p) => expert || p.level < 3).map((p) => p.id);
+      return REC_PROGRESSIONS.filter((p) => p.level <= level).map((p) => p.id);
   }
 }
 
@@ -156,8 +158,8 @@ export interface RecPreset {
 }
 
 /** Préréglages « Débutant / Intermédiaire / Tous » d'une famille (limités aux options autorisées). */
-export function presetsFor(family: Family, expert: boolean): RecPreset[] {
-  const allowed = allowedIds(family, expert);
+export function presetsFor(family: Family, level: Level): RecPreset[] {
+  const allowed = allowedIds(family, level);
   const keep = (ids: readonly string[]) => ids.filter((i) => allowed.includes(i));
   let raw: RecPreset[];
   switch (family) {
@@ -186,7 +188,17 @@ export function presetsFor(family: Family, expert: boolean): RecPreset[] {
       ];
       break;
   }
-  return raw.map((p) => ({ ...p, ids: keep(p.ids) })).filter((p) => p.ids.length >= 2);
+  // Au niveau débutant, certains préréglages se confondent (ex. « Tous » = « Intermédiaire ») : on ne garde que le premier.
+  const seen = new Set<string>();
+  return raw
+    .map((p) => ({ ...p, ids: keep(p.ids) }))
+    .filter((p) => p.ids.length >= 2)
+    .filter((p) => {
+      const key = [...p.ids].sort().join('|');
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
 }
 
 export const DEFAULT_SETTINGS: RecognizeSettings = {
@@ -224,10 +236,10 @@ export function lockFocus(s: RecognizeSettings, focus?: Family): RecognizeSettin
 }
 
 /** Réglages d'une page verrouillée : à la première visite (rien de sauvegardé), le niveau Débutant. */
-export function focusSettings(raw: unknown, focus: Family, expert: boolean): RecognizeSettings {
-  const s = lockFocus(sanitizeSettings(raw, expert), focus);
+export function focusSettings(raw: unknown, focus: Family, level: Level): RecognizeSettings {
+  const s = lockFocus(sanitizeSettings(raw, level), focus);
   const fresh = !raw || typeof raw !== 'object' || Object.keys(raw).length === 0;
-  const beginner = presetsFor(focus, expert).find((p) => p.id === 'beginner');
+  const beginner = presetsFor(focus, level).find((p) => p.id === 'beginner');
   if (!fresh || !beginner) return s;
   const ids = [...beginner.ids];
   return focus === 'intervals'
@@ -245,16 +257,16 @@ export const MAX_CHOICES = 6;
 const bool = (v: unknown, d: boolean) => (typeof v === 'boolean' ? v : d);
 const oneOf = <T extends string>(v: unknown, list: readonly T[], d: T): T => (list.includes(v as T) ? (v as T) : d);
 
-function cleanList<T extends string>(raw: unknown, family: Family, expert: boolean, fallback: readonly T[]): T[] {
-  const allowed = allowedIds(family, expert);
+function cleanList<T extends string>(raw: unknown, family: Family, level: Level, fallback: readonly T[]): T[] {
+  const allowed = allowedIds(family, level);
   const list = Array.isArray(raw) ? raw.filter((x): x is T => typeof x === 'string' && allowed.includes(x)) : [];
   const unique = [...new Set(list)];
   if (unique.length >= 2) return unique;
   return fallback.filter((x) => allowed.includes(x));
 }
 
-/** Réglages lus du stockage (donc non fiables) : complète, filtre et borne. Le mode expert limite les options avancées. */
-export function sanitizeSettings(raw: unknown, expert: boolean): RecognizeSettings {
+/** Réglages lus du stockage (donc non fiables) : complète, filtre et borne. Le niveau limite les options avancées. */
+export function sanitizeSettings(raw: unknown, level: Level): RecognizeSettings {
   const r = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>;
   const d = DEFAULT_SETTINGS;
   const choices = typeof r.choices === 'number' && Number.isFinite(r.choices) ? Math.round(r.choices) : d.choices;
@@ -264,10 +276,10 @@ export function sanitizeSettings(raw: unknown, expert: boolean): RecognizeSettin
     noteFamily: oneOf(r.noteFamily, ['intervals', 'scales'], d.noteFamily),
     chordFamily: oneOf(r.chordFamily, ['chords', 'progressions'], d.chordFamily),
     direction: oneOf(r.direction, ['up', 'down', 'together', 'mixed'], d.direction),
-    intervals: cleanList(r.intervals, 'intervals', expert, d.intervals),
-    scales: cleanList(r.scales, 'scales', expert, d.scales),
-    chordTypes: cleanList(r.chordTypes, 'chords', expert, d.chordTypes),
-    progressions: cleanList(r.progressions, 'progressions', expert, d.progressions),
+    intervals: cleanList(r.intervals, 'intervals', level, d.intervals),
+    scales: cleanList(r.scales, 'scales', level, d.scales),
+    chordTypes: cleanList(r.chordTypes, 'chords', level, d.chordTypes),
+    progressions: cleanList(r.progressions, 'progressions', level, d.progressions),
     rootMode: oneOf(r.rootMode, ['random', 'fixed'], d.rootMode),
     fixedPc: pc,
     choices: Math.min(MAX_CHOICES, Math.max(MIN_CHOICES, choices)),

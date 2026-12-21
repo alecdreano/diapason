@@ -1,0 +1,18 @@
+export default {
+  title: 'Le rythme',
+  pattern: 'Rythmique',
+  chords: 'Accords',
+  chordsAria: 'Accords joués',
+  patternAria: 'Rythmique {name} : {summary}',
+  gridAria: 'Accords de la grille',
+  minus5: 'Moins 5 BPM',
+  plus5: 'Plus 5 BPM',
+  bpmAria: 'Tempo en battements par minute',
+  bpmSlider: 'Tempo (curseur)',
+  click: 'Clic',
+  'click.on': 'Avec',
+  'click.off': 'Sans',
+  stop: '■ Arrêter',
+  start: '▶ Lancer',
+  foot: 'Commence lentement (60 BPM). Quand c’est propre cinq fois de suite, monte de 5 BPM. Espace : lancer / arrêter.',
+} as Record<string, string>;

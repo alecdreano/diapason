@@ -1,10 +1,12 @@
 import type { CourseDef, Lesson } from './Course';
 import { Callout, Figure, SymbolTable, VideoLinks, GoTo } from './blocks';
+import { CARE_EN } from './CareCourse.en';
 import { ActionFigure, NeckReliefFigure, TrussRodFigure } from './figures/care';
 
 const LESSONS: Lesson[] = [
   {
     id: 'enemies',
+    en: CARE_EN['enemies']!,
     title: 'Les ennemis d’une guitare',
     goal: 'Connaître ce qui abîme une guitare et adopter le bon réflexe pour chacun.',
     body: (
@@ -70,6 +72,7 @@ const LESSONS: Lesson[] = [
   },
   {
     id: 'humidity',
+    en: CARE_EN['humidity']!,
     title: 'L’humidité',
     goal: 'Savoir mesurer l’humidité de la pièce et reconnaître une guitare qui manque d’eau.',
     body: (
@@ -127,6 +130,7 @@ const LESSONS: Lesson[] = [
   },
   {
     id: 'cleaning',
+    en: CARE_EN['cleaning']!,
     title: 'Nettoyer sa guitare',
     goal: 'Savoir nettoyer le corps, le manche, les cordes et la quincaillerie sans rien abîmer.',
     body: (
@@ -195,6 +199,7 @@ const LESSONS: Lesson[] = [
   },
   {
     id: 'storage',
+    en: CARE_EN['storage']!,
     title: 'Ranger et transporter',
     goal: 'Choisir le bon étui, voyager sans mauvaise surprise, et savoir quoi faire des cordes.',
     body: (
@@ -250,6 +255,7 @@ const LESSONS: Lesson[] = [
   },
   {
     id: 'small-fixes',
+    en: CARE_EN['small-fixes']!,
     title: 'Les petits réglages sans risque',
     goal: 'Faire soi-même ce qui est simple et sans danger, et repérer ce qui demande un pro.',
     body: (
@@ -313,6 +319,7 @@ const LESSONS: Lesson[] = [
   },
   {
     id: 'setup',
+    en: CARE_EN['setup']!,
     title: 'Le réglage d’un luthier (set-up)',
     goal: 'Comprendre ce qu’on règle sur une guitare, et pourquoi on confie le truss rod à un pro.',
     body: (
@@ -401,6 +408,7 @@ const LESSONS: Lesson[] = [
   },
   {
     id: 'checklist',
+    en: CARE_EN['checklist']!,
     title: 'Check-list et quand voir un luthier',
     goal: 'Avoir un petit rituel d’entretien et savoir reconnaître le moment de consulter un pro.',
     body: (

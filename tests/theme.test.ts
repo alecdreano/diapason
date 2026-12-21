@@ -1,0 +1,83 @@
+import { readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import { DEFAULT_THEME, THEME_COLOR, parseTheme, resolveTheme } from '@/app/theme';
+
+const tokens = readFileSync('src/styles/tokens.css', 'utf8');
+
+const block = (selector: string): string => {
+  const i = tokens.indexOf(selector);
+  return tokens.slice(i, tokens.indexOf('}', i));
+};
+const light = block(':root {');
+const dark = block(":root[data-theme='dark']");
+const token = (css: string, name: string): string | null => new RegExp(`${name}:\\s*(#[0-9a-fA-F]{6})`).exec(css)?.[1] ?? null;
+
+const luminance = (hex: string): number => {
+  const [r, g, b] = [1, 3, 5]
+    .map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
+    .map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)) as [number, number, number];
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+};
+const contrast = (a: string, b: string): number => {
+  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x) as [number, number];
+  return (hi + 0.05) / (lo + 0.05);
+};
+
+describe('thème : choix', () => {
+  it('par défaut : le réglage du système', () => {
+    expect(DEFAULT_THEME).toBe('system');
+    expect(parseTheme(undefined)).toBe('system');
+    expect(parseTheme('nimporte')).toBe('system');
+    expect(parseTheme('dark')).toBe('dark');
+  });
+  it('« système » suit la préférence du système, clair et sombre sont imposés', () => {
+    expect(resolveTheme('system', true)).toBe('dark');
+    expect(resolveTheme('system', false)).toBe('light');
+    expect(resolveTheme('light', true)).toBe('light');
+    expect(resolveTheme('dark', false)).toBe('dark');
+  });
+  it('la couleur de la barre du navigateur suit le fond de page', () => {
+    expect(THEME_COLOR.light.toLowerCase()).toBe(token(light, '--paper'));
+    expect(THEME_COLOR.dark.toLowerCase()).toBe(token(dark, '--paper'));
+  });
+});
+
+describe('thème sombre : jetons', () => {
+  const names = [
+    '--paper',
+    '--paper-2',
+    '--surface',
+    '--ink',
+    '--ink-2',
+    '--ink-3',
+    '--line',
+    '--accent',
+    '--accent-deep',
+    '--ok',
+    '--ko',
+    '--on-color',
+    '--stage',
+  ];
+  it('redéfinit tous les jetons de couleur du thème clair', () => {
+    for (const n of names) expect(token(dark, n), n).not.toBeNull();
+    for (let d = 2; d <= 7; d++) expect(token(dark, `--deg-${d}`), `--deg-${d}`).not.toBeNull();
+  });
+  it('les textes restent lisibles (≥ 4,5:1) sur le fond de page et sur les cartes', () => {
+    for (const bg of ['--paper', '--surface'])
+      for (const fg of ['--ink', '--ink-2', '--ink-3', '--accent-deep'])
+        expect(contrast(token(dark, fg)!, token(dark, bg)!), `${fg} sur ${bg}`).toBeGreaterThanOrEqual(4.5);
+  });
+  it('les couleurs de degrés portent du texte sombre et se détachent du manche', () => {
+    for (let d = 2; d <= 7; d++) {
+      const c = token(dark, `--deg-${d}`)!;
+      expect(contrast(c, token(dark, '--paper')!), `texte sur --deg-${d}`).toBeGreaterThanOrEqual(4.5);
+      expect(contrast(c, token(dark, '--paper-2')!), `--deg-${d} sur le manche`).toBeGreaterThanOrEqual(3);
+    }
+  });
+  it('le texte posé sur une couleur pleine est lisible (ok, ko, accent)', () => {
+    for (const bg of ['--ok', '--ko', '--accent-deep']) {
+      expect(contrast(token(dark, '--on-color')!, token(dark, bg)!), bg).toBeGreaterThanOrEqual(4.5);
+      expect(contrast(token(light, '--on-color')!, token(light, bg)!), `clair : ${bg}`).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+});

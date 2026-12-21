@@ -4,6 +4,17 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#F5F2EC" />
+    <script>
+      // Thème posé avant le premier affichage (pas d'éclair clair en mode sombre). Règle : voir src/app/theme.ts.
+      (function () {
+        var t = null;
+        try {
+          t = JSON.parse(localStorage.getItem('diapason.theme'));
+        } catch (e) {}
+        var dark = t === 'dark' || (t !== 'light' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        if (dark) document.documentElement.setAttribute('data-theme', 'dark');
+      })();
+    </script>
     <meta name="robots" content="noindex, nofollow" />
     <link rel="manifest" href="./manifest.webmanifest" />
     <link rel="icon" href="./icon.svg" type="image/svg+xml" />

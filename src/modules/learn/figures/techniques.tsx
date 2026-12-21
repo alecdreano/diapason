@@ -1,8 +1,11 @@
+import { useI18n } from '@/i18n';
+
 /** Schémas du cours « Les techniques de guitare ». Couleurs via variables CSS uniquement. */
 const FONT = 'var(--font-ui)';
 
 /** Descendant / montant : le sens du mouvement du médiator par rapport aux six cordes (vue du guitariste). */
 export function PickDirections() {
+  const { t } = useI18n();
   const ys = [26, 46, 66, 86, 106, 126];
   const panel = (x0: number, down: boolean) => {
     const y1 = down ? 14 : 140;
@@ -24,18 +27,13 @@ export function PickDirections() {
         <polygon points={head} fill="var(--accent-deep)" />
         <path d={`M${x0 + 94} ${y1} h12 l-6 ${down ? -12 : 12} z`} fill="var(--accent-soft)" stroke="var(--accent-deep)" strokeWidth="1" />
         <text x={x0 + 90} y={160} fontSize="12" fill="var(--ink)" fontFamily={FONT} textAnchor="middle" fontWeight="600">
-          {down ? '↓ descendant' : '↑ montant'}
+          {down ? t('learn-techniques.fig.pick.down') : t('learn-techniques.fig.pick.up')}
         </text>
       </g>
     );
   };
   return (
-    <svg
-      viewBox="0 0 380 172"
-      role="img"
-      aria-label="Deux schémas : le médiator descend de la corde 6 grave vers la corde 1 aiguë pour un coup descendant, et remonte de la corde 1 vers la corde 6 pour un coup montant"
-      style={{ width: '100%', maxWidth: 440 }}
-    >
+    <svg viewBox="0 0 380 172" role="img" aria-label={t('learn-techniques.fig.pick.aria')} style={{ width: '100%', maxWidth: 440 }}>
       {panel(0, true)}
       {panel(200, false)}
     </svg>
@@ -44,20 +42,16 @@ export function PickDirections() {
 
 /** Où se trouvent les nœuds de vibration pour les harmoniques des frettes 12, 7 et 5. */
 export function HarmonicNodes() {
+  const { t } = useI18n();
   const x0 = 70;
   const len = 270;
   const rows = [
-    { fret: 12, parts: 2, y: 40, text: 'frette 12 : moitiés' },
-    { fret: 7, parts: 3, y: 100, text: 'frette 7 : tiers' },
-    { fret: 5, parts: 4, y: 160, text: 'frette 5 : quarts' },
+    { fret: 12, parts: 2, y: 40, text: t('learn-techniques.fig.harm.12') },
+    { fret: 7, parts: 3, y: 100, text: t('learn-techniques.fig.harm.7') },
+    { fret: 5, parts: 4, y: 160, text: t('learn-techniques.fig.harm.5') },
   ];
   return (
-    <svg
-      viewBox="0 0 360 196"
-      role="img"
-      aria-label="Trois cordes dessinées avec leurs nœuds de vibration : la corde se divise en 2 parties pour l'harmonique de la frette 12, en 3 pour la frette 7, en 4 pour la frette 5"
-      style={{ width: '100%', maxWidth: 440 }}
-    >
+    <svg viewBox="0 0 360 196" role="img" aria-label={t('learn-techniques.fig.harm.aria')} style={{ width: '100%', maxWidth: 440 }}>
       {rows.map(({ fret, parts, y, text }) => {
         const seg = len / parts;
         const amp = parts === 2 ? 16 : parts === 3 ? 13 : 10;
@@ -82,16 +76,16 @@ export function HarmonicNodes() {
               />
             ))}
             <text x={x0} y={y - 24} fontSize="10" fill="var(--ink-3)" fontFamily={FONT} textAnchor="middle">
-              sillet
+              {t('learn-techniques.fig.harm.nut')}
             </text>
             <text x={x0 + len} y={y - 24} fontSize="10" fill="var(--ink-3)" fontFamily={FONT} textAnchor="middle">
-              chevalet
+              {t('learn-techniques.fig.harm.bridge')}
             </text>
             <text x={x0 + len / 2} y={y + 42} fontSize="12" fill="var(--ink)" fontFamily={FONT} textAnchor="middle" fontWeight="600">
               {text}
             </text>
             <text x={x0 + seg} y={y + 16} fontSize="9" fill="var(--accent-deep)" fontFamily={FONT} textAnchor="middle">
-              effleurer ici ({fret})
+              {t('learn-techniques.fig.harm.touch', { fret })}
             </text>
           </g>
         );

@@ -1,0 +1,56 @@
+// @vitest-environment jsdom
+import { beforeEach, describe, expect, it } from 'vitest';
+import { CHORD_LEVEL, DEFAULT_LEVEL, SCALE_LEVEL, forLevel, parseLevel } from '@/data/levels';
+import { CHORD_TYPE_ORDER, SCALES } from '@/theory';
+import { STRUM_PATTERNS } from '@/data/strumPatterns';
+import { FINGER_PATTERNS } from '@/data/fingerPatterns';
+
+// jsdom + Node récent : le localStorage natif est inutilisable sans fichier ; on le remplace par une version en mémoire.
+const memory = new Map<string, string>();
+Object.defineProperty(window, 'localStorage', {
+  configurable: true,
+  value: {
+    getItem: (k: string) => memory.get(k) ?? null,
+    setItem: (k: string, v: string) => void memory.set(k, String(v)),
+    removeItem: (k: string) => void memory.delete(k),
+    clear: () => memory.clear(),
+  },
+});
+
+beforeEach(() => window.localStorage.clear());
+
+describe('niveaux (débutant, intermédiaire, avancé)', () => {
+  it('un niveau invalide retombe sur le niveau de départ', () => {
+    expect(parseLevel(undefined)).toBe(DEFAULT_LEVEL);
+    expect(parseLevel('3')).toBe(DEFAULT_LEVEL);
+    expect(parseLevel(0)).toBe(DEFAULT_LEVEL);
+    expect(parseLevel(3)).toBe(3);
+  });
+  it('chaque gamme et chaque type d’accord a un niveau', () => {
+    for (const id of Object.keys(SCALES)) expect(SCALE_LEVEL[id as keyof typeof SCALE_LEVEL], id).toBeGreaterThanOrEqual(1);
+    for (const t of CHORD_TYPE_ORDER) expect(CHORD_LEVEL[t], t).toBeGreaterThanOrEqual(1);
+  });
+  it('chaque niveau propose au moins quelques gammes, accords, rythmiques et arpèges', () => {
+    for (const lvl of [1, 2, 3] as const) {
+      expect(forLevel(Object.keys(SCALES), (id) => SCALE_LEVEL[id as keyof typeof SCALE_LEVEL], lvl).length).toBeGreaterThanOrEqual(3);
+      expect(forLevel(CHORD_TYPE_ORDER, (t) => CHORD_LEVEL[t], lvl).length).toBeGreaterThanOrEqual(4);
+      expect(STRUM_PATTERNS.filter((p) => p.level <= lvl).length).toBeGreaterThanOrEqual(2);
+      expect(FINGER_PATTERNS.filter((p) => p.level <= lvl).length).toBeGreaterThanOrEqual(1);
+    }
+  });
+  it('plus le niveau monte, plus il y a de contenu', () => {
+    const count = (lvl: 1 | 2 | 3) => forLevel(CHORD_TYPE_ORDER, (t) => CHORD_LEVEL[t], lvl).length;
+    expect(count(1)).toBeLessThan(count(2));
+    expect(count(2)).toBeLessThan(count(3));
+  });
+  it("l'ancien réglage « mode expert » est repris : activé → avancé, sinon intermédiaire", async () => {
+    const { PreferencesProvider, usePreferences } = await import('@/app/preferences');
+    const { renderHook } = await import('@testing-library/react');
+    window.localStorage.setItem('diapason.expert', 'true');
+    expect(renderHook(() => usePreferences(), { wrapper: PreferencesProvider }).result.current.level).toBe(3);
+    window.localStorage.setItem('diapason.expert', 'false');
+    expect(renderHook(() => usePreferences(), { wrapper: PreferencesProvider }).result.current.level).toBe(2);
+    window.localStorage.setItem('diapason.level', '1');
+    expect(renderHook(() => usePreferences(), { wrapper: PreferencesProvider }).result.current.level).toBe(1);
+  });
+});

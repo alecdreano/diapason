@@ -2,9 +2,12 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { PlayButton } from '@/ui/PlayButton';
 import { playChord } from '@/audio/engine';
 import { usePreferences } from '@/app/preferences';
+import { useI18n } from '@/i18n';
+import { chordFullNameL, progressionNameL } from '@/i18n/names';
 import { Segmented } from '@/ui/Controls';
 import { ChordDiagram } from '@/ui/ChordDiagram';
-import { CHORD_TYPES, chordFullName, chordSymbol, voicingMidi } from '@/theory';
+import { voicingDegrees } from './view';
+import { CHORD_TYPES, chordSymbol, voicingMidi } from '@/theory';
 import { type PracticeGrid, type PracticeStyle, drawGrid } from './practice';
 import { useGridPlayer } from './useGridPlayer';
 import { positionLabel } from './view';
@@ -12,6 +15,7 @@ import './chords.css';
 
 export function ChordPractice() {
   const { fmt, notation } = usePreferences();
+  const { t, locale } = useI18n();
   const [style, setStyle] = useState<PracticeStyle>('all');
   const [barres, setBarres] = useState(false);
   const [loop, setLoop] = useState(false);
@@ -53,53 +57,53 @@ export function ChordPractice() {
     <div className="tool">
       <div className="tool-head">
         <div className="field">
-          <span className="eyebrow">Style</span>
+          <span className="eyebrow">{t('chords.practice.style')}</span>
           <Segmented
-            label="Style de grille"
+            label={t('chords.practice.styleAria')}
             value={style}
             onChange={setStyle}
             options={[
-              { value: 'all', label: 'Tous' },
-              { value: 'major', label: 'Majeur' },
-              { value: 'minor', label: 'Mineur' },
-              { value: 'blues', label: 'Blues' },
+              { value: 'all', label: t('chords.practice.all') },
+              { value: 'major', label: t('chords.major').replace(/^./, (c) => c.toUpperCase()) },
+              { value: 'minor', label: t('chords.minor').replace(/^./, (c) => c.toUpperCase()) },
+              { value: 'blues', label: t('chords.practice.blues') },
             ]}
           />
         </div>
         <div className="field">
-          <span className="eyebrow">Barrés</span>
+          <span className="eyebrow">{t('chords.practice.barres')}</span>
           <Segmented
-            label="Inclure les barrés"
+            label={t('chords.practice.barresAria')}
             value={barres ? 'with' : 'without'}
             onChange={(v) => setBarres(v === 'with')}
             options={[
-              { value: 'without', label: 'Sans barrés' },
-              { value: 'with', label: 'Avec barrés' },
+              { value: 'without', label: t('chords.practice.without') },
+              { value: 'with', label: t('chords.practice.with') },
             ]}
           />
         </div>
       </div>
       <div className="tool-body">
         {!grid ? (
-          <p className="muted">Aucune grille avec ces réglages : essaie « Avec barrés » ou un autre style.</p>
+          <p className="muted">{t('chords.practice.none')}</p>
         ) : (
           <>
             <div className="pgrid-head">
               <div className="field">
-                <span className="eyebrow">Tonalité</span>
+                <span className="eyebrow">{t('chords.practice.key')}</span>
                 <p className="pgrid-key">
                   <b>
-                    {fmt(grid.keyRoot)} {grid.progression.mode === 'major' ? 'majeur' : 'mineur'}
+                    {fmt(grid.keyRoot)} {grid.progression.mode === 'major' ? t('chords.major') : t('chords.minor')}
                   </b>
-                  <span>{grid.progression.name}</span>
+                  <span>{progressionNameL(locale, grid.progression)}</span>
                 </p>
               </div>
               <div className="row">
                 <button type="button" className="btn" onClick={player.toggle} aria-pressed={player.playing}>
-                  {player.playing ? '■ Couper' : '▶ Écouter la grille'}
+                  {player.playing ? t('ui.stopBtn') : t('chords.practice.listen')}
                 </button>
                 <button type="button" className="chip" aria-pressed={loop} onClick={() => setLoop((v) => !v)}>
-                  Boucle
+                  {t('chords.practice.loop')}
                 </button>
               </div>
             </div>
@@ -112,7 +116,7 @@ export function ChordPractice() {
                     <button type="button" className="pcard-main" aria-expanded={open} onClick={() => reveal(i)}>
                       <span className="pcard-num">{c.roman}</span>
                       <span className="pcard-name">{chordSymbol(c.root, type, notation)}</span>
-                      <span className="pcard-hint">{open ? 'Masquer le doigté' : 'Voir le doigté'}</span>
+                      <span className="pcard-hint">{open ? t('chords.practice.hide') : t('chords.practice.show')}</span>
                     </button>
                     {open && (
                       <div className="pcard-solution">
@@ -120,12 +124,12 @@ export function ChordPractice() {
                           frets={c.position.voicing.frets}
                           fingers={c.position.voicing.fingers}
                           barre={c.position.voicing.barre}
-                          roots={c.position.voicing.frets.map(() => false)}
-                          ariaLabel={`Diagramme de ${chordFullName(c.root, type, notation)}`}
+                          degrees={voicingDegrees(c.position.voicing, c.root, type)}
+                          ariaLabel={t('chords.diagram', { name: chordFullNameL(locale, c.root, type, notation) })}
                         />
-                        <p className="cap-line">{positionLabel(c.position, fmt, true)}</p>
+                        <p className="cap-line">{positionLabel(c.position, fmt, true, locale)}</p>
                         <PlayButton className="chip" start={() => playChord(voicingMidi(c.position.voicing))}>
-                          Réécouter
+                          {t('chords.practice.replay')}
                         </PlayButton>
                       </div>
                     )}
@@ -134,17 +138,17 @@ export function ChordPractice() {
               })}
             </ol>
             <div className="legend">
-              <span className="muted">Joue la grille, puis vérifie les doigtés.</span>
+              <span className="muted">{t('chords.practice.help')}</span>
               <div className="row">
                 <button
                   type="button"
                   className="btn ghost"
                   onClick={() => setRevealed(allRevealed ? new Set() : new Set(chords.map((_, i) => i)))}
                 >
-                  {allRevealed ? 'Tout masquer' : 'Tout révéler'}
+                  {allRevealed ? t('chords.practice.hideAll') : t('chords.practice.revealAll')}
                 </button>
                 <button type="button" className="btn" onClick={draw}>
-                  Nouvelle grille
+                  {t('chords.practice.new')}
                 </button>
               </div>
             </div>

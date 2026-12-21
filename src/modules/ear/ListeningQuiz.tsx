@@ -2,6 +2,7 @@ import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react'
 import { PlayButton } from '@/ui/PlayButton';
 import { type StatMap, recordStat } from '@/app/adaptive';
 import { loadJson, saveJson } from '@/app/storage';
+import { useI18n } from '@/i18n';
 
 export interface Choice {
   id: string;
@@ -27,6 +28,7 @@ type Status = 'asking' | 'right' | 'wrong';
 
 /** Boucle d'entraînement d'oreille : on écoute, on répond, on corrige. Générique sur le type de question. */
 export function ListeningQuiz<Q>({ statsKey, resetKey, choices, makeQuestion, answerOf, play, reveal, hint }: Props<Q>) {
+  const { t } = useI18n();
   const [stats, setStats] = useState<StatMap>(() => loadJson<StatMap>(statsKey, {}));
   const [question, setQuestion] = useState<Q | null>(null);
   const [status, setStatus] = useState<Status>('asking');
@@ -78,7 +80,7 @@ export function ListeningQuiz<Q>({ statsKey, resetKey, choices, makeQuestion, an
   };
 
   if (!question) {
-    return <p className="lede">Choisis au moins une option ci-dessus pour commencer.</p>;
+    return <p className="lede">{t('ear.quiz.empty')}</p>;
   }
   const correctId = answerOf(question);
 
@@ -89,18 +91,18 @@ export function ListeningQuiz<Q>({ statsKey, resetKey, choices, makeQuestion, an
           <b>
             {score.correct}/{score.asked}
           </b>
-          <span>Justes</span>
+          <span>{t('ear.quiz.correct')}</span>
         </div>
         <div className="score">
           <b>{score.streak}</b>
-          <span>Série</span>
+          <span>{t('ear.quiz.streak')}</span>
         </div>
       </div>
       <div className="listen-main">
-        <PlayButton start={() => play(question)}>▶ Réécouter</PlayButton>
+        <PlayButton start={() => play(question)}>{t('ear.quiz.listenAgain')}</PlayButton>
         {hint?.(question)}
       </div>
-      <div className="answers" role="group" aria-label="Réponses">
+      <div className="answers" role="group" aria-label={t('ear.quiz.answers')}>
         {choices.map((c) => {
           const state = status === 'asking' ? undefined : c.id === correctId ? 'ok' : c.id === chosen ? 'ko' : 'dim';
           return (
@@ -122,7 +124,7 @@ export function ListeningQuiz<Q>({ statsKey, resetKey, choices, makeQuestion, an
           <div>{reveal(question, status === 'right')}</div>
           {status === 'wrong' && (
             <button type="button" className="btn" onClick={next}>
-              Suivant →
+              {t('ear.quiz.next')}
             </button>
           )}
         </div>

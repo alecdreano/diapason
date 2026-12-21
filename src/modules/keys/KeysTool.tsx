@@ -3,6 +3,8 @@ import { RootPicker } from '@/modules/shared/RootPicker';
 import { PlayButton } from '@/ui/PlayButton';
 import { playChord } from '@/audio/engine';
 import { usePreferences } from '@/app/preferences';
+import { useI18n } from '@/i18n';
+import { functionNameL, progressionNameL, progressionNoteL } from '@/i18n/names';
 import { simplestPosition } from '@/data/chordPositions';
 import { ChordCard } from '@/modules/shared/ChordCard';
 import { Segmented } from '@/ui/Controls';
@@ -10,7 +12,6 @@ import '@/modules/chords/chords.css';
 import {
   type Note,
   note,
-  FUNCTION_NAME,
   PROGRESSIONS,
   type KeyMode,
   capoOptions,
@@ -25,16 +26,18 @@ import {
 } from '@/theory';
 
 export function KeysTool() {
-  const { fmt, notation, expert } = usePreferences();
+  const { fmt, notation, level } = usePreferences();
+  const { t, locale } = useI18n();
+  const advanced = level >= 3; // septièmes : niveau avancé
   const [root, setRoot] = useState<Note>(note(0));
   const [mode, setMode] = useState<KeyMode>('major');
   const [seventhsChoice, setSevenths] = useState(false);
-  const sevenths = expert && seventhsChoice;
+  const sevenths = advanced && seventhsChoice;
   const [capo, setCapo] = useState(0);
   const chords = useMemo(() => diatonicChords(root, mode, sevenths), [root, mode, sevenths]);
   const options = useMemo(() => capoOptions(root, mode), [root, mode]);
   const progs = PROGRESSIONS.filter((p) => p.mode === mode);
-  const keyName = `${fmt(root)} ${mode === 'major' ? 'majeur' : 'mineur'}`;
+  const keyName = `${fmt(root)} ${mode === 'major' ? t('chords.major') : t('chords.minor')}`;
   const shapeKey = shapeRoot(root, capo);
 
   const playProgression = (list: ReturnType<typeof progressionChords>) => {
@@ -49,60 +52,60 @@ export function KeysTool() {
       <div className="tool">
         <div className="tool-head">
           <div className="field">
-            <span className="eyebrow">Tonalité</span>
+            <span className="eyebrow">{t('chords.keys.key')}</span>
             <RootPicker value={root} onChange={setRoot} />
           </div>
           <div className="field">
-            <span className="eyebrow">Mode</span>
+            <span className="eyebrow">{t('chords.keys.mode')}</span>
             <Segmented
-              label="Mode"
+              label={t('chords.keys.mode')}
               value={mode}
               onChange={setMode}
               options={[
-                { value: 'major', label: 'Majeur' },
-                { value: 'minor', label: 'Mineur' },
+                { value: 'major', label: t('chords.major').replace(/^./, (c) => c.toUpperCase()) },
+                { value: 'minor', label: t('chords.minor').replace(/^./, (c) => c.toUpperCase()) },
               ]}
             />
           </div>
-          {expert && (
+          {advanced && (
             <div className="field">
-              <span className="eyebrow">Accords</span>
+              <span className="eyebrow">{t('chords.keys.chords')}</span>
               <Segmented
-                label="Accords"
+                label={t('chords.keys.chords')}
                 value={sevenths ? 's' : 't'}
                 onChange={(v) => setSevenths(v === 's')}
                 options={[
-                  { value: 't', label: 'Simples' },
-                  { value: 's', label: 'Avec septièmes' },
+                  { value: 't', label: t('chords.keys.simple') },
+                  { value: 's', label: t('chords.keys.sevenths') },
                 ]}
               />
             </div>
           )}
         </div>
         <div className="tool-body">
-          <p className="eyebrow">Les accords de {keyName}</p>
+          <p className="eyebrow">{t('chords.keys.chordsOf', { key: keyName })}</p>
           <div className="ccards">
             {chords.map((c) => (
               <ChordCard key={c.degree} root={c.root} type={c.type} symbol={diatonicSymbol(c, notation)} caption={c.roman}>
-                <span className={'fn fn-' + c.fn}>{FUNCTION_NAME[c.fn]}</span>
+                <span className={'fn fn-' + c.fn}>{functionNameL(locale, c.fn)}</span>
               </ChordCard>
             ))}
           </div>
-          <p className="legend-text">Repos, mouvement, tension : le V veut retomber sur le I. Clique un accord pour l’entendre.</p>
+          <p className="legend-text">{t('chords.keys.hint')}</p>
         </div>
       </div>
 
       <section className="keys-section">
-        <h2 className="sub-title">Grilles classiques en {keyName}</h2>
+        <h2 className="sub-title">{t('chords.keys.progs', { key: keyName })}</h2>
         <div className="progs">
           {progs.map((p) => {
             const list = progressionChords(root, p, notation);
             return (
               <div key={p.id} className="prog">
                 <div className="prog-head">
-                  <b className="prog-name">{p.name}</b>
+                  <b className="prog-name">{progressionNameL(locale, p)}</b>
                   <PlayButton className="btn ghost" start={() => playProgression(list)}>
-                    ▶ Écouter
+                    {t('chords.keys.listen')}
                   </PlayButton>
                 </div>
                 <div className="prog-chords">
@@ -113,7 +116,7 @@ export function KeysTool() {
                     </span>
                   ))}
                 </div>
-                <p className="legend-text">{p.note}</p>
+                <p className="legend-text">{progressionNoteL(locale, p)}</p>
               </div>
             );
           })}
@@ -121,9 +124,9 @@ export function KeysTool() {
       </section>
 
       <section className="keys-section">
-        <h2 className="sub-title">Avec un capodastre</h2>
-        <p className="lede">Un capo à la frette n monte tout de n demi-tons : tu joues des formes faciles, ça sonne en {keyName}.</p>
-        <div className="capo-grid" role="group" aria-label="Position du capo">
+        <h2 className="sub-title">{t('chords.keys.capoTitle')}</h2>
+        <p className="lede">{t('chords.keys.capoLede', { key: keyName })}</p>
+        <div className="capo-grid" role="group" aria-label={t('chords.keys.capoAria')}>
           {options.map((o) => (
             <button
               key={o.capo}
@@ -133,18 +136,19 @@ export function KeysTool() {
               data-easy={o.easy}
               onClick={() => setCapo(o.capo)}
             >
-              <span className="capo-n">{o.capo === 0 ? 'Sans capo' : `Capo ${o.capo}`}</span>
+              <span className="capo-n">{o.capo === 0 ? t('chords.keys.noCapo') : t('chords.keys.capoN', { n: o.capo })}</span>
               <span className="capo-k">
-                formes de {formatNote(o.shapeKey, notation)}
-                {mode === 'minor' ? 'm' : ''}
+                {t('chords.keys.shapesIn', { key: formatNote(o.shapeKey, notation) + (mode === 'minor' ? 'm' : '') })}
               </span>
-              {o.easy && <span className="tag">formes ouvertes</span>}
+              {o.easy && <span className="tag">{t('chords.keys.easy')}</span>}
             </button>
           ))}
         </div>
         <div className="tool">
           <div className="tool-body capo-now">
-            <p className="eyebrow">{capo === 0 ? 'Sans capo' : `Capo frette ${capo}`} : tu joues…</p>
+            <p className="eyebrow">
+              {t('chords.keys.youPlay', { capo: capo === 0 ? t('chords.keys.noCapo') : t('chords.keys.capoFret', { n: capo }) })}
+            </p>
             <div className="prog-chords">
               {chords.map((c) => {
                 const sh = shapeRoot(c.root, capo);
@@ -158,8 +162,9 @@ export function KeysTool() {
               })}
             </div>
             <p className="legend-text">
-              En petit : l’accord qui sonne. En grand : la forme à jouer (en {formatNote(shapeKey, notation)}
-              {mode === 'minor' ? ' mineur' : ' majeur'}).
+              {t('chords.keys.capoNote', {
+                key: `${formatNote(shapeKey, notation)} ${mode === 'minor' ? t('chords.minor') : t('chords.major')}`,
+              })}
             </p>
           </div>
         </div>

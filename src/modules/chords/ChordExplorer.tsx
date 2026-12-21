@@ -2,6 +2,8 @@ import { useMemo, useState } from 'react';
 import { PlayButton } from '@/ui/PlayButton';
 import { playChord, playNote, playSequence } from '@/audio/engine';
 import { usePreferences } from '@/app/preferences';
+import { useI18n } from '@/i18n';
+import { chordFullNameL } from '@/i18n/names';
 import { positionsFor } from '@/data/chordPositions';
 import { ChipGroup, Segmented } from '@/ui/Controls';
 import { ChordDiagram } from '@/ui/ChordDiagram';
@@ -11,11 +13,11 @@ import {
   pitchClass,
   type ChordTypeId,
   type StringNumber,
-  chordFullName,
   chordNotes,
   chordSymbol,
   compareChordTypes,
   degreeLabel,
+  simpleDegree,
   enharmonicNames,
   midiAt,
 } from '@/theory';
@@ -23,6 +25,7 @@ import { RootPicker } from '@/modules/shared/RootPicker';
 import { type Selection, availableTypes, typeLabel } from './selection';
 import './chords.css';
 import { type LabelMode, degreeName, describeChanges, describePosition, positionLabel } from './view';
+import { DegreeLegend } from '@/ui/DegreeLegend';
 
 interface Props {
   selection: Selection;
@@ -30,7 +33,9 @@ interface Props {
 }
 
 export function ChordExplorer({ selection, onSelect }: Props) {
-  const { fmt, notation, expert } = usePreferences();
+  const { fmt, notation, level } = usePreferences();
+  const { t, locale } = useI18n();
+  const chordFullName = (r: typeof selection.root, ty: typeof type) => chordFullNameL(locale, r, ty, notation);
   const [mode, setMode] = useState<LabelMode>('notes');
 
   const root = selection.root;
@@ -61,16 +66,16 @@ export function ChordExplorer({ selection, onSelect }: Props) {
     <div className="tool">
       <div className="tool-head">
         <div className="field">
-          <span className="eyebrow">Fondamentale</span>
+          <span className="eyebrow">{t('chords.field.root')}</span>
           <RootPicker value={selection.root} onChange={(r) => onSelect({ root: r })} />
         </div>
         <div className="field">
-          <span className="eyebrow">Type d’accord</span>
+          <span className="eyebrow">{t('chords.field.type')}</span>
           <ChipGroup
-            label="Type d'accord"
+            label={t('chords.field.typeAria')}
             value={selection.type}
-            onChange={(t: ChordTypeId) => onSelect({ type: t })}
-            options={availableTypes(expert).map((t) => ({ value: t, label: typeLabel(t) }))}
+            onChange={(ty: ChordTypeId) => onSelect({ type: ty })}
+            options={availableTypes(level).map((ty) => ({ value: ty, label: typeLabel(ty, locale) }))}
           />
         </div>
       </div>
@@ -79,10 +84,10 @@ export function ChordExplorer({ selection, onSelect }: Props) {
         <div className="chord-stage">
           {positions.length > 1 && (
             <Segmented
-              label="Position de l'accord"
+              label={t('chords.explorer.positionAria')}
               value={position!.id}
               onChange={(id) => onSelect({ positionId: id })}
-              options={positions.map((p) => ({ value: p.id, label: positionLabel(p, fmt, true) }))}
+              options={positions.map((p) => ({ value: p.id, label: positionLabel(p, fmt, true, locale) }))}
             />
           )}
           {position && view ? (
@@ -93,42 +98,45 @@ export function ChordExplorer({ selection, onSelect }: Props) {
                   fingers={position.voicing.fingers}
                   barre={position.voicing.barre}
                   roots={view.roots}
+                  degrees={view.degrees}
                   labels={view.labels}
                   onStringClick={playString}
-                  ariaLabel={`Diagramme de ${chordFullName(root, type, notation)}, ${positionLabel(position, fmt)}`}
+                  ariaLabel={t('chords.diagramPos', { name: chordFullName(root, type), pos: positionLabel(position, fmt, false, locale) })}
                 />
               </div>
-              <p className="cap-line">{positionLabel(position, fmt)}</p>
+              <p className="cap-line">{positionLabel(position, fmt, false, locale)}</p>
               <div className="row">
-                <PlayButton start={() => playChord(midis)}>Écouter l’accord</PlayButton>
+                <PlayButton start={() => playChord(midis)}>{t('chords.explorer.listen')}</PlayButton>
                 <PlayButton className="btn ghost" start={() => playSequence(midis, 330)}>
-                  Note par note
+                  {t('chords.explorer.noteByNote')}
                 </PlayButton>
               </div>
-              <p className="muted small">Clique une corde pour l’entendre seule.</p>
+              <p className="muted small">{t('chords.explorer.hint')}</p>
             </>
           ) : (
-            <p className="muted">Pas encore de doigté pour {chordFullName(root, type, notation)}. Ses notes sont indiquées à droite.</p>
+            <p className="muted">{t('chords.explorer.noVoicing', { name: chordFullName(root, type) })}</p>
           )}
         </div>
 
         <div className="chord-info">
-          <p className="eyebrow">Accord</p>
+          <p className="eyebrow">{t('chords.explorer.chord')}</p>
           <h2 className="chord-title">{chordSymbol(root, type, notation)}</h2>
           <p className="chord-sub">
-            {chordFullName(root, type, notation)}
+            {chordFullName(root, type)}
             {alternate.length > 0 && (
-              <span className="muted"> · aussi noté {alternate.map((n) => chordSymbol(n, type, notation)).join(', ')}</span>
+              <span className="muted">
+                {t('chords.explorer.alsoNamed', { names: alternate.map((n) => chordSymbol(n, type, notation)).join(', ') })}
+              </span>
             )}
           </p>
 
-          <p className="eyebrow chord-section">Les notes</p>
+          <p className="eyebrow chord-section">{t('chords.explorer.notes')}</p>
           <div className="tone-list">
-            {tones.map((t) => (
-              <div key={t.interval.degree} className={'tone' + (t.interval.degree === 1 ? ' root' : '')}>
-                <b>{fmt(t.note)}</b>
+            {tones.map((tone) => (
+              <div key={tone.interval.degree} className={`tone d${simpleDegree(tone.interval)}`}>
+                <b>{fmt(tone.note)}</b>
                 <span>
-                  {degreeLabel(t.interval)} · {degreeName(t.interval.degree)}
+                  {degreeLabel(tone.interval)} · {degreeName(tone.interval.degree, locale)}
                 </span>
               </div>
             ))}
@@ -136,39 +144,44 @@ export function ChordExplorer({ selection, onSelect }: Props) {
 
           <div className="row chord-section tight">
             <span className="eyebrow" style={{ margin: 0 }}>
-              Sous les cordes
+              {t('chords.explorer.underStrings')}
             </span>
             <Segmented
-              label="Étiquettes sous les cordes"
+              label={t('chords.explorer.labelsAria')}
               value={mode}
               onChange={setMode}
               options={[
-                { value: 'notes', label: 'Notes' },
-                { value: 'degrees', label: 'Degrés' },
+                { value: 'notes', label: t('chords.explorer.labelNotes') },
+                { value: 'degrees', label: t('chords.explorer.labelDegrees') },
               ]}
             />
           </div>
 
-          <p className="eyebrow chord-section">Ce qui change</p>
+          <p className="eyebrow chord-section">{t('chords.explorer.changes')}</p>
           {selection.from && selection.from !== selection.type ? (
             <div className="changes">
-              <p className="muted small">Par rapport à {chordFullName(root, CHORD_TYPES[selection.from], notation)} :</p>
+              <p className="muted small">{t('chords.explorer.compared', { name: chordFullName(root, CHORD_TYPES[selection.from]) })}</p>
               <ul>
-                {describeChanges(root, changes, fmt).map((t) => (
+                {describeChanges(root, changes, fmt, locale).map((t) => (
                   <li key={t}>{t}</li>
                 ))}
               </ul>
             </div>
           ) : (
-            <p className="muted small">Choisis un autre type d’accord : les notes qui changent seront soulignées.</p>
+            <p className="muted small">{t('chords.explorer.pickOther')}</p>
           )}
         </div>
       </div>
 
       {view && position && (
         <div className="tool-body fretboard-block">
-          <p className="eyebrow">Sur le manche</p>
-          <Fretboard marks={view.marks} maxFret={view.maxFret} ariaLabel={`Manche : notes de ${chordFullName(root, type, notation)}`} />
+          <p className="eyebrow">{t('chords.explorer.onNeck')}</p>
+          <Fretboard
+            marks={view.marks}
+            maxFret={view.maxFret}
+            ariaLabel={t('chords.explorer.neckAria', { name: chordFullName(root, type) })}
+          />
+          <DegreeLegend degrees={view.degrees.filter((d): d is number => d !== null)} />
         </div>
       )}
     </div>

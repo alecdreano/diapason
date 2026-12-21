@@ -6,20 +6,11 @@ import { usePreferences } from '@/app/preferences';
 import { loadJson, saveJson } from '@/app/storage';
 import { playChord, playNote, stopAll, onStopAll } from '@/audio/engine';
 import { lessonById } from '@/data/intervalLessons';
+import { type I18n, useI18n } from '@/i18n';
+import { chordTypeName, intervalNameL, scaleName } from '@/i18n/names';
 import { Segmented } from '@/ui/Controls';
 import { type FretMark, Fretboard } from '@/ui/Fretboard';
-import {
-  CHORD_TYPES,
-  COMMON_ROOTS,
-  SCALES,
-  type ChordTypeId,
-  type Note,
-  type ScaleId,
-  chordSymbol,
-  formatNote,
-  intervalNameFr,
-  pitchClass,
-} from '@/theory';
+import { CHORD_TYPES, COMMON_ROOTS, type ChordTypeId, type Note, type ScaleId, chordSymbol, formatNote, pitchClass } from '@/theory';
 import {
   type Direction,
   type Family,
@@ -60,62 +51,62 @@ const BEST_KEY = RECOGNIZE_BEST_KEY;
 
 type Phase = 'idle' | 'asking' | 'answered';
 
-const FAMILY_LABEL: Record<Family, string> = {
-  intervals: 'Intervalles',
-  scales: 'Gammes',
-  chords: 'Types d’accords',
-  progressions: 'Progressions',
-};
-const PROMPT: Record<Family, string> = {
-  intervals: 'Quel intervalle entends-tu ?',
-  scales: 'Quelle gamme entends-tu ?',
-  chords: 'Quel type d’accord entends-tu ?',
-  progressions: 'Quelle progression entends-tu ?',
-};
-const FN_LABEL = { tonic: 'repos', subdominant: 'mouvement', dominant: 'tension' } as const;
-const MODE_TAG: Record<string, string> = {
-  up: 'montant',
-  down: 'descendant',
-  together: 'ensemble',
-};
+const chordModeKey = (mode: string) => (mode === 'up' ? 'tag-arp-up' : mode === 'down' ? 'tag-arp-down' : 'tag-block');
 
-const chordModeTag = (mode: string) => (mode === 'up' ? 'arpégé ↑' : mode === 'down' ? 'arpégé ↓' : 'plaqué');
+const modeWord = (i: I18n, mode: string) => i.t(mode === 'major' ? 'home-recognize.major' : 'home-recognize.minor');
 
 /** Nom complet d'une réponse possible. */
-function answerName(family: Family, id: string): { main: string; sub?: string } {
+function answerName(i: I18n, family: Family, id: string): { main: string; sub?: string } {
+  const { locale } = i;
   switch (family) {
     case 'intervals': {
       const l = lessonById(id);
-      return { main: intervalNameFr(l.interval), sub: l.short };
+      return { main: intervalNameL(locale, l.interval), sub: locale === 'en' ? l.id : l.short };
     }
     case 'scales':
-      return { main: SCALES[id as ScaleId].name };
+      return { main: scaleName(locale, id as ScaleId) };
     case 'chords': {
-      const t = CHORD_TYPES[id as ChordTypeId];
-      return { main: t.name, sub: t.suffix || undefined };
+      const ct = CHORD_TYPES[id as ChordTypeId];
+      return { main: chordTypeName(locale, ct), sub: ct.suffix || undefined };
     }
     case 'progressions':
-      return { main: progressionById(id).name, sub: progressionById(id).mode === 'major' ? 'majeur' : 'mineur' };
+      return { main: progressionById(id).name, sub: modeWord(i, progressionById(id).mode) };
   }
 }
 
 const noteLabel = (n: Note, notation: 'fr' | 'en') => formatNote(n, notation);
 
 /** Texte lu par les lecteurs d'écran pour la solution. */
-function solutionText(q: Question, notation: 'fr' | 'en'): string {
+function solutionText(q: Question, notation: 'fr' | 'en', i: I18n): string {
+  const { t, tp, locale } = i;
   switch (q.kind) {
     case 'interval': {
       const l = lessonById(q.lessonId);
-      return `${intervalNameFr(l.interval)}, ${l.interval.semitones} demi-tons, de ${noteLabel(q.names[0]!, notation)} à ${noteLabel(q.names[1]!, notation)}`;
+      return t('home-recognize.sol-interval', {
+        name: intervalNameL(locale, l.interval),
+        semitones: tp('home-recognize.semitones', l.interval.semitones),
+        from: noteLabel(q.names[0]!, notation),
+        to: noteLabel(q.names[1]!, notation),
+      });
     }
     case 'scale':
-      return `${SCALES[q.scaleId].name} de ${noteLabel(q.root, notation)} : ${q.names.map((n) => noteLabel(n, notation)).join(', ')}`;
+      return t('home-recognize.sol-scale', {
+        name: scaleName(locale, q.scaleId),
+        root: noteLabel(q.root, notation),
+        notes: q.names.map((n) => noteLabel(n, notation)).join(', '),
+      });
     case 'chord':
-      return `${chordSymbol(q.root, CHORD_TYPES[q.type], notation)}, accord ${CHORD_TYPES[q.type].name}`;
+      return t('home-recognize.sol-chord', {
+        symbol: chordSymbol(q.root, CHORD_TYPES[q.type], notation),
+        type: chordTypeName(locale, CHORD_TYPES[q.type]),
+      });
     case 'progression':
-      return `${progressionById(q.progId).name} en ${noteLabel(q.keyRoot, notation)} ${q.keyMode === 'major' ? 'majeur' : 'mineur'} : ${q.chords
-        .map((c) => chordSymbol(c.root, CHORD_TYPES[c.type], notation))
-        .join(', ')}`;
+      return t('home-recognize.sol-progression', {
+        name: progressionById(q.progId).name,
+        root: noteLabel(q.keyRoot, notation),
+        mode: modeWord(i, q.keyMode),
+        chords: q.chords.map((c) => chordSymbol(c.root, CHORD_TYPES[c.type], notation)).join(', '),
+      });
   }
 }
 
@@ -128,7 +119,7 @@ function Field({ label, children }: { label: string; children: ReactNode }) {
   );
 }
 
-const YES_NO = (yes = 'Oui', no = 'Non') => [
+const YES_NO = (yes: string, no: string) => [
   { value: 'yes', label: yes },
   { value: 'no', label: no },
 ];
@@ -200,10 +191,12 @@ function FunnelCard({ title, blurb, icon, onClick }: { title: string; blurb: str
 }
 
 export function RecognizeGame({ focus }: { focus?: Family } = {}) {
+  const i18n = useI18n();
+  const { t } = i18n;
   const settingsKey = settingsKeyFor(focus);
-  const { fmt, notation, expert } = usePreferences();
+  const { fmt, notation, level } = usePreferences();
   const [settings, setSettings] = useState<RecognizeSettings>(() =>
-    focus ? focusSettings(loadJson<unknown>(settingsKey, null), focus, expert) : sanitizeSettings(loadJson(settingsKey, {}), expert),
+    focus ? focusSettings(loadJson<unknown>(settingsKey, null), focus, level) : sanitizeSettings(loadJson(settingsKey, {}), level),
   );
   const [stats, setStats] = useState<Stats>(() => sanitizeStats(loadJson(STATS_KEY, {})));
   const [bests, setBests] = useState<Record<string, number>>(() => {
@@ -275,7 +268,7 @@ export function RecognizeGame({ focus }: { focus?: Family } = {}) {
   }, [clearTimers]);
 
   useEffect(() => saveJson(settingsKey, settings), [settingsKey, settings]);
-  useEffect(() => setSettings((s) => lockFocus(sanitizeSettings(s, expert), focus)), [expert, focus]);
+  useEffect(() => setSettings((s) => lockFocus(sanitizeSettings(s, level), focus)), [level, focus]);
 
   /** Joue le plan (audio) et allume l'écran au même rythme. */
   const play = useCallback(
@@ -375,8 +368,8 @@ export function RecognizeGame({ focus }: { focus?: Family } = {}) {
     setLastRight(right);
     setSlotResult(perSlot);
     setPhase('answered');
-    const solution = solutionText(question, notation);
-    setAnnounce(right ? `Bonne réponse : ${solution}.` : `Raté. C’était : ${solution}.`);
+    const solution = solutionText(question, notation, i18n);
+    setAnnounce(t(right ? 'home-recognize.announce-ok' : 'home-recognize.announce-ko', { solution }));
   };
 
   const answer = (id: string) => {
@@ -403,7 +396,7 @@ export function RecognizeGame({ focus }: { focus?: Family } = {}) {
     setActiveSlot(nextEmpty >= 0 ? nextEmpty : Math.min(activeSlot + 1, slots.length - 1));
   };
 
-  const update = (patch: Partial<RecognizeSettings>) => setSettings((s) => lockFocus(sanitizeSettings({ ...s, ...patch }, expert), focus));
+  const update = (patch: Partial<RecognizeSettings>) => setSettings((s) => lockFocus(sanitizeSettings({ ...s, ...patch }, level), focus));
 
   const replayAllowed = phase === 'answered' || settings.replay || !replayed;
   const onPlayClick = () => {
@@ -486,14 +479,14 @@ export function RecognizeGame({ focus }: { focus?: Family } = {}) {
     question?.kind === 'progression'
       ? null
       : question?.kind === 'chord'
-        ? chordModeTag(question.mode)
+        ? t(`home-recognize.${chordModeKey(question.mode)}`)
         : question
-          ? (MODE_TAG[question.mode] ?? null)
+          ? t(`home-recognize.tag-${question.mode}`)
           : null;
   const pct = successPercent(score);
-  const presets = presetsFor(family, expert);
+  const presets = presetsFor(family, level);
   const ids = poolOf(settings);
-  const allIds = allowedIds(family, expert);
+  const allIds = allowedIds(family, level);
   const order = canonicalOrder(family);
   const setFamily = (f: Family) =>
     update(settings.section === 'notes' ? { noteFamily: f as 'intervals' | 'scales' } : { chordFamily: f as 'chords' | 'progressions' });
@@ -504,21 +497,12 @@ export function RecognizeGame({ focus }: { focus?: Family } = {}) {
     else update({ progressions: list });
   };
   const palette = useMemo(() => (question?.kind === 'progression' ? degreePalette(question.keyMode) : []), [question]);
-  const rootLabel = family === 'progressions' ? 'Tonalité' : family === 'chords' ? 'Fondamentale' : 'Note de départ';
+  const familyLabel = (f: Family) => t(`home-recognize.family-${f}`);
+  const rootLabel = t(
+    family === 'progressions' ? 'home-recognize.root-key' : family === 'chords' ? 'home-recognize.root-chord' : 'home-recognize.root-start',
+  );
   const dirLabel = (d: Direction) =>
-    d === 'mixed'
-      ? 'Mélangé'
-      : family === 'chords'
-        ? d === 'up'
-          ? 'Arpégé ↑'
-          : d === 'down'
-            ? 'Arpégé ↓'
-            : 'Plaqué'
-        : d === 'up'
-          ? 'Montant'
-          : d === 'down'
-            ? 'Descendant'
-            : 'Harmonique';
+    d === 'mixed' ? t('home-recognize.dir-mixed') : family === 'chords' ? t(`home-recognize.chord-dir-${d}`) : t(`home-recognize.dir-${d}`);
 
   if (funnel !== 'play') {
     const pickSection = (section: 'notes' | 'chords') => {
@@ -530,15 +514,20 @@ export function RecognizeGame({ focus }: { focus?: Family } = {}) {
       setFunnel('play');
     };
     return (
-      <section className="g-rec g-rec-funnel" aria-label="Reconnaître à l’oreille">
+      <section className="g-rec g-rec-funnel" aria-label={t('home-recognize.aria')}>
         {funnel === 'section' ? (
           <>
-            <h3 className="g-rec-fq">Que veux-tu reconnaître ?</h3>
+            <h3 className="g-rec-fq">{t('home-recognize.f-what')}</h3>
             <div className="g-rec-choices">
-              <FunnelCard title="Des notes" blurb="Intervalles, gammes" icon={ICONS.notes} onClick={() => pickSection('notes')} />
               <FunnelCard
-                title="Des accords"
-                blurb="Types d’accords, progressions"
+                title={t('home-recognize.f-notes')}
+                blurb={t('home-recognize.f-notes-blurb')}
+                icon={ICONS.notes}
+                onClick={() => pickSection('notes')}
+              />
+              <FunnelCard
+                title={t('home-recognize.f-chords')}
+                blurb={t('home-recognize.f-chords-blurb')}
                 icon={ICONS.chords}
                 onClick={() => pickSection('chords')}
               />
@@ -547,21 +536,21 @@ export function RecognizeGame({ focus }: { focus?: Family } = {}) {
         ) : (
           <>
             <button type="button" className="g-rec-back-link" onClick={() => setFunnel('section')}>
-              ← {settings.section === 'notes' ? 'Des notes' : 'Des accords'}
+              ← {settings.section === 'notes' ? t('home-recognize.f-notes') : t('home-recognize.f-chords')}
             </button>
-            <h3 className="g-rec-fq">Lequel ?</h3>
+            <h3 className="g-rec-fq">{t('home-recognize.f-which')}</h3>
             <div className="g-rec-choices">
               {settings.section === 'notes' ? (
                 <>
                   <FunnelCard
-                    title="Intervalles"
-                    blurb="L’écart entre deux notes"
+                    title={t('home-recognize.family-intervals')}
+                    blurb={t('home-recognize.f-intervals-blurb')}
                     icon={ICONS.intervals}
                     onClick={() => pickFamily('intervals')}
                   />
                   <FunnelCard
-                    title="Gammes"
-                    blurb="Majeure, mineure, pentatonique…"
+                    title={t('home-recognize.family-scales')}
+                    blurb={t('home-recognize.f-scales-blurb')}
                     icon={ICONS.scales}
                     onClick={() => pickFamily('scales')}
                   />
@@ -569,14 +558,14 @@ export function RecognizeGame({ focus }: { focus?: Family } = {}) {
               ) : (
                 <>
                   <FunnelCard
-                    title="Types d’accords"
-                    blurb="Majeur, mineur, septième…"
+                    title={t('home-recognize.family-chords')}
+                    blurb={t('home-recognize.f-types-blurb')}
                     icon={ICONS.types}
                     onClick={() => pickFamily('chords')}
                   />
                   <FunnelCard
-                    title="Progressions"
-                    blurb="Les degrés d’une grille"
+                    title={t('home-recognize.family-progressions')}
+                    blurb={t('home-recognize.f-prog-blurb')}
                     icon={ICONS.progressions}
                     onClick={() => pickFamily('progressions')}
                   />
@@ -590,7 +579,7 @@ export function RecognizeGame({ focus }: { focus?: Family } = {}) {
   }
 
   return (
-    <section className="g-rec" ref={rootRef} aria-label="Reconnaître à l’oreille" onKeyDown={onKeyDown}>
+    <section className="g-rec" ref={rootRef} aria-label={t('home-recognize.aria')} onKeyDown={onKeyDown}>
       <div className="g-rec-top">
         {!focus && (
           <button
@@ -603,16 +592,16 @@ export function RecognizeGame({ focus }: { focus?: Family } = {}) {
               setQuestion(null);
               setFunnel('family');
             }}
-            aria-label="Changer de type d’exercice"
+            aria-label={t('home-recognize.change-type')}
           >
             <span aria-hidden="true">←</span>
-            <b>{settings.section === 'notes' ? 'Notes' : 'Accords'}</b>
+            <b>{t(settings.section === 'notes' ? 'home-recognize.crumb-notes' : 'home-recognize.crumb-chords')}</b>
             <span aria-hidden="true">·</span>
-            {FAMILY_LABEL[family]}
+            {familyLabel(family)}
           </button>
         )}
         {presets.length > 0 && (
-          <div className="chips g-rec-levels" role="group" aria-label="Niveau">
+          <div className="chips g-rec-levels" role="group" aria-label={t('home-recognize.level')}>
             {presets.map((p) => (
               <button
                 key={p.id}
@@ -621,7 +610,7 @@ export function RecognizeGame({ focus }: { focus?: Family } = {}) {
                 aria-pressed={p.ids.length === ids.length && p.ids.every((i) => ids.includes(i))}
                 onClick={() => setIds([...p.ids])}
               >
-                {p.label}
+                {t(`home-recognize.preset-${p.id}`)}
               </button>
             ))}
           </div>
@@ -633,7 +622,7 @@ export function RecognizeGame({ focus }: { focus?: Family } = {}) {
           aria-controls="g-rec-panel"
           onClick={() => setPanelOpen((o) => !o)}
         >
-          Réglages <span aria-hidden="true">{panelOpen ? '−' : '+'}</span>
+          {t('home-recognize.settings')} <span aria-hidden="true">{panelOpen ? '−' : '+'}</span>
         </button>
       </div>
 
@@ -641,8 +630,8 @@ export function RecognizeGame({ focus }: { focus?: Family } = {}) {
         <div className="g-rec-panelclip">
           <div className="g-rec-panel" id="g-rec-panel" inert={!panelOpen}>
             {!focus && presets.length > 0 && (
-              <Field label="Préréglage">
-                <div className="chips" role="group" aria-label="Préréglages">
+              <Field label={t('home-recognize.preset')}>
+                <div className="chips" role="group" aria-label={t('home-recognize.presets')}>
                   {presets.map((p) => (
                     <button
                       key={p.id}
@@ -651,14 +640,14 @@ export function RecognizeGame({ focus }: { focus?: Family } = {}) {
                       aria-pressed={p.ids.length === ids.length && p.ids.every((i) => ids.includes(i))}
                       onClick={() => setIds([...p.ids])}
                     >
-                      {p.label}
+                      {t(`home-recognize.preset-${p.id}`)}
                     </button>
                   ))}
                 </div>
               </Field>
             )}
-            <Field label={`${FAMILY_LABEL[family]} inclus (${ids.length} sur ${allIds.length}, 2 minimum)`}>
-              <div className="chips" role="group" aria-label={`${FAMILY_LABEL[family]} inclus`}>
+            <Field label={t('home-recognize.included', { family: familyLabel(family), n: ids.length, m: allIds.length })}>
+              <div className="chips" role="group" aria-label={t('home-recognize.included-aria', { family: familyLabel(family) })}>
                 {allIds.map((id) => (
                   <button
                     key={id}
@@ -668,16 +657,16 @@ export function RecognizeGame({ focus }: { focus?: Family } = {}) {
                     aria-disabled={ids.includes(id) && ids.length <= 2}
                     onClick={() => setIds(toggleId(ids, id, order))}
                   >
-                    {answerName(family, id).main}
+                    {answerName(i18n, family, id).main}
                   </button>
                 ))}
               </div>
             </Field>
             <div className="g-rec-grid">
               {directionsFor(family).length > 0 && (
-                <Field label="Sens">
+                <Field label={t('home-recognize.direction')}>
                   <Segmented
-                    label="Sens"
+                    label={t('home-recognize.direction')}
                     value={settings.direction}
                     onChange={(direction) => update({ direction })}
                     options={directionsFor(family).map((d) => ({ value: d, label: dirLabel(d) }))}
@@ -691,14 +680,14 @@ export function RecognizeGame({ focus }: { focus?: Family } = {}) {
                     value={settings.rootMode}
                     onChange={(rootMode) => update({ rootMode })}
                     options={[
-                      { value: 'random', label: 'Aléatoire' },
-                      { value: 'fixed', label: 'Fixe' },
+                      { value: 'random', label: t('home-recognize.random') },
+                      { value: 'fixed', label: t('home-recognize.fixed') },
                     ]}
                   />
                   {settings.rootMode === 'fixed' && (
                     <select
                       className="g-rec-select"
-                      aria-label={`${rootLabel} fixe`}
+                      aria-label={t('home-recognize.fixed-root', { label: rootLabel })}
                       value={settings.fixedPc}
                       onChange={(e) => update({ fixedPc: Number(e.target.value) })}
                     >
@@ -712,9 +701,9 @@ export function RecognizeGame({ focus }: { focus?: Family } = {}) {
                 </div>
               </Field>
               {!slotMode && (
-                <Field label="Nombre de réponses">
+                <Field label={t('home-recognize.n-answers')}>
                   <Segmented
-                    label="Nombre de réponses"
+                    label={t('home-recognize.n-answers')}
                     value={settings.choices}
                     onChange={(choices) => update({ choices })}
                     options={Array.from({ length: MAX_CHOICES - MIN_CHOICES + 1 }, (_, i) => ({
@@ -724,54 +713,54 @@ export function RecognizeGame({ focus }: { focus?: Family } = {}) {
                   />
                 </Field>
               )}
-              <Field label="Réécoute">
+              <Field label={t('home-recognize.replay')}>
                 <Segmented
-                  label="Réécoute autorisée"
+                  label={t('home-recognize.replay-allowed')}
                   value={settings.replay ? 'yes' : 'no'}
                   onChange={(v) => update({ replay: v === 'yes' })}
-                  options={YES_NO('Illimitée', 'Une seule')}
+                  options={YES_NO(t('home-recognize.replay-unlimited'), t('home-recognize.replay-once'))}
                 />
               </Field>
               {!slotMode && (
-                <Field label="Correction">
+                <Field label={t('home-recognize.correction')}>
                   <Segmented
-                    label="Retour"
+                    label={t('home-recognize.feedback')}
                     value={settings.instant ? 'yes' : 'no'}
                     onChange={(v) => update({ instant: v === 'yes' })}
-                    options={YES_NO('Immédiate', 'Avec validation')}
+                    options={YES_NO(t('home-recognize.instant'), t('home-recognize.with-confirm'))}
                   />
                 </Field>
               )}
               {family === 'progressions' && (
                 <>
-                  <Field label="Accord de repère">
+                  <Field label={t('home-recognize.cue')}>
                     <Segmented
-                      label="Accord de repère"
+                      label={t('home-recognize.cue')}
                       value={settings.keyCue ? 'yes' : 'no'}
                       onChange={(v) => update({ keyCue: v === 'yes' })}
-                      options={YES_NO('Joué d’abord', 'Aucun')}
+                      options={YES_NO(t('home-recognize.cue-first'), t('home-recognize.cue-none'))}
                     />
                   </Field>
-                  <Field label="Réponse">
+                  <Field label={t('home-recognize.answer')}>
                     <Segmented
-                      label="Mode de réponse"
+                      label={t('home-recognize.answer-mode')}
                       value={settings.progInput}
                       onChange={(progInput) => update({ progInput })}
                       options={[
-                        { value: 'choose', label: 'Propositions' },
-                        { value: 'slots', label: 'Case par case' },
+                        { value: 'choose', label: t('home-recognize.choose') },
+                        { value: 'slots', label: t('home-recognize.slots') },
                       ]}
                     />
                   </Field>
                 </>
               )}
               {family !== 'progressions' && (
-                <Field label="Manche pendant l’écoute">
+                <Field label={t('home-recognize.live-board')}>
                   <Segmented
-                    label="Aide visuelle"
+                    label={t('home-recognize.visual-aid')}
                     value={settings.liveBoard ? 'yes' : 'no'}
                     onChange={(v) => update({ liveBoard: v === 'yes' })}
-                    options={YES_NO('Visible', 'Caché')}
+                    options={YES_NO(t('home-recognize.visible'), t('home-recognize.hidden'))}
                   />
                 </Field>
               )}
@@ -785,7 +774,7 @@ export function RecognizeGame({ focus }: { focus?: Family } = {}) {
                   saveJson(STATS_KEY, sanitizeStats(null));
                 }}
               >
-                Remettre les statistiques d’erreurs à zéro
+                {t('home-recognize.reset-stats')}
               </button>
             </div>
           </div>
@@ -794,18 +783,18 @@ export function RecognizeGame({ focus }: { focus?: Family } = {}) {
 
       <div className="g-rec-scorebar">
         <div className="g-rec-stat">
-          <span className="g-rec-statlabel">Série</span>
+          <span className="g-rec-statlabel">{t('home-recognize.streak')}</span>
           <b className="g-rec-big" key={score.streak} data-streak={score.streak > 0}>
             {score.streak}
           </b>
         </div>
         <div className="g-rec-stat">
-          <span className="g-rec-statlabel">Meilleure</span>
+          <span className="g-rec-statlabel">{t('home-recognize.best')}</span>
           <b className="g-rec-mid">{Math.max(score.best, bests[family] ?? 0)}</b>
         </div>
         <div className="g-rec-stat">
-          <span className="g-rec-statlabel">Réussite</span>
-          <b className="g-rec-mid">{pct === null ? '–' : `${pct} %`}</b>
+          <span className="g-rec-statlabel">{t('home-recognize.success')}</span>
+          <b className="g-rec-mid">{pct === null ? '–' : t('home-recognize.pct', { n: pct })}</b>
         </div>
         <div className="g-rec-hist" aria-hidden="true">
           {history.map((h) => (
@@ -816,11 +805,11 @@ export function RecognizeGame({ focus }: { focus?: Family } = {}) {
 
       {!playable ? (
         <p className="g-rec-empty" role="status">
-          Active au moins deux {FAMILY_LABEL[family].toLowerCase()} dans les réglages pour jouer.
+          {t(`home-recognize.empty-${family}`)}
         </p>
       ) : phase === 'idle' ? (
         <div className="g-rec-start">
-          <p className="g-rec-prompt">{PROMPT[family]}</p>
+          <p className="g-rec-prompt">{t(`home-recognize.prompt-${family}`)}</p>
           <button
             type="button"
             className="btn g-rec-startbtn"
@@ -829,7 +818,7 @@ export function RecognizeGame({ focus }: { focus?: Family } = {}) {
               setPanelOpen(false);
             }}
           >
-            ▶ Commencer
+            ▶ {t('home-recognize.start')}
           </button>
         </div>
       ) : question && plan ? (
@@ -838,11 +827,11 @@ export function RecognizeGame({ focus }: { focus?: Family } = {}) {
             <div className="g-rec-flipinner">
               <div className="g-rec-face g-rec-front" aria-hidden={flipped}>
                 <div className="g-rec-facehead">
-                  <p className="g-rec-prompt">{PROMPT[qFamily]}</p>
+                  <p className="g-rec-prompt">{t(`home-recognize.prompt-${qFamily}`)}</p>
                   {tag && <span className="g-rec-tag">{tag}</span>}
                   {question.kind === 'progression' && (
                     <span className="g-rec-key">
-                      Tonalité : <b>{fmt(question.keyRoot)}</b> {question.keyMode === 'major' ? 'majeur' : 'mineur'}
+                      {t('home-recognize.key-label')} <b>{fmt(question.keyRoot)}</b> {modeWord(i18n, question.keyMode)}
                     </span>
                   )}
                 </div>
@@ -853,7 +842,9 @@ export function RecognizeGame({ focus }: { focus?: Family } = {}) {
                     data-playing={listening}
                     onClick={onPlayClick}
                     disabled={!listening && !replayAllowed}
-                    aria-label={listening ? 'Couper le son' : replayAllowed ? 'Réécouter' : 'Réécoute désactivée'}
+                    aria-label={t(
+                      listening ? 'home-recognize.stop-sound' : replayAllowed ? 'home-recognize.replay-btn' : 'home-recognize.replay-off',
+                    )}
                   >
                     <span className="g-rec-ring" aria-hidden="true" />
                     <span className="g-rec-ring r2" aria-hidden="true" />
@@ -872,16 +863,14 @@ export function RecognizeGame({ focus }: { focus?: Family } = {}) {
                     ))}
                   </div>
                   <p className="g-rec-caption">
-                    {listening ? 'Écoute…' : replayAllowed ? 'Réécouter (R)' : 'Réécoute désactivée dans les réglages'}
+                    {t(
+                      listening ? 'home-recognize.listening' : replayAllowed ? 'home-recognize.replay-r' : 'home-recognize.replay-off-long',
+                    )}
                   </p>
                 </div>
                 {settings.liveBoard && hasBoard && (
                   <div className="g-rec-board">
-                    <Fretboard
-                      marks={boardMarks(question, 'live')}
-                      maxFret={maxFret}
-                      ariaLabel="Manche : les notes s’allument pendant l’écoute"
-                    />
+                    <Fretboard marks={boardMarks(question, 'live')} maxFret={maxFret} ariaLabel={t('home-recognize.board-aria')} />
                   </div>
                 )}
               </div>
@@ -905,7 +894,7 @@ export function RecognizeGame({ focus }: { focus?: Family } = {}) {
 
           {slotMode && question.kind === 'progression' ? (
             <div className="g-rec-slotzone">
-              <div className="g-rec-slots" role="group" aria-label="Degrés de la progression">
+              <div className="g-rec-slots" role="group" aria-label={t('home-recognize.degrees')}>
                 {question.romans.map((r, i) => {
                   const state = phase === 'answered' ? (slotResult[i] ? 'ok' : 'ko') : i === activeSlot ? 'active' : undefined;
                   const lit = listening && plan.events[step]?.slot === i;
@@ -917,7 +906,11 @@ export function RecognizeGame({ focus }: { focus?: Family } = {}) {
                       data-state={state}
                       data-lit={lit}
                       disabled={phase !== 'asking'}
-                      aria-label={`Accord ${i + 1}${slots[i] ? ` : ${slots[i]}` : ', vide'}`}
+                      aria-label={
+                        slots[i]
+                          ? t('home-recognize.slot-filled', { n: i + 1, v: slots[i]! })
+                          : t('home-recognize.slot-empty', { n: i + 1 })
+                      }
                       onClick={() => setActiveSlot(i)}
                     >
                       <span className="g-rec-slotn">{i + 1}</span>
@@ -928,7 +921,7 @@ export function RecognizeGame({ focus }: { focus?: Family } = {}) {
                 })}
               </div>
               {phase === 'asking' && (
-                <div className="g-rec-palette" role="group" aria-label="Chiffres romains">
+                <div className="g-rec-palette" role="group" aria-label={t('home-recognize.romans')}>
                   {palette.map((r) => (
                     <button key={r} type="button" className="g-rec-roman" onClick={() => pickDegree(r)}>
                       {r}
@@ -938,9 +931,9 @@ export function RecognizeGame({ focus }: { focus?: Family } = {}) {
               )}
             </div>
           ) : (
-            <div className="g-rec-answers" role="group" aria-label="Réponses" data-count={choices.length}>
+            <div className="g-rec-answers" role="group" aria-label={t('home-recognize.answers')} data-count={choices.length}>
               {choices.map((id, i) => {
-                const name = answerName(qFamily, id);
+                const name = answerName(i18n, qFamily, id);
                 const state = phase !== 'answered' ? undefined : id === question.key ? 'ok' : id === chosen ? 'ko' : 'dim';
                 return (
                   <button
@@ -978,9 +971,9 @@ export function RecognizeGame({ focus }: { focus?: Family } = {}) {
             <GameActions
               primary={
                 phase === 'answered'
-                  ? { label: 'Continuer', onClick: next, ref: nextRef }
+                  ? { label: t('home-recognize.next'), onClick: next, ref: nextRef }
                   : {
-                      label: 'Valider',
+                      label: t('home-recognize.validate'),
                       onClick: validate,
                       disabled: slotMode ? slots.every((x) => x === null) : selected === null,
                     }
@@ -1005,6 +998,7 @@ const CONFETTI = Array.from({ length: 26 }, (_, i) => ({
 }));
 
 function Verdict({ right, streak }: { right: boolean; streak: number }) {
+  const { t } = useI18n();
   return (
     <div className="g-rec-verdict" data-right={right}>
       {right && (
@@ -1026,8 +1020,18 @@ function Verdict({ right, streak }: { right: boolean; streak: number }) {
       <span className="g-rec-verdict-mark" aria-hidden="true">
         {right ? '✓' : '✕'}
       </span>
-      <b>{right ? (streak >= 5 ? 'Bravo !' : streak >= 3 ? 'En feu !' : 'Juste !') : 'Raté'}</b>
-      {right && streak >= 2 && <span className="g-rec-verdict-streak">{streak} d’affilée</span>}
+      <b>
+        {t(
+          right
+            ? streak >= 5
+              ? 'home-recognize.v-bravo'
+              : streak >= 3
+                ? 'home-recognize.v-fire'
+                : 'home-recognize.v-right'
+            : 'home-recognize.v-wrong',
+        )}
+      </b>
+      {right && streak >= 2 && <span className="g-rec-verdict-streak">{t('home-recognize.in-a-row', { n: streak })}</span>}
     </div>
   );
 }
@@ -1051,9 +1055,11 @@ function Reveal({
   listening: boolean;
   onPlay: () => void;
 }) {
+  const i18n = useI18n();
+  const { t, tp, locale } = i18n;
   const replay = (
     <button type="button" className="btn ghost g-rec-replay" onClick={onPlay}>
-      {listening ? '■ Couper' : '▶ Réécouter'}
+      {listening ? t('home-recognize.rev-stop') : t('home-recognize.rev-replay')}
     </button>
   );
   if (q.kind === 'progression') {
@@ -1064,7 +1070,7 @@ function Reveal({
         <div className="g-rec-revhead">
           <h3 className="g-rec-title">{prog.name}</h3>
           <span className="g-rec-sub">
-            en {fmt(q.keyRoot)} {q.keyMode === 'major' ? 'majeur' : 'mineur'}
+            {t('home-recognize.rev-in')} {fmt(q.keyRoot)} {modeWord(i18n, q.keyMode)}
           </span>
           {replay}
         </div>
@@ -1073,7 +1079,7 @@ function Reveal({
             <li key={i} className="g-rec-card" data-fn={c.fn} data-lit={litSlot === i} style={{ ['--i' as string]: i }}>
               <b className="g-rec-roman-big">{c.roman}</b>
               <span className="g-rec-chordname">{chordSymbol(c.root, CHORD_TYPES[c.type], notation)}</span>
-              <span className="g-rec-fn">{FN_LABEL[c.fn]}</span>
+              <span className="g-rec-fn">{t(`home-recognize.fn-${c.fn}`)}</span>
             </li>
           ))}
         </ol>
@@ -1083,10 +1089,10 @@ function Reveal({
 
   const title =
     q.kind === 'interval'
-      ? intervalNameFr(lessonById(q.lessonId).interval)
+      ? intervalNameL(locale, lessonById(q.lessonId).interval)
       : q.kind === 'scale'
-        ? `${SCALES[q.scaleId].name} de ${fmt(q.root)}`
-        : `${chordSymbol(q.root, CHORD_TYPES[q.type], notation)} · ${CHORD_TYPES[q.type].name}`;
+        ? t('home-recognize.rev-scale', { name: scaleName(locale, q.scaleId), root: fmt(q.root) })
+        : `${chordSymbol(q.root, CHORD_TYPES[q.type], notation)} · ${chordTypeName(locale, CHORD_TYPES[q.type])}`;
   const lesson = q.kind === 'interval' ? lessonById(q.lessonId) : null;
   const notes: { name: Note; degree?: string }[] =
     q.kind === 'interval'
@@ -1099,8 +1105,10 @@ function Reveal({
       <Verdict right={right} streak={streak} />
       <div className="g-rec-revhead">
         <h3 className="g-rec-title">{title}</h3>
-        {lesson && <span className="g-rec-sub">{lesson.interval.semitones} demi-tons</span>}
-        {q.kind === 'scale' && <span className="g-rec-sub">{q.mode === 'up' ? 'montante' : 'descendante'}</span>}
+        {lesson && <span className="g-rec-sub">{tp('home-recognize.semitones', lesson.interval.semitones)}</span>}
+        {q.kind === 'scale' && (
+          <span className="g-rec-sub">{t(q.mode === 'up' ? 'home-recognize.scale-up' : 'home-recognize.scale-down')}</span>
+        )}
         {replay}
       </div>
       <ol className="g-rec-notes">

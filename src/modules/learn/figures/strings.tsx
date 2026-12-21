@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { useI18n } from '@/i18n';
 import { GAUGE_SETS, gaugeLabel, milsToMm } from '@/data/courseStrings';
 import './strings.css';
 
@@ -22,6 +23,7 @@ const Arrow = () => (
 
 /** Coupe d'une corde : âme + filetage (rond, plat) ; corde nylon. */
 export function StringSectionsFigure() {
+  const { t } = useI18n();
   const row = (y: number, label: string, note: string, kind: 'plain' | 'round' | 'flat' | 'nylon') => (
     <g key={label}>
       <text x={8} y={y + 4} fontSize={13} fontFamily="var(--font-ui)" fontWeight={600}>
@@ -54,42 +56,33 @@ export function StringSectionsFigure() {
     </g>
   );
   return (
-    <svg
-      className="sfig"
-      viewBox="0 0 520 230"
-      role="img"
-      aria-label="Coupe schématique de quatre types de cordes : corde pleine, corde filée ronde, corde filée plate, corde en nylon"
-    >
-      {row(30, 'Corde pleine', 'les aiguës (acier ou nylon)', 'plain')}
-      {row(85, 'Filée ronde', 'âme + fil rond enroulé', 'round')}
-      {row(140, 'Filée plate', 'fil aplati : surface lisse', 'flat')}
-      {row(195, 'Nylon', 'cordes classiques', 'nylon')}
+    <svg className="sfig" viewBox="0 0 520 230" role="img" aria-label={t('learn-strings.fig.sections.aria')}>
+      {row(30, t('learn-strings.fig.plain'), t('learn-strings.fig.plain-note'), 'plain')}
+      {row(85, t('learn-strings.fig.round'), t('learn-strings.fig.round-note'), 'round')}
+      {row(140, t('learn-strings.fig.flat'), t('learn-strings.fig.flat-note'), 'flat')}
+      {row(195, t('learn-strings.fig.nylon'), t('learn-strings.fig.nylon-note'), 'nylon')}
     </svg>
   );
 }
 
 /** Épaisseurs relatives (à l'échelle des diamètres) de trois jeux. */
 export function GaugeFigure() {
+  const { t } = useI18n();
   const ids = ['el-9', 'el-10', 'el-11'];
   const sets = ids.map((id) => GAUGE_SETS.find((s) => s.id === id)!);
   const scale = 7; // px par millième de pouce
   return (
-    <svg
-      className="sfig"
-      viewBox="0 0 520 250"
-      role="img"
-      aria-label="Épaisseur comparée des cordes de trois jeux électriques, du .009 au .011 : chaque trait est une corde, de la 1 à la 6"
-    >
+    <svg className="sfig" viewBox="0 0 520 250" role="img" aria-label={t('learn-strings.fig.gauge.aria')}>
       {sets.map((s, k) => (
         <g key={s.id} transform={`translate(0 ${k * 82})`}>
           <text x={8} y={22} fontSize={13} fontWeight={600} fontFamily="var(--font-ui)">
             {gaugeLabel(s)}
           </text>
           <text x={8} y={38} fontSize={11} className="sfig-muted" fontFamily="var(--font-ui)">
-            1re : {milsToMm(s.mils[0]).toFixed(2)} mm
+            {t('learn-strings.fig.first', { mm: milsToMm(s.mils[0]).toFixed(2) })}
           </text>
           <text x={8} y={52} fontSize={11} className="sfig-muted" fontFamily="var(--font-ui)">
-            6e : {milsToMm(s.mils[5]).toFixed(2)} mm
+            {t('learn-strings.fig.sixth', { mm: milsToMm(s.mils[5]).toFixed(2) })}
           </text>
           {s.mils.map((m, i) => (
             <g key={i}>
@@ -114,29 +107,25 @@ export function GaugeFigure() {
 
 /** Chevalet à chevilles, vue de côté, 4 étapes. */
 export function PinBridgeFigure() {
+  const { t } = useI18n();
   return (
-    <svg
-      className="sfig"
-      viewBox="0 0 560 300"
-      role="img"
-      aria-label="Chevalet à chevilles vu de côté : 1 retirer la cheville, 2 glisser la bille dans le trou, 3 remettre la cheville avec la rainure vers le manche, 4 tirer la corde pour caler la bille contre la cheville"
-    >
+    <svg className="sfig" viewBox="0 0 560 300" role="img" aria-label={t('learn-strings.fig.pin.aria')}>
       <defs>
         <Arrow />
       </defs>
       {/* table et chevalet */}
       <rect x={20} y={150} width={520} height={14} fill="var(--paper-2)" stroke="var(--ink)" />
       <text x={30} y={186} fontSize={11} className="sfig-muted" fontFamily="var(--font-ui)">
-        table d’harmonie
+        {t('learn-strings.fig.soundboard')}
       </text>
       <path d="M180 150 L180 108 Q180 100 190 100 L400 100 Q410 100 410 108 L410 150 Z" fill="var(--paper-2)" stroke="var(--ink)" />
       <text x={230} y={92} fontSize={12} fontWeight={600} fontFamily="var(--font-ui)">
-        chevalet
+        {t('learn-strings.fig.bridge')}
       </text>
       {/* sillet / sommier (os) */}
       <rect x={352} y={94} width={10} height={6} fill="var(--ink)" />
       <text x={332} y={84} fontSize={11} className="sfig-muted" fontFamily="var(--font-ui)">
-        sillet
+        {t('learn-strings.fig.nut')}
       </text>
       {/* trou incliné */}
       <path d="M262 100 L262 128 L282 164" fill="none" stroke="var(--ink)" strokeDasharray="3 3" />
@@ -149,35 +138,35 @@ export function PinBridgeFigure() {
       {/* corde vers le sillet / chevalet */}
       <path d="M271 100 L352 94 L545 82" fill="none" stroke="var(--ink)" strokeWidth={1.4} />
       <text x={440} y={72} fontSize={11} className="sfig-muted" fontFamily="var(--font-ui)">
-        vers le manche →
+        {t('learn-strings.fig.to-neck')}
       </text>
       {/* bille */}
       <circle cx={262} cy={130} r={5} fill="var(--ink)" />
       <path d="M271 100 L271 125" stroke="var(--ink)" strokeWidth={1.4} />
       {/* légende rainure */}
       <text x={20} y={30} fontSize={12} fontWeight={600} fontFamily="var(--font-ui)">
-        La rainure de la cheville doit regarder vers le manche
+        {t('learn-strings.fig.groove')}
       </text>
       <line x1={310} y1={44} x2={274} y2={98} stroke="var(--accent-deep)" strokeWidth={1.4} markerEnd="url(#sarrow)" />
       <text x={314} y={46} fontSize={11} fontFamily="var(--font-ui)" fill="var(--accent-deep)">
-        rainure : la corde y passe
+        {t('learn-strings.fig.groove-note')}
       </text>
       {/* étapes */}
       <Step x={60} y={232} n={1} />
       <text x={76} y={236} fontSize={12} fontFamily="var(--font-ui)">
-        Retire la cheville
+        {t('learn-strings.fig.pin-1')}
       </text>
       <Step x={60} y={256} n={2} />
       <text x={76} y={260} fontSize={12} fontFamily="var(--font-ui)">
-        Glisse la bille au fond du trou
+        {t('learn-strings.fig.pin-2')}
       </text>
       <Step x={300} y={232} n={3} />
       <text x={316} y={236} fontSize={12} fontFamily="var(--font-ui)">
-        Remets la cheville (rainure côté corde)
+        {t('learn-strings.fig.pin-3')}
       </text>
       <Step x={300} y={256} n={4} />
       <text x={316} y={260} fontSize={12} fontFamily="var(--font-ui)">
-        Tire la corde : la bille se cale
+        {t('learn-strings.fig.pin-4')}
       </text>
     </svg>
   );
@@ -185,14 +174,10 @@ export function PinBridgeFigure() {
 
 /** Enroulement autour de la mécanique : vue de côté du fût, tours qui descendent. */
 export function PostWindingFigure() {
+  const { t } = useI18n();
   const turns = [0, 1, 2];
   return (
-    <svg
-      className="sfig"
-      viewBox="0 0 560 330"
-      role="img"
-      aria-label="Enroulement d'une corde autour du fût d'une mécanique : 1 passer la corde dans le trou, 2 laisser un peu de mou, 3 plier la corde vers l'intérieur de la tête, 4 enrouler en descendant, deux à trois tours, sans croiser"
-    >
+    <svg className="sfig" viewBox="0 0 560 330" role="img" aria-label={t('learn-strings.fig.post.aria')}>
       <defs>
         <Arrow />
       </defs>
@@ -200,7 +185,7 @@ export function PostWindingFigure() {
       <rect x={170} y={40} width={34} height={190} rx={4} fill="var(--paper-2)" stroke="var(--ink)" />
       <circle cx={187} cy={80} r={5} fill="var(--ink)" />
       <text x={214} y={60} fontSize={11} className="sfig-muted" fontFamily="var(--font-ui)">
-        trou du fût
+        {t('learn-strings.fig.post-hole')}
       </text>
       {/* tours */}
       {turns.map((t) => (
@@ -217,41 +202,41 @@ export function PostWindingFigure() {
       {/* corde tendue vers le chevalet */}
       <path d="M206 192 Q250 196 380 196 L550 196" fill="none" stroke="var(--ink)" strokeWidth={1.6} />
       <text x={400} y={188} fontSize={11} className="sfig-muted" fontFamily="var(--font-ui)">
-        vers le sillet et le chevalet →
+        {t('learn-strings.fig.to-nut-bridge')}
       </text>
       <text x={20} y={140} fontSize={12} fontWeight={600} fontFamily="var(--font-ui)">
-        2 à 3 tours
+        {t('learn-strings.fig.turns')}
       </text>
       <line x1={86} y1={136} x2={160} y2={150} stroke="var(--accent-deep)" strokeWidth={1.4} markerEnd="url(#sarrow)" />
       <text x={20} y={156} fontSize={11} className="sfig-muted" fontFamily="var(--font-ui)">
-        (les tours se suivent,
+        {t('learn-strings.fig.turns-note-1')}
       </text>
       <text x={20} y={170} fontSize={11} className="sfig-muted" fontFamily="var(--font-ui)">
-        sans se chevaucher)
+        {t('learn-strings.fig.turns-note-2')}
       </text>
       {/* sens du tour : flèche vers le bas */}
       <line x1={232} y1={112} x2={232} y2={178} stroke="var(--accent-deep)" strokeWidth={1.4} markerEnd="url(#sarrow)" />
       <text x={242} y={150} fontSize={11} fontFamily="var(--font-ui)" fill="var(--accent-deep)">
-        on enroule
+        {t('learn-strings.fig.wind-1')}
       </text>
       <text x={242} y={164} fontSize={11} fontFamily="var(--font-ui)" fill="var(--accent-deep)">
-        vers le bas
+        {t('learn-strings.fig.wind-2')}
       </text>
       {/* étapes */}
       <Step x={30} y={252} n={1} />
       <text x={46} y={256} fontSize={12} fontFamily="var(--font-ui)">
-        Passe la corde dans le trou du fût
+        {t('learn-strings.fig.post-1')}
       </text>
       <Step x={30} y={276} n={2} />
       <text x={46} y={280} fontSize={12} fontFamily="var(--font-ui)">
-        Tire-la, puis recule d’environ 2 à 3 cm : ce mou fera les tours
+        {t('learn-strings.fig.post-2')}
       </text>
       <Step x={30} y={300} n={3} />
       <text x={46} y={304} fontSize={12} fontFamily="var(--font-ui)">
-        Plie-la vers l’intérieur de la tête, puis tourne la clé : tours vers le bas
+        {t('learn-strings.fig.post-3')}
       </text>
       <text x={430} y={50} fontSize={11} className="sfig-muted" fontFamily="var(--font-ui)">
-        Vue de côté
+        {t('learn-strings.fig.side-view')}
       </text>
     </svg>
   );
@@ -259,6 +244,7 @@ export function PostWindingFigure() {
 
 /** Nœud classique au chevalet, 4 étapes schématiques. */
 export function ClassicalKnotFigure() {
+  const { t } = useI18n();
   const panel = (x: number, n: number, title: string, children: ReactNode) => (
     <g transform={`translate(${x} 0)`} key={n}>
       <rect x={0} y={0} width={128} height={186} rx={6} fill="none" stroke="var(--line)" />
@@ -273,33 +259,28 @@ export function ClassicalKnotFigure() {
     <g>
       <rect x={30} y={50} width={68} height={22} fill="var(--paper-2)" stroke="var(--ink)" />
       <text x={64} y={44} textAnchor="middle" fontSize={10} className="sfig-muted" fontFamily="var(--font-ui)">
-        chevalet
+        {t('learn-strings.fig.bridge')}
       </text>
     </g>
   );
   return (
-    <svg
-      className="sfig"
-      viewBox="0 0 540 190"
-      role="img"
-      aria-label="Nœud d'une corde classique au chevalet en quatre étapes schématiques : passer la corde dans le trou, la ramener par-dessus, la glisser sous la partie longue, la serrer"
-    >
+    <svg className="sfig" viewBox="0 0 540 190" role="img" aria-label={t('learn-strings.fig.knot.aria')}>
       {panel(
         4,
         1,
-        'Passe dans le trou',
+        t('learn-strings.fig.knot-1'),
         <g>
           {block}
           <path d="M64 130 L64 62 L90 62" fill="none" stroke="var(--ink)" strokeWidth={2} />
           <text x={72} y={146} fontSize={10} className="sfig-muted" fontFamily="var(--font-ui)">
-            ~10 cm dépassent
+            {t('learn-strings.fig.knot-1-note')}
           </text>
         </g>,
       )}
       {panel(
         138,
         2,
-        'Reviens par-dessus',
+        t('learn-strings.fig.knot-2'),
         <g>
           {block}
           <path d="M50 130 L50 62 L90 62 L90 100" fill="none" stroke="var(--ink)" strokeWidth={2} />
@@ -309,7 +290,7 @@ export function ClassicalKnotFigure() {
       {panel(
         272,
         3,
-        'Glisse sous la boucle',
+        t('learn-strings.fig.knot-3'),
         <g>
           {block}
           <path d="M50 130 L50 62 L90 62 L90 100 L60 100 L60 80" fill="none" stroke="var(--ink)" strokeWidth={2} />
@@ -319,12 +300,12 @@ export function ClassicalKnotFigure() {
       {panel(
         406,
         4,
-        'Serre, coupe le reste',
+        t('learn-strings.fig.knot-4'),
         <g>
           {block}
           <path d="M60 130 L60 62 L84 62 L84 90 L68 90" fill="none" stroke="var(--ink)" strokeWidth={3} />
           <text x={64} y={152} textAnchor="middle" fontSize={10} className="sfig-muted" fontFamily="var(--font-ui)">
-            tire fort
+            {t('learn-strings.fig.knot-4-note')}
           </text>
         </g>,
       )}

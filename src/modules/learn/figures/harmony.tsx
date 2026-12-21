@@ -1,3 +1,5 @@
+import { useI18n } from '@/i18n';
+
 const FONT = 'var(--font-ui)';
 
 function Arrow({ id }: { id: string }) {
@@ -10,16 +12,17 @@ function Arrow({ id }: { id: string }) {
 
 /** Les trois fonctions : tonique, sous-dominante, dominante, et le trajet qui les relie. */
 export function FunctionsFigure() {
+  const { t } = useI18n();
   const boxes = [
-    { x: 8, title: 'Tonique', roman: 'I', note: 'la maison', accent: false },
-    { x: 118, title: 'Sous-dominante', roman: 'IV', note: 'on part', accent: false },
-    { x: 228, title: 'Dominante', roman: 'V', note: 'la tension', accent: true },
+    { x: 8, title: t('learn-harmony.fig.functions.tonic'), roman: 'I', note: t('learn-harmony.fig.functions.tonic-note'), accent: false },
+    { x: 118, title: t('learn-harmony.fig.functions.sub'), roman: 'IV', note: t('learn-harmony.fig.functions.sub-note'), accent: false },
+    { x: 228, title: t('learn-harmony.fig.functions.dom'), roman: 'V', note: t('learn-harmony.fig.functions.dom-note'), accent: true },
   ];
   return (
     <svg
       viewBox="0 0 336 150"
       role="img"
-      aria-label="Trois boîtes côte à côte : la tonique I (la maison), la sous-dominante IV (on part), la dominante V (la tension). Des flèches vont de I vers IV, de IV vers V, et une grande flèche ramène de V vers I."
+      aria-label={t('learn-harmony.fig.functions.aria')}
       style={{ width: '100%', height: 'auto', display: 'block' }}
     >
       <defs>
@@ -52,10 +55,10 @@ export function FunctionsFigure() {
       <line x1="220" y1="47" x2="226" y2="47" stroke="var(--ink-3)" strokeWidth="1.2" markerEnd="url(#hf-arrow)" />
       <path d="M278 82 C278 128 58 128 58 84" fill="none" stroke="var(--accent-deep)" strokeWidth="1.4" markerEnd="url(#hf-arrow)" />
       <text x="168" y="124" textAnchor="middle" fontFamily={FONT} fontSize="11" fill="var(--accent-deep)">
-        résolution : on rentre à la maison
+        {t('learn-harmony.fig.functions.resolution')}
       </text>
       <text x="168" y="144" textAnchor="middle" fontFamily={FONT} fontSize="10" fill="var(--ink-3)">
-        (le trajet n’est pas obligatoire : on peut aussi rester ou sauter une étape)
+        {t('learn-harmony.fig.functions.optional')}
       </text>
     </svg>
   );
@@ -63,6 +66,7 @@ export function FunctionsFigure() {
 
 /** Le manche vu de côté, capo posé en case 2 : il devient un nouveau sillet. */
 export function CapoFigure() {
+  const { t } = useI18n();
   const nutX = 36;
   const fretW = 64;
   const stringYs = [34, 54, 74, 94, 114, 134];
@@ -70,7 +74,7 @@ export function CapoFigure() {
     <svg
       viewBox="0 0 336 190"
       role="img"
-      aria-label="Un manche vu de côté, la tête à gauche. Les six cordes courent horizontalement. Un capodastre est posé sur les cordes dans la case 2, juste derrière la frette 2 : il joue le rôle d’un nouveau sillet, et le manche utile commence après lui."
+      aria-label={t('learn-harmony.fig.capo.aria')}
       style={{ width: '100%', height: 'auto', display: 'block' }}
     >
       <defs>
@@ -103,7 +107,7 @@ export function CapoFigure() {
         strokeWidth="1.4"
       />
       <text x={nutX + 2 * fretW - 10} y="10" textAnchor="middle" fontFamily={FONT} fontSize="11" fontWeight="600" fill="var(--accent-deep)">
-        capo
+        {t('learn-harmony.fig.capo.capo')}
       </text>
       <path
         d={`M${nutX + 2 * fretW + 44} 176 L${nutX + 2 * fretW + 4} 164`}
@@ -113,17 +117,17 @@ export function CapoFigure() {
         markerEnd="url(#cf-arrow)"
       />
       <text x={nutX + 2 * fretW + 48} y="180" fontFamily={FONT} fontSize="11" fill="var(--ink)">
-        juste derrière la frette 2
+        {t('learn-harmony.fig.capo.behind')}
       </text>
       <text x={nutX + 6} y="174" fontFamily={FONT} fontSize="11" fill="var(--ink-3)">
-        sillet
+        {t('learn-harmony.fig.capo.nut')}
       </text>
       <rect x={nutX + 2 * fretW + 24} y="76" width="124" height="32" rx="4" fill="var(--paper-2)" />
       <text x={nutX + 2 * fretW + 30} y="88" fontFamily={FONT} fontSize="11" fill="var(--ink)">
-        nouveau « sillet » :
+        {t('learn-harmony.fig.capo.new-1')}
       </text>
       <text x={nutX + 2 * fretW + 30} y="103" fontFamily={FONT} fontSize="11" fill="var(--ink)">
-        2 demi-tons plus haut
+        {t('learn-harmony.fig.capo.new-2')}
       </text>
     </svg>
   );

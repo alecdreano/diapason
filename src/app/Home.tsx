@@ -1,5 +1,6 @@
 import { type ComponentType, type ReactNode, Suspense, useState } from 'react';
 import { stopAll } from '@/audio/engine';
+import { useI18n } from '@/i18n';
 import { GAMES } from '@/modules/home/games';
 import { MiniMetronome } from '@/modules/home/MiniMetronome';
 import { MiniTuner } from '@/modules/home/MiniTuner';
@@ -11,8 +12,8 @@ import '@/modules/home/launcher.css';
 
 interface Entry {
   id: string;
-  title: string;
-  blurb: string;
+  titleKey: string;
+  blurbKey: string;
   icon: ReactNode;
   Component: ComponentType;
   size?: 'md' | 'lg';
@@ -28,8 +29,8 @@ const svg = (children: ReactNode) => (
 const TOOLS: Entry[] = [
   {
     id: 'tuner',
-    title: 'Accordeur',
-    blurb: 'Au micro, ou avec des notes de référence.',
+    titleKey: 'home.tool-tuner-title',
+    blurbKey: 'home.tool-tuner-blurb',
     Component: MiniTuner,
     icon: svg(
       <>
@@ -41,8 +42,8 @@ const TOOLS: Entry[] = [
   },
   {
     id: 'metronome',
-    title: 'Métronome',
-    blurb: 'Tempo, mesure, subdivisions, tap tempo.',
+    titleKey: 'home.tool-metronome-title',
+    blurbKey: 'home.tool-metronome-blurb',
     Component: MiniMetronome,
     icon: svg(
       <>
@@ -54,8 +55,8 @@ const TOOLS: Entry[] = [
   },
   {
     id: 'chords',
-    title: 'Dictionnaire d’accords',
-    blurb: 'Tous les accords et leurs doigtés.',
+    titleKey: 'home.tool-chords-title',
+    blurbKey: 'home.tool-chords-blurb',
     Component: ChordDictionary,
     size: 'lg',
     fixed: true,
@@ -69,8 +70,8 @@ const TOOLS: Entry[] = [
   },
   {
     id: 'scales',
-    title: 'Dictionnaire de gammes',
-    blurb: 'Les notes de chaque gamme sur le manche.',
+    titleKey: 'home.tool-scales-title',
+    blurbKey: 'home.tool-scales-blurb',
     Component: ScaleDictionary,
     size: 'lg',
     fixed: true,
@@ -88,11 +89,12 @@ const TOOLS: Entry[] = [
 const EAR: Entry[] = GAMES.map((g) => ({ ...g, size: 'lg' as const }));
 
 function Tile({ e, onOpen }: { e: Entry; onOpen: () => void }) {
+  const { t } = useI18n();
   return (
     <button type="button" className="hl-tile" onClick={onOpen} aria-haspopup="dialog">
       <span className="hl-icon">{e.icon}</span>
-      <b>{e.title}</b>
-      <span className="hl-blurb">{e.blurb}</span>
+      <b>{t(e.titleKey)}</b>
+      <span className="hl-blurb">{t(e.blurbKey)}</span>
       <span className="hl-go" aria-hidden="true">
         →
       </span>
@@ -101,6 +103,7 @@ function Tile({ e, onOpen }: { e: Entry; onOpen: () => void }) {
 }
 
 export function Home() {
+  const { t } = useI18n();
   const [openId, setOpenId] = useState<string | null>(null);
   const all = [...TOOLS, ...EAR];
   const current = all.find((e) => e.id === openId) ?? null;
@@ -112,7 +115,7 @@ export function Home() {
     <div className="hm-page">
       <section className="hl-section" aria-labelledby="hl-tools">
         <h2 id="hl-tools" className="hm-section-title">
-          Outils
+          {t('home.tools')}
         </h2>
         <div className="hl-grid hl-tools">
           {TOOLS.map((e) => (
@@ -123,7 +126,7 @@ export function Home() {
 
       <section className="hl-section" aria-labelledby="hl-ear">
         <h2 id="hl-ear" className="hm-section-title">
-          Travaille ton oreille
+          {t('home.ear')}
         </h2>
         <div className="hl-grid hl-games">
           {EAR.map((e) => (
@@ -135,14 +138,13 @@ export function Home() {
       <Modal
         open={current !== null}
         onClose={close}
-        title={current?.title ?? ''}
-
+        title={current ? t(current.titleKey) : ''}
         size={current?.size ?? 'md'}
         fixed={current?.fixed}
       >
         {current && (
           <div className="hl-content" data-id={current.id}>
-            <Suspense fallback={<p className="muted">Chargement…</p>}>
+            <Suspense fallback={<p className="muted">{t('home.loading')}</p>}>
               <current.Component />
             </Suspense>
           </div>

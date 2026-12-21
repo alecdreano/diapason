@@ -2,11 +2,13 @@ import * as P from '@/data/coursePicks';
 import { R } from '@/data/courseRhythm';
 import type { CourseDef, Lesson } from './Course';
 import { Callout, Figure, RhythmPlayer, SymbolTable, TabPlayer, VideoLinks, Photo, GoTo } from './blocks';
+import { PICK_EN } from './PickCourse.en';
 import { PickAngle, PickGripFront, PickMotion, PickShapes, PickThickness } from './figures/picks';
 
 const LESSONS: Lesson[] = [
   {
     id: 'why',
+    en: PICK_EN.why!,
     title: 'À quoi sert un médiator ?',
     goal: 'Savoir ce que le médiator change au son, et quand on peut s’en passer.',
     body: (
@@ -41,6 +43,7 @@ const LESSONS: Lesson[] = [
   },
   {
     id: 'shapes',
+    en: PICK_EN.shapes!,
     title: 'Les formats',
     goal: 'Reconnaître les formes de médiators les plus courantes et savoir à quoi elles servent.',
     body: (
@@ -78,6 +81,7 @@ const LESSONS: Lesson[] = [
   },
   {
     id: 'thickness',
+    en: PICK_EN.thickness!,
     title: 'Épaisseur, matière et choix',
     goal: 'Choisir un médiator selon ton style et savoir comment l’essayer.',
     body: (
@@ -135,6 +139,7 @@ const LESSONS: Lesson[] = [
   },
   {
     id: 'grip',
+    en: PICK_EN.grip!,
     title: 'Comment le tenir',
     goal: 'Prendre le médiator sans le crisper, avec la bonne quantité de pointe visible.',
     body: (
@@ -191,6 +196,7 @@ const LESSONS: Lesson[] = [
   },
   {
     id: 'motion',
+    en: PICK_EN.motion!,
     title: 'Comment s’en servir',
     goal: 'Comprendre le geste : amplitude, grattage, attaque de la corde.',
     body: (
@@ -250,6 +256,7 @@ const LESSONS: Lesson[] = [
   },
   {
     id: 'techniques',
+    en: PICK_EN.techniques!,
     title: 'Les techniques de picking',
     goal: 'Découvrir les grandes manières de jouer des notes au médiator et les essayer sur une tablature.',
     body: (
@@ -360,6 +367,7 @@ const LESSONS: Lesson[] = [
   },
   {
     id: 'care',
+    en: PICK_EN.care!,
     title: 'Entretien, astuces et routine',
     goal: 'Prendre soin de ses médiators et s’entraîner efficacement 5 minutes par jour.',
     body: (

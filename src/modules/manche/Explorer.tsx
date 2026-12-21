@@ -3,6 +3,7 @@ import { RootPicker } from '@/modules/shared/RootPicker';
 import { playNote } from '@/audio/engine';
 import { usePreferences } from '@/app/preferences';
 import { Segmented } from '@/ui/Controls';
+import { useI18n } from '@/i18n';
 import { Fretboard, type FretMark } from '@/ui/Fretboard';
 import {
   type FretPosition,
@@ -22,6 +23,7 @@ type Guides = 'naturals' | 'none';
 
 export function Explorer({ maxFret }: { maxFret: number }) {
   const { fmt, tuning } = usePreferences();
+  const { t, tp } = useI18n();
   const [root, setRoot] = useState<Note>(note(5)); // La
   const pc = pitchClass(root);
   const setPc = (p: number) => setRoot(enharmonicNames(p)[0]!);
@@ -60,7 +62,7 @@ export function Explorer({ maxFret }: { maxFret: number }) {
     <div className="tool">
       <div className="tool-head">
         <div className="field">
-          <span className="eyebrow">Note</span>
+          <span className="eyebrow">{t('fretboard.explorer.note')}</span>
           <RootPicker
             value={root}
             onChange={(n) => {
@@ -70,14 +72,14 @@ export function Explorer({ maxFret }: { maxFret: number }) {
           />
         </div>
         <div className="field">
-          <span className="eyebrow">Repères</span>
+          <span className="eyebrow">{t('fretboard.explorer.guides')}</span>
           <Segmented
-            label="Repères sur le manche"
+            label={t('fretboard.explorer.guidesAria')}
             value={guides}
             onChange={setGuides}
             options={[
-              { value: 'naturals', label: 'Notes naturelles' },
-              { value: 'none', label: 'Aucun' },
+              { value: 'naturals', label: t('fretboard.explorer.naturals') },
+              { value: 'none', label: t('fretboard.explorer.none') },
             ]}
           />
         </div>
@@ -87,24 +89,20 @@ export function Explorer({ maxFret }: { maxFret: number }) {
           marks={marks}
           maxFret={maxFret}
           onPositionClick={onPositionClick}
-          ariaLabel={`Manche de guitare : toutes les positions de ${names(pc)}`}
+          ariaLabel={t('fretboard.explorer.aria', { note: names(pc) })}
         />
         <div className="legend">
           <div className="mn-name">
             {names(pc)}
-            <small>
-              {positions.length} positions, frettes 0 à {maxFret}
-            </small>
+            <small>{tp('fretboard.explorer.count', positions.length, { max: maxFret })}</small>
           </div>
-          <span className="mn-hint">Clique une case du manche : tu entends la note et tu vois ses autres positions.</span>
+          <span className="mn-hint">{t('fretboard.explorer.hint')}</span>
         </div>
         <div className="mn-positions">
           {byString.map((r) => (
             <div key={r.string}>
-              <b>
-                Corde {r.string} · {r.open}
-              </b>
-              {r.frets.length ? r.frets.map((f) => (f === 0 ? 'à vide' : f)).join(' · ') : '—'}
+              <b>{t('fretboard.explorer.string', { n: r.string, open: r.open })}</b>
+              {r.frets.length ? r.frets.map((f) => (f === 0 ? t('fretboard.open') : f)).join(' · ') : '—'}
             </div>
           ))}
         </div>

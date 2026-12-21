@@ -82,3 +82,19 @@ describe('module Morceaux', () => {
     expect(screen.getByText('Morceau introuvable')).toBeTruthy();
   });
 });
+
+describe('module Morceaux en anglais', () => {
+  it('liste et page sont en anglais', () => {
+    memory.set('diapason.locale', '"en"');
+    const { unmount } = render(ui());
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Songs');
+    expect(screen.getByLabelText('Search for a song')).toBeTruthy();
+    expect(screen.getByText('Open chords only')).toBeTruthy();
+    unmount();
+    render(ui('no-woman-no-cry'));
+    expect(screen.getByRole('button', { name: /Play the chart/ })).toBeTruthy();
+    expect(screen.getByText('Suggested strumming')).toBeTruthy();
+    expect(screen.getByText(/The chords land on the off-beats/)).toBeTruthy();
+    expect(screen.getByText('Loop (verse and chorus)')).toBeTruthy();
+  });
+});

@@ -7,6 +7,9 @@ import { ChordDiagram } from '@/ui/ChordDiagram';
 import { ListeningQuiz } from '@/modules/ear/ListeningQuiz';
 import { TabStaff } from '@/modules/technique/TabStaff';
 import { MODULES } from '@/modules/registry';
+import { PreferencesProvider } from '@/app/preferences';
+
+const withPrefs = (ui: React.ReactElement) => <PreferencesProvider>{ui}</PreferencesProvider>;
 
 // Pas d'audio en test : on remplace le moteur par des espions.
 vi.mock('@/audio/engine', () => ({
@@ -93,23 +96,23 @@ describe('contrôles', () => {
 describe('manche (composant)', () => {
   const marks = [{ string: 2 as const, fret: 3, label: 'Ré', variant: 'root' as const }];
   it('affiche les repères et son libellé accessible', () => {
-    render(<Fretboard marks={marks} ariaLabel="Manche de test" />);
+    render(withPrefs(<Fretboard marks={marks} ariaLabel="Manche de test" />));
     expect(screen.getByRole('img', { name: 'Manche de test' })).toBeTruthy();
     expect(screen.getByText('Ré')).toBeTruthy();
   });
   it("n'est pas interactif sans onPositionClick", () => {
-    render(<Fretboard marks={marks} ariaLabel="x" />);
+    render(withPrefs(<Fretboard marks={marks} ariaLabel="x" />));
     expect(screen.queryAllByRole('button')).toHaveLength(0);
   });
   it('clic : appelle onPositionClick avec la corde et la frette', () => {
     const onClick = vi.fn();
-    render(<Fretboard marks={[]} onPositionClick={onClick} ariaLabel="x" />);
+    render(withPrefs(<Fretboard marks={[]} onPositionClick={onClick} ariaLabel="x" />));
     fireEvent.click(screen.getByRole('button', { name: 'Corde 3, frette 5' }));
     expect(onClick).toHaveBeenCalledWith({ string: 3, fret: 5 });
   });
   it('clavier : un seul arrêt de tabulation, flèches pour se déplacer, Entrée pour jouer', () => {
     const onClick = vi.fn();
-    render(<Fretboard marks={[]} onPositionClick={onClick} ariaLabel="x" />);
+    render(withPrefs(<Fretboard marks={[]} onPositionClick={onClick} ariaLabel="x" />));
     const tabStops = screen.getAllByRole('button').filter((b) => b.getAttribute('tabindex') === '0');
     expect(tabStops).toHaveLength(1);
     const start = screen.getByRole('button', { name: 'Corde 1, à vide' });
@@ -127,7 +130,7 @@ describe('manche (composant)', () => {
     expect(onClick).toHaveBeenCalledTimes(2);
   });
   it("clavier : les flèches s'arrêtent aux bords du manche", () => {
-    render(<Fretboard marks={[]} maxFret={5} onPositionClick={() => {}} ariaLabel="x" />);
+    render(withPrefs(<Fretboard marks={[]} maxFret={5} onPositionClick={() => {}} ariaLabel="x" />));
     const first = screen.getByRole('button', { name: 'Corde 1, à vide' });
     fireEvent.keyDown(first, { key: 'ArrowLeft' });
     fireEvent.keyDown(first, { key: 'ArrowUp' });
@@ -136,7 +139,9 @@ describe('manche (composant)', () => {
     expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Corde 1, frette 5' }));
   });
   it("les repères cachés (« ? ») ne révèlent pas la note aux lecteurs d'écran", () => {
-    render(<Fretboard marks={[{ string: 1, fret: 0, label: '?', variant: 'hidden' }]} onPositionClick={() => {}} ariaLabel="x" />);
+    render(
+      withPrefs(<Fretboard marks={[{ string: 1, fret: 0, label: '?', variant: 'hidden' }]} onPositionClick={() => {}} ariaLabel="x" />),
+    );
     expect(screen.getByRole('button', { name: 'Corde 1, à vide' })).toBeTruthy();
   });
 });
@@ -164,15 +169,17 @@ describe("exercice d'écoute", () => {
   const setup = (answer: string) => {
     const play = vi.fn();
     render(
-      <ListeningQuiz<string>
-        statsKey="test.stats"
-        resetKey="k"
-        choices={choices}
-        makeQuestion={() => answer}
-        answerOf={(q) => q}
-        play={play}
-        reveal={(_q, ok) => <span>{ok ? 'Bravo' : 'Raté'}</span>}
-      />,
+      withPrefs(
+        <ListeningQuiz<string>
+          statsKey="test.stats"
+          resetKey="k"
+          choices={choices}
+          makeQuestion={() => answer}
+          answerOf={(q) => q}
+          play={play}
+          reveal={(_q, ok) => <span>{ok ? 'Bravo' : 'Raté'}</span>}
+        />,
+      ),
     );
     return play;
   };
@@ -284,17 +291,33 @@ describe('application : routes', () => {
     fireEvent.keyDown(document, { key: 'Escape' });
     expect(screen.queryByRole('dialog')).toBeNull();
   });
-  it('accords : types simples par défaut, tous les types en mode expert', async () => {
+  const setLevelTo = (name: 'Débutant' | 'Intermédiaire' | 'Avancé') => {
+    if (!screen.queryByRole('dialog', { name: 'Réglages' })) openSettings();
+    fireEvent.click(within(screen.getByRole('group', { name: 'Niveau' })).getByRole('button', { name }));
+  };
+  const typeLabels = () =>
+    within(typeGroup())
+      .getAllByRole('button')
+      .map((b) => b.textContent);
+
+  it('accords : niveau intermédiaire par défaut, puis débutant (moins de types) et avancé (tous)', async () => {
     await route('#/accords');
-    expect(
-      within(typeGroup())
-        .getAllByRole('button')
-        .map((b) => b.textContent),
-    ).toEqual(['Majeur', 'Mineur', 'Septième', 'Majeur septième', 'Mineur septième', 'Power chord']);
-    openSettings();
-    fireEvent.click(screen.getByRole('switch'));
-    expect(within(typeGroup()).getAllByRole('button').length).toBe(15);
-    expect(within(typeGroup()).getByRole('button', { name: 'sus4' })).toBeTruthy();
+    expect(typeLabels()).toEqual([
+      'Majeur',
+      'Mineur',
+      'Septième',
+      'Majeur septième',
+      'Mineur septième',
+      'sus2',
+      'sus4',
+      'add9',
+      'Power chord',
+    ]);
+    setLevelTo('Débutant');
+    expect(typeLabels()).toEqual(['Majeur', 'Mineur', 'Septième', 'Power chord']);
+    setLevelTo('Avancé');
+    expect(typeLabels().length).toBe(15);
+    expect(within(typeGroup()).getByRole('button', { name: 'Neuvième' })).toBeTruthy();
   });
   it("accords : on choisit la note puis l'altération", async () => {
     await route('#/accords');
@@ -306,13 +329,12 @@ describe('application : routes', () => {
     expect((accidental('♯') as HTMLButtonElement).disabled).toBe(true);
     expect(accidental('♮').getAttribute('aria-pressed')).toBe('true');
   });
-  it('accords : repasser en mode simple ramène un type avancé à « majeur »', async () => {
-    window.localStorage.setItem('diapason.expert', 'true');
+  it('accords : baisser le niveau ramène un type trop avancé à « majeur »', async () => {
+    window.localStorage.setItem('diapason.level', '3');
     await route('#/accords');
-    fireEvent.click(within(typeGroup()).getByRole('button', { name: 'sus4' }));
-    expect(within(typeGroup()).getByRole('button', { name: 'sus4' }).getAttribute('aria-pressed')).toBe('true');
-    openSettings();
-    fireEvent.click(screen.getByRole('switch'));
+    fireEvent.click(within(typeGroup()).getByRole('button', { name: 'Neuvième' }));
+    expect(within(typeGroup()).getByRole('button', { name: 'Neuvième' }).getAttribute('aria-pressed')).toBe('true');
+    setLevelTo('Intermédiaire');
     expect(within(typeGroup()).getByRole('button', { name: 'Majeur' }).getAttribute('aria-pressed')).toBe('true');
   });
   it('galerie : position « Toutes » par défaut, en premier', async () => {
@@ -322,11 +344,17 @@ describe('application : routes', () => {
     expect(buttons[0]!.textContent).toBe('Toutes');
     expect(buttons[0]!.getAttribute('aria-pressed')).toBe('true');
   });
-  it("gammes : les modes n'apparaissent qu'en mode expert", async () => {
+  it("gammes : le blues arrive à l'intermédiaire, les modes au niveau avancé", async () => {
+    window.localStorage.setItem('diapason.level', '1');
     await route('#/gammes');
+    expect(screen.queryByRole('button', { name: 'Blues' })).toBeNull();
+    cleanup();
+    window.localStorage.setItem('diapason.level', '2');
+    await route('#/gammes');
+    expect(screen.getByRole('button', { name: 'Blues' })).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Dorien' })).toBeNull();
     cleanup();
-    window.localStorage.setItem('diapason.expert', 'true');
+    window.localStorage.setItem('diapason.level', '3');
     await route('#/gammes');
     expect(screen.getByRole('button', { name: 'Dorien' })).toBeTruthy();
   });
@@ -338,7 +366,7 @@ describe('bouton d’écoute à bascule', () => {
     const engine = await import('@/audio/engine');
     const start = vi.fn();
     vi.mocked(engine.stopAll).mockClear();
-    render(<PlayButton start={start}>▶ Écouter</PlayButton>);
+    render(withPrefs(<PlayButton start={start}>▶ Écouter</PlayButton>));
     fireEvent.click(screen.getByRole('button', { name: '▶ Écouter' }));
     expect(start).toHaveBeenCalledTimes(1);
     const stop = screen.getByRole('button', { name: 'Couper le son' });

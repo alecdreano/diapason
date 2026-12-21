@@ -1,6 +1,7 @@
 import type { StringNumber } from '@/theory';
 import type { TabStep } from '../tablature';
-import type { Exercise, ExerciseLevel, TechniqueId } from './types';
+import { type Exercise, type ExerciseBase, type ExerciseLevel, type TechniqueId, withEnglish } from './types';
+import { EN_PICKING_EXERCISES } from './en/picking';
 
 /**
  * Exercices de main droite au médiator : coups alternés (`picking`), économie de médiator (`economy`) et tremolo (`tremolo`).
@@ -83,7 +84,7 @@ interface Spec {
   reps?: number;
 }
 
-function ex(s: Spec): Exercise {
+function ex(s: Spec): ExerciseBase {
   const notes = parse(s.notes, s.unit);
   const picks = picksFor(notes, s.picks);
   const steps: TabStep[] = notes.map((n, i) => ({ notes: [{ string: n.string, fret: n.fret }], beats: n.beats, above: picks[i] }));
@@ -115,7 +116,7 @@ const PENTA_UP = '6:5:1 6:8:4 5:5:1 5:7:3 4:5:1 4:7:3 3:5:1 3:7:3 2:5:1 2:8:4 1:
 const PENTA_DOWN = '1:5:1 2:8:4 2:5:1 3:7:3 3:5:1 4:7:3 4:5:1 5:7:3 5:5:1 6:8:4*3';
 
 /** Alternance stricte : chaque exercice se répète en boucle, donc compte un nombre PAIR de notes (le motif repart sur ↓). */
-const ALTERNATE: Exercise[] = [
+const ALTERNATE: ExerciseBase[] = [
   ex({
     id: 'picking-open-string-eighths',
     technique: 'picking',
@@ -375,7 +376,7 @@ const ALTERNATE: Exercise[] = [
   }),
 ];
 
-const ECONOMY: Exercise[] = [
+const ECONOMY: ExerciseBase[] = [
   ex({
     id: 'economy-g-major-two-strings-up',
     technique: 'economy',
@@ -569,7 +570,7 @@ const ECONOMY: Exercise[] = [
   }),
 ];
 
-const TREMOLO: Exercise[] = [
+const TREMOLO: ExerciseBase[] = [
   ex({
     id: 'tremolo-triplets-open-string',
     technique: 'tremolo',
@@ -743,4 +744,4 @@ const TREMOLO: Exercise[] = [
   }),
 ];
 
-export const PICKING_EXERCISES: readonly Exercise[] = [...ALTERNATE, ...ECONOMY, ...TREMOLO];
+export const PICKING_EXERCISES: readonly Exercise[] = withEnglish([...ALTERNATE, ...ECONOMY, ...TREMOLO], EN_PICKING_EXERCISES);

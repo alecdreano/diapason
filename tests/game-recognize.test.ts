@@ -46,33 +46,33 @@ const run = (s: RecognizeSettings, n: number, seed = 7, stats: Stats = emptyStat
 
 describe('réglages', () => {
   it('sanitize : valeurs absentes ou corrompues retombent sur les défauts', () => {
-    expect(sanitizeSettings(null, false)).toEqual(DEFAULT_SETTINGS);
-    const s = sanitizeSettings({ intervals: ['xx'], choices: 99, fixedPc: -3, direction: 'sideways', section: 'chords' }, false);
+    expect(sanitizeSettings(null, 2)).toEqual(DEFAULT_SETTINGS);
+    const s = sanitizeSettings({ intervals: ['xx'], choices: 99, fixedPc: -3, direction: 'sideways', section: 'chords' }, 2);
     expect(s.intervals).toEqual(DEFAULT_SETTINGS.intervals);
     expect(s.choices).toBe(6);
     expect(s.fixedPc).toBe(9);
     expect(s.direction).toBe('up');
     expect(s.section).toBe('chords');
   });
-  it('les options expert sont retirées hors mode expert, et conservées en expert', () => {
+  it('les options avancées sont retirées sous le niveau avancé, et conservées au niveau avancé', () => {
     const raw = { scales: ['major', 'dorian', 'blues'], chordTypes: ['major', 'dominant9', 'minor'] };
-    expect(sanitizeSettings(raw, false).scales).toEqual(['major', 'blues']);
-    expect(sanitizeSettings(raw, true).scales).toEqual(['major', 'dorian', 'blues']);
-    expect(sanitizeSettings(raw, false).chordTypes).toEqual(['major', 'minor']);
-    expect(allowedIds('scales', false)).not.toContain('locrian');
-    expect(allowedIds('scales', true)).toContain('locrian');
+    expect(sanitizeSettings(raw, 2).scales).toEqual(['major', 'blues']);
+    expect(sanitizeSettings(raw, 3).scales).toEqual(['major', 'dorian', 'blues']);
+    expect(sanitizeSettings(raw, 2).chordTypes).toEqual(['major', 'minor']);
+    expect(allowedIds('scales', 2)).not.toContain('locrian');
+    expect(allowedIds('scales', 3)).toContain('locrian');
   });
   it('les préréglages ne contiennent que des options autorisées', () => {
-    for (const expert of [false, true]) {
+    for (const lvl of [1, 2, 3] as const) {
       for (const f of ['intervals', 'scales', 'chords', 'progressions'] as const) {
-        const allowed = allowedIds(f, expert);
-        for (const p of presetsFor(f, expert)) {
+        const allowed = allowedIds(f, lvl);
+        for (const p of presetsFor(f, lvl)) {
           expect(p.ids.length).toBeGreaterThanOrEqual(2);
           for (const id of p.ids) expect(allowed).toContain(id);
         }
       }
     }
-    expect(presetsFor('chords', false).map((p) => p.id)).toEqual(['beginner', 'intermediate', 'all']);
+    expect(presetsFor('chords', 2).map((p) => p.id)).toEqual(['beginner', 'intermediate', 'all']);
   });
   it("toggleId ne descend jamais sous le minimum et garde l'ordre canonique", () => {
     const order = canonicalOrder('chords');
@@ -172,8 +172,8 @@ describe('gammes', () => {
       q.names.forEach((n, i) => expect(pitchClass(n)).toBe(q.midis[i]! % 12));
     }
   });
-  it('orthographe sans double altération en tirage libre, y compris pour les modes (expert)', () => {
-    const all = base({ section: 'notes', noteFamily: 'scales', scales: allowedIds('scales', true) as never, direction: 'up' });
+  it('orthographe sans double altération en tirage libre, y compris pour les modes (avancé)', () => {
+    const all = base({ section: 'notes', noteFamily: 'scales', scales: allowedIds('scales', 3) as never, direction: 'up' });
     for (const q of run(all, 400)) {
       if (q.kind !== 'scale') throw new Error('type');
       for (const n of q.names) expect(Math.abs(n.accidental)).toBeLessThanOrEqual(1);
@@ -194,7 +194,7 @@ describe('gammes', () => {
 });
 
 describe('accords', () => {
-  const types = allowedIds('chords', true) as never;
+  const types = allowedIds('chords', 3) as never;
   it('tire les types activés, jamais deux fois de suite, avec des notes justes pour les 12 fondamentales', () => {
     const s = base({ section: 'chords', chordFamily: 'chords', chordTypes: types, direction: 'mixed' });
     const seen = new Set<number>();
@@ -287,9 +287,9 @@ describe('progressions', () => {
 
 describe('propositions de réponse', () => {
   const families: RecognizeSettings[] = [
-    base({ intervals: allowedIds('intervals', false) }),
-    base({ section: 'notes', noteFamily: 'scales', scales: allowedIds('scales', true) as never }),
-    base({ section: 'chords', chordFamily: 'chords', chordTypes: allowedIds('chords', true) as never }),
+    base({ intervals: allowedIds('intervals', 2) }),
+    base({ section: 'notes', noteFamily: 'scales', scales: allowedIds('scales', 3) as never }),
+    base({ section: 'chords', chordFamily: 'chords', chordTypes: allowedIds('chords', 3) as never }),
     base({ section: 'chords', chordFamily: 'progressions' }),
     base({ section: 'chords', chordFamily: 'progressions', progressions: ['three', 'pop'] }),
   ];

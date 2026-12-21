@@ -1,0 +1,63 @@
+export default {
+  'fig.seatedC.aria':
+    'Right-handed guitarist seated, seen from the front: the guitar rests on the left thigh, the left foot is raised on a footstool, and the neck angles up at about 45 degrees',
+  'fig.seatedF.aria':
+    'Right-handed guitarist seated, seen from the front: the guitar rests on the right thigh and the neck points to the left, rising slightly',
+  'fig.seated.leftThigh': 'Guitar on the left thigh',
+  'fig.seated.footRaised': 'Left foot raised',
+  'fig.seated.neck45': 'Neck at ~45°',
+  'fig.seated.rightThigh': 'Guitar on the right thigh',
+  'fig.seated.bodyBelly': 'Body against your stomach',
+  'fig.seated.neckUp': 'Neck slightly raised',
+  'fig.side.aria':
+    'Guitarist seated, seen from the side: straight back against the chair back, low shoulders, head in line with the spine, guitar against the stomach and on the thigh, right forearm resting on the edge of the body, foot flat',
+  'fig.side.head': 'Head in line',
+  'fig.side.headSub': '(not forward, not tilted)',
+  'fig.side.shoulders': 'Shoulders down',
+  'fig.side.arm1': 'Forearm on',
+  'fig.side.arm2': 'the edge of the body',
+  'fig.side.back1': 'Back supported',
+  'fig.side.back2': 'by the chair back',
+  'fig.side.foot': 'Foot flat',
+  'fig.left.aria':
+    'Left-hand diagram: cross-section of the neck, the thumb is behind the neck roughly opposite the index and middle fingers, the fingers are curved and land perpendicular to the strings, close to the fret',
+  'fig.left.title': 'Cross-section of the neck (seen from the body end)',
+  'fig.left.thumb': 'Thumb behind, relaxed',
+  'fig.left.thumbSub': 'roughly opposite the index and middle fingers',
+  'fig.left.fingers1': 'Curved fingers,',
+  'fig.left.fingers2': 'tips on the fingerboard',
+  'fig.left.foot': 'Fingers land straight down, close to the fret, not on it.',
+  'fig.right.aria':
+    'Right-hand diagram seen from above: the forearm rests on the edge of the body, the wrist is in line with the forearm, the hand arrives over the soundhole, and the fingers or pick touch the strings',
+  'fig.right.title': 'View from above, body side',
+  'fig.right.rest': 'Your arm rests here',
+  'fig.right.restSub': '(the weight of the arm, no squeezing)',
+  'fig.right.foot': 'Right wrist in line with the forearm, never bent.',
+  'fig.strapH.aria':
+    'Two guitarists standing, seen from the front: on the left a short strap, the guitar at waist height with the neck raised; on the right a long strap, the guitar at hip level with the neck almost horizontal',
+  'fig.strapH.belt': 'belt line',
+  'fig.strapH.high': 'High',
+  'fig.strapH.low': 'Low',
+  'fig.pins.aria':
+    'Acoustic guitar seen from the front with its strap attachment points: a strap button on the side at the very bottom of the body, and two options at the top, either a strap tied to the headstock above the nut, or a second button at the neck heel',
+  'fig.pins.a': 'A · Button on the end of the body (bottom)',
+  'fig.pins.b': 'B · Cord around the headstock',
+  'fig.pins.bSub': '(above the nut)',
+  'fig.pins.c': 'C · 2nd button at the heel',
+  'fig.pins.cSub': '(fitted by a luthier)',
+  'fig.steps.aria':
+    'Four steps to adjust the strap: 1 lengthen the strap, 2 attach it at both points, 3 shorten it a notch at a time, 4 test it by letting go with your hands',
+  'fig.steps.max': 'as long as it goes',
+  'fig.balance.aria':
+    'Two guitars hanging from the strap, hands off: on the left the neck stays roughly in place, which is good; on the right the headstock dives downward, the guitar is unbalanced and needs fixing',
+  'fig.balance.ok': 'Stays in place',
+  'fig.balance.ko': 'The headstock dives',
+  'fig.steps.t1': 'Lengthen',
+  'fig.steps.s1': 'Set the strap',
+  'fig.steps.t2': 'Attach',
+  'fig.steps.s2': 'At both points',
+  'fig.steps.t3': 'Shorten',
+  'fig.steps.s3': 'A notch at a time',
+  'fig.steps.t4': 'Test',
+  'fig.steps.s4': 'Let go of the guitar',
+} as Record<string, string>;

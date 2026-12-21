@@ -1,4 +1,5 @@
 import type { CourseDef, Lesson } from './Course';
+import { CHORD_EN } from './ChordCourse.en';
 import { Callout, ChordFigure, Figures, SymbolTable, GoTo } from './blocks';
 
 const LESSONS: Lesson[] = [
@@ -325,5 +326,5 @@ export const CHORD_COURSE: CourseDef = {
   group: 'read',
   title: 'Lire les accords',
   blurb: 'Diagrammes, doigts, barrés, degrés, renversements : tout pour lire un accord.',
-  lessons: LESSONS,
+  lessons: LESSONS.map((l) => ({ ...l, en: CHORD_EN[l.id] })),
 };

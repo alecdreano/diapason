@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { clampBpm, tapTempo, tempoName, type Tick } from '@/audio/beatClock';
 import { Metronome, type MetronomeConfig } from '@/audio/metronome';
 import { loadJson, saveJson } from '@/app/storage';
+import { useI18n } from '@/i18n';
 
 /** Même clé que la page Outils : le réglage suit d'un endroit à l'autre. */
 const KEY = 'tools.metronome';
@@ -9,10 +10,10 @@ const MIN_BEATS = 2;
 const MAX_BEATS = 7;
 
 const SUBDIVISIONS = [
-  { value: 1, label: 'Noires', glyph: '♩' },
-  { value: 2, label: 'Croches', glyph: '♫' },
-  { value: 3, label: 'Triolets', glyph: '³' },
-  { value: 4, label: 'Doubles', glyph: '♬' },
+  { value: 1, id: 'quarters', glyph: '♩' },
+  { value: 2, id: 'eighths', glyph: '♫' },
+  { value: 3, id: 'triplets', glyph: '³' },
+  { value: 4, id: 'sixteenths', glyph: '♬' },
 ] as const;
 
 function load(): MetronomeConfig {
@@ -35,6 +36,7 @@ const pointAt = (i: number, n: number, radius = R) => {
 };
 
 export function MiniMetronome() {
+  const { t } = useI18n();
   const [cfg, setCfg] = useState<MetronomeConfig>(load);
   const [running, setRunning] = useState(false);
   const [active, setActive] = useState<{ beat: number; sub: number } | null>(null);
@@ -115,14 +117,14 @@ export function MiniMetronome() {
   const downbeat = active?.sub === 0 && active.beat === 0;
 
   return (
-    <section className={'hm-card hm-metro' + (running ? ' running' : '')} aria-label="Métronome">
+    <section className={'hm-card hm-metro' + (running ? ' running' : '')} aria-label={t('home.metronome')}>
       <header className="hm-head">
-        <h2>Métronome</h2>
+        <h2>{t('home.metronome')}</h2>
         <span className="hm-tempo-name">{tempoName(cfg.bpm)}</span>
       </header>
 
       <div className="hm-metro-stage">
-        <button type="button" className="hm-round" onClick={() => patch({ bpm: cfg.bpm - 5 })} aria-label="Moins 5 BPM">
+        <button type="button" className="hm-round" onClick={() => patch({ bpm: cfg.bpm - 5 })} aria-label={t('home.minus5')}>
           −5
         </button>
 
@@ -159,7 +161,7 @@ export function MiniMetronome() {
             <input
               className="hm-bpm-input"
               inputMode="numeric"
-              aria-label="Tempo en battements par minute"
+              aria-label={t('home.bpm-label')}
               value={draft ?? String(cfg.bpm)}
               onFocus={(e) => {
                 setDraft(String(cfg.bpm));
@@ -184,7 +186,7 @@ export function MiniMetronome() {
           </div>
         </div>
 
-        <button type="button" className="hm-round" onClick={() => patch({ bpm: cfg.bpm + 5 })} aria-label="Plus 5 BPM">
+        <button type="button" className="hm-round" onClick={() => patch({ bpm: cfg.bpm + 5 })} aria-label={t('home.plus5')}>
           +5
         </button>
       </div>
@@ -194,11 +196,11 @@ export function MiniMetronome() {
           type="button"
           className="hm-pick"
           onClick={() => patch({ beatsPerBar: n >= MAX_BEATS ? MIN_BEATS : n + 1 })}
-          aria-label={`${n} temps par mesure. Cliquer pour changer.`}
-          title="Temps par mesure"
+          aria-label={t('home.beats-aria', { n })}
+          title={t('home.beats-title')}
         >
           <b>{n}</b>
-          <span>temps</span>
+          <span>{t('home.beats')}</span>
           <i className="hm-pips" aria-hidden="true">
             {Array.from({ length: n }, (_, i) => (
               <u key={i} className={running && active?.beat === i ? 'on' : ''} />
@@ -210,7 +212,7 @@ export function MiniMetronome() {
           type="button"
           className={'hm-go' + (running ? ' on' : '')}
           onClick={toggle}
-          aria-label={running ? 'Arrêter le métronome' : 'Démarrer le métronome'}
+          aria-label={running ? t('home.metro-stop') : t('home.metro-start')}
         >
           {running ? <span className="hm-stop" /> : <span className="hm-play" />}
         </button>
@@ -219,8 +221,8 @@ export function MiniMetronome() {
           type="button"
           className="hm-pick"
           onClick={() => patch({ subdivision: nextSub.value })}
-          aria-label={`Subdivision : ${sub.label}. Cliquer pour passer à ${nextSub.label}.`}
-          title="Subdivision"
+          aria-label={t('home.sub-aria', { cur: t(`home.sub-${sub.id}`), next: t(`home.sub-${nextSub.id}`) })}
+          title={t('home.sub-title')}
         >
           <span className="hm-glyphs" aria-hidden="true">
             {SUBDIVISIONS.map((s) => (
@@ -229,12 +231,12 @@ export function MiniMetronome() {
               </em>
             ))}
           </span>
-          <span>{sub.label}</span>
+          <span>{t(`home.sub-${sub.id}`)}</span>
         </button>
       </div>
 
       <button type="button" className="hm-tap" onClick={tap}>
-        Tap tempo
+        {t('home.tap')}
       </button>
     </section>
   );

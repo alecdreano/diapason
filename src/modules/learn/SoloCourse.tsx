@@ -1,199 +1,29 @@
-import { playSequence } from '@/audio/engine';
 import * as S from '@/data/courseSolo';
-import { COURSE_CHORDS } from '@/data/courseChords';
-import { usePreferences } from '@/app/preferences';
-import { Fretboard, type FretMark } from '@/ui/Fretboard';
-import { PlayButton } from '@/ui/PlayButton';
-import {
-  CHORD_TYPES,
-  SCALES,
-  type FretPosition,
-  type Note,
-  type ScaleDefinition,
-  chordNotes,
-  degreeLabel,
-  midiAt,
-  mod,
-  pitchClass,
-  scaleRunMidi,
-  scaleTones,
-} from '@/theory';
+import { SCALES } from '@/theory';
 import type { CourseDef, Lesson } from './Course';
-import { Callout, Figure, SymbolTable, TabPlayer, VideoLinks, GoTo } from './blocks';
+import { Callout, Figure, TabPlayer, VideoLinks, GoTo } from './blocks';
 import { BoxMapFigure, PhraseShapeFigure } from './figures/solo';
-
-const PENTA = SCALES.pentatonicMinor;
-const BLUES = SCALES.blues;
-
-/** Repères du manche : notes ou degrés, fondamentale en évidence, positions « autour » en filigrane si on en donne. */
-function useMarks(
-  positions: readonly FretPosition[],
-  scale: ScaleDefinition,
-  root: Note,
-  mode: 'notes' | 'degrees',
-  options: { ghosts?: readonly FretPosition[]; highlight?: (pc: number) => boolean } = {},
-): FretMark[] {
-  const { fmt } = usePreferences();
-  const tones = scaleTones(root, scale);
-  const toneAt = (p: FretPosition) => tones.find((t) => pitchClass(t.note) === mod(midiAt(p.string, p.fret), 12));
-  const key = (p: FretPosition) => `${p.string}:${p.fret}`;
-  const inBox = new Set(positions.map(key));
-  const marks: FretMark[] = [];
-  for (const p of options.ghosts ?? []) {
-    if (inBox.has(key(p))) continue;
-    marks.push({ string: p.string, fret: p.fret, variant: 'ghost' });
-  }
-  for (const p of positions) {
-    const t = toneAt(p);
-    if (!t) continue;
-    const pc = pitchClass(t.note);
-    marks.push({
-      string: p.string,
-      fret: p.fret,
-      label: mode === 'notes' ? fmt(t.note) : degreeLabel(t.interval),
-      variant: options.highlight?.(pc) ? 'selected' : t.interval.semitones === 0 ? 'root' : 'note',
-    });
-  }
-  return marks;
-}
-
-/** Le manche : la boîte 1 (ou une autre), notes ou degrés. */
-function BoxFretboard({
-  positions,
-  scale,
-  root = S.ROOT,
-  mode = 'notes',
-  ghosts,
-  highlightBlue,
-  ariaLabel,
-}: {
-  positions: readonly FretPosition[];
-  scale: ScaleDefinition;
-  root?: Note;
-  mode?: 'notes' | 'degrees';
-  ghosts?: readonly FretPosition[];
-  highlightBlue?: boolean;
-  ariaLabel: string;
-}) {
-  const blue = pitchClass(S.BLUE_NOTE);
-  const marks = useMarks(positions, scale, root, mode, { ghosts, highlight: highlightBlue ? (pc) => pc === blue : undefined });
-  return <Fretboard marks={marks} ariaLabel={ariaLabel} />;
-}
-
-/** Écoute la gamme sur une octave (de La2 à La3). */
-function ScaleListen({ scale, label }: { scale: ScaleDefinition; label: string }) {
-  return (
-    <div className="play-row">
-      <PlayButton start={() => playSequence(scaleRunMidi(midiAt(6, 5), scale), 420)} ariaLabel={label}>
-        ▶ Écouter la gamme
-      </PlayButton>
-    </div>
-  );
-}
-
-function PentaTable() {
-  const { fmt } = usePreferences();
-  const tones = scaleTones(S.ROOT, PENTA);
-  const names = ['la tonique', 'la tierce mineure', 'la quarte', 'la quinte', 'la septième mineure'];
-  return (
-    <SymbolTable
-      head={['Degré', 'Note en La', 'Rôle']}
-      rows={tones.map((t, i) => [degreeLabel(t.interval), fmt(t.note), names[i]!] as const)}
-    />
-  );
-}
-
-function GridTable() {
-  const { fmt } = usePreferences();
-  const rows = (['Am', 'G', 'F'] as const).map((id) => {
-    const c = COURSE_CHORDS[id];
-    const type = CHORD_TYPES[c.type];
-    return [
-      fmt(c.root) + type.suffix,
-      chordNotes(c.root, type)
-        .map((x) => fmt(x))
-        .join(' · '),
-      S.safeNotes(id)
-        .map((x) => fmt(x))
-        .join(' · '),
-    ] as const;
-  });
-  return <SymbolTable head={['Accord', 'Ses notes', 'Notes de la gamme qu’il contient']} rows={rows} />;
-}
-
-function Grid4() {
-  const { fmt } = usePreferences();
-  const name = (id: 'Am' | 'G' | 'F') => {
-    const c = COURSE_CHORDS[id];
-    return fmt(c.root) + CHORD_TYPES[c.type].suffix;
-  };
-  return (
-    <TabPlayer
-      steps={S.gridSteps(name)}
-      bpm={72}
-      bars={[1, 2, 3]}
-      ariaLabel="Tablature : la grille Am, G, F, G, un accord par mesure"
-      caption="La grille en boucle, un accord par mesure (le F est le barré de la frette 1). Joue-la toi-même, ou enregistre-toi."
-    />
-  );
-}
-
-function BluesTable() {
-  const { fmt } = usePreferences();
-  const runs: { from: number; to: number; d: S.BluesDegree }[] = [];
-  S.BLUES_12.forEach((d, i) => {
-    const last = runs.at(-1);
-    if (last && last.d === d) last.to = i + 1;
-    else runs.push({ from: i + 1, to: i + 1, d });
-  });
-  return (
-    <SymbolTable
-      head={['Mesures', 'Accord', 'Degré']}
-      rows={runs.map((r) => [r.from === r.to ? `${r.from}` : `${r.from} à ${r.to}`, `${fmt(S.bluesRoot(r.d))}7`, r.d] as const)}
-    />
-  );
-}
-
-function BoxesTable() {
-  const rows = S.PENTA_BOXES.map((b) => {
-    const roots = S.rootPositions(S.boxPositions(b));
-    return [`Boîte ${b.n}`, `frettes ${b.from} à ${b.to}`, roots.map((p) => `corde ${p.string} frette ${p.fret}`).join(' ; ')] as const;
-  });
-  return <SymbolTable head={['Boîte', 'Où ?', 'Où est le La (tonique) ?']} rows={rows} />;
-}
-
-function KeysTable() {
-  const { fmt } = usePreferences();
-  return (
-    <SymbolTable
-      head={['Tonalité', 'Fondamentale sur la corde 6', 'Boîte 1']}
-      rows={S.KEY_SHIFTS.map((r) => {
-        const f = S.rootFretOnLowE(r);
-        return [`${fmt(r)} mineur`, f === 0 ? 'à vide (frette 0)' : `frette ${f}`, `frettes ${f} à ${f + 3}`] as const;
-      })}
-    />
-  );
-}
-
-function Box2Fretboard() {
-  const box1 = S.boxPositions(S.PENTA_BOXES[0]!);
-  const box2 = S.boxPositions(S.PENTA_BOXES[1]!);
-  return (
-    <BoxFretboard
-      positions={box2}
-      scale={PENTA}
-      mode="notes"
-      ghosts={box1}
-      ariaLabel="Boîte 2 de la pentatonique mineure de La (frettes 7 à 10), avec la boîte 1 en filigrane juste à côté"
-    />
-  );
-}
+import {
+  BLUES,
+  BluesTable,
+  Box2Fretboard,
+  BoxFretboard,
+  BoxesTable,
+  Grid4,
+  GridTable,
+  KeysTable,
+  PENTA,
+  PentaTable,
+  ScaleListen,
+} from './SoloParts';
+import { SOLO_EN } from './SoloCourse.en';
 
 const LESSONS: Lesson[] = [
   {
     id: 'what',
     title: 'Un solo, c’est quoi ?',
     goal: 'Comprendre qu’improviser, c’est choisir des notes d’une gamme au-dessus d’une suite d’accords.',
+    en: SOLO_EN.what!,
     body: (
       <>
         <p>
@@ -244,6 +74,7 @@ const LESSONS: Lesson[] = [
     id: 'scale',
     title: 'La gamme pentatonique mineure',
     goal: 'Connaître les cinq notes, la formule et comprendre pourquoi cette gamme fonctionne si souvent.',
+    en: SOLO_EN.scale!,
     body: (
       <>
         <p>
@@ -295,6 +126,7 @@ const LESSONS: Lesson[] = [
     id: 'box1',
     title: 'La boîte 1 sur le manche',
     goal: 'Jouer la pentatonique mineure de La aux frettes 5 à 8, en montée et en descente.',
+    en: SOLO_EN.box1!,
     body: (
       <>
         <p>
@@ -362,6 +194,7 @@ const LESSONS: Lesson[] = [
     id: 'major',
     title: 'La pentatonique majeure, en bref',
     goal: 'Savoir que la majeure existe, et qu’elle utilise les mêmes notes que la mineure de la tonique « relative ».',
+    en: SOLO_EN.major!,
     body: (
       <>
         <p>
@@ -409,6 +242,7 @@ const LESSONS: Lesson[] = [
     id: 'backing',
     title: 'Improviser sur une grille',
     goal: 'Jouer ses premières notes au-dessus d’accords qui tournent, en La mineur ou en blues.',
+    en: SOLO_EN.backing!,
     body: (
       <>
         <p>
@@ -475,6 +309,7 @@ const LESSONS: Lesson[] = [
     id: 'blues',
     title: 'La note bleue et le blues',
     goal: 'Ajouter la « blue note » (♭5) à la boîte 1 et l’entendre sonner.',
+    en: SOLO_EN.blues!,
     body: (
       <>
         <p>
@@ -539,6 +374,7 @@ const LESSONS: Lesson[] = [
     id: 'phrasing',
     title: 'Phraser : parler plutôt que courir',
     goal: 'Construire des phrases courtes, avec un motif répété, des silences, et une fin sur la tonique.',
+    en: SOLO_EN.phrasing!,
     body: (
       <>
         <p>
@@ -600,6 +436,7 @@ const LESSONS: Lesson[] = [
     id: 'boxes',
     title: 'Les autres boîtes et se déplacer',
     goal: 'Savoir que la gamme couvre tout le manche en cinq boîtes qui s’enchaînent, et pouvoir la jouer dans une autre tonalité.',
+    en: SOLO_EN.boxes!,
     body: (
       <>
         <p>

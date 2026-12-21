@@ -1,0 +1,17 @@
+export default {
+  root: 'Fondamentale',
+  'chord-type': 'Type d’accord',
+  'chord-empty': 'Choisis une fondamentale et un type d’accord.',
+  'chord-notes': 'Notes de l’accord',
+  'no-voicing': 'Pas encore de doigté pour cet accord.',
+  listen: 'Écouter {name}, {position}',
+  diagram: 'Diagramme de {name}',
+  scale: 'Gamme',
+  'scale-empty': 'Choisis une fondamentale et une gamme.',
+  'scale-notes': 'Notes de la gamme',
+  board: 'Manche : {name} de {root}',
+  'listen-scale': 'Écouter la gamme',
+  labels: 'Étiquettes',
+  notes: 'Notes',
+  degrees: 'Degrés',
+} as Record<string, string>;

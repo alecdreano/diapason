@@ -2,7 +2,8 @@ import { href } from '@/app/router';
 import { useState } from 'react';
 import { loadJson, saveJson } from '@/app/storage';
 import { COURSES, GROUPS, STARTER_PATH, courseById } from './catalog';
-import { Course, type CourseDef, type Progress, progressKey } from './Course';
+import { useI18n } from '@/i18n';
+import { Course, type CourseDef, type Progress, courseBlurb, courseTitle, progressKey } from './Course';
 
 function doneCount(c: CourseDef): number {
   const p = loadJson<Progress>(progressKey(c.id), { current: 0, done: [] });
@@ -10,16 +11,17 @@ function doneCount(c: CourseDef): number {
 }
 
 function CourseCard({ c }: { c: CourseDef }) {
+  const { t, tp, locale } = useI18n();
   const done = doneCount(c);
   const total = c.lessons.length;
   return (
     <li>
       <a className="ccard-link" href={href(`/bases/${c.id}`)}>
-        <span className="ccard-title">{c.title}</span>
-        <span className="ccard-blurb">{c.blurb}</span>
+        <span className="ccard-title">{courseTitle(c, locale)}</span>
+        <span className="ccard-blurb">{courseBlurb(c, locale)}</span>
         <span className="ccard-meta">
-          {total} leçon{total > 1 ? 's' : ''}
-          {done > 0 && <> · {done === total ? 'terminé ✓' : `${done}/${total} faites`}</>}
+          {tp('learn.lessons-count', total)}
+          {done > 0 && <> · {done === total ? t('learn.course-done') : t('learn.progress', { done, total })}</>}
         </span>
       </a>
     </li>
@@ -28,6 +30,7 @@ function CourseCard({ c }: { c: CourseDef }) {
 
 /** Page d'accueil des cours (par thème) ou cours ouvert d'après l'adresse `#/bases/<cours>`. */
 export function LearnModule({ courseId, lessonId }: { courseId?: string; lessonId?: string }) {
+  const { t, tp, locale } = useI18n();
   const course = courseId ? courseById(courseId) : undefined;
   const [pathOpen, setPathOpen] = useState(() => loadJson<boolean>('learn.pathOpen', false));
   const setPath = (v: boolean) => {
@@ -39,13 +42,13 @@ export function LearnModule({ courseId, lessonId }: { courseId?: string; lessonI
       <>
         <div className="page-title">
           <p className="eyebrow">
-            <a href={href('/bases')}>← Les bases</a>
+            <a href={href('/bases')}>{t('learn.back')}</a>
           </p>
-          <h1>{course.title}</h1>
-          <nav aria-label="Autres cours" className="course-switch">
+          <h1>{courseTitle(course, locale)}</h1>
+          <nav aria-label={t('learn.other-courses')} className="course-switch">
             {COURSES.filter((c) => c.group === course.group).map((c) => (
               <a key={c.id} href={href(`/bases/${c.id}`)} aria-current={c.id === course.id ? 'page' : undefined}>
-                {c.title}
+                {courseTitle(c, locale)}
               </a>
             ))}
           </nav>
@@ -57,11 +60,11 @@ export function LearnModule({ courseId, lessonId }: { courseId?: string; lessonI
   return (
     <>
       <div className="page-title">
-        <h1>Les bases</h1>
+        <h1>{t('learn.title')}</h1>
       </div>
       <details className="start-path" open={pathOpen} onToggle={(e) => setPath(e.currentTarget.open)}>
         <summary>
-          <span className="sub-title">Par où commencer ?</span>
+          <span className="sub-title">{t('learn.start-path')}</span>
         </summary>
         <ol className="path">
           {STARTER_PATH.map((id, n) => {
@@ -75,10 +78,10 @@ export function LearnModule({ courseId, lessonId }: { courseId?: string; lessonI
                     {done === c.lessons.length ? '✓' : n + 1}
                   </span>
                   <span className="path-body">
-                    <span className="path-title">{c.title}</span>
+                    <span className="path-title">{courseTitle(c, locale)}</span>
                     <span className="path-meta">
-                      {c.lessons.length} leçon{c.lessons.length > 1 ? 's' : ''}
-                      {done > 0 && done < c.lessons.length ? ` · ${done}/${c.lessons.length} faites` : ''}
+                      {tp('learn.lessons-count', c.lessons.length)}
+                      {done > 0 && done < c.lessons.length ? ` · ${t('learn.progress', { done, total: c.lessons.length })}` : ''}
                     </span>
                   </span>
                 </a>
@@ -90,7 +93,7 @@ export function LearnModule({ courseId, lessonId }: { courseId?: string; lessonI
       {GROUPS.map((g) => (
         <section key={g.id} className="course-group" aria-labelledby={`g-${g.id}`}>
           <h2 id={`g-${g.id}`} className="sub-title">
-            {g.title}
+            {t(`learn.group.${g.id}.title`)}
           </h2>
           <ul className="ccard-grid">
             {COURSES.filter((c) => c.group === g.id).map((c) => (

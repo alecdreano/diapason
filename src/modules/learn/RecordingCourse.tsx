@@ -10,6 +10,7 @@ import {
   roundTripLatencyMs,
 } from '@/data/courseRecording';
 import type { CourseDef, Lesson } from './Course';
+import { RECORDING_EN } from './RecordingCourse.en';
 import { Callout, Figure, SymbolTable, VideoLinks, Photo, GoTo } from './blocks';
 import { LevelScaleFigure, MicPlacementFigure, SignalChainFigure } from './figures/recording';
 
@@ -24,6 +25,7 @@ const LESSONS: Lesson[] = [
     id: 'chain',
     title: 'Ce dont on a besoin',
     goal: 'Comprendre le chemin du son, de ta guitare jusqu’à ton ordinateur.',
+    en: RECORDING_EN.chain!,
     body: (
       <>
         <p>
@@ -66,6 +68,7 @@ const LESSONS: Lesson[] = [
     id: 'interface',
     title: 'L’interface audio',
     goal: 'Savoir à quoi sert une interface audio et ce qu’il y a sur ses prises.',
+    en: RECORDING_EN.interface!,
     body: (
       <>
         <p>
@@ -128,6 +131,7 @@ const LESSONS: Lesson[] = [
     id: 'acoustic',
     title: 'Enregistrer une guitare acoustique',
     goal: 'Placer un micro et préparer la pièce pour obtenir un son naturel.',
+    en: RECORDING_EN.acoustic!,
     body: (
       <>
         <h4>Deux grandes familles de micros</h4>
@@ -201,6 +205,7 @@ const LESSONS: Lesson[] = [
     id: 'electric',
     title: 'Enregistrer une guitare électrique',
     goal: 'Choisir entre le branchement direct et le micro devant l’ampli.',
+    en: RECORDING_EN.electric!,
     body: (
       <>
         <p>Pour une électrique, trois grandes solutions. Aucune n’est « la meilleure » : elles répondent à des situations différentes.</p>
@@ -261,6 +266,7 @@ const LESSONS: Lesson[] = [
     id: 'daw',
     title: 'Le logiciel d’enregistrement (DAW)',
     goal: 'Connaître les notions de base : pistes, armement, clic, casque.',
+    en: RECORDING_EN.daw!,
     body: (
       <>
         <p>
@@ -313,6 +319,7 @@ const LESSONS: Lesson[] = [
     id: 'levels',
     title: 'Les niveaux : ni trop fort, ni trop faible',
     goal: 'Régler le gain pour éviter la saturation numérique.',
+    en: RECORDING_EN.levels!,
     body: (
       <>
         <p>
@@ -366,6 +373,7 @@ const LESSONS: Lesson[] = [
     id: 'latency',
     title: 'Latence et réglages audio',
     goal: 'Comprendre le retard entre ce que tu joues et ce que tu entends, et le réduire.',
+    en: RECORDING_EN.latency!,
     body: (
       <>
         <p>
@@ -428,6 +436,7 @@ const LESSONS: Lesson[] = [
     id: 'take',
     title: 'Ta première prise, pas à pas',
     goal: 'Enregistrer un morceau simple, en plusieurs pistes si tu veux.',
+    en: RECORDING_EN.take!,
     body: (
       <>
         <ol>
@@ -486,6 +495,7 @@ const LESSONS: Lesson[] = [
     id: 'mix',
     title: 'Mixage de base, export et pièges',
     goal: 'Équilibrer ses pistes, exporter un fichier et éviter les erreurs fréquentes.',
+    en: RECORDING_EN.mix!,
     body: (
       <>
         <h4>Un mixage simple en quatre gestes</h4>

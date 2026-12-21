@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { playChord } from '@/audio/engine';
 import { usePlayToggle } from '@/audio/usePlayToggle';
+import { useI18n } from '@/i18n';
 import { usePreferences } from '@/app/preferences';
 import { simplestPosition } from '@/data/chordPositions';
 import { describePosition } from '@/modules/chords/view';
@@ -23,6 +24,7 @@ export function ChordCard({
 }) {
   const { fmt, notation } = usePreferences();
   const { play } = usePlayToggle();
+  const { t } = useI18n();
   const position = type ? simplestPosition(root, type) : undefined;
   const name = symbol ?? (type ? chordSymbol(root, CHORD_TYPES[type], notation) : fmt(root));
   const view = position && type ? describePosition(root, CHORD_TYPES[type], position, 'notes', fmt) : null;
@@ -33,7 +35,7 @@ export function ChordCard({
         className="ccard-btn"
         disabled={!position}
         onClick={() => position && play(() => playChord(voicingMidi(position.voicing)))}
-        aria-label={`Jouer ${name}`}
+        aria-label={t('shared.card.play', { name })}
       >
         <span className="ccard-name">{name}</span>
         {caption && <span className="ccard-cap">{caption}</span>}
@@ -43,10 +45,11 @@ export function ChordCard({
             fingers={position.voicing.fingers}
             barre={position.voicing.barre}
             roots={view.roots}
-            ariaLabel={`Diagramme de ${name}`}
+            degrees={view.degrees}
+            ariaLabel={t('shared.card.diagram', { name })}
           />
         ) : (
-          <span className="ccard-none">pas de diagramme</span>
+          <span className="ccard-none">{t('shared.card.none')}</span>
         )}
       </button>
       {children}

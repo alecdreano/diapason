@@ -1,4 +1,6 @@
 import { TECHNIQUES } from '@/data/exercises/types';
+import type { Locale } from '@/i18n/locale';
+import { translate } from '@/i18n/translate';
 
 /**
  * Renvois des cours vers les modules de l'application (bloc `GoTo`).
@@ -54,10 +56,28 @@ export type GoToId =
   | `technique-${(typeof TECHNIQUES)[number]['id']}`
   | `ear-${keyof typeof EAR_SECTIONS}`;
 
+/** Libellé d'un renvoi dans la langue donnée (dictionnaire `learn.goto.<id>` ; repli sur le libellé français). */
+export const goLabel = (id: GoToId, locale: Locale): string => {
+  const key = `learn.goto.${id}`;
+  const text = translate(locale, key);
+  return text === key ? goTarget(id).label : text;
+};
+
 export const goTarget = (id: GoToId): GoTarget => (GO_TARGETS as Record<string, GoTarget>)[id]!;
 
 /** Pages de l'application qui existent (hors cours : `/bases/<cours>[/<leçon>]` se vérifie contre le catalogue). */
-const STATIC_PATHS = new Set(['/', '/bases', '/accords', '/tonalites', '/gammes', '/manche', '/morceaux', '/rythme', '/technique', '/oreille']);
+const STATIC_PATHS = new Set([
+  '/',
+  '/bases',
+  '/accords',
+  '/tonalites',
+  '/gammes',
+  '/manche',
+  '/morceaux',
+  '/rythme',
+  '/technique',
+  '/oreille',
+]);
 const EAR_IDS: ReadonlySet<string> = new Set(Object.values(EAR_SECTIONS).map(([id]) => id));
 const TECHNIQUE_IDS: ReadonlySet<string> = new Set(TECHNIQUES.map((t) => t.id));
 

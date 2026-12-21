@@ -1,21 +1,34 @@
 import { useEffect, useRef, useState } from 'react';
+import { useI18n, LOCALES } from '@/i18n';
 import { Segmented } from '@/ui/Controls';
-import { playChord, preloadVoice } from '@/audio/engine';
+import { loadVoice, playChord } from '@/audio/engine';
 import { getVoice, setVoice, VOICES, type Voice } from '@/audio/voice';
 import { usePreferences } from './preferences';
 
-/** Menu « Réglages » en haut à droite : notation des notes et mode expert. */
+/** Menu « Réglages » en haut à droite : niveau, notation, son de guitare. Volontairement minimal. */
 export function SettingsMenu() {
-  const { notation, setNotation, expert, setExpert } = usePreferences();
+  const { notation, setNotation, level, setLevel, theme, setTheme, locale, setLocale } = usePreferences();
+  const { t } = useI18n();
   const [open, setOpen] = useState(false);
   const [voice, setVoiceState] = useState<Voice>(getVoice());
   // Accord de Sol (graves → aigus) pour entendre le son choisi.
   const listen = () => playChord([43, 47, 50, 55, 59, 67], { strumMs: 35 });
-  const chooseVoice = (v: Voice) => {
+  const [loadingVoice, setLoadingVoice] = useState<Voice | null>(null);
+  const [failed, setFailed] = useState(false);
+  // On change de son, on attend qu'il soit chargé (indicateur sur la carte), puis on joue l'accord : jamais un autre son à sa place.
+  const chooseVoice = async (v: Voice) => {
+    const previous = voice;
+    setFailed(false);
     setVoice(v);
     setVoiceState(v);
-    preloadVoice();
-    listen();
+    setLoadingVoice(v);
+    const ok = await loadVoice(v);
+    setLoadingVoice((cur) => (cur === v ? null : cur));
+    if (!ok) {
+      setVoice(previous);
+      setVoiceState(previous);
+      setFailed(true);
+    } else if (getVoice() === v) listen();
   };
   const root = useRef<HTMLDivElement>(null);
 
@@ -52,26 +65,51 @@ export function SettingsMenu() {
           <circle cx="16" cy="7" r="2" />
           <circle cx="8" cy="17" r="2" />
         </svg>
-        Réglages
-        {expert && <span className="settings-dot" title="Mode expert activé" />}
+        {t('app.settings.button')}
       </button>
       {open && (
-        <div className="settings-pop" role="dialog" aria-label="Réglages">
+        <div className="settings-pop" role="dialog" aria-label={t('app.settings.button')}>
           <div className="settings-row">
-            <span className="eyebrow">Notation des notes</span>
+            <span className="eyebrow">{t('app.settings.level')}</span>
             <Segmented
-              label="Notation des notes"
-              value={notation}
-              onChange={setNotation}
-              options={[
-                { value: 'fr', label: 'Do Ré Mi' },
-                { value: 'en', label: 'C D E' },
-              ]}
+              label={t('app.settings.level')}
+              value={level}
+              onChange={setLevel}
+              options={([1, 2, 3] as const).map((l) => ({ value: l, label: t(`app.level.${l}`) }))}
             />
           </div>
           <div className="settings-row">
+            <span className="eyebrow">{t('app.settings.theme')}</span>
+            <Segmented
+              label={t('app.settings.theme')}
+              value={theme}
+              onChange={setTheme}
+              options={[
+                { value: 'system', label: t('app.settings.theme.system') },
+                { value: 'light', label: t('app.settings.theme.light') },
+                { value: 'dark', label: t('app.settings.theme.dark') },
+              ]}
+            />
+          </div>
+          <div className="settings-line">
+            <span className="eyebrow">{t('app.settings.notation')}</span>
+            <Segmented
+              label={t('app.settings.notationLabel')}
+              value={notation}
+              onChange={setNotation}
+              options={[
+                { value: 'fr', label: t('app.settings.notation.fr') },
+                { value: 'en', label: t('app.settings.notation.en') },
+              ]}
+            />
+          </div>
+          <div className="settings-line">
+            <span className="eyebrow">{t('app.settings.language')}</span>
+            <Segmented label={t('app.settings.language')} value={locale} onChange={setLocale} options={LOCALES.map((l) => ({ value: l.id, label: l.name }))} />
+          </div>
+          <div className="settings-row">
             <span className="eyebrow" id="voice-label">
-              Son de la guitare
+              {t('app.settings.voice')}
             </span>
             <div className="voice-list" role="radiogroup" aria-labelledby="voice-label">
               {VOICES.map((v) => (
@@ -80,33 +118,22 @@ export function SettingsMenu() {
                   type="button"
                   role="radio"
                   aria-checked={voice === v.id}
+                  aria-busy={loadingVoice === v.id}
                   className="voice-item"
-                  onClick={() => chooseVoice(v.id)}
+                  onClick={() => void chooseVoice(v.id)}
                 >
-                  <span className="voice-name">{v.name}</span>
-                  <span className="voice-hint">{v.hint}</span>
+                  <span className="voice-name">{t(`app.voice.${v.id}.name`)}</span>
+                  <span className="voice-hint">{loadingVoice === v.id ? t('app.settings.loading') : t(`app.voice.${v.id}.hint`)}</span>
+                  {loadingVoice === v.id && <span className="voice-spinner" aria-hidden="true" />}
                 </button>
               ))}
             </div>
-            <p className="settings-help">
-              Notes enregistrées : banque FluidR3_GM (Frank Wen),{' '}
-              <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noreferrer">
-                CC BY 3.0
-              </a>
-              , via midi-js-soundfonts. Touche un son pour l’entendre.
-            </p>
           </div>
-          <div className="settings-row">
-            <span className="eyebrow">Mode expert</span>
-            <button type="button" role="switch" aria-checked={expert} className="switch" onClick={() => setExpert(!expert)}>
-              <span className="switch-knob" />
-              <span className="switch-label">{expert ? 'Activé' : 'Désactivé'}</span>
-            </button>
-            <p className="settings-help">
-              Débride l’appli : tous les types d’accords (sus, add9, diminués, neuvièmes…), les modes des gammes, les rythmiques et arpèges
-              avancés, les accordages alternatifs de l’accordeur.
+          {failed && (
+            <p className="settings-error" role="alert">
+              {t('app.settings.voiceFailed')}
             </p>
-          </div>
+          )}
         </div>
       )}
     </div>

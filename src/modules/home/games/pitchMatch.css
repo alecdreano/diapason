@@ -599,7 +599,7 @@
 .g-pitch-intro .btn {
   background: var(--accent);
   border-color: var(--accent);
-  color: #fff;
+  color: var(--on-color);
   padding: 16px 42px;
   font-weight: 600;
 }

@@ -1,4 +1,5 @@
 import { useEffect, useState, useSyncExternalStore } from 'react';
+import { useI18n } from '@/i18n';
 import { isSounding, onActivity, stopAll } from '@/audio/engine';
 
 /**
@@ -7,6 +8,7 @@ import { isSounding, onActivity, stopAll } from '@/audio/engine';
  * pour ne pas clignoter à chaque note isolée.
  */
 export function SoundIndicator() {
+  const { t } = useI18n();
   const sounding = useSyncExternalStore(onActivity, isSounding);
   const [visible, setVisible] = useState(false);
 
@@ -21,14 +23,14 @@ export function SoundIndicator() {
 
   if (!visible) return null;
   return (
-    <button type="button" className="sound-pill" onClick={stopAll} aria-label="Couper tous les sons" title="Couper le son">
+    <button type="button" className="sound-pill" onClick={stopAll} aria-label={t('home.sound-all')} title={t('home.sound-cut')}>
       <span className="sound-bars" aria-hidden="true">
         <i />
         <i />
         <i />
         <i />
       </span>
-      <span className="sound-label">Couper le son</span>
+      <span className="sound-label">{t('home.sound-cut')}</span>
       <span className="sound-stop" aria-hidden="true" />
     </button>
   );

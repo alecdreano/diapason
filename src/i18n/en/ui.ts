@@ -1,0 +1,15 @@
+export default {
+  close: 'Close',
+  stop: 'Stop the sound',
+  stopBtn: '■ Stop',
+  'legend.label': 'Degree colour key',
+  'legend.1': 'Root',
+  'legend.2': 'Second',
+  'legend.3': 'Third',
+  'legend.4': 'Fourth',
+  'legend.5': 'Fifth',
+  'legend.6': 'Sixth',
+  'legend.7': 'Seventh',
+  'fretboard.open': 'String {s}, open',
+  'fretboard.fret': 'String {s}, fret {f}',
+} as Record<string, string>;

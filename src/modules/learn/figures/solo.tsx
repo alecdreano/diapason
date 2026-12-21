@@ -1,5 +1,6 @@
 import type { TabStep } from '@/data/tablature';
 import { PENTA_BOXES, ROOT, boxPositions, rootPositions } from '@/data/courseSolo';
+import { useI18n } from '@/i18n';
 import { midiAt, mod, pitchClass } from '@/theory';
 
 /** Schémas du cours « La pentatonique et les premiers solos ». Couleurs via variables CSS uniquement ; tout est calculé depuis les données. */
@@ -7,6 +8,7 @@ const FONT = 'var(--font-ui)';
 
 /** Les cinq boîtes le long du manche (frettes 5 à 17), chacune sur sa ligne, avec la position de la note La. */
 export function BoxMapFigure() {
+  const { t } = useI18n();
   const X0 = 24,
     STEP = 18.5,
     TOP = 30,
@@ -16,12 +18,7 @@ export function BoxMapFigure() {
   const H = TOP + PENTA_BOXES.length * rowH + 14;
   const W = X0 + 17 * STEP + 24;
   return (
-    <svg
-      viewBox={`0 0 ${W} ${H}`}
-      role="img"
-      aria-label="Les cinq boîtes de la pentatonique mineure de La le long du manche : boîte 1 aux frettes 5 à 8, boîte 2 aux frettes 7 à 10, boîte 3 aux frettes 9 à 13, boîte 4 aux frettes 12 à 15, boîte 5 aux frettes 14 à 17. Elles se recouvrent et se suivent."
-      style={{ width: '100%', maxWidth: 520 }}
-    >
+    <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={t('learn-solo.fig.map.aria')} style={{ width: '100%', maxWidth: 520 }}>
       {marks.map((f) => (
         <g key={f}>
           <line x1={x(f)} x2={x(f)} y1={TOP - 8} y2={H - 14} stroke="var(--line)" strokeWidth={1} />
@@ -55,7 +52,7 @@ export function BoxMapFigure() {
         );
       })}
       <text x={W - 4} y={H - 2} fontSize={10} textAnchor="end" fill="var(--ink-3)" fontFamily={FONT}>
-        chiffres du haut = frettes · points = la note La
+        {t('learn-solo.fig.map.foot')}
       </text>
     </svg>
   );
@@ -66,6 +63,7 @@ export function BoxMapFigure() {
  * Calculée à partir de la tablature, donc toujours fidèle à ce qu'on entend.
  */
 export function PhraseShapeFigure({ steps, beatsPerBar = 4 }: { steps: readonly TabStep[]; beatsPerBar?: number }) {
+  const { t } = useI18n();
   const PX = 20,
     LEFT = 8,
     TOP = 16,
@@ -87,7 +85,7 @@ export function PhraseShapeFigure({ steps, beatsPerBar = 4 }: { steps: readonly 
     <svg
       viewBox={`0 0 ${W} ${TOP + H + 10}`}
       role="img"
-      aria-label="Silhouette de la phrase : quatre mesures, avec des notes courtes qui montent un peu, des silences entre les idées, puis une dernière note longue et grave sur la tonique ; les La sont en rouge"
+      aria-label={t('learn-solo.fig.shape.aria')}
       style={{ width: '100%', maxWidth: 520 }}
     >
       {Array.from({ length: bars + 1 }, (_, k) => (
@@ -113,7 +111,7 @@ export function PhraseShapeFigure({ steps, beatsPerBar = 4 }: { steps: readonly 
               fill="var(--ink-3)"
               fontFamily={FONT}
             >
-              silence
+              {t('learn-solo.fig.shape.rest')}
             </text>
           </g>
         ) : (
@@ -143,7 +141,7 @@ export function PhraseShapeFigure({ steps, beatsPerBar = 4 }: { steps: readonly 
           fill="var(--ink-3)"
           fontFamily={FONT}
         >
-          mesure {k + 1}
+          {t('learn-solo.fig.shape.bar', { n: k + 1 })}
         </text>
       ))}
     </svg>

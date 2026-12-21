@@ -1,0 +1,33 @@
+export default {
+  'fig.chain.aria':
+    'Chaîne d’enregistrement : la guitare, puis un micro ou une entrée directe, l’interface audio, l’ordinateur avec le logiciel, et enfin le casque ou les enceintes.',
+  'fig.chain.1': '1 · La guitare',
+  'fig.chain.1s': 'le son, en vibrations',
+  'fig.chain.2': '2 · Micro ou câble',
+  'fig.chain.2s': 'micro, piézo, jack direct',
+  'fig.chain.3': '3 · Interface audio',
+  'fig.chain.3s': 'préampli + convertisseur',
+  'fig.chain.4': '4 · Ordinateur + logiciel',
+  'fig.chain.4s': 'DAW : on enregistre ici',
+  'fig.chain.5': '5 · Casque / enceintes',
+  'fig.chain.5s': "on s'écoute",
+  'fig.chain.usb': 'USB',
+  'fig.chain.back': 'retour',
+  'fig.chain.foot': "Le casque se branche en général sur l'interface.",
+  'fig.mic.aria':
+    'Guitare acoustique vue de face. Un micro placé à 15 à 30 centimètres, légèrement sur le côté, vise la zone où le manche rejoint la caisse, plutôt que la rosace.',
+  'fig.mic.hole': 'rosace',
+  'fig.mic.neck': 'manche',
+  'fig.mic.mic': 'micro',
+  'fig.mic.dist': '15 à 30 cm',
+  'fig.mic.test': 'à tester',
+  'fig.mic.join1': 'jonction',
+  'fig.mic.join2': 'manche / caisse',
+  'fig.mic.foot': 'Viser la rosace de face donne souvent un son « boomy ».',
+  'fig.level.aria':
+    'Échelle de niveau en dBFS de 0 à moins 48. Au-dessus de 0, le son est écrêté. La zone idéale pour les crêtes va de moins 12 à moins 6. En dessous de moins 24, le signal est faible.',
+  'fig.level.hot': 'trop chaud : danger',
+  'fig.level.target': '← zone visée',
+  'fig.level.low': 'trop faible (bruit)',
+  'fig.level.clip': '0 = écrêtage',
+} as Record<string, string>;

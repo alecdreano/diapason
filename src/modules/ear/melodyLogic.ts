@@ -19,8 +19,6 @@ export const LEVEL_SPECS: Record<MelodyLevel, LevelSpec> = {
   3: { length: 5, maxLeap: 4, modes: ['major', 'minor'] },
 };
 
-export const LEVEL_LABEL: Record<MelodyLevel, string> = { 1: 'Débutant', 2: 'Intermédiaire', 3: 'Avancé' };
-
 export interface MelodyQuestion {
   /** Identité de la mélodie (tonalité + degrés), pour éviter une répétition immédiate. */
   key: string;

@@ -3,8 +3,7 @@
  * Fonction pure (aucune dépendance au navigateur) : elle produit un tableau d'échantillons,
  * ce qui permet de la tester en Node et de la jouer ensuite via la Web Audio API.
  *
- * Réglages pensés pour une guitare folk (cordes acier) : attaque brillante, sons graves
- * qui durent plus longtemps que les aigus. Ce n'est PAS un son acoustique réaliste.
+ * Ne sert plus qu'à fabriquer des signaux de test (accordeur) : l'app joue des notes enregistrées.
  */
 export interface PluckOptions {
   frequency: number;

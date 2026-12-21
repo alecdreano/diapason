@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { LETTERS, allowedAccidentals, rootFor } from '@/modules/shared/rootChoices';
 import { CHORD_TYPES, CHORD_TYPE_ORDER, chordNotes, formatNote, pitchClass } from '@/theory';
 import { positionsFor } from '@/data/chordPositions';
-import { SIMPLE_TYPES, availableTypes } from '@/modules/chords/selection';
+import { availableTypes } from '@/modules/chords/selection';
 
 describe('choix de la fondamentale', () => {
   it('toutes les combinaisons proposées sont des notes usuelles (pas de Do♭, Mi♯, Fa♭, Si♯)', () => {
@@ -32,10 +32,18 @@ describe('choix de la fondamentale', () => {
   });
 });
 
-describe('mode simple / expert des accords', () => {
-  it('simple : majeur, mineur, septième, maj7, m7, power chord ; expert : tout', () => {
-    expect(availableTypes(false)).toEqual(SIMPLE_TYPES);
-    expect(SIMPLE_TYPES).toEqual(['major', 'minor', 'dominant7', 'major7', 'minor7', 'power']);
-    expect(availableTypes(true)).toEqual(CHORD_TYPE_ORDER);
+describe("niveaux : types d'accords disponibles", () => {
+  it('débutant : majeur, mineur, septième, power chord', () => {
+    expect(availableTypes(1)).toEqual(['major', 'minor', 'dominant7', 'power']);
+  });
+  it('intermédiaire : + maj7, m7, sus2, sus4, add9', () => {
+    expect(availableTypes(2)).toEqual(['major', 'minor', 'dominant7', 'major7', 'minor7', 'sus2', 'sus4', 'add9', 'power']);
+  });
+  it('avancé : tout', () => {
+    expect(availableTypes(3)).toEqual(CHORD_TYPE_ORDER);
+  });
+  it('chaque niveau contient le précédent', () => {
+    for (const t of availableTypes(1)) expect(availableTypes(2)).toContain(t);
+    for (const t of availableTypes(2)) expect(availableTypes(3)).toContain(t);
   });
 });

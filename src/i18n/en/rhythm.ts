@@ -1,0 +1,18 @@
+export default {
+  title: 'Rhythm',
+  pattern: 'Strumming pattern',
+  chords: 'Chords',
+  chordsAria: 'Chords played',
+  patternAria: 'Strumming pattern {name}: {summary}',
+  gridAria: 'Chords of the progression',
+  minus5: 'Minus 5 BPM',
+  plus5: 'Plus 5 BPM',
+  bpmAria: 'Tempo in beats per minute',
+  bpmSlider: 'Tempo (slider)',
+  click: 'Click',
+  'click.on': 'On',
+  'click.off': 'Off',
+  stop: '■ Stop',
+  start: '▶ Start',
+  foot: 'Start slowly (60 BPM). When it’s clean five times in a row, go up 5 BPM. Space bar: start / stop.',
+} as Record<string, string>;

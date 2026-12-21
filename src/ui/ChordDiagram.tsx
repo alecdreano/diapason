@@ -19,6 +19,8 @@ interface Props {
   barre?: { fret: number; fromString: StringNumber; toString: StringNumber };
   /** Par corde : la note jouée est-elle la fondamentale ? (colorée en vermillon) */
   roots?: readonly boolean[];
+  /** Par corde : degré simple (1 à 7) de la note jouée → couleur du degré (`--deg-N`). Prime sur `roots`. */
+  degrees?: readonly (number | null)[];
   /** Étiquettes sous les cordes (noms de notes, degrés…). */
   labels?: readonly (DiagramLabel | null)[];
   onStringClick?: (string: StringNumber) => void;
@@ -40,7 +42,7 @@ export function diagramBaseFret(frets: readonly (number | null)[]): number {
   return Math.max(...fretted) <= ROWS ? 1 : Math.min(...fretted);
 }
 
-export function ChordDiagram({ frets, fingers, barre, roots, labels, onStringClick, ariaLabel }: Props) {
+export function ChordDiagram({ frets, fingers, barre, roots, degrees, labels, onStringClick, ariaLabel }: Props) {
   const [rings, setRings] = useState<{ id: number; x: number; y: number }[]>([]);
   const base = diagramBaseFret(frets);
   const xs = [0, 1, 2, 3, 4, 5].map((i) => X0 + i * GAP);
@@ -81,16 +83,18 @@ export function ChordDiagram({ frets, fingers, barre, roots, labels, onStringCli
       )}
       {frets.map((fret, idx) => {
         const x = xs[idx]!;
-        const isRoot = roots?.[idx] ?? false;
+        const deg = degrees?.[idx];
+        const isRoot = deg ? deg === 1 : (roots?.[idx] ?? false);
+        const degClass = deg && deg >= 1 && deg <= 7 ? ` d${deg}` : '';
         if (fret === null) {
           return <path key={idx} className="cd-mute" d={`M${x - 4.5} 24.5 L${x + 4.5} 33.5 M${x + 4.5} 24.5 L${x - 4.5} 33.5`} />;
         }
-        if (fret === 0) return <circle key={idx} className={'cd-open' + (isRoot ? ' root' : '')} cx={x} cy={29} r={4.5} />;
+        if (fret === 0) return <circle key={idx} className={'cd-open' + (isRoot ? ' root' : '') + degClass} cx={x} cy={29} r={4.5} />;
         const y = rowY(fret);
         const finger = fingers?.[idx];
         return (
           <g key={idx}>
-            <circle className={'cd-dot' + (isRoot ? ' root' : '')} cx={x} cy={y} r={8} />
+            <circle className={'cd-dot' + (isRoot ? ' root' : '') + degClass} cx={x} cy={y} r={8} />
             {finger ? (
               <text className="cd-finger" x={x} y={y} dy=".35em">
                 {finger}

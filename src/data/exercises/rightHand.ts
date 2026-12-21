@@ -1,6 +1,7 @@
 import type { StringNumber } from '@/theory';
 import type { TabNoteSpec, TabStep } from '../tablature';
-import type { Exercise } from './types';
+import { type Exercise, type ExerciseBase, withEnglish } from './types';
+import { EN_RIGHT_HAND_EXERCISES } from './en/rightHand';
 
 /**
  * Exercices de main droite : étouffés / palm mute (`muting`) et fingerstyle (`fingerstyle`).
@@ -140,7 +141,7 @@ const mutingRiff = build([
   ...riffBar([0, 0, 3, 0, 5, 3, 0, 0]),
 ]);
 
-const MUTING: Exercise[] = [
+const MUTING: ExerciseBase[] = [
   {
     id: 'muting-palm-mute-single-string-eighths',
     technique: 'muting',
@@ -488,7 +489,7 @@ const independenceBar = (name: ChordName, second: 'p1' | 'p2'): Col[] =>
   [0, 1, 2, 3].flatMap((beat) => fsBar(name, 0.25, `${beat % 2 === 0 ? 'p1' : second}+i`, 'm', 'a', 'm'));
 const fsIndependence = build([...independenceBar('Am', 'p2'), ...independenceBar('C', 'p2')]);
 
-const FINGERSTYLE: Exercise[] = [
+const FINGERSTYLE: ExerciseBase[] = [
   {
     id: 'fingerstyle-thumb-alternating-bass',
     technique: 'fingerstyle',
@@ -704,4 +705,4 @@ const FINGERSTYLE: Exercise[] = [
   },
 ];
 
-export const RIGHT_HAND_EXERCISES: readonly Exercise[] = [...MUTING, ...FINGERSTYLE];
+export const RIGHT_HAND_EXERCISES: readonly Exercise[] = withEnglish([...MUTING, ...FINGERSTYLE], EN_RIGHT_HAND_EXERCISES);

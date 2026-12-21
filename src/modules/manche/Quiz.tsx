@@ -3,6 +3,7 @@ import { playNote } from '@/audio/engine';
 import { loadJson, removeKey, saveJson } from '@/app/storage';
 import { usePreferences } from '@/app/preferences';
 import { Segmented, MultiChips } from '@/ui/Controls';
+import { useI18n } from '@/i18n';
 import { Fretboard, type FretMark } from '@/ui/Fretboard';
 import { type FretPosition, type StringNumber, STRING_NUMBERS, enharmonicNames, midiAt } from '@/theory';
 import { type PositionStats, answerChoices, candidatePositions, pickNext, pitchClassAt, recordAnswer } from './quizLogic';
@@ -13,6 +14,7 @@ type Status = 'asking' | 'right' | 'wrong';
 
 export function Quiz({ maxFret }: { maxFret: number }) {
   const { fmt, tuning } = usePreferences();
+  const { t, tr } = useI18n();
   const STATS_KEY = statsKeyFor(tuning.id);
   const [strings, setStrings] = useState<readonly StringNumber[]>(STRING_NUMBERS);
   const [accidentals, setAccidentals] = useState(false);
@@ -88,21 +90,21 @@ export function Quiz({ maxFret }: { maxFret: number }) {
     <div className="tool">
       <div className="tool-head">
         <div className="field">
-          <span className="eyebrow">Notes</span>
+          <span className="eyebrow">{t('fretboard.quiz.notes')}</span>
           <Segmented
-            label="Notes"
+            label={t('fretboard.quiz.notes')}
             value={accidentals ? 'all' : 'naturals'}
             onChange={(v) => setAccidentals(v === 'all')}
             options={[
-              { value: 'naturals', label: 'Naturelles' },
-              { value: 'all', label: 'Avec dièses / bémols' },
+              { value: 'naturals', label: t('fretboard.quiz.naturalsOnly') },
+              { value: 'all', label: t('fretboard.quiz.withAccidentals') },
             ]}
           />
         </div>
         <div className="field">
-          <span className="eyebrow">Cordes</span>
+          <span className="eyebrow">{t('fretboard.quiz.strings')}</span>
           <MultiChips
-            label="Cordes"
+            label={t('fretboard.quiz.strings')}
             value={strings}
             onToggle={toggleString}
             options={STRING_NUMBERS.map((s) => ({ value: s, label: s }))}
@@ -110,26 +112,26 @@ export function Quiz({ maxFret }: { maxFret: number }) {
         </div>
       </div>
       <div className="tool-body">
-        <div className="mq-scores" aria-label="Score">
+        <div className="mq-scores" aria-label={t('fretboard.quiz.score')}>
           <div className="mq-score">
-            <span>Justes</span>
+            <span>{t('fretboard.quiz.correct')}</span>
             <b>
               {score.correct}/{score.asked}
             </b>
           </div>
           <div className="mq-score">
-            <span>Série</span>
+            <span>{t('fretboard.quiz.streak')}</span>
             <b data-hot={score.streak > 0}>{score.streak}</b>
           </div>
           <div className="mq-score mid">
-            <span>Meilleure</span>
+            <span>{t('fretboard.quiz.best')}</span>
             <b>{best}</b>
           </div>
         </div>
         {target ? (
           <>
-            <Fretboard marks={marks} maxFret={maxFret} ariaLabel="Manche de guitare : une position est à identifier" />
-            <div className="mq-answers" role="group" aria-label="Quelle est cette note ?">
+            <Fretboard marks={marks} maxFret={maxFret} ariaLabel={t('fretboard.quiz.aria')} />
+            <div className="mq-answers" role="group" aria-label={t('fretboard.quiz.question')}>
               {choices.map((pc) => (
                 <button
                   key={pc}
@@ -144,29 +146,30 @@ export function Quiz({ maxFret }: { maxFret: number }) {
               ))}
             </div>
             <div className="mq-feedback" role="status" aria-live="polite">
-              {status === 'right' && (
-                <>
-                  Juste ! <b>{names(targetPc!)}</b>
-                </>
-              )}
+              {status === 'right' && tr('fretboard.quiz.right', { note: names(targetPc!) })}
               {status === 'wrong' && (
                 <>
                   <span>
-                    Faux : c’est <b>{names(targetPc!)}</b> (corde {target.string}, {target.fret === 0 ? 'à vide' : `frette ${target.fret}`}
-                    ).
+                    {tr('fretboard.quiz.wrong', {
+                      note: names(targetPc!),
+                      where: t('fretboard.quiz.where', {
+                        string: target.string,
+                        fret: target.fret === 0 ? t('fretboard.open') : t('fretboard.quiz.fret', { n: target.fret }),
+                      }),
+                    })}
                   </span>
                   <button ref={nextRef} type="button" className="chip" onClick={next}>
-                    Suivant
+                    {t('fretboard.quiz.next')}
                   </button>
                 </>
               )}
             </div>
           </>
         ) : (
-          <p className="mq-empty">Aucune note à deviner avec ces réglages : choisis une autre corde.</p>
+          <p className="mq-empty">{t('fretboard.quiz.empty')}</p>
         )}
         <div className="legend">
-          <span className="mn-hint">Les positions que tu rates reviennent plus souvent.</span>
+          <span className="mn-hint">{t('fretboard.quiz.hint')}</span>
           <button
             type="button"
             className="chip"
@@ -175,7 +178,7 @@ export function Quiz({ maxFret }: { maxFret: number }) {
               setStats({});
             }}
           >
-            Remettre mes statistiques à zéro
+            {t('fretboard.quiz.reset')}
           </button>
         </div>
       </div>

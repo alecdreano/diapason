@@ -1,19 +1,17 @@
-import { midiToFrequency } from '@/theory';
-import { folkPluck } from './folk';
 import { getVoice, type Voice } from './voice';
 
 /**
  * Moteur audio : une seule interface (`playNote`, `playChord`, `playSequence`) pour tous les modules.
- * Le timbre se choisit dans `voice.ts` (notes enregistrées de guitare, une banque par son). Tant que la banque
- * n'est pas chargée, la synthèse « folk » joue à sa place. Tous les modules passent par ici : le choix vaut partout.
+ * Le timbre se choisit dans `voice.ts` (notes enregistrées de guitare, une banque par son). Une note demandée
+ * pendant le chargement de la banque attend qu'elle soit prête (jamais d'autre son à sa place). Tous les modules
+ * passent par ici : le choix vaut partout.
  */
 let ctx: AudioContext | null = null;
 let master: GainNode | null = null;
-const buffers = new Map<string, AudioBuffer>();
 /** Notes enregistrées par son (MIDI → tampon) et gain qui ramène chaque note à un niveau comparable. */
 const banks = new Map<Voice, Map<number, { buffer: AudioBuffer; gain: number }>>();
 const SAMPLE_RANGE = { lo: 40, hi: 88 } as const;
-const loading = new Map<Voice, Promise<void>>();
+const loading = new Map<Voice, Promise<boolean>>();
 
 /** Sources audio programmées ou en cours : de quoi tout couper d'un coup. */
 const active = new Set<AudioScheduledSourceNode>();
@@ -56,6 +54,7 @@ function track(node: AudioScheduledSourceNode, endTime: number): void {
 
 /** Coupe immédiatement tout ce qui sonne ou qui est programmé (extraits, accords, métronome pédagogique, note de référence). */
 export function stopAll(): void {
+  generation++;
   for (const n of active) {
     try {
       n.stop();
@@ -71,6 +70,11 @@ export function stopAll(): void {
 }
 
 /** Abonnement à la coupure générale (pour remettre à zéro les surbrillances et les boutons). */
+export function onVoiceLoaded(cb: () => void): () => void {
+  loadListeners.add(cb);
+  return () => loadListeners.delete(cb);
+}
+
 export function onStopAll(cb: () => void): () => void {
   stopListeners.add(cb);
   return () => stopListeners.delete(cb);
@@ -92,50 +96,89 @@ function ensureContext(): { ctx: AudioContext; master: GainNode } {
   return { ctx, master };
 }
 
-/** Charge (une seule fois par son) les notes enregistrées ; en attendant, la synthèse les remplace. */
-function loadBank(c: AudioContext, voice: Voice): Promise<void> {
+/** Octets des fichiers d'un son : téléchargés une seule fois, dès le démarrage pour le son courant (pas besoin de contexte audio). */
+const raw = new Map<Voice, Promise<(ArrayBuffer | null)[]>>();
+const loadListeners = new Set<() => void>();
+
+function fetchBytes(voice: Voice): Promise<(ArrayBuffer | null)[]> {
+  let job = raw.get(voice);
+  if (!job) {
+    job = Promise.all(
+      Array.from({ length: SAMPLE_RANGE.hi - SAMPLE_RANGE.lo + 1 }, async (_, i) => {
+        try {
+          const res = await fetch(`sounds/${voice}/${SAMPLE_RANGE.lo + i}.mp3`);
+          return res.ok ? await res.arrayBuffer() : null;
+        } catch {
+          return null;
+        }
+      }),
+    );
+    // Échec total (hors-ligne la première fois) : on pourra réessayer au prochain choix.
+    void job.then((all) => {
+      if (all.every((x) => x === null)) raw.delete(voice);
+    });
+    raw.set(voice, job);
+  }
+  return job;
+}
+
+/** Téléchargement anticipé du son courant, sans contexte audio (appelé au démarrage de l'app). */
+export function prefetchVoice(voice: Voice = getVoice()): void {
+  void fetchBytes(voice);
+}
+
+/** Charge (une seule fois par son) les notes enregistrées. Renvoie faux si aucune note n'a pu être chargée (hors-ligne). */
+function loadBank(c: AudioContext, voice: Voice): Promise<boolean> {
   const known = loading.get(voice);
   if (known) return known;
   const bank = new Map<number, { buffer: AudioBuffer; gain: number }>();
   banks.set(voice, bank);
-  const job = Promise.all(
-    Array.from({ length: SAMPLE_RANGE.hi - SAMPLE_RANGE.lo + 1 }, async (_, i) => {
-      const midi = SAMPLE_RANGE.lo + i;
-      try {
-        const res = await fetch(`sounds/${voice}/${midi}.mp3`);
-        if (!res.ok) return;
-        const buffer = await c.decodeAudioData(await res.arrayBuffer());
-        let peak = 0;
-        for (let ch = 0; ch < buffer.numberOfChannels; ch++) for (const v of buffer.getChannelData(ch)) peak = Math.max(peak, Math.abs(v));
-        bank.set(midi, { buffer, gain: peak > 0 ? 0.9 / peak : 1 });
-      } catch {
-        /* note indisponible : la synthèse prend le relais */
-      }
-    }),
-  ).then(() => undefined);
+  const job = fetchBytes(voice)
+    .then((all) =>
+      Promise.all(
+        all.map(async (bytes, i) => {
+          if (!bytes) return;
+          try {
+            const buffer = await c.decodeAudioData(bytes.slice(0));
+            let peak = 0;
+            for (let ch = 0; ch < buffer.numberOfChannels; ch++)
+              for (const v of buffer.getChannelData(ch)) peak = Math.max(peak, Math.abs(v));
+            bank.set(SAMPLE_RANGE.lo + i, { buffer, gain: peak > 0 ? 0.9 / peak : 1 });
+          } catch {
+            /* note illisible : la voisine la remplacera */
+          }
+        }),
+      ),
+    )
+    .then(() => {
+      const ok = bank.size > 0;
+      if (!ok) loading.delete(voice);
+      loadListeners.forEach((f) => f());
+      return ok;
+    });
   loading.set(voice, job);
   return job;
 }
 
-/** Préchargement du son courant (appelé quand on le choisit). */
-export function preloadVoice(): void {
-  void loadBank(ensureContext().ctx, getVoice());
+/** Vrai quand les notes du son sont prêtes à jouer. */
+export const isVoiceReady = (voice: Voice): boolean => (banks.get(voice)?.size ?? 0) > 0 && loadedDone.has(voice);
+const loadedDone = new Set<Voice>();
+
+/** Charge un son (et le garde) ; la promesse se résout quand il est prêt, avec faux si le chargement a échoué. */
+export async function loadVoice(voice: Voice): Promise<boolean> {
+  const ok = await loadBank(ensureContext().ctx, voice);
+  if (ok) loadedDone.add(voice);
+  return ok;
 }
 
-function bufferFor(c: AudioContext, midi: number): { buffer: AudioBuffer; gain: number } {
-  const voice = getVoice();
-  void loadBank(c, voice);
-  const hit = banks.get(voice)?.get(midi);
-  if (hit) return hit;
-  // Note pas (encore) chargée : synthèse folk de secours.
-  const key = `folk:${midi}`;
-  const cached = buffers.get(key);
-  if (cached) return { buffer: cached, gain: 1 };
-  const data = folkPluck({ frequency: midiToFrequency(midi), sampleRate: c.sampleRate });
-  const buf = c.createBuffer(1, data.length, c.sampleRate);
-  buf.copyToChannel(data, 0);
-  buffers.set(key, buf);
-  return { buffer: buf, gain: 1 };
+/** Note enregistrée la plus proche (transposée au besoin par la vitesse de lecture) : la banque couvre Mi2 à Mi6. */
+function sampleFor(voice: Voice, midi: number): { buffer: AudioBuffer; gain: number; rate: number } | null {
+  const bank = banks.get(voice);
+  if (!bank || bank.size === 0) return null;
+  let best = -1;
+  for (const m of bank.keys()) if (best < 0 || Math.abs(m - midi) < Math.abs(best - midi)) best = m;
+  const hit = bank.get(best)!;
+  return { ...hit, rate: Math.pow(2, (midi - best) / 12) };
 }
 
 /** Point d'une courbe de hauteur : à `atMs` après le début de la note, la hauteur est décalée de `semitones` (continu, comme un vrai bend). */
@@ -154,13 +197,33 @@ export interface PlayOptions {
   curve?: readonly PitchPoint[];
 }
 
-/** Joue une note (numéro MIDI). */
-export function playNote(midi: number, { delay = 0, gain = 1, cutMs, curve }: PlayOptions = {}): void {
-  const { ctx: c, master: out } = ensureContext();
+/** Incrémenté à chaque coupure générale : les notes qui attendaient un chargement ne doivent plus jouer. */
+let generation = 0;
+
+/** Joue une note (numéro MIDI). Si le son choisi n'est pas encore chargé, la note attend qu'il le soit. */
+export function playNote(midi: number, opts: PlayOptions = {}): void {
+  const { ctx: c } = ensureContext();
+  const voice = getVoice();
+  if (loadedDone.has(voice)) {
+    startNote(c, midi, opts);
+    return;
+  }
+  const gen = generation;
+  const asked = c.currentTime;
+  void loadVoice(voice).then((ok) => {
+    if (!ok || gen !== generation || getVoice() !== voice) return;
+    // On garde le décalage voulu par rapport à l'instant où la note a été demandée (moins le temps déjà passé).
+    startNote(c, midi, { ...opts, delay: Math.max(0, (opts.delay ?? 0) - (c.currentTime - asked)) });
+  });
+}
+
+function startNote(c: AudioContext, midi: number, { delay = 0, gain = 1, cutMs, curve }: PlayOptions): void {
+  const out = ensureContext().master;
+  const sample = sampleFor(getVoice(), midi);
+  if (!sample) return;
   const src = c.createBufferSource();
-  const voice = bufferFor(c, midi);
-  src.buffer = voice.buffer;
-  gain *= voice.gain;
+  src.buffer = sample.buffer;
+  gain *= sample.gain;
   const g = c.createGain();
   g.gain.value = gain;
   const t0 = c.currentTime + delay;
@@ -168,13 +231,15 @@ export function playNote(midi: number, { delay = 0, gain = 1, cutMs, curve }: Pl
     g.gain.setValueAtTime(gain, t0 + cutMs / 1000);
     g.gain.linearRampToValueAtTime(0, t0 + cutMs / 1000 + 0.03);
   }
+  src.playbackRate.value = sample.rate;
   if (curve && curve.length > 0) {
-    src.playbackRate.setValueAtTime(1, t0);
-    for (const p of curve) src.playbackRate.linearRampToValueAtTime(Math.pow(2, p.semitones / 12), t0 + p.atMs / 1000);
+    src.playbackRate.setValueAtTime(sample.rate, t0);
+    for (const p of curve) src.playbackRate.linearRampToValueAtTime(sample.rate * Math.pow(2, p.semitones / 12), t0 + p.atMs / 1000);
   }
   src.connect(g).connect(out);
   src.start(t0);
-  const len = cutMs !== undefined ? Math.min(src.buffer.duration, cutMs / 1000 + 0.05) : src.buffer.duration;
+  const dur = src.buffer.duration / sample.rate;
+  const len = cutMs !== undefined ? Math.min(dur, cutMs / 1000 + 0.05) : dur;
   track(src, t0 + len);
 }
 

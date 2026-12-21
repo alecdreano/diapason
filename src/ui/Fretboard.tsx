@@ -1,4 +1,5 @@
 import { type KeyboardEvent, useRef, useState } from 'react';
+import { useI18n } from '@/i18n';
 import { type FretPosition, type StringNumber, MAX_FRET, STRING_NUMBERS } from '@/theory';
 
 /**
@@ -13,6 +14,8 @@ export interface FretMark {
   fret: number;
   label?: string;
   variant: MarkVariant;
+  /** Degré simple (1 à 7) : colore la note selon le code couleur des degrés (`--deg-N`). Sans effet sur `ghost`, `hidden`, `ok`, `ko`, `dim`. */
+  degree?: number;
 }
 
 interface Props {
@@ -34,7 +37,12 @@ const W = 1040,
   R = 13;
 const SINGLE_INLAYS = [3, 5, 7, 9];
 
+const DEGREE_VARIANTS: readonly MarkVariant[] = ['note', 'root', 'selected'];
+const degreeClass = (m: FretMark): string =>
+  m.degree !== undefined && m.degree >= 1 && m.degree <= 7 && DEGREE_VARIANTS.includes(m.variant) ? ` d${m.degree}` : '';
+
 export function Fretboard({ marks, maxFret = MAX_FRET, onPositionClick, ariaLabel }: Props) {
+  const { t } = useI18n();
   const [rings, setRings] = useState<{ id: number; x: number; y: number }[]>([]);
   const ringId = useRef(0);
   // Navigation au clavier : un seul arrêt de tabulation (« roving tabindex »), flèches pour se déplacer, Entrée ou Espace pour jouer.
@@ -74,7 +82,7 @@ export function Fretboard({ marks, maxFret = MAX_FRET, onPositionClick, ariaLabe
   };
 
   const describe = (s: StringNumber, f: number, m: FretMark | undefined) =>
-    `Corde ${s}, ${f === 0 ? 'à vide' : `frette ${f}`}${m?.label && m.variant !== 'hidden' ? `, ${m.label}` : ''}`;
+    `${f === 0 ? t('ui.fretboard.open', { s }) : t('ui.fretboard.fret', { s, f })}${m?.label && m.variant !== 'hidden' ? `, ${m.label}` : ''}`;
 
   return (
     <div className="fretboard">
@@ -121,7 +129,7 @@ export function Fretboard({ marks, maxFret = MAX_FRET, onPositionClick, ariaLabe
                 <circle className="fb-hit" cx={midX(f)} cy={rowY(s)} r={R + 2} />
                 {m && (
                   <>
-                    <circle className={`fb-dot ${m.variant}`} cx={midX(f)} cy={rowY(s)} r={R} />
+                    <circle className={`fb-dot ${m.variant}${degreeClass(m)}`} cx={midX(f)} cy={rowY(s)} r={R} />
                     {m.label && (
                       <text className={`fb-label ${m.variant}`} x={midX(f)} y={rowY(s)} dy=".35em">
                         {m.label}

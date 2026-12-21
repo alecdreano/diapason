@@ -1,137 +1,8 @@
-import { useEffect, useRef, useState } from 'react';
-import { onStopAll, playNote } from '@/audio/engine';
-import { PlayButton } from '@/ui/PlayButton';
-import { usePreferences } from '@/app/preferences';
-import {
-  INTERVAL_BY_SEMITONES,
-  NAMING_EXAMPLES,
-  SELECTOR_ROOT,
-  SELECTOR_START,
-  SHAPE_EXAMPLES,
-  TRIAD_AM,
-  TRIAD_C,
-  intervalPosition,
-  intervalSteps,
-  targetNote,
-  triadSteps,
-} from '@/data/courseIntervals';
-import { INTERVAL_LESSONS } from '@/data/intervalLessons';
-import { TabStaff } from '@/modules/technique/TabStaff';
-import { intervalName, intervalNameFr } from '@/theory';
+import { SELECTOR_START, TRIAD_AM, TRIAD_C, intervalPosition, intervalSteps, triadSteps } from '@/data/courseIntervals';
 import type { CourseDef, Lesson } from './Course';
+import { INTERVAL_EN } from './IntervalCourse.en';
+import { CharacterTable, IntervalSelector, ListenRow, NamingTable, ReferenceTable, ShapeExamples } from './IntervalParts';
 import { Callout, SymbolTable, TabPlayer, GoTo } from './blocks';
-
-const MELODIC_GAP_MS = 600;
-const HARMONIC_AT_MS = 1500;
-
-/** Joue deux notes d'abord l'une après l'autre (mélodique), puis ensemble (harmonique). Renvoie l'instant de chaque colonne (ms). */
-function playInterval(a: number, b: number): number[] {
-  playNote(a);
-  playNote(b, { delay: MELODIC_GAP_MS / 1000 });
-  playNote(a, { delay: HARMONIC_AT_MS / 1000 });
-  playNote(b, { delay: HARMONIC_AT_MS / 1000 });
-  return [0, MELODIC_GAP_MS, HARMONIC_AT_MS];
-}
-
-/** Sélecteur : une note de départ fixe (Ré grave à vide) et un intervalle de 0 à 12 demi-tons. */
-function IntervalSelector() {
-  const { fmt } = usePreferences();
-  const [semi, setSemi] = useState(7);
-  const [active, setActive] = useState<number | null>(null);
-  const timers = useRef<number[]>([]);
-  useEffect(() => {
-    const off = onStopAll(() => {
-      timers.current.forEach(window.clearTimeout);
-      setActive(null);
-    });
-    return () => {
-      off();
-      timers.current.forEach(window.clearTimeout);
-    };
-  }, []);
-  const pos = intervalPosition(SELECTOR_START, semi)!;
-  const a = { string: pos.start.string, fret: pos.start.fret };
-  const b = { string: pos.target.string, fret: pos.target.fret };
-  const columns = [[a], [b], [a, b]];
-  const iv = INTERVAL_BY_SEMITONES[semi]!;
-  const play = () => {
-    timers.current.forEach(window.clearTimeout);
-    const at = playInterval(pos.startMidi, pos.targetMidi);
-    timers.current = at.map((t, i) => window.setTimeout(() => setActive(i), t));
-    timers.current.push(window.setTimeout(() => setActive(null), HARMONIC_AT_MS + 900));
-  };
-  return (
-    <figure className="ltab">
-      <div className="chips" role="group" aria-label="Nombre de demi-tons">
-        {INTERVAL_BY_SEMITONES.map((_, s) => (
-          <button key={s} type="button" className="chip sq" aria-pressed={s === semi} onClick={() => setSemi(s)}>
-            {s}
-          </button>
-        ))}
-      </div>
-      <p style={{ marginTop: 'var(--s-2)' }}>
-        <b>
-          {semi} demi-ton{semi > 1 ? 's' : ''}
-        </b>{' '}
-        : {fmt(SELECTOR_ROOT)} → {fmt(targetNote(SELECTOR_ROOT, semi))} = <b>{intervalNameFr(iv)}</b>{' '}
-        <span className="legend-text">
-          ({intervalName(iv)}, frette {pos.target.fret})
-        </span>
-      </p>
-      <TabStaff
-        columns={columns}
-        bars={[2]}
-        footer={['1re', '2e', 'ensemble']}
-        active={active}
-        ariaLabel={`Tablature : ${intervalNameFr(iv)} depuis le Ré grave à vide, frette ${pos.target.fret} de la même corde`}
-      />
-      <div className="play-row" style={{ marginTop: 'var(--s-2)' }}>
-        <PlayButton start={play}>▶ Écouter (une note après l’autre, puis ensemble)</PlayButton>
-      </div>
-    </figure>
-  );
-}
-
-/** Rangée de boutons : chaque bouton joue l'intervalle depuis le Ré grave à vide. */
-function ListenRow({ semis }: { semis: readonly number[] }) {
-  return (
-    <div className="chips" role="group" aria-label="Écouter des intervalles">
-      {semis.map((s) => {
-        const pos = intervalPosition(SELECTOR_START, s)!;
-        return (
-          <PlayButton key={s} className="chip" start={() => void playInterval(pos.startMidi, pos.targetMidi)}>
-            ▶ {intervalNameFr(pos.interval)}
-          </PlayButton>
-        );
-      })}
-    </div>
-  );
-}
-
-function ShapeExamples() {
-  return (
-    <div className="lfigs">
-      {SHAPE_EXAMPLES.map((ex) => {
-        const pos = intervalPosition(ex.start, ex.semitones, { string: ex.string })!;
-        const steps = [...intervalSteps(pos, 'melodic'), ...intervalSteps(pos, 'harmonic')];
-        return (
-          <TabPlayer
-            key={ex.id}
-            steps={steps}
-            bpm={70}
-            bars={[2]}
-            ariaLabel={`Tablature : ${ex.label}`}
-            caption={
-              <>
-                <b>{ex.label}</b> ({intervalName(pos.interval)}).
-              </>
-            }
-          />
-        );
-      })}
-    </div>
-  );
-}
 
 const LESSONS: Lesson[] = [
   {
@@ -419,10 +290,7 @@ const LESSONS: Lesson[] = [
         </ul>
         <p>Écoute-les depuis le Ré grave à vide :</p>
         <ListenRow semis={[7, 12, 4, 3, 9, 5, 1, 2, 10, 11, 6]} />
-        <SymbolTable
-          head={['Intervalle', 'Distance', 'Caractère']}
-          rows={INTERVAL_LESSONS.filter((l) => l.interval.semitones > 0).map((l) => [l.short, l.name, l.character] as const)}
-        />
+        <CharacterTable head={['Intervalle', 'Distance', 'Caractère']} />
       </>
     ),
   },
@@ -436,17 +304,7 @@ const LESSONS: Lesson[] = [
           Astuce de tous les musiciens : associer chaque intervalle à <b>un air connu</b> qui commence par lui. Il ne s’agit pas du morceau
           entier, seulement de <b>deux notes consécutives</b>. Chante ces deux notes, puis compare.
         </p>
-        <SymbolTable
-          head={['Intervalle', 'Nom', 'Morceaux-repères']}
-          rows={INTERVAL_LESSONS.map(
-            (l) =>
-              [
-                l.short,
-                l.name,
-                l.examples.map((e) => `${e.title} (${e.direction === 'up' ? 'montant' : 'descendant'})`).join(' ; '),
-              ] as const,
-          )}
-        />
+        <ReferenceTable head={['Intervalle', 'Nom', 'Morceaux-repères']} />
         <Callout title="Prudence">
           <p>
             Ces repères sont cités de mémoire : vérifie-les en les chantant, et si l’un ne te parle pas, choisis-en un autre. Ce qui compte,
@@ -460,23 +318,10 @@ const LESSONS: Lesson[] = [
   },
 ];
 
-function NamingTable() {
-  const { fmt } = usePreferences();
-  return (
-    <SymbolTable
-      head={['De → vers', 'On compte', 'Nom']}
-      rows={NAMING_EXAMPLES.map((e) => {
-        const iv = { degree: e.degree, semitones: e.semitones };
-        return [`${fmt(e.from)} → ${fmt(e.to)}`, `${e.degree} lettres`, intervalNameFr(iv)] as const;
-      })}
-    />
-  );
-}
-
 export const INTERVAL_COURSE: CourseDef = {
   id: 'intervals',
   group: 'read',
   title: 'Les intervalles',
   blurb: 'Demi-tons, noms, qualités, formes sur le manche, lien avec les accords.',
-  lessons: LESSONS,
+  lessons: LESSONS.map((l) => ({ ...l, en: INTERVAL_EN[l.id] })),
 };

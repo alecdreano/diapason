@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { PreferencesProvider } from '@/app/preferences';
 import { TempoGame } from '@/modules/home/games/TempoGame';
 
 vi.mock('@/audio/engine', () => ({
@@ -29,7 +30,7 @@ afterEach(cleanup);
 
 describe('TempoGame (interface)', () => {
   it('devine : on écrit le tempo à la main, on envoie, puis on peut enchaîner ou changer de mode', () => {
-    render(<TempoGame />);
+    render(<TempoGame />, { wrapper: PreferencesProvider });
     fireEvent.click(screen.getByText('Devine le tempo'));
     expect(screen.getByText('?')).toBeTruthy();
     const input = screen.getByLabelText(/estimation/);
@@ -41,14 +42,21 @@ describe('TempoGame (interface)', () => {
     expect(screen.getByText('Quel exercice ?')).toBeTruthy();
   });
   it('tape : le tempo est affiché dès le début, sans clic', () => {
-    render(<TempoGame />);
+    render(<TempoGame />, { wrapper: PreferencesProvider });
     fireEvent.click(screen.getByText('Tape le tempo'));
     expect(screen.getByLabelText(/Zone de tap/)).toBeTruthy();
     expect(screen.getByText('BPM')).toBeTruthy();
   });
   it('reproduis : le jeu démarre avec 4 temps de guide', () => {
-    render(<TempoGame />);
+    render(<TempoGame />, { wrapper: PreferencesProvider });
     fireEvent.click(screen.getByText('Reproduis le tempo'));
     expect(screen.getByText(/Écoute les 4 temps/)).toBeTruthy();
+  });
+
+  it('s’affiche en anglais quand la langue est « en »', () => {
+    memory.set('diapason.locale', JSON.stringify('en'));
+    render(<TempoGame />, { wrapper: PreferencesProvider });
+    expect(screen.getByText('Which exercise?')).toBeTruthy();
+    expect(screen.getByText('Guess the tempo')).toBeTruthy();
   });
 });

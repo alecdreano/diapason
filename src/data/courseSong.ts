@@ -1,5 +1,6 @@
 import type { CourseChordId } from '@/data/courseChords';
 import type { RhythmPattern } from '@/data/courseRhythm';
+import type { L10n } from '@/i18n/locale';
 
 /**
  * Grille d'accords ORIGINALE composée pour le cours « Accompagner une chanson » (aucun emprunt à une œuvre existante).
@@ -13,7 +14,7 @@ export type GridBar = { chords: readonly GridChord[] } | { repeat: true };
 
 export interface GridSection {
   id: 'intro' | 'verse' | 'chorus' | 'outro';
-  name: string;
+  name: L10n;
   bars: readonly GridBar[];
 }
 
@@ -29,10 +30,18 @@ const two = (a: CourseChordId, b: CourseChordId): GridBar => ({
 const PCT: GridBar = { repeat: true };
 
 export const SONG_GRID: readonly GridSection[] = [
-  { id: 'intro', name: 'Intro', bars: [one('G'), PCT, one('C'), one('D')] },
-  { id: 'verse', name: 'Couplet', bars: [one('G'), PCT, one('Em'), PCT, one('C'), one('G'), two('Am', 'D'), one('G')] },
-  { id: 'chorus', name: 'Refrain', bars: [one('C'), one('G'), one('D'), PCT, one('C'), one('G'), two('D', 'G'), one('G')] },
-  { id: 'outro', name: 'Fin', bars: [one('C'), one('D'), one('G'), PCT] },
+  { id: 'intro', name: { fr: 'Intro', en: 'Intro' }, bars: [one('G'), PCT, one('C'), one('D')] },
+  {
+    id: 'verse',
+    name: { fr: 'Couplet', en: 'Verse' },
+    bars: [one('G'), PCT, one('Em'), PCT, one('C'), one('G'), two('Am', 'D'), one('G')],
+  },
+  {
+    id: 'chorus',
+    name: { fr: 'Refrain', en: 'Chorus' },
+    bars: [one('C'), one('G'), one('D'), PCT, one('C'), one('G'), two('D', 'G'), one('G')],
+  },
+  { id: 'outro', name: { fr: 'Fin', en: 'Outro' }, bars: [one('C'), one('D'), one('G'), PCT] },
 ];
 
 /** Plan d'exécution de la chanson : l'ordre dans lequel on joue les sections. */
@@ -108,7 +117,19 @@ export const SONG_RHYTHMS = {
 
 /** Chansons « faciles » à ajouter à un petit répertoire : on ne cite que des gabarits d'accords, pas d'œuvres. */
 export const REPERTOIRE_TEMPLATES = [
-  { name: 'Une chanson lente', chords: ['G', 'Em', 'C', 'D'] as const, rhythm: 'noires ou blanches douces' },
-  { name: 'Une chanson moyenne', chords: ['G', 'C', 'D'] as const, rhythm: 'le rythme folk' },
-  { name: 'Une chanson mineure', chords: ['Am', 'C', 'G', 'D'] as const, rhythm: 'croches régulières' },
-] satisfies readonly { name: string; chords: readonly CourseChordId[]; rhythm: string }[];
+  {
+    name: { fr: 'Une chanson lente', en: 'A slow song' },
+    chords: ['G', 'Em', 'C', 'D'] as const,
+    rhythm: { fr: 'noires ou blanches douces', en: 'gentle quarter or half notes' },
+  },
+  {
+    name: { fr: 'Une chanson moyenne', en: 'A medium-tempo song' },
+    chords: ['G', 'C', 'D'] as const,
+    rhythm: { fr: 'le rythme folk', en: 'the folk strum' },
+  },
+  {
+    name: { fr: 'Une chanson mineure', en: 'A song in a minor key' },
+    chords: ['Am', 'C', 'G', 'D'] as const,
+    rhythm: { fr: 'croches régulières', en: 'steady eighth notes' },
+  },
+] satisfies readonly { name: L10n; chords: readonly CourseChordId[]; rhythm: L10n }[];

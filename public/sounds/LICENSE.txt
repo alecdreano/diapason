@@ -1,0 +1,6 @@
+Sons de guitare (dossiers steel, nylon, clean, jazz)
+
+Notes extraites de la banque FluidR3_GM (Frank Wen), licence Creative Commons Attribution 3.0 (CC BY 3.0) :
+https://creativecommons.org/licenses/by/3.0/
+Récupérées via le projet midi-js-soundfonts : https://github.com/gleitz/midi-js-soundfonts
+Chaque fichier correspond à une note (numéro MIDI) découpée dans la banque d'origine.

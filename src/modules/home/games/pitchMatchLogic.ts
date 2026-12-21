@@ -25,7 +25,7 @@ export interface DifficultyDef {
 export const DIFFICULTIES: Record<Difficulty, DifficultyDef> = {
   easy: { label: 'Facile', tolerance: 25, step: 5, resolution: 1 },
   medium: { label: 'Moyen', tolerance: 10, step: 2, resolution: 0.5 },
-  expert: { label: 'Expert', tolerance: 5, step: 1, resolution: 0.25 },
+  expert: { label: 'Avancé', tolerance: 5, step: 1, resolution: 0.25 },
 };
 
 /** Registres (numéros MIDI) : toute la guitare va de Mi2 (40) à Mi5 (76). */
@@ -190,17 +190,18 @@ export function scoreRound(offsetCents: number, tolerance: number): RoundScore {
 }
 
 /** « 3,2 cents », « 1 cent », « 12 cents » (virgule française, sans zéro inutile). */
-export function formatCents(value: number): string {
+export function formatCents(value: number, locale: 'fr' | 'en' = 'fr'): string {
   const abs = Math.abs(round1(value));
-  const text = String(abs).replace('.', ',');
-  return `${text} ${abs < 2 ? 'cent' : 'cents'}`;
+  const text = locale === 'fr' ? String(abs).replace('.', ',') : String(abs);
+  const singular = locale === 'fr' ? abs < 2 : abs === 1;
+  return `${text} ${singular ? 'cent' : 'cents'}`;
 }
 
 /** « +3,2 cents » / « −3,2 cents » / « 0 cent ». */
-export function formatSignedCents(value: number): string {
+export function formatSignedCents(value: number, locale: 'fr' | 'en' = 'fr'): string {
   const r = round1(value);
   const sign = r > 0 ? '+' : r < 0 ? '−' : '';
-  return sign + formatCents(r);
+  return sign + formatCents(r, locale);
 }
 
 /** Moyenne des écarts absolus d'une série (au dixième de cent) ; 0 pour une série vide. */

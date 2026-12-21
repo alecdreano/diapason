@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { useI18n } from '@/i18n';
 
 const FONT = 'var(--font-ui)';
 
@@ -39,11 +40,12 @@ function Pin({ x, y }: { x: number; y: number }) {
 
 /** Vue de face : où est la tige de réglage (truss rod) et quels points surveiller. */
 export function TrussRodFigure() {
+  const { t } = useI18n();
   return (
     <svg
       viewBox="0 0 320 330"
       role="img"
-      aria-label="Guitare acoustique vue de face : la tige de réglage (truss rod) court dans le manche sous la touche ; son écrou est sous un cache à la tête ou dans la rosace. Points de contrôle : mécaniques, sillet, frettes, chevalet, jack."
+      aria-label={t('learn-care.fig.truss.aria')}
       style={{ width: '100%', height: 'auto', maxWidth: 360 }}
     >
       {/* tête */}
@@ -77,16 +79,16 @@ export function TrussRodFigure() {
       {/* annotations */}
       <line x1="143" y1="26" x2="70" y2="26" stroke="var(--accent-deep)" strokeWidth="0.8" />
       <T x={64} y={14} anchor="end" bold>
-        Écrou du truss rod
+        {t('learn-care.fig.truss.nut')}
       </T>
       <T x={64} y={30} anchor="end" size={11}>
-        (sous un cache, ou dans la rosace)
+        {t('learn-care.fig.truss.nutSub')}
       </T>
       <T x={206} y={110}>
-        Tige cachée dans
+        {t('learn-care.fig.truss.hidden1')}
       </T>
       <T x={206} y={126}>
-        le manche (en pointillés)
+        {t('learn-care.fig.truss.hidden2')}
       </T>
       <line x1="154" y1="110" x2="200" y2="110" stroke="var(--accent-deep)" strokeWidth="0.8" />
       <Pin x={154} y={110} />
@@ -94,30 +96,30 @@ export function TrussRodFigure() {
       <line x1="124" y1="56" x2="40" y2="56" stroke="var(--ink-3)" strokeWidth="0.8" />
       <Pin x={124} y={56} />
       <T x={36} y={56} anchor="end">
-        1 Mécaniques
+        {t('learn-care.fig.truss.tuners')}
       </T>
       <line x1="138" y1="69" x2="40" y2="69" stroke="var(--ink-3)" strokeWidth="0.8" />
       <Pin x={138} y={69} />
       <T x={36} y={80} anchor="end">
-        2 Sillet
+        {t('learn-care.fig.truss.nutPart')}
       </T>
       <line x1="140" y1="137" x2="40" y2="137" stroke="var(--ink-3)" strokeWidth="0.8" />
       <Pin x={140} y={137} />
       <T x={36} y={137} anchor="end">
-        3 Frettes
+        {t('learn-care.fig.truss.frets')}
       </T>
       <line x1="132" y1="286" x2="40" y2="286" stroke="var(--ink-3)" strokeWidth="0.8" />
       <Pin x={132} y={286} />
       <T x={36} y={286} anchor="end">
-        4 Chevalet
+        {t('learn-care.fig.truss.bridge')}
       </T>
       <line x1="218" y1="270" x2="262" y2="270" stroke="var(--ink-3)" strokeWidth="0.8" />
       <Pin x={218} y={270} />
       <T x={266} y={270}>
-        5 Éclisses,
+        {t('learn-care.fig.truss.sides')}
       </T>
       <T x={266} y={285}>
-        table, jack
+        {t('learn-care.fig.truss.top')}
       </T>
     </svg>
   );
@@ -125,6 +127,7 @@ export function TrussRodFigure() {
 
 /** Vue de côté : appuyer à la 1re et à la 14e frette, regarder l'espace vers la 7e-8e. */
 export function NeckReliefFigure() {
+  const { t } = useI18n();
   const x1 = 40;
   const x14 = 250;
   const y = 70;
@@ -132,7 +135,7 @@ export function NeckReliefFigure() {
     <svg
       viewBox="0 0 320 200"
       role="img"
-      aria-label="Vue de côté du manche. En appuyant la corde à la 1re et à la 14e frette, elle forme une règle droite. Vers la 7e frette, on regarde l'espace entre la corde et la frette : quelques dixièmes de millimètre pour un manche légèrement creusé."
+      aria-label={t('learn-care.fig.relief.aria')}
       style={{ width: '100%', height: 'auto', maxWidth: 420 }}
     >
       {/* manche vu de côté, légèrement creusé au milieu */}
@@ -144,8 +147,8 @@ export function NeckReliefFigure() {
       />
       {/* frettes */}
       {[40, 78, 112, 142, 168, 192, 214, 233, 250, 268, 284].map((x, i) => {
-        const t = (x - x1) / (x14 - x1);
-        const dip = x <= x14 ? 10 * 4 * t * (1 - t) : 0;
+        const u = (x - x1) / (x14 - x1);
+        const dip = x <= x14 ? 10 * 4 * u * (1 - u) : 0;
         return <line key={i} x1={x} y1={y + 6 + dip - 2} x2={x} y2={y + 6 + dip + 1} stroke="var(--ink-3)" strokeWidth="2" />;
       })}
       {/* règle = corde appuyée */}
@@ -160,25 +163,25 @@ export function NeckReliefFigure() {
         2
       </T>
       <T x={x1} y={y - 28} anchor="middle" size={11}>
-        1re frette
+        {t('learn-care.fig.relief.f1')}
       </T>
       <T x={x14} y={y - 28} anchor="middle" size={11}>
-        14e frette
+        {t('learn-care.fig.relief.f14')}
       </T>
       {/* espace */}
       <line x1="145" y1={y + 4} x2="145" y2={y + 16} stroke="var(--accent)" strokeWidth="1.2" />
       <Pin x={145} y={y + 4} />
       <T x={156} y={y + 56} anchor="middle" bold>
-        Espace vers la 7e frette
+        {t('learn-care.fig.relief.gap')}
       </T>
       <T x={156} y={y + 72} anchor="middle" size={11}>
-        faible : un peu de « creux » (quelques dixièmes de mm)
+        {t('learn-care.fig.relief.ok')}
       </T>
       <T x={156} y={y + 88} anchor="middle" size={11}>
-        nul ou négatif : manche trop droit ou bombé
+        {t('learn-care.fig.relief.flat')}
       </T>
       <T x={156} y={y + 104} anchor="middle" size={11}>
-        grand : manche trop creusé
+        {t('learn-care.fig.relief.big')}
       </T>
     </svg>
   );
@@ -186,11 +189,12 @@ export function NeckReliefFigure() {
 
 /** Vue de côté de la 12e frette : hauteur des cordes. */
 export function ActionFigure() {
+  const { t } = useI18n();
   return (
     <svg
       viewBox="0 0 320 150"
       role="img"
-      aria-label="Gros plan de côté sur la 12e frette : la hauteur des cordes (action) se mesure entre le dessus de la frette et le dessous de la corde, en millimètres."
+      aria-label={t('learn-care.fig.action.aria')}
       style={{ width: '100%', height: 'auto', maxWidth: 420 }}
     >
       {/* touche */}
@@ -201,7 +205,7 @@ export function ActionFigure() {
       ))}
       <rect x="158" y="84" width="4" height="9" rx="2" fill="var(--ink)" />
       <T x={160} y={140} anchor="middle" size={11}>
-        12e frette (la moitié de la corde)
+        {t('learn-care.fig.action.f12')}
       </T>
       {/* corde */}
       <line x1="10" y1="40" x2="310" y2="56" stroke="var(--ink)" strokeWidth="2" />
@@ -210,13 +214,13 @@ export function ActionFigure() {
       <line x1="154" y1="44" x2="166" y2="44" stroke="var(--accent-deep)" strokeWidth="1.2" />
       <line x1="154" y1="84" x2="166" y2="84" stroke="var(--accent-deep)" strokeWidth="1.2" />
       <T x={172} y={64} bold>
-        Hauteur de corde
+        {t('learn-care.fig.action.title')}
       </T>
       <T x={172} y={80} size={11}>
-        (action), en mm
+        {t('learn-care.fig.action.sub')}
       </T>
       <T x={14} y={22} size={11}>
-        corde
+        {t('learn-care.fig.action.string')}
       </T>
       <Pin x={160} y={44} />
     </svg>

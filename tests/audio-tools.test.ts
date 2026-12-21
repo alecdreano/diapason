@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { BeatClock, clampBpm, tapTempo, tempoName } from '@/audio/beatClock';
 import { analyzeAgainstTuning, centsBetween, detectPitch, nearestNote } from '@/audio/pitch';
-import { pluck } from '@/audio/karplus';
+import { pluck } from './helpers/karplus';
 import { STANDARD_TUNING, TUNINGS, STRING_NUMBERS, midiToFrequency } from '@/theory';
 
 const SR = 44100;

@@ -2,10 +2,10 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import './melody.css';
 import { usePreferences } from '@/app/preferences';
 import { loadJson, saveJson } from '@/app/storage';
+import { useI18n } from '@/i18n';
 import { onStopAll, playChord, playNote, stopAll } from '@/audio/engine';
 import { type Score, applyResult, emptyScore } from '@/modules/home/games/recognizeLogic';
 import {
-  LEVEL_LABEL,
   MELODY_LEVELS,
   type MelodyLevel,
   type MelodyQuestion,
@@ -25,6 +25,7 @@ type Phase = 'idle' | 'asking' | 'answered';
 /** Dictée mélodique : on entend un repère puis quelques notes, on saisit leurs degrés. Sans fin, sans bilan. */
 export function MelodyGame() {
   const { fmt } = usePreferences();
+  const { t } = useI18n();
   const [level, setLevel] = useState<MelodyLevel>(() => sanitizeLevel(loadJson(LEVEL_KEY, 1)));
   const [bests, setBests] = useState<Record<string, number>>(() => {
     const raw = loadJson<unknown>(MELODY_BEST_KEY, {});
@@ -142,7 +143,7 @@ export function MelodyGame() {
     }
     setResult(res);
     setPhase('answered');
-    setAnnounce(right ? 'Juste.' : `Raté. C’était : ${question.degrees.join(' ')}.`);
+    setAnnounce(right ? t('ear.melody.right') : t('ear.melody.wrong', { d: question.degrees.join(' ') }));
   };
 
   const onPlayClick = () => {
@@ -185,44 +186,44 @@ export function MelodyGame() {
   const best = Math.max(score.best, bests[level] ?? 0);
 
   return (
-    <section className="ear-mel" aria-label="Dictée mélodique">
+    <section className="ear-mel" aria-label={t('ear.melody.aria')}>
       <div className="ear-mel-top">
-        <div className="chips" role="group" aria-label="Niveau">
+        <div className="chips" role="group" aria-label={t('ear.melody.level')}>
           {MELODY_LEVELS.map((lv) => (
             <button key={lv} type="button" className="chip" aria-pressed={lv === level} onClick={() => chooseLevel(lv)}>
-              {LEVEL_LABEL[lv]}
+              {t(`ear.melody.level.${lv}`)}
             </button>
           ))}
         </div>
         <div className="ear-mel-scores">
           <span>
-            Justes <b>{score.correct}</b>
+            {t('ear.melody.correct')} <b>{score.correct}</b>
           </span>
           <span>
-            Série <b data-hot={score.streak > 0}>{score.streak}</b>
+            {t('ear.melody.streak')} <b data-hot={score.streak > 0}>{score.streak}</b>
           </span>
           <span>
-            Meilleure <b>{best}</b>
+            {t('ear.melody.best')} <b>{best}</b>
           </span>
         </div>
       </div>
 
       {phase === 'idle' || !question ? (
         <div className="ear-mel-start">
-          <p className="ear-mel-prompt">Retrouve les degrés de la mélodie.</p>
+          <p className="ear-mel-prompt">{t('ear.melody.prompt')}</p>
           <button type="button" className="btn" onClick={() => next()}>
-            ▶ Commencer
+            {t('ear.melody.start')}
           </button>
         </div>
       ) : (
         <>
           <div className="ear-mel-card">
             <p className="ear-mel-prompt">
-              Quels degrés entends-tu ?
+              {t('ear.melody.question')}
               {phase === 'answered' && (
                 <span className="ear-mel-key">
                   {' '}
-                  {fmt(question.tonic)} {question.mode === 'major' ? 'majeur' : 'mineur'}
+                  {t(question.mode === 'major' ? 'ear.melody.keyMajor' : 'ear.melody.keyMinor', { tonic: fmt(question.tonic) })}
                 </span>
               )}
             </p>
@@ -232,14 +233,16 @@ export function MelodyGame() {
                 className="ear-mel-play"
                 data-playing={listening}
                 onClick={onPlayClick}
-                aria-label={listening ? 'Couper le son' : 'Réécouter'}
+                aria-label={listening ? t('ear.melody.stopSound') : t('ear.melody.listenAgain')}
               >
                 <span aria-hidden="true">{listening ? '■' : '▶'}</span>
               </button>
-              <p className="ear-mel-caption">{listening ? (step === -2 ? 'Repère…' : 'Écoute…') : 'Réécouter (R)'}</p>
+              <p className="ear-mel-caption">
+                {listening ? (step === -2 ? t('ear.melody.capCue') : t('ear.melody.capListening')) : t('ear.melody.capReplay')}
+              </p>
             </div>
 
-            <div className="ear-mel-slots" role="group" aria-label="Degrés de la mélodie">
+            <div className="ear-mel-slots" role="group" aria-label={t('ear.melody.slots')}>
               {question.degrees.map((d, i) => {
                 const state = phase === 'answered' ? (result[i] ? 'ok' : 'ko') : i === active ? 'active' : undefined;
                 return (
@@ -250,7 +253,7 @@ export function MelodyGame() {
                     data-state={state}
                     data-lit={listening && step === i}
                     disabled={phase !== 'asking'}
-                    aria-label={`Note ${i + 1}${given[i] ? ` : degré ${given[i]}` : ', vide'}`}
+                    aria-label={given[i] ? t('ear.melody.slotFilled', { n: i + 1, d: given[i]! }) : t('ear.melody.slotEmpty', { n: i + 1 })}
                     onClick={() => setActive(i)}
                   >
                     <span className="ear-mel-slotn">{i + 1}</span>
@@ -265,13 +268,13 @@ export function MelodyGame() {
           </div>
 
           {phase === 'asking' && (
-            <div className="ear-mel-keys" role="group" aria-label="Degrés">
+            <div className="ear-mel-keys" role="group" aria-label={t('ear.melody.degrees')}>
               {DEGREES.map((d) => (
                 <button key={d} type="button" className="ear-mel-key-btn" onClick={() => pick(d)}>
                   {d}
                 </button>
               ))}
-              <button type="button" className="ear-mel-key-btn ear-mel-erase" onClick={erase} aria-label="Effacer">
+              <button type="button" className="ear-mel-key-btn ear-mel-erase" onClick={erase} aria-label={t('ear.melody.erase')}>
                 ⌫
               </button>
             </div>
@@ -280,12 +283,12 @@ export function MelodyGame() {
           <div className="ear-mel-actions">
             {phase === 'asking' && (
               <button type="button" className="btn" onClick={validate} disabled={!complete}>
-                Valider
+                {t('ear.melody.check')}
               </button>
             )}
             {phase === 'answered' && (
               <button type="button" className="btn" ref={nextRef} onClick={() => next()}>
-                Mélodie suivante →
+                {t('ear.melody.next')}
               </button>
             )}
           </div>

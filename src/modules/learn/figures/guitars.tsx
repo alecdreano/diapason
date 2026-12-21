@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { useI18n } from '@/i18n';
 
 const FONT = 'var(--font-ui)';
 
@@ -68,13 +69,9 @@ function Strings({ from, bridgeY }: { from: number; bridgeY: number }) {
 
 /** Anatomie d'une guitare acoustique (folk ou classique), vue de face. */
 export function AcousticAnatomy() {
+  const { t } = useI18n();
   return (
-    <svg
-      viewBox="0 0 360 470"
-      role="img"
-      aria-label="Schéma d’une guitare acoustique avec ses parties nommées : tête, mécaniques, sillet, manche, touche, frettes, rosace, table, chevalet, éclisses, fond."
-      style={{ width: '100%', maxWidth: 420 }}
-    >
+    <svg viewBox="0 0 360 470" role="img" aria-label={t('learn-guitars.fig.ac.aria')} style={{ width: '100%', maxWidth: 420 }}>
       {/* corps */}
       <path
         d="M148,190 C118,195 116,240 133,265 C148,285 100,300 100,370 C100,430 140,452 180,452 C220,452 260,430 260,370 C260,300 212,285 227,265 C244,240 242,195 212,190 Z"
@@ -100,52 +97,52 @@ export function AcousticAnatomy() {
       {/* repères à gauche */}
       <Leader x1="157" y1="24" x2="118" y2="24" />
       <Label x="114" y={24} anchor="end">
-        Mécaniques
+        {t('learn-guitars.fig.p.tuners')}
       </Label>
       <Leader x1="166" y1="50" x2="118" y2="50" />
       <Label x="114" y={50} anchor="end">
-        Tête
+        {t('learn-guitars.fig.p.head')}
       </Label>
       <Leader x1="169" y1="74.5" x2="118" y2="80" />
       <Label x="114" y={80} anchor="end">
-        Sillet
+        {t('learn-guitars.fig.p.nut')}
       </Label>
       <Leader x1="168" y1="134" x2="118" y2="124" />
       <Label x="114" y={124} anchor="end">
-        Manche
+        {t('learn-guitars.fig.p.neck')}
       </Label>
       <Leader x1="170" y1="165" x2="118" y2="156" />
       <Label x="114" y={156} anchor="end">
-        Frettes
+        {t('learn-guitars.fig.p.frets')}
       </Label>
       <Leader x1="112" y1="320" x2="88" y2="320" />
       <Label x="84" y={320} anchor="end">
-        Table
+        {t('learn-guitars.fig.p.top')}
       </Label>
       <Leader x1="100.5" y1="372" x2="88" y2="372" />
       <Label x="84" y={372} anchor="end">
-        Éclisses
+        {t('learn-guitars.fig.p.sides')}
       </Label>
 
       {/* repères à droite */}
       <Leader x1="190" y1="110" x2="236" y2="110" />
       <Label x="240" y={110}>
-        Touche
+        {t('learn-guitars.fig.p.board')}
       </Label>
       <Leader x1="198" y1="238" x2="262" y2="238" />
       <Label x="266" y={238}>
-        Rosace
+        {t('learn-guitars.fig.p.rose')}
       </Label>
       <Leader x1="206" y1="391" x2="270" y2="391" />
       <Label x="274" y={391}>
-        Chevalet
+        {t('learn-guitars.fig.p.bridge')}
       </Label>
       <Leader x1="188" y1="330" x2="262" y2="320" />
       <Label x="266" y={320}>
-        Cordes
+        {t('learn-guitars.fig.p.strings')}
       </Label>
       <text x="180" y="466" textAnchor="middle" fontFamily={FONT} fontSize="11" fill="var(--ink-3)">
-        Le fond est derrière : on ne le voit pas de face.
+        {t('learn-guitars.fig.ac.back')}
       </text>
     </svg>
   );
@@ -153,13 +150,9 @@ export function AcousticAnatomy() {
 
 /** Anatomie d'une guitare électrique à corps plein, vue de face. */
 export function ElectricAnatomy() {
+  const { t } = useI18n();
   return (
-    <svg
-      viewBox="0 0 360 470"
-      role="img"
-      aria-label="Schéma d’une guitare électrique avec ses parties nommées : tête, mécaniques, sillet, manche, touche, frettes, corps plein, micros, chevalet, sélecteur, potentiomètres, prise jack."
-      style={{ width: '100%', maxWidth: 420 }}
-    >
+    <svg viewBox="0 0 360 470" role="img" aria-label={t('learn-guitars.fig.el.aria')} style={{ width: '100%', maxWidth: 420 }}>
       {/* corps */}
       <path
         d="M150,195 C132,160 116,170 122,208 C90,238 94,300 100,350 C106,420 150,446 182,446 C216,446 256,420 260,350 C266,300 272,238 238,208 C246,170 228,160 210,195 Z"
@@ -188,57 +181,57 @@ export function ElectricAnatomy() {
       {/* repères à gauche */}
       <Leader x1="157" y1="24" x2="118" y2="24" />
       <Label x="114" y={24} anchor="end">
-        Mécaniques
+        {t('learn-guitars.fig.p.tuners')}
       </Label>
       <Leader x1="166" y1="50" x2="118" y2="50" />
       <Label x="114" y={50} anchor="end">
-        Tête
+        {t('learn-guitars.fig.p.head')}
       </Label>
       <Leader x1="169" y1="74.5" x2="118" y2="80" />
       <Label x="114" y={80} anchor="end">
-        Sillet
+        {t('learn-guitars.fig.p.nut')}
       </Label>
       <Leader x1="168" y1="134" x2="118" y2="124" />
       <Label x="114" y={124} anchor="end">
-        Manche
+        {t('learn-guitars.fig.p.neck')}
       </Label>
       <Leader x1="170" y1="165" x2="118" y2="156" />
       <Label x="114" y={156} anchor="end">
-        Frettes
+        {t('learn-guitars.fig.p.frets')}
       </Label>
       <Leader x1="104" y1="300" x2="82" y2="300" />
       <Label x="78" y={300} anchor="end">
-        Corps plein
+        {t('learn-guitars.fig.p.solid')}
       </Label>
       <Leader x1="140" y1="367" x2="82" y2="367" />
       <Label x="78" y={367} anchor="end">
-        Sélecteur
+        {t('learn-guitars.fig.p.selector')}
       </Label>
 
       {/* repères à droite */}
       <Leader x1="190" y1="110" x2="236" y2="110" />
       <Label x="240" y={110}>
-        Touche
+        {t('learn-guitars.fig.p.board')}
       </Label>
       <Leader x1="208" y1="264" x2="262" y2="264" />
       <Label x="266" y={264}>
-        Micro manche
+        {t('learn-guitars.fig.p.neckPickup')}
       </Label>
       <Leader x1="208" y1="306" x2="262" y2="306" />
       <Label x="266" y={306}>
-        Micro chevalet
+        {t('learn-guitars.fig.p.bridgePickup')}
       </Label>
       <Leader x1="208" y1="350" x2="262" y2="344" />
       <Label x="266" y={344}>
-        Chevalet
+        {t('learn-guitars.fig.p.bridge')}
       </Label>
       <Leader x1="246" y1="386" x2="272" y2="404" />
       <Label x="276" y={404}>
-        Potards
+        {t('learn-guitars.fig.p.knobs')}
       </Label>
       <Leader x1="266" y1="380" x2="300" y2="372" />
       <Label x="304" y={372}>
-        Jack
+        {t('learn-guitars.fig.p.jack')}
       </Label>
     </svg>
   );
@@ -255,11 +248,11 @@ interface Shape {
 
 /** Silhouettes (proportions indicatives, ordre de grandeur) : de la plus petite à la plus grande. */
 const SHAPES: readonly Shape[] = [
-  { name: 'Parlor', note: 'petite', len: 100, wu: 52, ww: 42, wl: 64 },
-  { name: 'Concert', note: 'compacte', len: 112, wu: 58, ww: 46, wl: 72 },
-  { name: 'OM / auditorium', note: 'équilibrée', len: 118, wu: 62, ww: 49, wl: 76 },
-  { name: 'Dreadnought', note: 'large', len: 124, wu: 66, ww: 52, wl: 80 },
-  { name: 'Jumbo', note: 'très ample', len: 130, wu: 70, ww: 56, wl: 88 },
+  { name: 'Parlor', note: 'fig.shapes.small', len: 100, wu: 52, ww: 42, wl: 64 },
+  { name: 'Concert', note: 'fig.shapes.compact', len: 112, wu: 58, ww: 46, wl: 72 },
+  { name: 'OM / auditorium', note: 'fig.shapes.balanced', len: 118, wu: 62, ww: 49, wl: 76 },
+  { name: 'Dreadnought', note: 'fig.shapes.large', len: 124, wu: 66, ww: 52, wl: 80 },
+  { name: 'Jumbo', note: 'fig.shapes.xl', len: 130, wu: 70, ww: 56, wl: 88 },
 ];
 
 function bodyPath(cx: number, y0: number, s: Shape): string {
@@ -280,14 +273,10 @@ function bodyPath(cx: number, y0: number, s: Shape): string {
 }
 
 export function BodyShapes() {
+  const { t } = useI18n();
   const slot = 72;
   return (
-    <svg
-      viewBox="0 0 360 215"
-      role="img"
-      aria-label="Cinq silhouettes de corps de guitare acoustique côte à côte, de la plus petite à la plus grande : parlor, concert, OM, dreadnought, jumbo."
-      style={{ width: '100%', maxWidth: 460 }}
-    >
+    <svg viewBox="0 0 360 215" role="img" aria-label={t('learn-guitars.fig.shapes.aria')} style={{ width: '100%', maxWidth: 460 }}>
       {SHAPES.map((s, i) => {
         const cx = slot / 2 + i * slot;
         const y0 = 34;
@@ -306,13 +295,13 @@ export function BodyShapes() {
               {s.name === 'OM / auditorium' ? 'OM' : s.name}
             </text>
             <text x={cx} y="198" textAnchor="middle" fontFamily={FONT} fontSize="9.5" fill="var(--ink-3)">
-              {s.note}
+              {t(`learn-guitars.${s.note}`)}
             </text>
           </g>
         );
       })}
       <text x="180" y="9" textAnchor="middle" fontFamily={FONT} fontSize="9.5" fill="var(--ink-3)">
-        Proportions indicatives : les modèles varient selon les marques
+        {t('learn-guitars.fig.shapes.foot')}
       </text>
     </svg>
   );
@@ -320,38 +309,46 @@ export function BodyShapes() {
 
 /** Arbre de décision « je veux jouer… ». */
 export function DecisionMap() {
+  const { t } = useI18n();
   const rows: readonly { want: string[]; pick: string[]; extra: string }[] = [
-    { want: ['Des chansons, accompagner', 'ma voix, au coin du feu'], pick: ['Folk', '(cordes acier)'], extra: 'rien d’autre à acheter' },
-    { want: ['Du classique, du flamenco,', 'jouer avec les doigts'], pick: ['Classique', '(cordes nylon)'], extra: 'doux pour les doigts' },
-    { want: ['Du rock, du blues, du métal,', 'des solos'], pick: ['Électrique', '+ ampli'], extra: 'prévoir câble et ampli' },
     {
-      want: ['Je ne sais pas encore,', 'je veux tout essayer'],
-      pick: ['Folk ou classique', 'd’abord'],
-      extra: 'essaie les deux en magasin',
+      want: [t('learn-guitars.fig.decision.r1a'), t('learn-guitars.fig.decision.r1b')],
+      pick: [t('learn-guitars.fig.decision.p1a'), t('learn-guitars.fig.decision.p1b')],
+      extra: t('learn-guitars.fig.decision.x1'),
+    },
+    {
+      want: [t('learn-guitars.fig.decision.r2a'), t('learn-guitars.fig.decision.r2b')],
+      pick: [t('learn-guitars.fig.decision.p2a'), t('learn-guitars.fig.decision.p2b')],
+      extra: t('learn-guitars.fig.decision.x2'),
+    },
+    {
+      want: [t('learn-guitars.fig.decision.r3a'), t('learn-guitars.fig.decision.r3b')],
+      pick: [t('learn-guitars.fig.decision.p3a'), t('learn-guitars.fig.decision.p3b')],
+      extra: t('learn-guitars.fig.decision.x3'),
+    },
+    {
+      want: [t('learn-guitars.fig.decision.r4a'), t('learn-guitars.fig.decision.r4b')],
+      pick: [t('learn-guitars.fig.decision.p4a'), t('learn-guitars.fig.decision.p4b')],
+      extra: t('learn-guitars.fig.decision.x4'),
     },
   ];
   const rowH = 62;
   return (
-    <svg
-      viewBox="0 0 360 290"
-      role="img"
-      aria-label="Arbre de décision : chansons au coin du feu, guitare folk ; classique, flamenco ou jeu aux doigts, guitare classique ; rock, blues, métal, guitare électrique avec ampli ; indécis, folk ou classique d’abord."
-      style={{ width: '100%', maxWidth: 460 }}
-    >
+    <svg viewBox="0 0 360 290" role="img" aria-label={t('learn-guitars.fig.decision.aria')} style={{ width: '100%', maxWidth: 460 }}>
       <text x="8" y="16" fontFamily={FONT} fontSize="13" fontWeight="600" fill="var(--accent-deep)">
-        Je veux jouer…
+        {t('learn-guitars.fig.decision.want')}
       </text>
       <text x="262" y="16" textAnchor="middle" fontFamily={FONT} fontSize="13" fontWeight="600" fill="var(--accent-deep)">
-        Je prends…
+        {t('learn-guitars.fig.decision.take')}
       </text>
       {rows.map((r, i) => {
         const y = 28 + i * rowH;
         return (
           <g key={i}>
             <rect x="4" y={y} width="190" height="50" rx="6" fill="var(--paper-2)" stroke="var(--line)" strokeWidth="1" />
-            {r.want.map((t, k) => (
+            {r.want.map((line, k) => (
               <text key={k} x="12" y={y + 21 + k * 15} fontFamily={FONT} fontSize="12" fill="var(--ink)">
-                {t}
+                {line}
               </text>
             ))}
             <line x1="194" y1={y + 25} x2="212" y2={y + 25} stroke="var(--accent)" strokeWidth="1.5" />

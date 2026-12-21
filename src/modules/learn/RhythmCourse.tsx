@@ -1,5 +1,6 @@
 import { R } from '@/data/courseRhythm';
 import type { CourseDef, Lesson } from './Course';
+import { RHYTHM_EN } from './RhythmCourse.en';
 import { Callout, RhythmPlayer, SymbolTable, GoTo } from './blocks';
 
 const LESSONS: Lesson[] = [
@@ -318,5 +319,5 @@ export const RHYTHM_COURSE: CourseDef = {
   group: 'read',
   title: 'Le rythme',
   blurb: 'Pulsation, mesures, croches, silences, contretemps, triolets, 3/4 et 6/8.',
-  lessons: LESSONS,
+  lessons: LESSONS.map((l) => ({ ...l, en: RHYTHM_EN[l.id] })),
 };

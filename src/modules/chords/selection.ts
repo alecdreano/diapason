@@ -1,3 +1,5 @@
+import { CHORD_LEVEL, type Level, forLevel } from '@/data/levels';
+import type { Locale } from '@/i18n/locale';
 import { CHORD_TYPES, CHORD_TYPE_ORDER, type ChordTypeId, type Note, note } from '@/theory';
 
 /** Accord actuellement consulté, partagé entre l'explorateur et la galerie. */
@@ -30,10 +32,25 @@ const TYPE_LABELS: Record<ChordTypeId, string> = {
   dominant9: 'Neuvième',
   sus7: '7sus4',
 };
-export const typeLabel = (t: ChordTypeId): string => TYPE_LABELS[t] ?? CHORD_TYPES[t].name;
+const TYPE_LABELS_EN: Record<ChordTypeId, string> = {
+  major: 'Major',
+  minor: 'Minor',
+  dominant7: 'Seventh',
+  major7: 'Major seventh',
+  minor7: 'Minor seventh',
+  sus2: 'sus2',
+  sus4: 'sus4',
+  add9: 'add9',
+  power: 'Power chord',
+  diminished: 'Diminished',
+  halfDiminished: 'Half-diminished',
+  major6: 'Sixth',
+  minor6: 'Minor sixth',
+  dominant9: 'Ninth',
+  sus7: '7sus4',
+};
+export const typeLabel = (t: ChordTypeId, locale: Locale = 'fr'): string =>
+  (locale === 'en' ? TYPE_LABELS_EN[t] : TYPE_LABELS[t]) ?? CHORD_TYPES[t].name;
 
-/** Types proposés par défaut : les accords du quotidien. Les autres demandent le mode expert. */
-export const SIMPLE_TYPES: readonly ChordTypeId[] = ['major', 'minor', 'dominant7', 'major7', 'minor7', 'power'];
-
-/** Types d'accords disponibles selon le mode (simple ou expert), dans l'ordre d'affichage. */
-export const availableTypes = (expert: boolean): readonly ChordTypeId[] => (expert ? CHORD_TYPE_ORDER : SIMPLE_TYPES);
+/** Types d'accords disponibles au niveau donné (voir `CHORD_LEVEL`), dans l'ordre d'affichage. */
+export const availableTypes = (level: Level): readonly ChordTypeId[] => forLevel(CHORD_TYPE_ORDER, (t) => CHORD_LEVEL[t], level);

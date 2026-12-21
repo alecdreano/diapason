@@ -1,0 +1,17 @@
+export default {
+  root: 'Root',
+  'chord-type': 'Chord type',
+  'chord-empty': 'Pick a root and a chord type.',
+  'chord-notes': 'Notes of the chord',
+  'no-voicing': 'No fingering for this chord yet.',
+  listen: 'Listen to {name}, {position}',
+  diagram: '{name} chord diagram',
+  scale: 'Scale',
+  'scale-empty': 'Pick a root and a scale.',
+  'scale-notes': 'Notes of the scale',
+  board: 'Fretboard: {root} {name}',
+  'listen-scale': 'Listen to the scale',
+  labels: 'Labels',
+  notes: 'Notes',
+  degrees: 'Degrees',
+} as Record<string, string>;

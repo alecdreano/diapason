@@ -4,10 +4,10 @@ import { loadJson, saveJson } from '@/app/storage';
 export type Voice = 'steel' | 'nylon' | 'clean' | 'jazz';
 
 export const VOICES: readonly { id: Voice; name: string; hint: string }[] = [
-  { id: 'steel', name: 'Feu de camp', hint: 'Guitare folk, cordes acier' },
-  { id: 'nylon', name: 'Sérénade', hint: 'Guitare classique, cordes nylon' },
-  { id: 'clean', name: 'Cristal', hint: 'Électrique, son clair et brillant' },
-  { id: 'jazz', name: 'Velours', hint: 'Électrique, son rond et chaud' },
+  { id: 'steel', name: 'Feu de camp', hint: 'Folk' },
+  { id: 'nylon', name: 'Sérénade', hint: 'Classique' },
+  { id: 'clean', name: 'Cristal', hint: 'Électrique' },
+  { id: 'jazz', name: 'Velours', hint: 'Jazz' },
 ];
 
 export const DEFAULT_VOICE: Voice = 'steel';

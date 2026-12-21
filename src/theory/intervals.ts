@@ -71,6 +71,12 @@ export function degreeLabel(iv: Interval): string {
   return (diff < 0 ? '♭'.repeat(-diff) : diff > 0 ? '♯'.repeat(diff) : '') + iv.degree;
 }
 
+/** Degré « simple » d'un intervalle, de 1 (fondamentale) à 7 : la neuvième compte pour une seconde, la onzième pour une quarte, la treizième pour une sixte, l'octave pour une fondamentale. Sert à colorer les notes. */
+export function simpleDegree(iv: Interval): number {
+  if (!Number.isInteger(iv.degree) || iv.degree < 1) throw new Error(`Degré hors limites : ${iv.degree}`);
+  return ((iv.degree - 1) % 7) + 1;
+}
+
 const DEGREE_NAME_FR: Record<number, string> = {
   1: 'Unisson',
   2: 'Seconde',

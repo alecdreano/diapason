@@ -1,5 +1,6 @@
 import * as T from '@/data/courseTechniques';
 import type { CourseDef, Lesson } from './Course';
+import { TECHNIQUES_EN } from './TechniquesCourse.en';
 import { Callout, Figure, SymbolTable, TabPlayer, VideoLinks, GoTo } from './blocks';
 import { HarmonicNodes, PickDirections } from './figures/techniques';
 
@@ -8,6 +9,7 @@ const LESSONS: Lesson[] = [
     id: 'right-hand',
     title: 'Bien démarrer la main droite',
     goal: 'Savoir tenir le médiator, distinguer ↓ et ↑, et choisir entre « une note » et « tout l’accord ».',
+    en: TECHNIQUES_EN['right-hand']!,
     body: (
       <>
         <p>
@@ -69,6 +71,7 @@ const LESSONS: Lesson[] = [
     id: 'alternate',
     title: 'Le picking en allers-retours',
     goal: 'Jouer des notes à la suite en alternant ↓ ↑, régulièrement, puis découvrir l’économie de médiator.',
+    en: TECHNIQUES_EN['alternate']!,
     body: (
       <>
         <p>
@@ -129,6 +132,7 @@ const LESSONS: Lesson[] = [
     id: 'strumming',
     title: 'Le grattage',
     goal: 'Enchaîner ↓ et ↑ en continu sur un accord, en laissant la main « bouger tout le temps ».',
+    en: TECHNIQUES_EN['strumming']!,
     body: (
       <>
         <p>
@@ -170,6 +174,7 @@ const LESSONS: Lesson[] = [
     id: 'fingerpicking',
     title: 'Le fingerpicking et les arpèges',
     goal: 'Jouer un accord note par note avec le pouce et les doigts, puis découvrir le principe du Travis picking.',
+    en: TECHNIQUES_EN['fingerpicking']!,
     body: (
       <>
         <p>
@@ -218,6 +223,7 @@ const LESSONS: Lesson[] = [
     id: 'muting',
     title: 'Les étouffés : palm mute, notes mortes',
     goal: 'Faire taire les cordes à volonté : palm mute, notes mortes, et étouffement par la main gauche.',
+    en: TECHNIQUES_EN['muting']!,
     body: (
       <>
         <p>
@@ -277,6 +283,7 @@ const LESSONS: Lesson[] = [
     id: 'legato',
     title: 'Le legato : hammer-on, pull-off, trilles',
     goal: 'Jouer deux notes avec une seule attaque, en n’utilisant que la main gauche.',
+    en: TECHNIQUES_EN['legato']!,
     body: (
       <>
         <p>
@@ -340,6 +347,7 @@ const LESSONS: Lesson[] = [
     id: 'slides',
     title: 'Les glissés',
     goal: 'Passer d’une frette à une autre sans relâcher la corde, vers le haut ou vers le bas.',
+    en: TECHNIQUES_EN['slides']!,
     body: (
       <>
         <p>
@@ -379,6 +387,7 @@ const LESSONS: Lesson[] = [
     id: 'bends',
     title: 'Les bends et le vibrato',
     goal: 'Monter une note en tirant la corde, la relâcher, et lui donner de la vie avec le vibrato.',
+    en: TECHNIQUES_EN['bends']!,
     body: (
       <>
         <p>
@@ -436,6 +445,7 @@ const LESSONS: Lesson[] = [
     id: 'harmonics',
     title: 'Les harmoniques',
     goal: 'Produire des sons cristallins : harmoniques naturelles (frettes 12, 7, 5) et artificielles.',
+    en: TECHNIQUES_EN['harmonics']!,
     body: (
       <>
         <p>
@@ -508,6 +518,7 @@ const LESSONS: Lesson[] = [
     id: 'advanced',
     title: 'Pour aller plus loin et progression',
     goal: 'Reconnaître le sweep, le tapping et le tremolo picking, et savoir dans quel ordre travailler le reste.',
+    en: TECHNIQUES_EN['advanced']!,
     body: (
       <>
         <p>

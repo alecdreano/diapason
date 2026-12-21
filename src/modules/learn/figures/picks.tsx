@@ -1,4 +1,5 @@
 import './picks.css';
+import { useI18n } from '@/i18n';
 
 const LABEL = { fontFamily: 'var(--font-ui)', fontSize: 12, fill: 'var(--ink)', textAnchor: 'middle' } as const;
 const SMALL = { fontFamily: 'var(--font-ui)', fontSize: 10.5, fill: 'var(--ink-3)', textAnchor: 'middle' } as const;
@@ -6,14 +7,10 @@ const SHAPE = { fill: 'var(--paper-2)', stroke: 'var(--ink)', strokeWidth: 1.5, 
 
 /** Formes de médiators, côte à côte (échelle indicative). */
 export function PickShapes() {
+  const { t } = useI18n();
   const cx = [60, 170, 280, 390, 500];
   return (
-    <svg
-      className="pick-fig"
-      viewBox="0 0 560 190"
-      role="img"
-      aria-label="Cinq formes de médiators : standard, jazz, triangle, goutte et gros triangle, avec la pointe vers le bas"
-    >
+    <svg className="pick-fig" viewBox="0 0 560 190" role="img" aria-label={t('learn-pick.fig.shapes.aria')}>
       {/* standard : triangle arrondi */}
       <path d="M40 40 Q60 28 80 40 Q86 46 80 58 Q66 92 60 100 Q54 92 40 58 Q34 46 40 40 Z" {...SHAPE} />
       {/* jazz : petit, pointe très fine */}
@@ -33,39 +30,39 @@ export function PickShapes() {
       ))}
       <g {...LABEL}>
         <text x={60} y={128}>
-          Standard
+          {t('learn-pick.fig.shapes.standard')}
         </text>
         <text x={170} y={128}>
-          Jazz
+          {t('learn-pick.fig.shapes.jazz')}
         </text>
         <text x={280} y={128}>
-          Triangle
+          {t('learn-pick.fig.shapes.triangle')}
         </text>
         <text x={390} y={128}>
-          Goutte
+          {t('learn-pick.fig.shapes.teardrop')}
         </text>
         <text x={500} y={128}>
-          Grand triangle
+          {t('learn-pick.fig.shapes.large')}
         </text>
       </g>
       <g {...SMALL}>
         <text x={60} y={146}>
-          le plus courant
+          {t('learn-pick.fig.shapes.standardSub')}
         </text>
         <text x={170} y={146}>
-          petit, pointe fine
+          {t('learn-pick.fig.shapes.jazzSub')}
         </text>
         <text x={280} y={146}>
-          3 pointes utilisables
+          {t('learn-pick.fig.shapes.triangleSub')}
         </text>
         <text x={390} y={146}>
-          pointe marquée
+          {t('learn-pick.fig.shapes.teardropSub')}
         </text>
         <text x={500} y={146}>
-          prise large
+          {t('learn-pick.fig.shapes.largeSub')}
         </text>
         <text x={280} y={174}>
-          Cercle pointillé : l’endroit où se placent le pouce et l’index.
+          {t('learn-pick.fig.shapes.circle')}
         </text>
       </g>
     </svg>
@@ -74,20 +71,16 @@ export function PickShapes() {
 
 /** Épaisseurs : vue de profil de trois médiators. */
 export function PickThickness() {
+  const { t } = useI18n();
   const rows = [
-    { y: 36, h: 3, name: 'Fin', note: 'souple, claquant : grattage' },
-    { y: 86, h: 7, name: 'Moyen', note: 'polyvalent' },
-    { y: 136, h: 14, name: 'Épais', note: 'rigide : notes seules, solos' },
+    { y: 36, h: 3, name: t('learn-pick.fig.thick.thin'), note: t('learn-pick.fig.thick.thinNote') },
+    { y: 86, h: 7, name: t('learn-pick.fig.thick.medium'), note: t('learn-pick.fig.thick.mediumNote') },
+    { y: 136, h: 14, name: t('learn-pick.fig.thick.thick'), note: t('learn-pick.fig.thick.thickNote') },
   ];
   return (
-    <svg
-      className="pick-fig"
-      viewBox="0 0 560 190"
-      role="img"
-      aria-label="Trois médiators vus de profil, de plus en plus épais : fin, moyen et épais. Le fin plie sous la pression, l'épais reste droit"
-    >
+    <svg className="pick-fig" viewBox="0 0 560 190" role="img" aria-label={t('learn-pick.fig.thick.aria')}>
       {rows.map((r, i) => (
-        <g key={r.name}>
+        <g key={r.y}>
           <text x={14} y={r.y + 4} style={{ fontFamily: 'var(--font-ui)', fontSize: 13, fontWeight: 600, fill: 'var(--ink)' }}>
             {r.name}
           </text>
@@ -105,7 +98,7 @@ export function PickThickness() {
       ))}
       <line x1={110} y1={176} x2={370} y2={176} stroke="var(--accent)" strokeWidth={1.5} />
       <text x={240} y={188} style={{ ...SMALL }}>
-        corde (l’épais ne plie pas, le fin si)
+        {t('learn-pick.fig.thick.string')}
       </text>
     </svg>
   );
@@ -113,13 +106,9 @@ export function PickThickness() {
 
 /** Prise du médiator : vue de face (pince pouce-index). */
 export function PickGripFront() {
+  const { t } = useI18n();
   return (
-    <svg
-      className="pick-fig"
-      viewBox="0 0 560 250"
-      role="img"
-      aria-label="Vue de face de la prise : le médiator est pincé entre la pulpe du pouce et le côté de l'index, la pointe dépasse de quelques millimètres"
-    >
+    <svg className="pick-fig" viewBox="0 0 560 250" role="img" aria-label={t('learn-pick.fig.grip.aria')}>
       {/* index : replié */}
       <path
         d="M70 200 Q60 130 120 110 Q210 90 262 112 Q282 122 270 138 Q240 140 190 146 Q150 150 130 200 Z"
@@ -153,25 +142,25 @@ export function PickGripFront() {
       <line x1={420} y1={140} x2={340} y2={140} stroke="var(--line)" strokeDasharray="3 3" />
       <line x1={420} y1={184} x2={318} y2={184} stroke="var(--line)" strokeDasharray="3 3" />
       <text x={428} y={158} style={{ fontFamily: 'var(--font-ui)', fontSize: 12, fill: 'var(--accent-deep)' }}>
-        pointe visible :
+        {t('learn-pick.fig.grip.tip1')}
       </text>
       <text x={428} y={174} style={{ fontFamily: 'var(--font-ui)', fontSize: 12, fill: 'var(--accent-deep)' }}>
-        quelques mm
+        {t('learn-pick.fig.grip.tip2')}
       </text>
       {/* légendes numérotées */}
       <g style={{ fontFamily: 'var(--font-ui)', fontSize: 12, fill: 'var(--ink)' }}>
         <text x={20} y={30}>
-          ① Index replié : le médiator repose sur le côté
+          {t('learn-pick.fig.grip.n1')}
         </text>
         <text x={20} y={50}>
-          ② Pouce posé dessus : il pince sans écraser
+          {t('learn-pick.fig.grip.n2')}
         </text>
         <text x={20} y={70}>
-          ③ Zone pincée : le médiator dépasse de peu
+          {t('learn-pick.fig.grip.n3')}
         </text>
       </g>
       <text x={66} y={226} style={{ ...SMALL, textAnchor: 'start' }}>
-        (schéma simplifié, main droite pour un droitier)
+        {t('learn-pick.fig.grip.foot')}
       </text>
     </svg>
   );
@@ -179,13 +168,9 @@ export function PickGripFront() {
 
 /** Prise du médiator : vue de côté, angle de la pointe par rapport à la corde. */
 export function PickAngle() {
+  const { t } = useI18n();
   return (
-    <svg
-      className="pick-fig"
-      viewBox="0 0 560 240"
-      role="img"
-      aria-label="Vue de côté : trois inclinaisons du médiator par rapport à la corde, à plat (bruyant), légèrement incliné (recommandé) et très incliné"
-    >
+    <svg className="pick-fig" viewBox="0 0 560 240" role="img" aria-label={t('learn-pick.fig.angle.aria')}>
       {[0, 1, 2].map((i) => {
         const x = 20 + i * 180;
         const angle = [0, 20, 55][i]!;
@@ -195,23 +180,23 @@ export function PickAngle() {
             {/* corde en coupe */}
             <circle cx={80} cy={130} r={5} fill="var(--accent)" />
             <text x={96} y={134} style={{ fontFamily: 'var(--font-ui)', fontSize: 10.5, fill: 'var(--accent-deep)' }}>
-              corde
+              {t('learn-pick.fig.angle.string')}
             </text>
             {/* médiator vu de profil, pointe en bas à la corde, tourné autour de la pointe */}
             <g transform={`translate(80,126) rotate(${angle})`}>
               <line x1={0} y1={-70} x2={0} y2={0} stroke="var(--ink)" strokeWidth={5} strokeLinecap="round" />
             </g>
             <text x={80} y={214} style={{ ...LABEL, fontWeight: 600 }}>
-              {['À plat', 'Légèrement incliné', 'Très incliné'][i]}
+              {[t('learn-pick.fig.angle.flat'), t('learn-pick.fig.angle.slight'), t('learn-pick.fig.angle.steep')][i]}
             </text>
             <text x={80} y={232} style={SMALL}>
-              {['bruit de frottement', 'bon compromis', 'attaque feutrée, accroche'][i]}
+              {[t('learn-pick.fig.angle.flatSub'), t('learn-pick.fig.angle.slightSub'), t('learn-pick.fig.angle.steepSub')][i]}
             </text>
           </g>
         );
       })}
       <text x={280} y={14} style={SMALL}>
-        Le médiator « glisse » sur la corde sans se bloquer devant elle
+        {t('learn-pick.fig.angle.head')}
       </text>
     </svg>
   );
@@ -219,13 +204,9 @@ export function PickAngle() {
 
 /** Amplitude du geste : poignet contre coude, avec axe de rotation. */
 export function PickMotion() {
+  const { t } = useI18n();
   return (
-    <svg
-      className="pick-fig"
-      viewBox="0 0 560 200"
-      role="img"
-      aria-label="Deux gestes : à gauche le poignet pivote et la main fait un petit arc, à droite le bras entier bouge depuis le coude avec un grand arc"
-    >
+    <svg className="pick-fig" viewBox="0 0 560 200" role="img" aria-label={t('learn-pick.fig.motion.aria')}>
       <g>
         <rect x={10} y={10} width={260} height={170} rx={6} fill="none" stroke="var(--line)" />
         <line x1={30} y1={120} x2={250} y2={120} stroke="var(--ink-3)" strokeWidth={1.5} />
@@ -234,13 +215,13 @@ export function PickMotion() {
         <path d="M80 60 L150 100" stroke="var(--ink)" strokeWidth={3} strokeLinecap="round" />
         <path d="M150 100 Q168 108 186 100" fill="none" stroke="var(--accent-deep)" strokeWidth={2} strokeDasharray="4 3" />
         <text x={80} y={46} style={SMALL}>
-          poignet
+          {t('learn-pick.fig.motion.wristLabel')}
         </text>
         <text x={140} y={150} style={{ ...LABEL, fontWeight: 600 }}>
-          Poignet : petit arc
+          {t('learn-pick.fig.motion.wrist')}
         </text>
         <text x={140} y={168} style={SMALL}>
-          rapide, précis, peu fatigant
+          {t('learn-pick.fig.motion.wristSub')}
         </text>
       </g>
       <g>
@@ -251,13 +232,13 @@ export function PickMotion() {
         <path d="M330 44 L450 100" stroke="var(--ink)" strokeWidth={3} strokeLinecap="round" />
         <path d="M450 56 Q490 100 450 140" fill="none" stroke="var(--accent-deep)" strokeWidth={2} strokeDasharray="4 3" />
         <text x={330} y={30} style={SMALL}>
-          coude
+          {t('learn-pick.fig.motion.elbowLabel')}
         </text>
         <text x={420} y={160} style={{ ...LABEL, fontWeight: 600 }}>
-          Coude : grand arc
+          {t('learn-pick.fig.motion.elbow')}
         </text>
         <text x={420} y={176} style={SMALL}>
-          pour les grands grattages
+          {t('learn-pick.fig.motion.elbowSub')}
         </text>
       </g>
     </svg>

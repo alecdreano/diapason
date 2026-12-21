@@ -127,3 +127,19 @@ export const TREMOLO: TabStep[] = withAbove(
   Array.from({ length: 16 }, (_, i) => (i % 2 === 0 ? D : U)),
   0.125,
 );
+
+/** Mots de la tablature écrits en français dans les exemples ci-dessus, et leur équivalent anglais (les autres sont universels : ↓, ↑, P.M., A.H., p, i, m, a…). */
+const ABOVE_EN: ReadonlyArray<readonly [RegExp, string]> = [
+  [/^libre$/, 'open'],
+  [/^frette (\d+)$/, 'fret $1'],
+  [/^bend 1 ton$/, 'bend 1 step'],
+  [/^bend ½ ton$/, 'bend ½ step'],
+];
+
+/** Version anglaise des textes écrits au-dessus des notes (« libre » → « open », « frette 12 » → « fret 12 »…). Les pas eux-mêmes ne changent pas. */
+export const englishAbove = (steps: readonly TabStep[]): TabStep[] =>
+  steps.map((s) => {
+    if (!s.above) return s;
+    const hit = ABOVE_EN.find(([re]) => re.test(s.above!));
+    return hit ? { ...s, above: s.above.replace(hit[0], hit[1]) } : s;
+  });

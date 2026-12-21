@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { LearnModule } from '@/modules/learn/LearnModule';
 import { ChordsModule } from '@/modules/chords/ChordsModule';
 import { MancheModule } from '@/modules/manche/MancheModule';
@@ -7,6 +8,7 @@ import { RhythmModule } from '@/modules/rhythm/RhythmModule';
 import { SongsModule } from '@/modules/songs/SongsModule';
 import { TechniqueModule } from '@/modules/technique/TechniqueModule';
 import { MODULES } from '@/modules/registry';
+import { useI18n } from '@/i18n';
 import { Home } from './Home';
 import { PreferencesProvider } from './preferences';
 import { SettingsMenu } from './SettingsMenu';
@@ -14,20 +16,21 @@ import { SoundIndicator } from './SoundIndicator';
 import { href, useRoute } from './router';
 
 function Header({ path }: { path: string }) {
+  const { t } = useI18n();
   return (
     <header className="hdr">
       <a className="logo" href={href('/')}>
         Diapason<i>.</i>
       </a>
-      <nav aria-label="Outils">
+      <nav aria-label={t('app.nav.label')}>
         {MODULES.map((m) =>
           m.ready ? (
             <a key={m.id} href={href(m.path)} aria-current={path === m.path || path.startsWith(m.path + '/') ? 'page' : undefined}>
-              {m.title}
+              {t(`app.nav.${m.id}.title`)}
             </a>
           ) : (
-            <span key={m.id} title="Bientôt disponible">
-              {m.title}
+            <span key={m.id} title={t('app.nav.soon')}>
+              {t(`app.nav.${m.id}.title`)}
             </span>
           ),
         )}
@@ -38,26 +41,27 @@ function Header({ path }: { path: string }) {
 }
 
 function NotFound({ path }: { path: string }) {
+  const { t } = useI18n();
   return (
     <div className="page-title">
-      <p className="eyebrow">Page introuvable</p>
-      <h1>Cette page n’existe pas.</h1>
+      <p className="eyebrow">{t('app.notfound.eyebrow')}</p>
+      <h1>{t('app.notfound.title')}</h1>
       <p className="lede" style={{ marginTop: 24 }}>
-        L’adresse « {path} » ne correspond à aucun outil. Voici ceux qui existent :
+        {t('app.notfound.lede', { path })}
       </p>
       <ul className="nf-list">
         {MODULES.filter((m) => m.ready).map((m) => (
           <li key={m.id}>
             <a href={href(m.path)}>
-              <b>{m.title}</b>
+              <b>{t(`app.nav.${m.id}.title`)}</b>
               <br />
-              <span className="muted">{m.description}</span>
+              <span className="muted">{t(`app.nav.${m.id}.desc`)}</span>
             </a>
           </li>
         ))}
       </ul>
       <p className="lede" style={{ marginTop: 24 }}>
-        <a href={href('/')}>Retour à l’accueil</a>
+        <a href={href('/')}>{t('app.notfound.home')}</a>
       </p>
     </div>
   );
@@ -77,10 +81,19 @@ function Page({ path }: { path: string }) {
   return <NotFound path={path} />;
 }
 
+function DocumentTitle() {
+  const { t } = useI18n();
+  useEffect(() => {
+    document.title = t('app.doc.title');
+  }, [t]);
+  return null;
+}
+
 export function App() {
   const path = useRoute();
   return (
     <PreferencesProvider>
+      <DocumentTitle />
       <div className="wrap">
         <Header path={path} />
         <main>

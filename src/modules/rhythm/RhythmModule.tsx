@@ -6,9 +6,10 @@ import { Metronome } from '@/audio/metronome';
 import { loadJson, saveJson } from '@/app/storage';
 import { usePreferences } from '@/app/preferences';
 import { simplestPosition } from '@/data/chordPositions';
-import { STRUM_PATTERNS, slotLabels } from '@/data/strumPatterns';
+import { STRUM_PATTERNS, slotLabels, strumText } from '@/data/strumPatterns';
+import { useI18n } from '@/i18n';
 import { ChipGroup, Segmented } from '@/ui/Controls';
-import { CHORD_SETS } from '@/modules/shared/chordSets';
+import { CHORD_SETS, chordSetLabel } from '@/modules/shared/chordSets';
 import { CHORD_TYPES, chordSymbol, voicingMidi } from '@/theory';
 
 interface Saved {
@@ -20,13 +21,14 @@ interface Saved {
 const DEFAULTS: Saved = { bpm: 80, pattern: 'folk', chordSet: 'pop-g', click: true };
 
 export function RhythmModule() {
-  const { notation, expert } = usePreferences();
+  const { notation, level } = usePreferences();
+  const { t, locale } = useI18n();
   const [saved, setSaved] = useState<Saved>(() => ({ ...DEFAULTS, ...loadJson<Partial<Saved>>('rhythm.player', {}) }));
   const [running, setRunning] = useState(false);
   const [draft, setDraft] = useState<string | null>(null);
   const [current, setCurrent] = useState<{ slot: number; bar: number } | null>(null);
-  // Les rythmiques de niveau 3 (shuffle, triolets, rock soutenu) sont réservées au mode expert.
-  const patterns = STRUM_PATTERNS.filter((p) => expert || p.level < 3);
+  // Chaque rythmique a son niveau (shuffle, triolets, rock soutenu : avancé).
+  const patterns = STRUM_PATTERNS.filter((p) => p.level <= level);
   const pattern = patterns.find((p) => p.id === saved.pattern) ?? patterns[0]!;
   const chords = useMemo(() => (CHORD_SETS.find((c) => c.id === saved.chordSet) ?? CHORD_SETS[0]!).chords(), [saved.chordSet]);
 
@@ -111,34 +113,35 @@ export function RhythmModule() {
     setDraft(null);
   };
 
-  const labels = slotLabels(pattern.beats, pattern.perBeat);
+  const labels = slotLabels(pattern.beats, pattern.perBeat, locale);
+  const text = strumText(pattern, locale);
   const chordIndex = current && chords.length ? (((current.bar - 1) % chords.length) + chords.length) % chords.length : 0;
 
   return (
     <>
       <div className="page-title">
-        <h1>Le rythme</h1>
+        <h1>{t('rhythm.title')}</h1>
       </div>
       <div className="tool">
         <div className="tool-head">
           <div className="field">
-            <span className="eyebrow">Rythmique</span>
+            <span className="eyebrow">{t('rhythm.pattern')}</span>
             <ChipGroup
-              label="Rythmique"
+              label={t('rhythm.pattern')}
               value={pattern.id}
               onChange={(v) => update({ pattern: v })}
-              options={patterns.map((p) => ({ value: p.id, label: p.name }))}
+              options={patterns.map((p) => ({ value: p.id, label: strumText(p, locale).name }))}
             />
           </div>
         </div>
         <div className="tool-head">
           <div className="field">
-            <span className="eyebrow">Accords</span>
+            <span className="eyebrow">{t('rhythm.chords')}</span>
             <ChipGroup
-              label="Accords joués"
+              label={t('rhythm.chordsAria')}
               value={saved.chordSet}
               onChange={(v) => update({ chordSet: v })}
-              options={CHORD_SETS.map((c) => ({ value: c.id, label: c.label }))}
+              options={CHORD_SETS.map((c) => ({ value: c.id, label: chordSetLabel(c, locale) }))}
             />
           </div>
         </div>
@@ -146,7 +149,7 @@ export function RhythmModule() {
           <div
             className="rh-strum"
             role="img"
-            aria-label={`Rythmique ${pattern.name} : ${pattern.summary}`}
+            aria-label={t('rhythm.patternAria', { name: text.name, summary: text.summary })}
             style={{ gridTemplateColumns: `repeat(${pattern.slots.length}, minmax(0, 1fr))` }}
           >
             {pattern.slots.map((s, i) => (
@@ -156,9 +159,9 @@ export function RhythmModule() {
               </div>
             ))}
           </div>
-          <p className="rh-text">{pattern.summary}</p>
-          <p className="rh-text rh-small">{pattern.tip}</p>
-          <div className="rh-chords" aria-label="Accords de la grille">
+          <p className="rh-text">{text.summary}</p>
+          <p className="rh-text rh-small">{text.tip}</p>
+          <div className="rh-chords" aria-label={t('rhythm.gridAria')}>
             {chords.map((c, i) => (
               <span key={i} className="prog-chord" data-on={running && i === chordIndex}>
                 {c.type ? chordSymbol(c.root, CHORD_TYPES[c.type], notation) : c.symbol}
@@ -168,14 +171,19 @@ export function RhythmModule() {
         </div>
         <div className="legend rh-foot">
           <div className="rh-tempo">
-            <button type="button" className="btn ghost" onClick={() => update({ bpm: clampBpm(saved.bpm - 5) })} aria-label="Moins 5 BPM">
+            <button
+              type="button"
+              className="btn ghost"
+              onClick={() => update({ bpm: clampBpm(saved.bpm - 5) })}
+              aria-label={t('rhythm.minus5')}
+            >
               −5
             </button>
             <div className="rh-bpm">
               <input
                 className="rh-bpm-input"
                 inputMode="numeric"
-                aria-label="Tempo en battements par minute"
+                aria-label={t('rhythm.bpmAria')}
                 value={draft ?? String(saved.bpm)}
                 onFocus={(e) => {
                   setDraft(String(saved.bpm));
@@ -198,7 +206,12 @@ export function RhythmModule() {
               />
               <span>BPM</span>
             </div>
-            <button type="button" className="btn ghost" onClick={() => update({ bpm: clampBpm(saved.bpm + 5) })} aria-label="Plus 5 BPM">
+            <button
+              type="button"
+              className="btn ghost"
+              onClick={() => update({ bpm: clampBpm(saved.bpm + 5) })}
+              aria-label={t('rhythm.plus5')}
+            >
               +5
             </button>
             <input
@@ -207,30 +220,28 @@ export function RhythmModule() {
               max={160}
               value={Math.min(160, Math.max(40, saved.bpm))}
               onChange={(e) => update({ bpm: clampBpm(Number(e.target.value)) })}
-              aria-label="Tempo (curseur)"
+              aria-label={t('rhythm.bpmSlider')}
             />
             <span className="rh-tempo-name">{tempoName(saved.bpm)}</span>
           </div>
           <div className="rh-click">
-            <span className="eyebrow">Clic</span>
+            <span className="eyebrow">{t('rhythm.click')}</span>
             <Segmented
-              label="Clic"
+              label={t('rhythm.click')}
               value={saved.click ? 'on' : 'off'}
               onChange={(v) => update({ click: v === 'on' })}
               options={[
-                { value: 'on', label: 'Avec' },
-                { value: 'off', label: 'Sans' },
+                { value: 'on', label: t('rhythm.click.on') },
+                { value: 'off', label: t('rhythm.click.off') },
               ]}
             />
           </div>
           <button type="button" className="btn" onClick={toggle} aria-pressed={running}>
-            {running ? '■ Arrêter' : '▶ Lancer'}
+            {running ? t('rhythm.stop') : t('rhythm.start')}
           </button>
         </div>
       </div>
-      <p className="rh-small">
-        Commence lentement (60 BPM). Quand c’est propre cinq fois de suite, monte de 5 BPM. Espace : lancer / arrêter.
-      </p>
+      <p className="rh-small">{t('rhythm.foot')}</p>
     </>
   );
 }

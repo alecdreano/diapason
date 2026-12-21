@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { usePreferences } from '@/app/preferences';
+import { useI18n } from '@/i18n';
 import { Segmented } from '@/ui/Controls';
 import { ChordExplorer } from './ChordExplorer';
 import { ChordGallery } from './ChordGallery';
@@ -7,19 +8,20 @@ import { ChordPractice } from './ChordPractice';
 import { KeysTool } from '@/modules/keys/KeysTool';
 import { COMMON_ROOTS } from '@/theory';
 import './chords.css';
-import { INITIAL_SELECTION, SIMPLE_TYPES, type Selection } from './selection';
+import { INITIAL_SELECTION, availableTypes, type Selection } from './selection';
 
 type Mode = 'explore' | 'gallery' | 'keys' | 'practice';
 
 export function ChordsModule({ initialMode = 'explore' }: { initialMode?: Mode }) {
-  const { expert } = usePreferences();
+  const { level } = usePreferences();
+  const { t } = useI18n();
   const [mode, setMode] = useState<Mode>(initialMode);
   const [selection, setSelection] = useState<Selection>(INITIAL_SELECTION);
 
-  // Si le mode expert est désactivé alors qu'un type avancé est affiché, on revient à « majeur ».
+  // Si le niveau baisse alors qu'un type trop avancé est affiché, on revient à « majeur ».
   useEffect(() => {
-    if (!expert && !SIMPLE_TYPES.includes(selection.type)) setSelection((cur) => ({ ...cur, type: 'major', positionId: null, from: null }));
-  }, [expert, selection.type]);
+    if (!availableTypes(level).includes(selection.type)) setSelection((cur) => ({ ...cur, type: 'major', positionId: null, from: null }));
+  }, [level, selection.type]);
 
   // Quand on change de type depuis l'explorateur, on retient l'ancien pour montrer « ce qui change ».
   const select = (patch: Partial<Selection>) =>
@@ -32,16 +34,16 @@ export function ChordsModule({ initialMode = 'explore' }: { initialMode?: Mode }
   return (
     <>
       <div className="page-title">
-        <h1>Les accords</h1>
+        <h1>{t('chords.title')}</h1>
         <Segmented
-          label="Section"
+          label={t('chords.section')}
           value={mode}
           onChange={setMode}
           options={[
-            { value: 'explore', label: 'Explorer' },
-            { value: 'gallery', label: 'Galerie' },
-            { value: 'practice', label: 'S’entraîner' },
-            { value: 'keys', label: 'Tonalités' },
+            { value: 'explore', label: t('chords.mode.explore') },
+            { value: 'gallery', label: t('chords.mode.gallery') },
+            { value: 'practice', label: t('chords.mode.practice') },
+            { value: 'keys', label: t('chords.mode.keys') },
           ]}
         />
       </div>

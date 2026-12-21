@@ -4,9 +4,18 @@ import { PlayButton } from '@/ui/PlayButton';
 import { ChipGroup, Segmented } from '@/ui/Controls';
 import { loadJson, saveJson } from '@/app/storage';
 import { href } from '@/app/router';
-import { type Exercise, type TechniqueId, exercisesFor, techniqueInfo, techniquesWithExercises } from '@/data/exercises';
+import {
+  type Exercise,
+  type TechniqueId,
+  exerciseText,
+  exercisesFor,
+  techniqueInfo,
+  techniqueText,
+  techniquesWithExercises,
+} from '@/data/exercises';
+import { useI18n } from '@/i18n';
 import { scheduleTab, tabDurationMs, toTabColumns } from '@/data/tablature';
-import { LEVEL_NAME, LevelBadge, type Level } from '@/modules/shared/levels';
+import { LevelBadge, type Level } from '@/modules/shared/levels';
 import { TabStaff } from './TabStaff';
 import './technique.css';
 import { ChangesTool } from './ChangesTool';
@@ -15,6 +24,8 @@ import { FingerpickingTool } from './FingerpickingTool';
 const bestKey = (id: string) => `technique.best.${id}`;
 
 function ExerciseCard({ ex, open, onToggle }: { ex: Exercise; open: boolean; onToggle: () => void }) {
+  const { t, tr, locale } = useI18n();
+  const text = exerciseText(locale, ex);
   const [bpm, setBpm] = useState(ex.bpm.start);
   const [click, setClick] = useState(true);
   const [reps, setReps] = useState(ex.reps ?? 2);
@@ -70,11 +81,15 @@ function ExerciseCard({ ex, open, onToggle }: { ex: Exercise; open: boolean; onT
       <button type="button" className="ex-head" aria-expanded={open} onClick={onToggle}>
         <LevelBadge level={ex.level} />
         <span className="ex-title">
-          <b>{ex.title}</b>
-          <span>{ex.goal}</span>
+          <b>{text.title}</b>
+          <span>{text.goal}</span>
         </span>
         <span className="ex-best">
-          {mastered ? '✓ Maîtrisé' : best ? `Meilleure ${best} / ${ex.bpm.target} BPM` : `Objectif ${ex.bpm.target} BPM`}
+          {mastered
+            ? t('technique.ex.mastered')
+            : best
+              ? t('technique.ex.best', { best, target: ex.bpm.target })
+              : t('technique.ex.goal', { target: ex.bpm.target })}
         </span>
       </button>
       {open && (
@@ -85,55 +100,58 @@ function ExerciseCard({ ex, open, onToggle }: { ex: Exercise; open: boolean; onT
             footer={ex.fingers}
             bars={ex.bars}
             active={active}
-            ariaLabel={`Tablature : ${ex.title}`}
+            ariaLabel={t('technique.ex.tabLabel', { title: text.title })}
           />
           <div className="ex-controls">
-            <PlayButton start={play}>▶ Écouter</PlayButton>
+            <PlayButton start={play}>{t('technique.ex.listen')}</PlayButton>
             <label className="ex-tempo">
-              <span>
-                Tempo <b>{bpm}</b> BPM
-              </span>
+              <span>{tr('technique.ex.tempo', { bpm })}</span>
               <input
                 type="range"
                 min={Math.max(30, ex.bpm.start - 20)}
                 max={ex.bpm.target + 20}
                 value={bpm}
                 onChange={(e) => setBpm(Number(e.target.value))}
-                aria-label="Tempo de l’exercice"
+                aria-label={t('technique.ex.tempoLabel')}
               />
             </label>
             <button type="button" className="chip" onClick={() => setBpm((b) => Math.min(240, b + 5))}>
               +5
             </button>
             <Segmented
-              label="Clic"
+              label={t('technique.ex.click')}
               value={click ? 'on' : 'off'}
               onChange={(v) => setClick(v === 'on')}
               options={[
-                { value: 'on', label: 'Avec clic' },
-                { value: 'off', label: 'Sans clic' },
+                { value: 'on', label: t('technique.ex.clickOn') },
+                { value: 'off', label: t('technique.ex.clickOff') },
               ]}
             />
-            <Segmented label="Répétitions" value={reps} onChange={setReps} options={[1, 2, 4].map((n) => ({ value: n, label: `×${n}` }))} />
+            <Segmented
+              label={t('technique.ex.reps')}
+              value={reps}
+              onChange={setReps}
+              options={[1, 2, 4].map((n) => ({ value: n, label: `×${n}` }))}
+            />
           </div>
           <div className="ex-text">
             <ol>
-              {ex.how.map((h) => (
+              {text.how.map((h) => (
                 <li key={h}>{h}</li>
               ))}
             </ol>
-            {ex.tips && (
+            {text.tips.length > 0 && (
               <ul className="ex-tips">
-                {ex.tips.map((t) => (
-                  <li key={t}>{t}</li>
+                {text.tips.map((tip) => (
+                  <li key={tip}>{tip}</li>
                 ))}
               </ul>
             )}
           </div>
           <div className="ex-foot">
-            <p className="muted small">Départ conseillé : {ex.bpm.start} BPM. Monte de 5 BPM après trois passages propres d’affilée.</p>
+            <p className="muted small">{t('technique.ex.startAt', { start: ex.bpm.start })}</p>
             <button type="button" className="chip" onClick={saveBest}>
-              Je le joue proprement à {bpm} BPM
+              {t('technique.ex.playedCleanly', { bpm })}
             </button>
           </div>
         </div>
@@ -147,6 +165,7 @@ type Pick = TechniqueId | typeof CHANGES;
 
 /** Tout le travail technique au même endroit : une technique (ou les changements d'accords), puis ses exercices. */
 export function ExerciseLibrary({ initial }: { initial?: string }) {
+  const { t, locale } = useI18n();
   const techniques = techniquesWithExercises();
   const [tech, setTech] = useState<Pick>(() =>
     initial === CHANGES ? CHANGES : (techniques.find((t) => t.id === initial)?.id ?? techniques[0]?.id ?? CHANGES),
@@ -170,17 +189,17 @@ export function ExerciseLibrary({ initial }: { initial?: string }) {
       <div className="tool">
         <div className="tool-head">
           <div className="field">
-            <span className="eyebrow">Technique</span>
+            <span className="eyebrow">{t('technique.eyebrow')}</span>
             <ChipGroup
-              label="Technique à travailler"
+              label={t('technique.pickTechnique')}
               value={tech}
-              onChange={(t) => {
-                setTech(t);
+              onChange={(next) => {
+                setTech(next);
                 setOpenId(null);
               }}
               options={[
-                ...techniques.map((t) => ({ value: t.id as Pick, label: t.title })),
-                { value: CHANGES as Pick, label: 'Changements d’accords' },
+                ...techniques.map((tech) => ({ value: tech.id as Pick, label: techniqueText(locale, tech).title })),
+                { value: CHANGES as Pick, label: t('technique.changes') },
               ]}
             />
           </div>
@@ -188,10 +207,11 @@ export function ExerciseLibrary({ initial }: { initial?: string }) {
         <p className="tech-intro">
           {info ? (
             <>
-              <span>{info.blurb}</span> <a href={href(`/bases/techniques/${info.lesson}`)}>Voir la leçon →</a>
+              <span>{techniqueText(locale, info).blurb}</span>{' '}
+              <a href={href(`/bases/techniques/${info.lesson}`)}>{t('technique.seeLesson')}</a>
             </>
           ) : (
-            'Passer d’un accord à l’autre sans casser le rythme : guidé au métronome, ou en défi d’une minute.'
+            t('technique.changesIntro')
           )}
         </p>
         {!isChanges && (
@@ -199,20 +219,20 @@ export function ExerciseLibrary({ initial }: { initial?: string }) {
             {levels.length > 1 && (
               <div className="tech-filter">
                 <span className="eyebrow" style={{ margin: 0 }}>
-                  Niveau
+                  {t('technique.level')}
                 </span>
                 <Segmented
-                  label="Filtrer par niveau"
+                  label={t('technique.level.filter')}
                   value={active}
                   onChange={setLevel}
                   options={[
-                    { value: 0 as Level | 0, label: 'Tous' },
-                    ...levels.map((l) => ({ value: l as Level | 0, label: LEVEL_NAME[l] })),
+                    { value: 0 as Level | 0, label: t('technique.level.all') },
+                    ...levels.map((l) => ({ value: l as Level | 0, label: t(`technique.level.${l}`) })),
                   ]}
                 />
               </div>
             )}
-            {list.length === 0 && <p className="tech-empty">Aucun exercice pour cette technique.</p>}
+            {list.length === 0 && <p className="tech-empty">{t('technique.empty')}</p>}
             {list.map((ex, i) => {
               const head =
                 !active && ex.level !== list[i - 1]?.level ? (
@@ -233,7 +253,7 @@ export function ExerciseLibrary({ initial }: { initial?: string }) {
       {isChanges && <ChangesTool />}
       {tech === 'fingerstyle' && (
         <>
-          <h2 className="sub-title">Arpèges sur tes accords</h2>
+          <h2 className="sub-title">{t('technique.fingerpicking.title')}</h2>
           <FingerpickingTool />
         </>
       )}

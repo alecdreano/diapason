@@ -1,4 +1,5 @@
 import { type StringNumber } from '@/theory';
+import { useI18n } from '@/i18n';
 import { usePreferences } from '@/app/preferences';
 import { FIFTH_FRET_STEPS, STANDARD_STRINGS } from '@/data/courseTuning';
 import './tuning.css';
@@ -7,6 +8,7 @@ const noteOf = (s: StringNumber) => STANDARD_STRINGS.find((x) => x.string === s)
 
 /** Tête de guitare folk vue de face, mécaniques 3 + 3 : à gauche les cordes 4-5-6, à droite 3-2-1. */
 export function HeadstockFigure() {
+  const { t } = useI18n();
   const { fmt } = usePreferences();
   const cx = 170;
   const x = (s: StringNumber) => cx + (3.5 - s) * 14; // corde 6 à gauche
@@ -20,12 +22,7 @@ export function HeadstockFigure() {
     { s: 1, side: 'R', y: 145 },
   ];
   return (
-    <svg
-      className="tfig"
-      viewBox="0 0 340 290"
-      role="img"
-      aria-label="Schéma d’une tête de guitare folk : trois mécaniques de chaque côté. À gauche, de haut en bas : cordes 4, 5 et 6 ; à droite, de haut en bas : cordes 3, 2 et 1."
-    >
+    <svg className="tfig" viewBox="0 0 340 290" role="img" aria-label={t('learn-tuning.fig.head.aria')}>
       <path
         d="M118 190 L118 38 Q118 18 138 18 L202 18 Q222 18 222 38 L222 190 Z"
         fill="var(--paper-2)"
@@ -35,7 +32,7 @@ export function HeadstockFigure() {
       <rect x={132} y={190} width={76} height={92} fill="var(--paper-2)" stroke="var(--ink)" strokeWidth={1.2} />
       <line x1={130} y1={nutY} x2={210} y2={nutY} stroke="var(--ink)" strokeWidth={3} />
       <text x={170} y={nutY + 14} textAnchor="middle" fontSize={11} className="tfig-muted">
-        sillet
+        {t('learn-tuning.fig.nut')}
       </text>
       {([6, 5, 4, 3, 2, 1] as StringNumber[]).map((s) => (
         <line key={s} x1={x(s)} y1={282} x2={x(s)} y2={nutY} stroke="var(--ink-3)" strokeWidth={1} />
@@ -60,7 +57,7 @@ export function HeadstockFigure() {
         );
       })}
       <text x={170} y={12} textAnchor="middle" fontSize={11} className="tfig-muted">
-        bout de la tête
+        {t('learn-tuning.fig.head-top')}
       </text>
     </svg>
   );
@@ -68,15 +65,11 @@ export function HeadstockFigure() {
 
 /** Méthode de la 5ᵉ frette : pastille pleine = où appuyer, anneau = corde à vide à comparer. */
 export function FifthFretFigure() {
+  const { t } = useI18n();
   const sx = (s: StringNumber) => 60 + (6 - s) * 40;
   const fy = (k: number) => 44 + k * 34;
   return (
-    <svg
-      className="tfig"
-      viewBox="0 0 320 262"
-      role="img"
-      aria-label="Manche vu de face, cordes 6 à 1 de gauche à droite. Quatre étapes appuient la corde à la 5e frette, une étape à la 4e frette sur la corde 3, pour comparer avec la corde à vide suivante."
-    >
+    <svg className="tfig" viewBox="0 0 320 262" role="img" aria-label={t('learn-tuning.fig.fifth.aria')}>
       <line x1={sx(6)} y1={fy(0)} x2={sx(1)} y2={fy(0)} stroke="var(--ink)" strokeWidth={4} />
       {[1, 2, 3, 4, 5].map((k) => (
         <g key={k}>
@@ -95,7 +88,7 @@ export function FifthFretFigure() {
         </g>
       ))}
       <text x={22} y={fy(0) - 4} textAnchor="middle" fontSize={10} className="tfig-muted">
-        frette
+        {t('learn-tuning.fig.fret')}
       </text>
       {FIFTH_FRET_STEPS.map((st) => (
         <g key={st.step}>
@@ -124,6 +117,7 @@ const wave = (cycles: number, amp: number, cy: number, w: number): string => {
 
 /** Deux notes presque identiques : leur somme gonfle puis s'éteint. */
 export function BeatsFigure() {
+  const { t } = useI18n();
   const w = 320;
   const x0 = 20;
   const a = 10;
@@ -141,26 +135,21 @@ export function BeatsFigure() {
     envDown.push(`${(t * w).toFixed(1)} ${(cy + 12 * e).toFixed(2)}`);
   }
   return (
-    <svg
-      className="tfig"
-      viewBox="0 0 360 250"
-      role="img"
-      aria-label="Trois courbes : une note, une note un peu plus aiguë, puis leur somme dont le volume gonfle et s’éteint à intervalles réguliers. Ces gonflements sont les battements."
-    >
+    <svg className="tfig" viewBox="0 0 360 250" role="img" aria-label={t('learn-tuning.fig.beats.aria')}>
       <text x={x0} y={14} fontSize={11} className="tfig-muted">
-        Note A
+        {t('learn-tuning.fig.note-a')}
       </text>
       <g transform={`translate(${x0} 0)`}>
         <path d={wave(a, 11, 34, w)} fill="none" stroke="var(--ink)" strokeWidth={1.2} />
       </g>
       <text x={x0} y={64} fontSize={11} className="tfig-muted">
-        Note B, un tout petit peu plus aiguë
+        {t('learn-tuning.fig.note-b')}
       </text>
       <g transform={`translate(${x0} 0)`}>
         <path d={wave(b, 11, 88, w)} fill="none" stroke="var(--ink)" strokeWidth={1.2} />
       </g>
       <text x={x0} y={130} fontSize={11} className="tfig-muted">
-        A + B ensemble : ce que tu entends
+        {t('learn-tuning.fig.sum')}
       </text>
       <g transform={`translate(${x0} 0)`}>
         <path d={'M' + envUp.join(' L')} fill="none" stroke="var(--accent-deep)" strokeWidth={1} strokeDasharray="4 3" />
@@ -173,7 +162,7 @@ export function BeatsFigure() {
         <line x1={x0 + w / 2} y1={223} x2={x0 + w / 2} y2={233} />
       </g>
       <text x={x0 + w / 4} y={244} textAnchor="middle" fontSize={11} style={{ fill: 'var(--accent-deep)' }}>
-        1 battement
+        {t('learn-tuning.fig.one-beat')}
       </text>
     </svg>
   );

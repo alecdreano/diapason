@@ -3,6 +3,7 @@ import { onStopAll, playNote, startTone, stopTone } from '@/audio/engine';
 import { IN_TUNE_CENTS, analyzeAgainstTuning } from '@/audio/pitch';
 import { saveJson } from '@/app/storage';
 import { usePreferences } from '@/app/preferences';
+import { useI18n } from '@/i18n';
 import { STRING_NUMBERS, TUNER_PRESETS, type StringNumber, midiToFrequency, tuningSpelling } from '@/theory';
 import { Dial, GAUGE_RANGE, MIC_MESSAGES, TUNER_KEY, VibratingString, loadTunerSaved, tuningFromSaved } from '@/modules/tools/TunerTool';
 import { useMicrophonePitch } from '@/modules/tools/useMicrophonePitch';
@@ -11,6 +12,7 @@ type Mode = 'ref' | 'mic';
 
 export function MiniTuner() {
   const { fmt } = usePreferences();
+  const { t } = useI18n();
   const [saved, setSaved] = useState(loadTunerSaved);
   const [mode, setMode] = useState<Mode>('ref');
   const [continuous, setContinuous] = useState(false);
@@ -94,29 +96,29 @@ export function MiniTuner() {
   const cents = analysis ? Math.max(-GAUGE_RANGE, Math.min(GAUGE_RANGE, analysis.cents)) : 0;
   const inTune = detected && Math.abs(analysis!.cents) <= IN_TUNE_CENTS;
   const verdict = !detected
-    ? 'Joue une corde à vide'
+    ? t('home.verdict-idle')
     : inTune
-      ? 'Juste !'
+      ? t('home.verdict-ok')
       : analysis!.cents < 0
-        ? 'Trop bas · tends la corde'
-        : 'Trop haut · détends la corde';
-  const name = TUNER_PRESETS.find((t) => t.id === saved.tuning)?.name ?? 'Personnalisé';
+        ? t('home.verdict-low')
+        : t('home.verdict-high');
+  const nameId = TUNER_PRESETS.find((p) => p.id === saved.tuning)?.id ?? 'custom';
 
   return (
-    <section className={'hm-card hm-tuner' + (inTune ? ' in-tune' : '')} aria-label="Accordeur">
+    <section className={'hm-card hm-tuner' + (inTune ? ' in-tune' : '')} aria-label={t('home.tuner')}>
       <header className="hm-head">
-        <h2>Accordeur</h2>
+        <h2>{t('home.tuner')}</h2>
         <div className="hm-menu" ref={menuRef}>
           <button type="button" className="hm-menu-btn" aria-expanded={menu} aria-haspopup="listbox" onClick={() => setMenu((m) => !m)}>
-            {name.replace(/ \(.*\)/, '')} <span aria-hidden="true">▾</span>
+            {t(`home.tuning-${nameId}`)} <span aria-hidden="true">▾</span>
           </button>
           {menu && (
-            <ul className="hm-menu-list" role="listbox" aria-label="Accordage de la guitare">
-              {TUNER_PRESETS.map((t) => (
-                <li key={t.id}>
-                  <button type="button" role="option" aria-selected={t.id === saved.tuning} onClick={() => choose(t.id)}>
-                    <b>{t.name.replace(/ \(.*\)/, '')}</b>
-                    <span>{tuningSpelling(t, fmt)}</span>
+            <ul className="hm-menu-list" role="listbox" aria-label={t('home.tuning-label')}>
+              {TUNER_PRESETS.map((p) => (
+                <li key={p.id}>
+                  <button type="button" role="option" aria-selected={p.id === saved.tuning} onClick={() => choose(p.id)}>
+                    <b>{t(`home.tuning-${p.id}`)}</b>
+                    <span>{tuningSpelling(p, fmt)}</span>
                   </button>
                 </li>
               ))}
@@ -125,18 +127,18 @@ export function MiniTuner() {
         </div>
       </header>
 
-      <div className="hm-seg" role="group" aria-label="Mode de l’accordeur">
+      <div className="hm-seg" role="group" aria-label={t('home.tuner-mode')}>
         <button type="button" aria-pressed={mode === 'ref'} onClick={() => setMode('ref')}>
-          Note de référence
+          {t('home.ref-note')}
         </button>
         <button type="button" aria-pressed={mode === 'mic'} onClick={goMic}>
-          Au micro
+          {t('home.mic')}
         </button>
       </div>
 
       {mode === 'ref' ? (
         <div className="hm-tuner-body">
-          <div className="hm-strings" role="group" aria-label="Cordes à vide">
+          <div className="hm-strings" role="group" aria-label={t('home.open-strings')}>
             {[...STRING_NUMBERS].reverse().map((s) => {
               const sounding = toneString === s || plucked === s;
               return (
@@ -157,7 +159,7 @@ export function MiniTuner() {
           <label className="hm-switch">
             <input type="checkbox" checked={continuous} onChange={(e) => setContinuous(e.target.checked)} />
             <span aria-hidden="true" />
-            Son continu
+            {t('home.continuous')}
           </label>
         </div>
       ) : (
@@ -175,18 +177,18 @@ export function MiniTuner() {
               </p>
               <p className="hm-sub">
                 {detected && mic.reading
-                  ? `${mic.reading.frequency.toFixed(1)} Hz · ${analysis!.cents > 0 ? '+' : ''}${Math.round(analysis!.cents)} cents`
+                  ? `${mic.reading.frequency.toFixed(1)} Hz · ${analysis!.cents > 0 ? '+' : ''}${Math.round(analysis!.cents)} ${t('home.cents')}`
                   : ' '}
               </p>
             </>
           ) : (
             <>
               <button type="button" className="btn" onClick={() => void mic.start()} disabled={mic.status === 'starting'}>
-                {mic.status === 'starting' ? 'Démarrage…' : 'Activer le micro'}
+                {mic.status === 'starting' ? t('home.starting') : t('home.enable-mic')}
               </button>
               {MIC_MESSAGES[mic.status] && (
                 <p className="tuner-error" role="alert">
-                  {MIC_MESSAGES[mic.status]}
+                  {t(MIC_MESSAGES[mic.status]!)}
                 </p>
               )}
             </>

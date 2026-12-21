@@ -1,3 +1,4 @@
+import { useI18n } from '@/i18n';
 import './song.css';
 
 /* Schémas du cours « Accompagner une chanson ». Couleurs via variables CSS uniquement. */
@@ -5,15 +6,16 @@ const FONT = 'var(--font-ui)';
 
 /** Une chanson en blocs : intro, couplet, refrain, couplet, refrain, pont, refrain, fin. */
 export function SongStructure() {
+  const { t } = useI18n();
   const blocks: { name: string; w: number; accent?: boolean }[] = [
-    { name: 'Intro', w: 1 },
-    { name: 'Couplet 1', w: 2 },
-    { name: 'Refrain', w: 2, accent: true },
-    { name: 'Couplet 2', w: 2 },
-    { name: 'Refrain', w: 2, accent: true },
-    { name: 'Pont', w: 1.4 },
-    { name: 'Refrain', w: 2, accent: true },
-    { name: 'Fin', w: 1 },
+    { name: t('learn-song.fig.s.intro'), w: 1 },
+    { name: t('learn-song.fig.s.verse1'), w: 2 },
+    { name: t('learn-song.fig.s.chorus'), w: 2, accent: true },
+    { name: t('learn-song.fig.s.verse2'), w: 2 },
+    { name: t('learn-song.fig.s.chorus'), w: 2, accent: true },
+    { name: t('learn-song.fig.s.bridge'), w: 1.4 },
+    { name: t('learn-song.fig.s.chorus'), w: 2, accent: true },
+    { name: t('learn-song.fig.s.outro'), w: 1 },
   ];
   const unit = 36;
   const gap = 4;
@@ -26,14 +28,9 @@ export function SongStructure() {
   });
   const total = x + 2;
   return (
-    <svg
-      viewBox={`0 0 ${total} 120`}
-      role="img"
-      aria-label="Structure type d'une chanson : intro, couplet, refrain, couplet, refrain, pont, refrain, fin. Les refrains sont en couleur."
-      width="100%"
-    >
+    <svg viewBox={`0 0 ${total} 120`} role="img" aria-label={t('learn-song.fig.s.aria')} width="100%">
       <text x={6} y={16} fontFamily={FONT} fontSize={11} fill="var(--ink-3)">
-        Le temps passe →
+        {t('learn-song.fig.s.time')}
       </text>
       {cells.map((c) => (
         <g key={c.i}>
@@ -60,10 +57,10 @@ export function SongStructure() {
         </g>
       ))}
       <text x={6} y={100} fontFamily={FONT} fontSize={11} fill="var(--ink-2)">
-        Les couplets changent de paroles ; le refrain revient identique. Le pont change d’air, une seule fois.
+        {t('learn-song.fig.s.note1')}
       </text>
       <text x={6} y={114} fontFamily={FONT} fontSize={9} fill="var(--ink-3)">
-        Beaucoup de chansons n’ont ni pont ni intro : c’est un modèle, pas une règle.
+        {t('learn-song.fig.s.note2')}
       </text>
     </svg>
   );
@@ -71,14 +68,10 @@ export function SongStructure() {
 
 /** Anatomie d'une grille : mesures, deux accords dans une mesure, « % », barres de reprise. */
 export function GridAnatomy() {
+  const { t } = useI18n();
   const bx = (i: number) => 30 + i * 70;
   return (
-    <svg
-      viewBox="0 0 340 150"
-      role="img"
-      aria-label="Une grille de quatre mesures : Sol, Sol répété par le signe pour cent, Do, puis une mesure partagée entre La mineur et Ré. Des flèches expliquent chaque élément."
-      width="100%"
-    >
+    <svg viewBox="0 0 340 150" role="img" aria-label={t('learn-song.fig.g.aria')} width="100%">
       {/* barres de reprise */}
       <line x1={26} x2={26} y1={30} y2={70} stroke="var(--ink)" strokeWidth={3} />
       <line x1={31} x2={31} y1={30} y2={70} stroke="var(--ink)" strokeWidth={1} />
@@ -95,59 +88,59 @@ export function GridAnatomy() {
       <line x1={31} x2={bx(4) + 4} y1={70} y2={70} stroke="var(--ink-3)" strokeWidth={1} />
       <g fontFamily="var(--font-display)" fontSize={20} fill="var(--ink)" textAnchor="middle">
         <text x={bx(0) + 38} y={58}>
-          Sol
+          {t('learn-song.fig.g.G')}
         </text>
         <text x={bx(1) + 38} y={58} fill="var(--ink-3)">
           %
         </text>
         <text x={bx(2) + 38} y={58}>
-          Do
+          {t('learn-song.fig.g.C')}
         </text>
         <text x={bx(3) + 20} y={58} fontSize={15}>
-          Lam
+          {t('learn-song.fig.g.Am')}
         </text>
         <text x={bx(3) + 58} y={58} fontSize={15}>
-          Ré
+          {t('learn-song.fig.g.D')}
         </text>
       </g>
       <line x1={bx(3) + 38} x2={bx(3) + 38} y1={34} y2={66} stroke="var(--ink-3)" strokeDasharray="2 3" />
       {/* annotations */}
       <g fontFamily={FONT} fontSize={10} fill="var(--accent-deep)" textAnchor="middle">
         <text x={bx(0) + 38} y={96}>
-          1 accord =
+          {t('learn-song.fig.g.a1')}
         </text>
         <text x={bx(0) + 38} y={108}>
-          4 temps
+          {t('learn-song.fig.g.a2')}
         </text>
         <text x={bx(1) + 38} y={96}>
-          « % » : joue
+          {t('learn-song.fig.g.b1')}
         </text>
         <text x={bx(1) + 38} y={108}>
-          comme avant
+          {t('learn-song.fig.g.b2')}
         </text>
         <text x={bx(3) + 38} y={96}>
-          2 accords :
+          {t('learn-song.fig.g.c1')}
         </text>
         <text x={bx(3) + 38} y={108}>
-          2 temps chacun
+          {t('learn-song.fig.g.c2')}
         </text>
         <text x={bx(2) + 38} y={96}>
-          trait = fin
+          {t('learn-song.fig.g.d1')}
         </text>
         <text x={bx(2) + 38} y={108}>
-          de mesure
+          {t('learn-song.fig.g.d2')}
         </text>
       </g>
       <g fontFamily={FONT} fontSize={10} fill="var(--ink-2)" textAnchor="middle">
         <text x={26} y={20}>
-          début
+          {t('learn-song.fig.g.start')}
         </text>
         <text x={bx(4) + 4} y={20}>
-          reprise
+          {t('learn-song.fig.g.repeat')}
         </text>
       </g>
       <text x={170} y={140} textAnchor="middle" fontFamily={FONT} fontSize={10} fill="var(--ink-3)">
-        Les deux points près de la barre épaisse : « on rejoue ce passage ».
+        {t('learn-song.fig.g.foot')}
       </text>
     </svg>
   );
@@ -155,14 +148,10 @@ export function GridAnatomy() {
 
 /** Quatre temps : on prépare la main gauche pendant le dernier temps, on change à l'instant du temps 1. */
 export function ChangeTimeline() {
+  const { t } = useI18n();
   const x = (b: number) => 50 + b * 62;
   return (
-    <svg
-      viewBox="0 0 340 150"
-      role="img"
-      aria-label="Deux mesures à quatre temps. Pendant le temps 4 de la première mesure, la main gauche se prépare ; au temps 1 de la mesure suivante, le nouvel accord sonne."
-      width="100%"
-    >
+    <svg viewBox="0 0 340 150" role="img" aria-label={t('learn-song.fig.c.aria')} width="100%">
       {[0, 1, 2, 3, 4, 5, 6, 7].map((b) => (
         <g key={b}>
           <circle
@@ -179,22 +168,22 @@ export function ChangeTimeline() {
       ))}
       <line x1={x(4) - 51} x2={x(4) - 51} y1={20} y2={62} stroke="var(--ink)" strokeWidth={1.5} />
       <text x={x(0) - 20} y={16} fontFamily="var(--font-display)" fontSize={14} fill="var(--ink)" textAnchor="middle">
-        Sol
+        {t('learn-song.fig.g.G')}
       </text>
       <text x={x(4) - 20} y={16} fontFamily="var(--font-display)" fontSize={14} fill="var(--ink)" textAnchor="middle">
-        Do
+        {t('learn-song.fig.g.C')}
       </text>
       <rect x={x(3) - 33} y={74} width={54} height={20} rx={10} fill="var(--accent-soft)" stroke="var(--accent-deep)" />
       <text x={x(3) - 6} y={88} textAnchor="middle" fontFamily={FONT} fontSize={10} fill="var(--accent-deep)">
-        je prépare
+        {t('learn-song.fig.c.prep')}
       </text>
       <path d={`M${x(3) + 22} 84 L${x(4) - 33} 84`} stroke="var(--accent-deep)" strokeWidth={1.5} fill="none" />
       <polygon points={`${x(4) - 33},84 ${x(4) - 40},80 ${x(4) - 40},88`} fill="var(--accent-deep)" />
       <text x={x(4) - 20} y={108} textAnchor="middle" fontFamily={FONT} fontSize={10} fill="var(--accent-deep)">
-        je pose
+        {t('learn-song.fig.c.land')}
       </text>
       <text x={170} y={136} textAnchor="middle" fontFamily={FONT} fontSize={10} fill="var(--ink-2)">
-        Les doigts bougent pendant le temps 4 ; l’accord sonne pile sur le 1.
+        {t('learn-song.fig.c.foot')}
       </text>
     </svg>
   );

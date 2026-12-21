@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { usePreferences } from '@/app/preferences';
+import { useI18n } from '@/i18n';
 import { onStopAll, playNote, setToneFrequency, startTone, stopAll, stopTone } from '@/audio/engine';
 import { midiToFrequency } from '@/theory';
 import {
@@ -31,6 +32,7 @@ const prefersReducedMotion = (): boolean =>
 
 export function PitchMatchGame() {
   const { fmt } = usePreferences();
+  const { t, tp, tr, locale } = useI18n();
   const [settings] = useState<PitchSettings>(() => sanitizeSettings(null));
   const [phase, setPhase] = useState<Phase>('idle');
   const [round, setRound] = useState(0);
@@ -322,15 +324,15 @@ export function PitchMatchGame() {
     return out;
   }, [spec]);
 
-  const summary = `Tolérance ±${diff.tolerance} cents`;
+  const summary = t('home-pitch.tolerance', { n: diff.tolerance });
 
   if (phase === 'idle') {
     return (
       <div className="g-pitch">
         <div className="g-pitch-intro">
-          <p className="g-pitch-lead">Écoute une note, puis retrouve-la avec ton oreille.</p>
+          <p className="g-pitch-lead">{t('home-pitch.lead')}</p>
           <button type="button" className="btn" onClick={startSeries}>
-            Jouer
+            {t('home-pitch.play')}
           </button>
         </div>
       </div>
@@ -347,7 +349,7 @@ export function PitchMatchGame() {
     <div className="g-pitch">
       <div className="g-pitch-head">
         <span className="g-pitch-label">
-          Manche {round + 1} · {summary}
+          {t('home-pitch.round', { n: round + 1 })} · {summary}
         </span>
       </div>
 
@@ -357,18 +359,14 @@ export function PitchMatchGame() {
             <>
               <canvas ref={canvasRef} className="g-pitch-canvas" aria-hidden="true" />
               <div className="g-pitch-viz-tags" aria-hidden="true">
-                <span>Référence (filigrane)</span>
-                <span className="mine">Ton son</span>
+                <span>{t('home-pitch.tag-ref')}</span>
+                <span className="mine">{t('home-pitch.tag-mine')}</span>
               </div>
             </>
           ) : (
             <div className="g-pitch-blind">
-              <strong>{settings.aid ? 'Référence effacée' : 'À l’oreille seulement'}</strong>
-              <span>
-                {settings.aid
-                  ? 'Plus d’ondes : fie-toi à ta mémoire de la note et aux battements que tu entends.'
-                  : 'Aucun repère visuel : écoute les battements ralentir quand tu te rapproches.'}
-              </span>
+              <strong>{settings.aid ? t('home-pitch.blind-title-aid') : t('home-pitch.blind-title-ear')}</strong>
+              <span>{settings.aid ? t('home-pitch.blind-aid') : t('home-pitch.blind-ear')}</span>
             </div>
           )}
         </div>
@@ -393,7 +391,7 @@ export function PitchMatchGame() {
               <span className="g-pitch-gap" style={{ left: `${pct(lo)}%`, width: `${pct(hi) - pct(lo)}%` }} />
               <span className="g-pitch-mark" data-kind="yours" style={{ left: `${pct(submitted)}%` }}>
                 <span className="g-pitch-mark-dot" />
-                <span className="g-pitch-mark-tag">ta réponse</span>
+                <span className="g-pitch-mark-tag">{t('home-pitch.yours')}</span>
               </span>
               <span className="g-pitch-mark" data-kind="target" style={{ left: `${pct(0)}%` }}>
                 <span className="g-pitch-mark-name">{targetName}</span>
@@ -407,11 +405,11 @@ export function PitchMatchGame() {
             style={{ left: `${pct(handleAt)}%` }}
             role="slider"
             tabIndex={inResult ? -1 : 0}
-            aria-label="Hauteur de ton son : flèches pour ajuster, Maj pour aller plus vite, Entrée pour valider"
+            aria-label={t('home-pitch.slider')}
             aria-valuemin={0}
             aria-valuemax={Math.round(span)}
             aria-valuenow={Math.round(value - (spec?.windowMin ?? 0))}
-            aria-valuetext="Position sur le ruban (la cible reste cachée)"
+            aria-valuetext={t('home-pitch.slider-text')}
             aria-disabled={inResult}
             onKeyDown={onKeyDown}
           >
@@ -420,15 +418,15 @@ export function PitchMatchGame() {
         </div>
 
         {phase === 'play' ? (
-          <GameActions primary={{ label: 'Valider', onClick: validate }} />
+          <GameActions primary={{ label: t('home-pitch.validate'), onClick: validate }} />
         ) : (
           last && (
             <div className="g-pitch-result" role="status">
               <div className="g-pitch-error">
                 <span className="g-pitch-error-num" data-hit={hitClass}>
-                  {last.direction === 'exact' ? 'Pile !' : formatSignedCents(last.signed)}
+                  {last.direction === 'exact' ? t('home-pitch.exact') : formatSignedCents(last.signed, locale)}
                 </span>
-                <span className="g-pitch-stars" aria-label={`${last.stars} étoile${last.stars > 1 ? 's' : ''} sur 3`}>
+                <span className="g-pitch-stars" aria-label={tp('home-pitch.stars', last.stars)}>
                   {[0, 1, 2].map((i) => (
                     <span key={i} className={i < last.stars ? '' : 'off'}>
                       ★
@@ -437,12 +435,14 @@ export function PitchMatchGame() {
                 </span>
               </div>
               <p className="g-pitch-answer">
-                La réponse juste : <b>{targetName}</b>.{' '}
+                {tr('home-pitch.answer', { note: <b>{targetName}</b> })}{' '}
                 {last.direction === 'exact'
-                  ? 'Tu as retrouvé la note à l’oreille.'
-                  : `Ton son était un peu trop ${last.direction === 'high' ? 'aigu' : 'grave'}${last.hit ? ', mais dans la tolérance' : ''}.`}
+                  ? t('home-pitch.found')
+                  : t(last.direction === 'high' ? 'home-pitch.too-high' : 'home-pitch.too-low') +
+                    (last.hit ? t('home-pitch.within') : '') +
+                    '.'}
               </p>
-              <GameActions primary={{ label: 'Continuer', onClick: next, autoFocus: true }} />
+              <GameActions primary={{ label: t('home-pitch.next'), onClick: next, autoFocus: true }} />
             </div>
           )
         )}

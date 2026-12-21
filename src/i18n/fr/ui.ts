@@ -1,0 +1,15 @@
+export default {
+  close: 'Fermer',
+  stop: 'Couper le son',
+  stopBtn: '■ Couper',
+  'legend.label': 'Code couleur des degrés',
+  'legend.1': 'Fondamentale',
+  'legend.2': 'Seconde',
+  'legend.3': 'Tierce',
+  'legend.4': 'Quarte',
+  'legend.5': 'Quinte',
+  'legend.6': 'Sixte',
+  'legend.7': 'Septième',
+  'fretboard.open': 'Corde {s}, à vide',
+  'fretboard.fret': 'Corde {s}, frette {f}',
+} as Record<string, string>;

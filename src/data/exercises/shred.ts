@@ -1,6 +1,7 @@
 import type { StringNumber } from '@/theory';
 import type { TabNoteSpec, TabStep } from '../tablature';
-import type { Exercise } from './types';
+import { type Exercise, type ExerciseBase, withEnglish } from './types';
+import { EN_SHRED_EXERCISES } from './en/shred';
 
 /**
  * Sweep picking et sauts de cordes.
@@ -87,7 +88,7 @@ const skipWide = tab('6:5:↓:1 3:5:↑:1 6:8:↓:4 3:7:↑:3 5:5:↓:1 2:5:↑:
 
 const SWEEP_GESTURE_TIPS = 'Une seule main droite : c’est le mouvement de la main qui fait tout, pas un petit coup par corde.';
 
-export const SHRED_EXERCISES: readonly Exercise[] = [
+const SHRED_BASE: readonly ExerciseBase[] = [
   // ───────────────────────────── SWEEP PICKING ─────────────────────────────
   {
     id: 'sweep-gesture-three-strings-muted',
@@ -484,3 +485,5 @@ export const SHRED_EXERCISES: readonly Exercise[] = [
     bpm: { start: 45, target: 95 },
   },
 ];
+
+export const SHRED_EXERCISES: readonly Exercise[] = withEnglish(SHRED_BASE, EN_SHRED_EXERCISES);

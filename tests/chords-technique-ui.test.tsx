@@ -91,7 +91,11 @@ describe('Accords / S’entraîner : lecture de la grille', () => {
 describe('Niveaux', () => {
   it('trois niveaux, mêmes libellés', () => {
     expect(Object.values(LEVEL_NAME)).toEqual(['Débutant', 'Intermédiaire', 'Avancé']);
-    render(<LevelBadge level={2} named />);
+    render(
+      <PreferencesProvider>
+        <LevelBadge level={2} named />
+      </PreferencesProvider>,
+    );
     expect(screen.getByRole('img').getAttribute('aria-label')).toContain('Niveau 2 sur 3');
   });
   it('Technique : le filtre de niveau restreint la liste', () => {

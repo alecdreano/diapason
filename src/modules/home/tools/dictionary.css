@@ -55,7 +55,7 @@
 .dict-notes li[data-root='true'] {
   background: var(--accent-deep);
   border-color: var(--accent-deep);
-  color: #fff;
+  color: var(--on-color);
 }
 .dict-notes b {
   font: 400 18px var(--font-display);

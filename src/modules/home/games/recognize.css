@@ -884,7 +884,7 @@
 .g-rec-start .g-rec-startbtn {
   background: var(--accent);
   border-color: var(--accent);
-  color: #fff;
+  color: var(--on-color);
   padding: 16px 42px;
   border-radius: var(--r-pill);
   font-weight: 600;
@@ -904,7 +904,7 @@
   height: 112px;
   background: var(--accent);
   border-color: var(--accent);
-  color: #fff;
+  color: var(--on-color);
 }
 .g-rec-front .g-rec-play:hover:not(:disabled) {
   background: var(--paper);
@@ -1041,7 +1041,7 @@
 .g-rec-back .g-rec-card[data-fn='dominant'] {
   background: var(--accent-deep);
   border-color: var(--accent-deep);
-  color: #fff;
+  color: var(--on-color);
 }
 .g-rec-verdict {
   position: relative;
@@ -1060,7 +1060,7 @@
   font-size: 32px;
   line-height: 1;
   background: var(--ko);
-  color: #fff;
+  color: var(--on-color);
 }
 .g-rec-verdict[data-right='true'] .g-rec-verdict-mark {
   background: var(--ok);
@@ -1077,7 +1077,7 @@
   padding: 3px 12px;
   border-radius: var(--r-pill);
   background: var(--accent);
-  color: #fff;
+  color: var(--on-color);
 }
 .g-rec-confetti {
   position: absolute;

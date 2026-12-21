@@ -6,12 +6,13 @@ import { type TabStep, scheduleTab, tabDurationMs, toTabColumns } from '@/data/t
 import { type RhythmPattern, countLabels, rhythmColumns, rhythmDurationMs, scheduleRhythm } from '@/data/courseRhythm';
 import { PHOTOS, type PhotoId } from '@/data/photos';
 import { usePreferences } from '@/app/preferences';
+import { useI18n } from '@/i18n';
 import { href } from '@/app/router';
-import { type GoToId, goTarget } from './links';
+import { type GoToId, goLabel, goTarget } from './links';
 import './learn.css';
 import { TabStaff } from '@/modules/technique/TabStaff';
 import { ChordDiagram, type DiagramLabel } from '@/ui/ChordDiagram';
-import { CHORD_TYPES, analyzeVoicing, chordSymbol, degreeLabel, voicingMidi, type StringNumber } from '@/theory';
+import { CHORD_TYPES, analyzeVoicing, chordSymbol, degreeLabel, simpleDegree, voicingMidi, type StringNumber } from '@/theory';
 
 export function Callout({ title, children }: { title?: string; children: ReactNode }) {
   return (
@@ -20,6 +21,21 @@ export function Callout({ title, children }: { title?: string; children: ReactNo
       {children}
     </aside>
   );
+}
+
+const FR_NOTES: Record<string, string> = { Do: 'C', Ré: 'D', Mi: 'E', Fa: 'F', Sol: 'G', La: 'A', Si: 'B' };
+
+/** Texte au-dessus d'une colonne de tablature (données en français : noms d'accords, mots-clés) selon la langue et la notation. */
+export function aboveLabel(text: string, notation: 'fr' | 'en', t: (key: string) => string): string {
+  return text
+    .split(' ')
+    .map((w) => {
+      const word = t(`learn.above.${w}`);
+      if (word !== `learn.above.${w}`) return word;
+      const m = /^(Do|Ré|Mi|Fa|Sol|La|Si)([♯♭]?)(.*)$/.exec(w);
+      return m && notation === 'en' ? FR_NOTES[m[1]!]! + m[2] + m[3] : w;
+    })
+    .join(' ');
 }
 
 export type LabelMode = 'none' | 'notes' | 'degrees';
@@ -36,7 +52,8 @@ export function ChordFigure({
   caption?: ReactNode;
   title?: string;
 }) {
-  const { fmt } = usePreferences();
+  const { fmt, notation } = usePreferences();
+  const { t } = useI18n();
   const c = COURSE_CHORDS[id];
   const type = CHORD_TYPES[c.type];
   const analysis = analyzeVoicing(c.voicing, c.root, type);
@@ -47,7 +64,7 @@ export function ChordFigure({
       : analysis.map((a, i) =>
           a ? { text: labels === 'notes' ? fmt(a.note) : degreeLabel(a.interval), emphasis: i === bassIdx && 'bass' in c } : null,
         );
-  const name = chordSymbol(c.root, type, 'fr');
+  const name = chordSymbol(c.root, type, notation);
   const full = 'bass' in c ? `${fmt(c.root)}${type.suffix}/${fmt(c.bass)}` : `${fmt(c.root)}${type.suffix}`;
   return (
     <figure className="lfig">
@@ -56,20 +73,21 @@ export function ChordFigure({
         fingers={'fingers' in c.voicing ? c.voicing.fingers : undefined}
         barre={'barre' in c.voicing ? c.voicing.barre : undefined}
         roots={analysis.map((a) => a?.interval.semitones === 0)}
+        degrees={analysis.map((a) => (a ? simpleDegree(a.interval) : null))}
         labels={diagramLabels}
         onStringClick={(s: StringNumber) => {
           const i = 6 - s;
           const a = analysis[i];
           if (a) playNote(a.midi);
         }}
-        ariaLabel={`Diagramme de ${name}`}
+        ariaLabel={t('learn.chord-figure.aria', { name })}
       />
       <figcaption>
         <b className="lfig-name">{title ?? full}</b>
         {caption && <span>{caption}</span>}
       </figcaption>
       <PlayButton className="btn ghost" start={() => playChord(voicingMidi(c.voicing))}>
-        ▶ Écouter
+        {t('learn.listen')}
       </PlayButton>
     </figure>
   );
@@ -95,6 +113,8 @@ export function TabPlayer({
   bars?: readonly number[];
   footer?: readonly string[];
 }) {
+  const { t } = useI18n();
+  const { notation } = usePreferences();
   const [active, setActive] = useState<number | null>(null);
   const timers = useRef<number[]>([]);
   useEffect(() => {
@@ -108,7 +128,8 @@ export function TabPlayer({
       timers.current.forEach(window.clearTimeout);
     };
   }, []);
-  const { columns, above } = toTabColumns(steps);
+  const { columns, above: rawAbove } = toTabColumns(steps);
+  const above = rawAbove.map((a) => (a ? aboveLabel(a, notation, t) : a));
   const play = () => {
     timers.current.forEach(window.clearTimeout);
     timers.current = [];
@@ -134,9 +155,9 @@ export function TabPlayer({
         ariaLabel={ariaLabel}
       />
       <div className="play-row" style={{ marginTop: 'var(--s-2)' }}>
-        <PlayButton start={play}>▶ Écouter</PlayButton>
+        <PlayButton start={play}>{t('learn.listen')}</PlayButton>
         <span className="legend-text" style={{ alignSelf: 'center' }}>
-          {bpm} BPM
+          {t('learn.bpm', { bpm })}
         </span>
       </div>
       {caption && <figcaption className="legend-text">{caption}</figcaption>}
@@ -147,11 +168,14 @@ export function TabPlayer({
 /** Tableau « symbole · nom · ce que ça veut dire ». */
 export function SymbolTable({
   rows,
-  head = ['Symbole', 'Nom', 'Ce que ça veut dire'],
+  head,
 }: {
   rows: readonly (readonly [string, string, ReactNode])[];
+  /** Intitulés des 3 colonnes ; par défaut Symbole / Nom / Ce que ça veut dire (localisés). */
   head?: readonly string[];
 }) {
+  const { t } = useI18n();
+  head ??= [t('learn.symbols.symbol'), t('learn.symbols.name'), t('learn.symbols.meaning')];
   return (
     <div className="symtable-wrap">
       <table className="symtable">
@@ -190,6 +214,7 @@ export function RhythmPlayer({
   caption?: ReactNode;
   ariaLabel: string;
 }) {
+  const { t } = useI18n();
   const [active, setActive] = useState<number | null>(null);
   const timers = useRef<number[]>([]);
   useEffect(() => {
@@ -204,7 +229,7 @@ export function RhythmPlayer({
     };
   }, []);
   const cells = rhythmColumns(pattern);
-  const labels = countLabels(pattern);
+  const labels = countLabels(pattern).map((x) => (x === 'la' || x === 'li' ? t(`learn.count.${x}`) : x));
   const perBar = pattern.beatsPerBar * pattern.sub;
   const play = () => {
     timers.current.forEach(window.clearTimeout);
@@ -243,9 +268,9 @@ export function RhythmPlayer({
         ))}
       </div>
       <div className="play-row" style={{ marginTop: 'var(--s-2)' }}>
-        <PlayButton start={play}>▶ Écouter</PlayButton>
+        <PlayButton start={play}>{t('learn.listen')}</PlayButton>
         <span className="legend-text" style={{ alignSelf: 'center' }}>
-          {bpm} BPM
+          {t('learn.bpm', { bpm })}
         </span>
       </div>
       {caption && <figcaption className="legend-text">{caption}</figcaption>}
@@ -268,15 +293,17 @@ export function Figure({ children, caption }: { children: ReactNode; caption?: R
  * chaque lien ouvre une recherche YouTube déjà rédigée, triée par pertinence.
  */
 export function VideoLinks({
-  title = 'Pour voir le geste en vidéo',
+  title,
   items,
 }: {
   title?: string;
+  /** `query` : mots-clés de la recherche YouTube (en anglais pour la version anglaise). */
   items: readonly { label: string; query: string }[];
 }) {
+  const { t } = useI18n();
   return (
     <aside className="callout vlinks">
-      <p className="callout-title">{title}</p>
+      <p className="callout-title">{title ?? t('learn.video.title')}</p>
       <ul>
         {items.map((it) => (
           <li key={it.query}>
@@ -290,9 +317,7 @@ export function VideoLinks({
           </li>
         ))}
       </ul>
-      <p className="legend-text">
-        Ces liens ouvrent une recherche YouTube ; choisis une vidéo récente, bien notée et d’un enseignant que tu comprends.
-      </p>
+      <p className="legend-text">{t('learn.video.note')}</p>
     </aside>
   );
 }
@@ -300,15 +325,16 @@ export function VideoLinks({
 /** Photo libre de droits avec son crédit (obligatoire pour les licences CC BY / CC BY-SA). */
 export function Photo({ id, caption }: { id: PhotoId; caption?: ReactNode }) {
   const p = PHOTOS[id];
+  const { t, l } = useI18n();
   return (
     <figure className="lphoto">
-      <img src={p.file} alt={p.alt} loading="lazy" decoding="async" />
+      <img src={p.file} alt={l<string>(p.alt)} loading="lazy" decoding="async" />
       <figcaption className="legend-text">
         {caption && <span>{caption} </span>}
         <span className="credit">
-          Photo : {p.author} ·{' '}
+          {t('learn.photo.credit', { author: l<string>(p.author) })} ·{' '}
           <a href={p.licenseUrl} target="_blank" rel="noreferrer">
-            {p.license}
+            {l<string>(p.license)}
           </a>{' '}
           ·{' '}
           <a href={p.source} target="_blank" rel="noreferrer">
@@ -326,16 +352,17 @@ export function Photos({ children }: { children: ReactNode }) {
 }
 
 /** Renvoi sobre vers le module de l'application qui permet de pratiquer ce qui vient d'être appris. */
-export function GoTo({ to, lead = 'S’exercer', children }: { to: GoToId | readonly GoToId[]; lead?: string; children?: ReactNode }) {
+export function GoTo({ to, lead, children }: { to: GoToId | readonly GoToId[]; lead?: string; children?: ReactNode }) {
+  const { t, locale } = useI18n();
   const ids = typeof to === 'string' ? [to] : to;
   return (
     <p className="goto">
-      <span className="goto-lead">{lead}</span>
+      <span className="goto-lead">{lead ?? t('learn.goto.lead')}</span>
       {ids.map((id) => {
-        const t = goTarget(id);
+        const target = goTarget(id);
         return (
-          <a key={id} className="goto-link" href={href(t.path)}>
-            {t.label} →
+          <a key={id} className="goto-link" href={href(target.path)}>
+            {goLabel(id, locale)} →
           </a>
         );
       })}

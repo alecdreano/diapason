@@ -1,12 +1,12 @@
 import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { stopAll } from '@/audio/engine';
+import { useI18n } from '@/i18n';
+import type { Locale } from '@/i18n';
 import { Metronome } from '@/audio/metronome';
 import { tempoName } from '@/audio/beatClock';
 import {
   GUESS_MAX,
   GUESS_MIN,
-  STEADINESS_LABEL,
-  VERDICT_LABEL,
   appendTap,
   clampGuess,
   deviationPct,
@@ -35,11 +35,7 @@ interface Result {
   devs?: number[];
 }
 
-const MODES: { id: Mode; label: string; hint: string }[] = [
-  { id: 'guess', label: 'Devine le tempo', hint: 'Écoute, puis écris le tempo.' },
-  { id: 'tap', label: 'Tape le tempo', hint: 'Tape ce tempo, sans aucun son pour t’aider.' },
-  { id: 'repro', label: 'Reproduis le tempo', hint: 'Écoute 4 temps, puis garde le tempo en tapant.' },
-];
+const MODES: { id: Mode }[] = [{ id: 'guess' }, { id: 'tap' }, { id: 'repro' }];
 const ICONS: Record<Mode, ReactNode> = {
   guess: (
     <svg viewBox="0 0 96 64" aria-hidden="true">
@@ -62,17 +58,13 @@ const ICONS: Record<Mode, ReactNode> = {
     </svg>
   ),
 };
-const MODE_BLURB: Record<Mode, string> = {
-  guess: 'On t’en joue un, tu l’écris.',
-  tap: 'On te donne un chiffre, tu le tapes.',
-  repro: 'Tu l’écoutes, puis tu le gardes en tapant.',
-};
 /** Nombre de taps de chaque manche : toujours 8. */
 const TAPS_NEEDED = 8;
 const FRIEZE_TAPS = 14;
 const FRIEZE_MAX_MS = 120;
 
-const signed = (n: number, digits = 1) => `${n > 0 ? '+' : n < 0 ? '−' : ''}${Math.abs(n).toFixed(digits).replace('.', ',')}`;
+const num = (locale: Locale, n: number, digits = 1) => (locale === 'fr' ? n.toFixed(digits).replace('.', ',') : n.toFixed(digits));
+const signed = (locale: Locale, n: number, digits = 1) => `${n > 0 ? '+' : n < 0 ? '−' : ''}${num(locale, Math.abs(n), digits)}`;
 
 /** Anneau de précision qui se dessine au résultat. */
 function AccuracyRing({ points, verdict }: { points: number | null; verdict: Verdict | null }) {
@@ -125,6 +117,7 @@ function TimeRing({ ratio }: { ratio: number }) {
 
 /** Frise : écart de chaque tap à la grille idéale (au-dessus = en avance, en dessous = en retard). */
 function Frieze({ devs }: { devs: number[] }) {
+  const { t } = useI18n();
   const W = 420;
   const H = 110;
   const mid = H / 2;
@@ -132,15 +125,15 @@ function Frieze({ devs }: { devs: number[] }) {
   const step = W / (FRIEZE_TAPS + 1);
   const scale = (mid - 10) / FRIEZE_MAX_MS;
   return (
-    <svg className="g-tempo-frieze" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Écart de chaque tap à la grille idéale">
+    <svg className="g-tempo-frieze" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={t('home-tempo.frieze')}>
       <line className="g-tempo-grid" x1="0" x2={W} y1={mid} y2={mid} />
       <line className="g-tempo-band" x1="0" x2={W} y1={mid - 30 * scale} y2={mid - 30 * scale} />
       <line className="g-tempo-band" x1="0" x2={W} y1={mid + 30 * scale} y2={mid + 30 * scale} />
       <text className="g-tempo-axis" x="4" y="12">
-        en avance
+        {t('home-tempo.early')}
       </text>
       <text className="g-tempo-axis" x="4" y={H - 4}>
-        en retard
+        {t('home-tempo.late')}
       </text>
       {shown.map((d, i) => {
         const x = step * (i + 1 + FRIEZE_TAPS - shown.length);
@@ -157,6 +150,7 @@ function Frieze({ devs }: { devs: number[] }) {
 }
 
 export function TempoGame() {
+  const { t, tr, locale } = useI18n();
   const [mode, setMode] = useState<Mode>('guess');
   const [phase, setPhase] = useState<Phase>('idle');
   const [chosen, setChosen] = useState(false);
@@ -213,16 +207,16 @@ export function TempoGame() {
 
   const beginRound = useCallback(
     (m: Mode) => {
-      const t = pickTempo('all', prevTempo.current);
-      prevTempo.current = t;
+      const tgt = pickTempo('all', prevTempo.current);
+      prevTempo.current = tgt;
       finished.current = false;
-      setTarget(t);
+      setTarget(tgt);
       setResult(null);
       setText('');
       setTaps([]);
       setPhase('play');
-      if (m === 'guess') startClicks(t);
-      else if (m === 'repro') startClicks(t, 4);
+      if (m === 'guess') startClicks(tgt);
+      else if (m === 'repro') startClicks(tgt, 4);
       else stopClicks();
     },
     [startClicks, stopClicks],
@@ -284,8 +278,8 @@ export function TempoGame() {
   const canTap = phase === 'play' && (mode === 'tap' || (mode === 'repro' && !playing));
   const onTap = () => {
     if (!canTap) return;
-    const t = performance.now();
-    setTaps((list) => appendTap(list, t));
+    const now = performance.now();
+    setTaps((list) => appendTap(list, now));
     setPulse((n) => n + 1);
   };
 
@@ -306,13 +300,12 @@ export function TempoGame() {
     return () => window.removeEventListener('keydown', onKey);
   });
 
-  const modeInfo = MODES.find((m) => m.id === mode)!;
   const showBpm = mode !== 'guess' || phase === 'result';
 
   if (!chosen) {
     return (
       <div className="g-tempo g-tempo-funnel">
-        <h3 className="g-tempo-fq">Quel exercice ?</h3>
+        <h3 className="g-tempo-fq">{t('home-tempo.which')}</h3>
         <div className="g-tempo-choices">
           {MODES.map((m) => (
             <button
@@ -326,8 +319,8 @@ export function TempoGame() {
               }}
             >
               <span className="g-tempo-choice-icon">{ICONS[m.id]}</span>
-              <b>{m.label}</b>
-              <span>{MODE_BLURB[m.id]}</span>
+              <b>{t(`home-tempo.mode-${m.id}`)}</b>
+              <span>{t(`home-tempo.blurb-${m.id}`)}</span>
             </button>
           ))}
         </div>
@@ -338,9 +331,9 @@ export function TempoGame() {
   return (
     <div className="g-tempo">
       <div className="g-tempo-top">
-        <button type="button" className="g-tempo-crumb" onClick={leave} aria-label="Changer de mode de jeu">
+        <button type="button" className="g-tempo-crumb" onClick={leave} aria-label={t('home-tempo.change-mode')}>
           <span aria-hidden="true">←</span>
-          <b>{modeInfo.label}</b>
+          <b>{t(`home-tempo.mode-${mode}`)}</b>
         </button>
       </div>
 
@@ -358,7 +351,7 @@ export function TempoGame() {
             onTap();
           }}
           disabled={!canTap}
-          aria-label={canTap ? 'Zone de tap : tape le tempo' : 'Tempo'}
+          aria-label={canTap ? t('home-tempo.tap-zone') : t('home-tempo.tempo')}
         >
           {playing || canTap ? <i key={pulse} className="g-tempo-wave" /> : null}
           {phase === 'idle' ? (
@@ -368,7 +361,7 @@ export function TempoGame() {
               <span className="g-tempo-bpm">
                 {result?.value !== undefined && phase === 'result' && mode !== 'guess' ? (result.value ?? '–') : target}
               </span>
-              <span className="g-tempo-unit">BPM</span>
+              <span className="g-tempo-unit">{t('home-tempo.bpm')}</span>
               <span className="g-tempo-name">{tempoName(target)}</span>
             </>
           ) : (
@@ -386,9 +379,9 @@ export function TempoGame() {
 
       {phase === 'idle' && (
         <div className="g-tempo-actions">
-          <p className="g-tempo-hint">{modeInfo.hint}</p>
+          <p className="g-tempo-hint">{t(`home-tempo.hint-${mode}`)}</p>
           <button type="button" className="btn" onClick={() => beginRound(mode)}>
-            Jouer
+            {t('home-tempo.play')}
           </button>
         </div>
       )}
@@ -405,19 +398,17 @@ export function TempoGame() {
             <input
               inputMode="numeric"
               autoFocus
-              placeholder="BPM"
+              placeholder={t('home-tempo.bpm')}
               value={text}
-              aria-label="Ton estimation du tempo, en BPM"
+              aria-label={t('home-tempo.guess-label')}
               onChange={(e) => setText(e.target.value.replace(/\D/g, '').slice(0, 3))}
             />
-            <span>BPM</span>
+            <span>{t('home-tempo.bpm')}</span>
           </label>
           <button type="submit" className="btn" disabled={!validGuess}>
-            Envoyer
+            {t('home-tempo.send')}
           </button>
-          <p className="g-tempo-hint">
-            Entre {GUESS_MIN} et {GUESS_MAX}.
-          </p>
+          <p className="g-tempo-hint">{t('home-tempo.between', { min: GUESS_MIN, max: GUESS_MAX })}</p>
         </form>
       )}
 
@@ -426,9 +417,9 @@ export function TempoGame() {
           <p className="g-tempo-hint">
             {taps.length === 0
               ? mode === 'repro' && playing
-                ? 'Écoute les 4 temps…'
-                : 'Tape pour commencer (clic, toucher ou Espace)'
-              : `${estimate ? estimate.bpm.toFixed(1).replace('.', ',') + ' BPM' : '…'} · ${taps.length}/${TAPS_NEEDED}`}
+                ? t('home-tempo.listen4')
+                : t('home-tempo.tap-start')
+              : `${estimate ? num(locale, estimate.bpm) + ' ' + t('home-tempo.bpm') : '…'} · ${taps.length}/${TAPS_NEEDED}`}
           </p>
           {taps.length > 1 && <Frieze devs={devs} />}
         </div>
@@ -437,28 +428,41 @@ export function TempoGame() {
       {phase === 'result' && result && (
         <div className="g-tempo-result" role="status">
           <span className={`g-tempo-verdict ${result.verdict}`}>
-            {result.value === null ? 'Trop peu de taps' : VERDICT_LABEL[result.verdict]}
+            {result.value === null ? t('home-tempo.too-few') : t(`home-tempo.verdict-${result.verdict}`)}
           </span>
           {result.value !== null && (
             <p className="g-tempo-detail">
               {mode === 'guess' ? (
-                <>
-                  Tu as écrit <b>{result.value}</b> · c’était <b>{target} BPM</b> ({signed(((result.value - target) / target) * 100)} %)
-                </>
+                tr('home-tempo.detail-guess', {
+                  value: <b>{result.value}</b>,
+                  target: (
+                    <b>
+                      {target} {t('home-tempo.bpm')}
+                    </b>
+                  ),
+                  pct: signed(locale, ((result.value - target) / target) * 100),
+                })
               ) : (
                 <>
-                  Tu as tapé <b>{result.value.toFixed(1).replace('.', ',')} BPM</b> · demandé <b>{target}</b> (
-                  {signed(result.pct * Math.sign(result.value - target))} %)
-                  {result.cv !== undefined && <> · {STEADINESS_LABEL[steadinessOf(result.cv)].toLowerCase()}</>}
+                  {tr('home-tempo.detail-tap', {
+                    value: (
+                      <b>
+                        {num(locale, result.value)} {t('home-tempo.bpm')}
+                      </b>
+                    ),
+                    target: <b>{target}</b>,
+                    pct: signed(locale, result.pct * Math.sign(result.value - target)),
+                  })}
+                  {result.cv !== undefined && <> · {t(`home-tempo.steady-${steadinessOf(result.cv)}`)}</>}
                 </>
               )}
             </p>
           )}
           {result.devs && result.devs.length > 1 && <Frieze devs={result.devs} />}
-          <GameActions primary={{ label: 'Continuer', onClick: () => beginRound(mode), autoFocus: true }}>
+          <GameActions primary={{ label: t('home-tempo.next'), onClick: () => beginRound(mode), autoFocus: true }}>
             {mode !== 'tap' && (
               <button type="button" className="btn ghost" onClick={() => (playing ? stopClicks() : startClicks(target))}>
-                {playing ? 'Couper' : 'Écouter le tempo'}
+                {playing ? t('home-tempo.cut') : t('home-tempo.listen')}
               </button>
             )}
           </GameActions>

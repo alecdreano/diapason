@@ -362,17 +362,17 @@ h3 {
   fill: var(--paper-2);
 }
 .fb-string {
-  stroke: #8a8476;
+  stroke: var(--fb-string);
 }
 .fb-fret {
-  stroke: #bdb6a4;
+  stroke: var(--fb-fret);
   stroke-width: 1.5;
 }
 .fb-nut {
   fill: var(--ink);
 }
 .fb-inlay {
-  fill: #d4cdba;
+  fill: var(--fb-inlay);
 }
 .fb-fretnum {
   fill: var(--ink-3);
@@ -441,8 +441,31 @@ h3 {
   fill: var(--ko);
 }
 .fb-dot.dim {
-  fill: #d9d4c6;
+  fill: var(--dim);
 }
+/* Code couleur des degrés (voir --deg-N dans tokens.css) */
+.fb-dot.d1 {
+  fill: var(--deg-1);
+}
+.fb-dot.d2 {
+  fill: var(--deg-2);
+}
+.fb-dot.d3 {
+  fill: var(--deg-3);
+}
+.fb-dot.d4 {
+  fill: var(--deg-4);
+}
+.fb-dot.d5 {
+  fill: var(--deg-5);
+}
+.fb-dot.d6 {
+  fill: var(--deg-6);
+}
+.fb-dot.d7 {
+  fill: var(--deg-7);
+}
+
 .fb-label.dim {
   fill: var(--ink-3);
 }
@@ -518,13 +541,13 @@ h3 {
 .answer.right {
   background: var(--ok);
   border-color: var(--ok);
-  color: #fff;
+  color: var(--on-color);
   opacity: 1;
 }
 .answer.wrong {
   background: var(--ko);
   border-color: var(--ko);
-  color: #fff;
+  color: var(--on-color);
   opacity: 1;
 }
 .feedback {
@@ -621,6 +644,55 @@ footer.foot {
 }
 .cd-dot.root {
   fill: var(--accent-deep);
+}
+.cd-dot.d1 {
+  fill: var(--deg-1);
+}
+.cd-open.d1 {
+  stroke: var(--deg-1);
+  stroke-width: 2;
+}
+.cd-dot.d2 {
+  fill: var(--deg-2);
+}
+.cd-open.d2 {
+  stroke: var(--deg-2);
+  stroke-width: 2;
+}
+.cd-dot.d3 {
+  fill: var(--deg-3);
+}
+.cd-open.d3 {
+  stroke: var(--deg-3);
+  stroke-width: 2;
+}
+.cd-dot.d4 {
+  fill: var(--deg-4);
+}
+.cd-open.d4 {
+  stroke: var(--deg-4);
+  stroke-width: 2;
+}
+.cd-dot.d5 {
+  fill: var(--deg-5);
+}
+.cd-open.d5 {
+  stroke: var(--deg-5);
+  stroke-width: 2;
+}
+.cd-dot.d6 {
+  fill: var(--deg-6);
+}
+.cd-open.d6 {
+  stroke: var(--deg-6);
+  stroke-width: 2;
+}
+.cd-dot.d7 {
+  fill: var(--deg-7);
+}
+.cd-open.d7 {
+  stroke: var(--deg-7);
+  stroke-width: 2;
 }
 .cd-finger {
   fill: var(--paper);
@@ -725,8 +797,26 @@ footer.foot {
   font: 500 12px var(--font-ui);
   color: var(--ink-3);
 }
-.tone.root b {
-  color: var(--accent-deep);
+.tone.d1 b {
+  color: var(--deg-1);
+}
+.tone.d2 b {
+  color: var(--deg-2);
+}
+.tone.d3 b {
+  color: var(--deg-3);
+}
+.tone.d4 b {
+  color: var(--deg-4);
+}
+.tone.d5 b {
+  color: var(--deg-5);
+}
+.tone.d6 b {
+  color: var(--deg-6);
+}
+.tone.d7 b {
+  color: var(--deg-7);
 }
 .changes ul {
   margin: var(--s-2) 0 0;
@@ -944,7 +1034,7 @@ footer.foot {
   background: var(--accent-soft);
 }
 .tuner.in-tune .gauge-zone {
-  background: #cfe6d7;
+  background: var(--ok-soft);
 }
 .gauge-tick {
   position: absolute;
@@ -1373,18 +1463,18 @@ footer.foot {
 .answer[data-state='ok'] {
   background: var(--ok);
   border-color: var(--ok);
-  color: #fff;
+  color: var(--on-color);
 }
 .answer[data-state='ok'] small {
-  color: #fff;
+  color: var(--on-color);
 }
 .answer[data-state='ko'] {
   background: var(--ko);
   border-color: var(--ko);
-  color: #fff;
+  color: var(--on-color);
 }
 .answer[data-state='ko'] small {
-  color: #fff;
+  color: var(--on-color);
 }
 .answer[data-state='dim'] {
   opacity: 0.45;
@@ -1573,7 +1663,7 @@ footer.foot {
 .slot[data-on='true'] {
   background: var(--accent-deep);
   border-color: var(--accent-deep);
-  color: #fff;
+  color: var(--on-color);
 }
 .slot-count {
   font: 500 12px var(--font-ui);
@@ -1640,7 +1730,7 @@ footer.foot {
 .slot[data-on='true'] {
   background: var(--accent-deep);
   border-color: var(--accent-deep);
-  color: #fff;
+  color: var(--on-color);
 }
 .slot-count {
   font: 500 12px var(--font-ui);
@@ -1828,14 +1918,14 @@ footer.foot {
   right: 0;
   top: calc(100% + 10px);
   z-index: 20;
-  width: 340px;
+  width: 320px;
   background: var(--paper);
   border: 1px solid var(--ink);
   border-radius: var(--r-card);
   padding: var(--s-5);
   display: flex;
   flex-direction: column;
-  gap: var(--s-5);
+  gap: var(--s-4);
 }
 .settings-row {
   display: flex;
@@ -1847,10 +1937,19 @@ footer.foot {
   margin: 0;
 }
 .voice-list {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
   gap: var(--s-2);
   width: 100%;
+}
+.settings-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-4);
+}
+.settings-line > .eyebrow {
+  margin: 0;
 }
 .voice-item {
   display: flex;
@@ -1872,6 +1971,37 @@ footer.foot {
   background: var(--ink);
   border-color: var(--ink);
   color: var(--paper);
+}
+.voice-item {
+  position: relative;
+}
+.voice-spinner {
+  position: absolute;
+  top: var(--s-3);
+  right: var(--s-3);
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  animation: voice-spin 0.8s linear infinite;
+}
+@keyframes voice-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .voice-spinner {
+    animation: none;
+    border-right-color: currentColor;
+    opacity: 0.5;
+  }
+}
+.settings-error {
+  margin: 0;
+  font-size: var(--fs-small);
+  color: var(--ko);
 }
 .voice-name {
   font-family: var(--font-display);
@@ -1924,7 +2054,7 @@ footer.foot {
 }
 .switch[aria-checked='true'] .switch-knob::after {
   transform: translateX(18px);
-  background: #fff;
+  background: var(--paper);
 }
 .switch-label {
   font-size: var(--fs-small);
@@ -2590,4 +2720,89 @@ footer.foot {
   aspect-ratio: 4 / 3;
   max-height: none;
   object-position: center 35%;
+}
+
+/* Légende des degrés : dans une carte d'outil, elle s'aligne sur le contenu de la carte */
+.tool > .deg-legend {
+  margin: 0;
+  padding: var(--s-3) var(--s-5) var(--s-4);
+}
+.deg-legend {
+  list-style: none;
+  margin: var(--s-3) 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2) var(--s-4);
+}
+.deg-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  font-size: var(--fs-small);
+  color: var(--ink-2);
+}
+.deg-swatch {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+}
+.deg-chip.d1 .deg-swatch {
+  background: var(--deg-1);
+}
+.deg-chip.d2 .deg-swatch {
+  background: var(--deg-2);
+}
+.deg-chip.d3 .deg-swatch {
+  background: var(--deg-3);
+}
+.deg-chip.d4 .deg-swatch {
+  background: var(--deg-4);
+}
+.deg-chip.d5 .deg-swatch {
+  background: var(--deg-5);
+}
+.deg-chip.d6 .deg-swatch {
+  background: var(--deg-6);
+}
+.deg-chip.d7 .deg-swatch {
+  background: var(--deg-7);
+}
+
+/* Texte coloré selon le degré */
+.dt.d1 {
+  color: var(--deg-1);
+  font-weight: 600;
+}
+.dt.d2 {
+  color: var(--deg-2);
+  font-weight: 600;
+}
+.dt.d3 {
+  color: var(--deg-3);
+  font-weight: 600;
+}
+.dt.d4 {
+  color: var(--deg-4);
+  font-weight: 600;
+}
+.dt.d5 {
+  color: var(--deg-5);
+  font-weight: 600;
+}
+.dt.d6 {
+  color: var(--deg-6);
+  font-weight: 600;
+}
+.dt.d7 {
+  color: var(--deg-7);
+  font-weight: 600;
+}
+
+/* Scènes sombres des jeux : fond sombre et texte crème dans les DEUX thèmes. En thème sombre, on épingle ici les jetons
+ * « encre / papier » à leurs valeurs de scène (sinon la scène deviendrait claire). */
+:root[data-theme='dark'] :is(.g-rec-start, .g-rec-face.g-rec-front, .g-rec-back, .g-pitch-viz, .g-pitch-intro, .g-tempo-disc) {
+  --ink: #0e0d09;
+  --paper: #f1ede4;
+  border: 1px solid var(--line);
 }

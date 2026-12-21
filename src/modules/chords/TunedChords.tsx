@@ -19,6 +19,7 @@ import {
   mod,
   pitchClass,
   voicingMidi,
+  simpleDegree,
 } from '@/theory';
 import { typeLabel } from './selection';
 
@@ -38,7 +39,14 @@ export function TunedChords() {
     for (const s of STRING_NUMBERS)
       for (let f = 0; f <= 12; f++) {
         const t = byPc.get(mod(midiAt(s, f, tuning), 12));
-        if (t) out.push({ string: s, fret: f, variant: t.interval.degree === 1 ? 'root' : 'note', label: fmt(t.note) });
+        if (t)
+          out.push({
+            string: s,
+            fret: f,
+            variant: t.interval.degree === 1 ? 'root' : 'note',
+            degree: simpleDegree(t.interval),
+            label: fmt(t.note),
+          });
       }
     return out;
   }, [tones, tuning, fmt]);
@@ -109,7 +117,7 @@ export function TunedChords() {
         <h3 className="sub-title">Les notes de l’accord sur le manche</h3>
         <div className="tone-list" style={{ marginBottom: 'var(--s-4)' }}>
           {tones.map((t) => (
-            <div key={t.interval.degree} className={'tone' + (t.interval.degree === 1 ? ' root' : '')}>
+            <div key={t.interval.degree} className={`tone d${simpleDegree(t.interval)}`}>
               <b>{fmt(t.note)}</b>
               <span>{degreeLabel(t.interval)}</span>
             </div>

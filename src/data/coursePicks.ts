@@ -49,3 +49,6 @@ export const SCRAPE: TabStep[] = [
   { notes: [{ string: 6, fret: 0, dead: true }], beats: 1, above: 'grat.' },
   { notes: [n(6, 0)], beats: 1, above: '↓' },
 ];
+
+/** Version anglaise de `SCRAPE` (seule l'indication au-dessus de la note change). */
+export const SCRAPE_EN: TabStep[] = SCRAPE.map((st) => (st.above === 'grat.' ? { ...st, above: 'scrape' } : st));

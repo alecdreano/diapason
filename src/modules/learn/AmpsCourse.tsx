@@ -1,10 +1,12 @@
 import type { CourseDef, Lesson } from './Course';
 import { Callout, Figure, SymbolTable, VideoLinks, Photo, Photos, GoTo } from './blocks';
+import { AMPS_EN } from './AmpsCourse.en';
 import { AmpPanelFigure, PedalOrderFigure, SignalChainFigure } from './figures/amps';
 
 const LESSONS: Lesson[] = [
   {
     id: 'role',
+    en: AMPS_EN.role!,
     title: 'À quoi sert un ampli',
     goal: 'Comprendre ce que fait un ampli et le trajet du son, de la guitare au haut-parleur.',
     body: (
@@ -45,6 +47,7 @@ const LESSONS: Lesson[] = [
   },
   {
     id: 'types',
+    en: AMPS_EN.types!,
     title: 'Les types d’amplis',
     goal: 'Distinguer lampes, transistors et numérique, combo et tête, et savoir ce qui convient à un débutant.',
     body: (
@@ -110,6 +113,7 @@ const LESSONS: Lesson[] = [
   },
   {
     id: 'power',
+    en: AMPS_EN.power!,
     title: 'Puissance et haut-parleur',
     goal: 'Savoir ce que les watts changent vraiment et quelle puissance viser selon l’usage.',
     body: (
@@ -158,6 +162,7 @@ const LESSONS: Lesson[] = [
   },
   {
     id: 'panel',
+    en: AMPS_EN.panel!,
     title: 'La façade de l’ampli',
     goal: 'Savoir à quoi sert chaque bouton d’un ampli classique.',
     body: (
@@ -228,6 +233,7 @@ const LESSONS: Lesson[] = [
   },
   {
     id: 'setup',
+    en: AMPS_EN.setup!,
     title: 'Premiers branchements et sécurité',
     goal: 'Brancher et allumer un ampli sans risque, pour lui comme pour tes oreilles.',
     body: (
@@ -289,6 +295,7 @@ const LESSONS: Lesson[] = [
   },
   {
     id: 'tone',
+    en: AMPS_EN.tone!,
     title: 'Régler un son',
     goal: 'Partir d’un réglage de base pour obtenir un son clair, crunch ou saturé, puis l’ajuster à l’oreille.',
     body: (
@@ -347,6 +354,7 @@ const LESSONS: Lesson[] = [
   },
   {
     id: 'pedals',
+    en: AMPS_EN.pedals!,
     title: 'Les pédales d’effets : les bases',
     goal: 'Reconnaître les pédales courantes et connaître l’ordre classique de la chaîne.',
     body: (
@@ -400,6 +408,7 @@ const LESSONS: Lesson[] = [
   },
   {
     id: 'care',
+    en: AMPS_EN.care!,
     title: 'Entretien, dépannage et premier achat',
     goal: 'Résoudre les petits soucis courants et choisir un premier ampli avec méthode.',
     body: (

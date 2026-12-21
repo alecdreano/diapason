@@ -1,6 +1,7 @@
 import type { StringNumber } from '@/theory';
 import type { Link, TabNoteSpec, TabStep } from '../tablature';
-import type { Exercise, ExerciseLevel, TechniqueId } from './types';
+import { type Exercise, type ExerciseBase, type ExerciseLevel, type TechniqueId, withEnglish } from './types';
+import { EN_FRETTING_EXERCISES } from './en/fretting';
 
 /**
  * Exercices de main gauche : legato, glissés, bends, tapping, harmoniques.
@@ -70,7 +71,7 @@ function mk(
     reps?: number;
   },
   cols: Col[],
-): Exercise {
+): ExerciseBase {
   const steps: TabStep[] = cols.map((c) => ({ notes: c.notes, beats: c.b, ...(c.ab ? { above: c.ab } : {}) }));
   const bars: number[] = [];
   let beats = 0;
@@ -135,7 +136,7 @@ const amPentDown: Col[] = [...AM_PENT].reverse().flatMap(([s, lo, hi, fh], i) =>
 const chrom = (s: StringNumber, up: boolean, ab: string): Col[] =>
   up ? [pk(s, 5, '1', ab), hm(s, 6, '2'), hm(s, 7, '3'), hm(s, 8, '4')] : [pk(s, 8, '4', ab), po(s, 7, '3'), po(s, 6, '2'), po(s, 5, '1')];
 
-const LEGATO: Exercise[] = [
+const LEGATO: ExerciseBase[] = [
   mk(
     {
       id: 'legato-trill-1-3',
@@ -398,7 +399,7 @@ const slideLoop = (s: StringNumber, a: number, b: number, fg = '1', beats = 1): 
   sl(s, a, fg, beats, true),
 ];
 
-const SLIDES: Exercise[] = [
+const SLIDES: ExerciseBase[] = [
   mk(
     {
       id: 'slides-semitone',
@@ -624,7 +625,7 @@ const SLIDES: Exercise[] = [
 
 /* ------------------------------------------------------------------ BENDS */
 
-const BENDS: Exercise[] = [
+const BENDS: ExerciseBase[] = [
   mk(
     {
       id: 'bends-half-step',
@@ -856,7 +857,7 @@ const BENDS: Exercise[] = [
 
 /* ------------------------------------------------------------------ TAPPING */
 
-const TAPPING: Exercise[] = [
+const TAPPING: ExerciseBase[] = [
   mk(
     {
       id: 'tapping-open-string-trill',
@@ -1058,7 +1059,7 @@ const STRINGS_6_TO_1: StringNumber[] = [6, 5, 4, 3, 2, 1];
 
 const sixHarmonics = (fret: number): Col[] => STRINGS_6_TO_1.map((s, i) => hn(s, fret, RH[s], i === 5 ? 3 : 1));
 
-const HARMONICS: Exercise[] = [
+const HARMONICS: ExerciseBase[] = [
   mk(
     {
       id: 'harmonics-natural-fret-12',
@@ -1266,4 +1267,7 @@ const HARMONICS: Exercise[] = [
   ),
 ];
 
-export const FRETTING_EXERCISES: readonly Exercise[] = [...LEGATO, ...SLIDES, ...BENDS, ...TAPPING, ...HARMONICS];
+export const FRETTING_EXERCISES: readonly Exercise[] = withEnglish(
+  [...LEGATO, ...SLIDES, ...BENDS, ...TAPPING, ...HARMONICS],
+  EN_FRETTING_EXERCISES,
+);

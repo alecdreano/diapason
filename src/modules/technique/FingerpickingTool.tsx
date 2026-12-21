@@ -5,8 +5,9 @@ import { clampBpm } from '@/audio/beatClock';
 import { loadJson, saveJson } from '@/app/storage';
 import { usePreferences } from '@/app/preferences';
 import { simplestPosition } from '@/data/chordPositions';
-import { FINGER_PATTERNS, ROLE_FINGER, resolvePattern } from '@/data/fingerPatterns';
-import { CHORD_SETS } from '@/modules/shared/chordSets';
+import { FINGER_PATTERNS, ROLE_FINGER, fingerPatternText, resolvePattern } from '@/data/fingerPatterns';
+import { useI18n } from '@/i18n';
+import { CHORD_SETS, chordSetLabel } from '@/modules/shared/chordSets';
 import { ChipGroup } from '@/ui/Controls';
 import { CHORD_TYPES, chordSymbol, midiAt } from '@/theory';
 import { type TabNote, TabStaff } from './TabStaff';
@@ -19,11 +20,12 @@ interface Saved {
 const DEFAULTS: Saved = { bpm: 70, pattern: 'pima', chordSet: 'am' };
 
 export function FingerpickingTool() {
-  const { notation, expert } = usePreferences();
+  const { notation, level } = usePreferences();
+  const { t, locale } = useI18n();
   const [saved, setSaved] = useState<Saved>(() => ({ ...DEFAULTS, ...loadJson<Partial<Saved>>('technique.fingerpicking', {}) }));
   const [running, setRunning] = useState(false);
   const [now, setNow] = useState<{ step: number; bar: number } | null>(null);
-  const patterns = FINGER_PATTERNS.filter((p) => expert || p.level < 3);
+  const patterns = FINGER_PATTERNS.filter((p) => p.level <= level);
   const pattern = patterns.find((p) => p.id === saved.pattern) ?? patterns[0]!;
   const chords = useMemo(() => (CHORD_SETS.find((c) => c.id === saved.chordSet) ?? CHORD_SETS[0]!).chords(), [saved.chordSet]);
   const update = (patch: Partial<Saved>) =>
@@ -88,40 +90,53 @@ export function FingerpickingTool() {
         s ? [{ string: s, fret: pos.voicing.frets[[6, 5, 4, 3, 2, 1].indexOf(s)] ?? null }] : [],
       )
     : [];
+  const patternText = fingerPatternText(locale, pattern);
   const fingers = pattern.steps.map((r) => ROLE_FINGER[String(r)]!);
 
   return (
     <div className="tool">
       <div className="tool-head">
         <div className="field">
-          <span className="eyebrow">Motif</span>
+          <span className="eyebrow">{t('technique.fp.pattern')}</span>
           <ChipGroup
-            label="Motif d’arpège"
+            label={t('technique.fp.patternLabel')}
             value={pattern.id}
             onChange={(v) => update({ pattern: v })}
-            options={patterns.map((p) => ({ value: p.id, label: p.name }))}
+            options={patterns.map((p) => ({ value: p.id, label: fingerPatternText(locale, p).name }))}
           />
         </div>
         <div className="field">
-          <span className="eyebrow">Accords</span>
+          <span className="eyebrow">{t('technique.fp.chords')}</span>
           <ChipGroup
-            label="Accords"
+            label={t('technique.fp.chords')}
             value={saved.chordSet}
             onChange={(v) => update({ chordSet: v })}
-            options={CHORD_SETS.map((c) => ({ value: c.id, label: c.label }))}
+            options={CHORD_SETS.map((c) => ({ value: c.id, label: chordSetLabel(c, locale) }))}
           />
         </div>
       </div>
       <div className="tool-body">
-        <p className="eyebrow">{shown.type ? chordSymbol(shown.root, CHORD_TYPES[shown.type], notation) : ''} — notes jouées</p>
-        <TabStaff columns={columns} footer={fingers} active={now?.step ?? null} ariaLabel={`Tablature du motif ${pattern.name}`} />
-        <p className="legend-text">Sous la tablature, main droite : p pouce, i index, m majeur, a annulaire.</p>
-        <p style={{ marginTop: 'var(--s-4)' }}>{pattern.summary}</p>
-        <p className="legend-text">{pattern.tip}</p>
+        <p className="eyebrow">
+          {t('technique.fp.notesPlayed', { chord: shown.type ? chordSymbol(shown.root, CHORD_TYPES[shown.type], notation) : '' })}
+        </p>
+        <TabStaff
+          columns={columns}
+          footer={fingers}
+          active={now?.step ?? null}
+          ariaLabel={t('technique.fp.tabLabel', { name: patternText.name })}
+        />
+        <p className="legend-text">{t('technique.fp.fingers')}</p>
+        <p style={{ marginTop: 'var(--s-4)' }}>{patternText.summary}</p>
+        <p className="legend-text">{patternText.tip}</p>
       </div>
       <div className="legend">
         <div className="bpm-line">
-          <button type="button" className="btn ghost" onClick={() => update({ bpm: clampBpm(saved.bpm - 5) })} aria-label="Ralentir">
+          <button
+            type="button"
+            className="btn ghost"
+            onClick={() => update({ bpm: clampBpm(saved.bpm - 5) })}
+            aria-label={t('technique.slower')}
+          >
             −
           </button>
           <label className="bpm-field">
@@ -132,15 +147,20 @@ export function FingerpickingTool() {
               max={140}
               value={saved.bpm}
               onChange={(e) => update({ bpm: clampBpm(Number(e.target.value)) })}
-              aria-label="Tempo"
+              aria-label={t('technique.tempo')}
             />
           </label>
-          <button type="button" className="btn ghost" onClick={() => update({ bpm: clampBpm(saved.bpm + 5) })} aria-label="Accélérer">
+          <button
+            type="button"
+            className="btn ghost"
+            onClick={() => update({ bpm: clampBpm(saved.bpm + 5) })}
+            aria-label={t('technique.faster')}
+          >
             +
           </button>
         </div>
         <button type="button" className="btn" onClick={toggle}>
-          {running ? '■ Arrêter' : '▶ Lancer'}
+          {running ? t('technique.stop') : t('technique.launch')}
         </button>
       </div>
     </div>

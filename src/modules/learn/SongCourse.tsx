@@ -1,92 +1,12 @@
-import { type ReactNode, useEffect, useRef, useState } from 'react';
-import { audioNow, onStopAll, playChord, scheduleClick } from '@/audio/engine';
-import { usePreferences } from '@/app/preferences';
-import { COURSE_CHORDS, type CourseChordId } from '@/data/courseChords';
+import type { ReactNode } from 'react';
+import { COURSE_CHORDS } from '@/data/courseChords';
 import { R } from '@/data/courseRhythm';
-import {
-  BEATS_PER_BAR,
-  REPERTOIRE_TEMPLATES,
-  SONG_FORM,
-  SONG_GRID,
-  SONG_RHYTHMS,
-  VERSE_BARS,
-  type GridBar,
-  gridDurationMs,
-  resolveBars,
-  scheduleGrid,
-} from '@/data/courseSong';
-import { PlayButton } from '@/ui/PlayButton';
-import { CHORD_TYPES, voicingMidi } from '@/theory';
+import { REPERTOIRE_TEMPLATES, SONG_FORM, SONG_GRID, SONG_RHYTHMS, VERSE_BARS } from '@/data/courseSong';
 import type { CourseDef, Lesson } from './Course';
 import { Callout, ChordFigure, Figure, Figures, RhythmPlayer, SymbolTable, VideoLinks, GoTo } from './blocks';
 import { ChangeTimeline, GridAnatomy, SongStructure } from './figures/song';
-
-/** Grille d'accords lisible et jouable : une case par mesure, la mesure en cours est surlignée. */
-function GridPlayer({ name, bars, bpm }: { name: string; bars: readonly GridBar[]; bpm: number }) {
-  const { fmt } = usePreferences();
-  const [active, setActive] = useState<number | null>(null);
-  const timers = useRef<number[]>([]);
-  useEffect(() => {
-    const off = onStopAll(() => {
-      timers.current.forEach(window.clearTimeout);
-      timers.current = [];
-      setActive(null);
-    });
-    return () => {
-      off();
-      timers.current.forEach(window.clearTimeout);
-    };
-  }, []);
-  const resolved = resolveBars(bars);
-  const label = (id: CourseChordId) => `${fmt(COURSE_CHORDS[id].root)}${CHORD_TYPES[COURSE_CHORDS[id].type].suffix}`;
-  const play = () => {
-    timers.current.forEach(window.clearTimeout);
-    timers.current = [];
-    const t0 = audioNow() + 0.05;
-    const beatMs = 60000 / bpm;
-    const events = scheduleGrid(bars, bpm);
-    for (const e of events) {
-      const midis = voicingMidi(COURSE_CHORDS[e.id].voicing);
-      for (let b = 0; b < e.beats; b++) {
-        const ms = e.timeMs + b * beatMs;
-        playChord(midis, { delay: 0.05 + ms / 1000, gain: b === 0 ? 0.9 : 0.6 });
-      }
-    }
-    const total = resolved.length * BEATS_PER_BAR;
-    for (let b = 0; b < total; b++) scheduleClick(t0 + (b * beatMs) / 1000, b % BEATS_PER_BAR === 0 ? 'accent' : 'beat', 0.4, true);
-    resolved.forEach((_, i) => timers.current.push(window.setTimeout(() => setActive(i), 50 + i * BEATS_PER_BAR * beatMs)));
-    timers.current.push(window.setTimeout(() => setActive(null), 50 + gridDurationMs(bars, bpm) + 200));
-  };
-  return (
-    <figure className="sgrid">
-      <p className="sgrid-name">{name}</p>
-      <div
-        className="sgrid-bars"
-        role="img"
-        aria-label={`${name} : ${resolved.map((b) => b.chords.map((c) => label(c.id)).join(' puis ')).join(' ; ')}`}
-      >
-        {resolved.map((b, i) => (
-          <div key={i} className={'sgrid-bar' + (b.repeated ? ' pct' : '') + (active === i ? ' on' : '')}>
-            {b.repeated
-              ? '%'
-              : b.chords.map((c, k) => (
-                  <span key={k}>
-                    {k > 0 && <span className="split">/ </span>}
-                    {label(c.id)}
-                  </span>
-                ))}
-          </div>
-        ))}
-      </div>
-      <div className="play-row" style={{ marginTop: 'var(--s-2)' }}>
-        <PlayButton start={play}>▶ Écouter la grille</PlayButton>
-        <span className="legend-text" style={{ alignSelf: 'center' }}>
-          {bpm} BPM, un coup par temps
-        </span>
-      </div>
-    </figure>
-  );
-}
+import { GridPlayer } from './SongGrid';
+import { SONG_EN } from './SongCourse.en';
 
 const Next = ({ to, children }: { to: string; children: ReactNode }) => <a href={`#/bases/${to}`}>{children}</a>;
 
@@ -95,6 +15,7 @@ const LESSONS: Lesson[] = [
     id: 'anatomy',
     title: 'De quoi se compose une chanson',
     goal: 'Reconnaître les sections d’une chanson et son plan.',
+    en: SONG_EN.anatomy!,
     body: (
       <>
         <p>
@@ -140,6 +61,7 @@ const LESSONS: Lesson[] = [
     id: 'chart',
     title: 'Lire une grille d’accords',
     goal: 'Lire une grille : accords par mesure, « % », barres de reprise.',
+    en: SONG_EN.chart!,
     body: (
       <>
         <p>
@@ -179,8 +101,8 @@ const LESSONS: Lesson[] = [
         <GridPlayer name="Refrain (8 mesures)" bars={SONG_GRID.find((s) => s.id === 'chorus')!.bars} bpm={72} />
         <Callout title="Lire dans l’ordre du morceau">
           <p>
-            Le plan complet de la chanson d’exemple est : {SONG_FORM.map((id) => SONG_GRID.find((s) => s.id === id)!.name).join(' → ')}. Tu
-            lis chaque section une fois, mais tu la <b>rejoues</b> quand le plan la fait revenir.
+            Le plan complet de la chanson d’exemple est : {SONG_FORM.map((id) => SONG_GRID.find((s) => s.id === id)!.name.fr).join(' → ')}.
+            Tu lis chaque section une fois, mais tu la <b>rejoues</b> quand le plan la fait revenir.
           </p>
         </Callout>
         <p>
@@ -194,6 +116,7 @@ const LESSONS: Lesson[] = [
     id: 'rhythm',
     title: 'Choisir un rythme et jouer avec les nuances',
     goal: 'Adapter son grattage au tempo et à l’énergie de la chanson.',
+    en: SONG_EN.rhythm!,
     body: (
       <>
         <p>
@@ -270,6 +193,7 @@ const LESSONS: Lesson[] = [
     id: 'changes',
     title: 'Changer d’accord à temps',
     goal: 'Ne pas casser le rythme au moment du changement.',
+    en: SONG_EN.changes!,
     body: (
       <>
         <p>
@@ -327,6 +251,7 @@ const LESSONS: Lesson[] = [
     id: 'sing',
     title: 'Chanter en jouant',
     goal: 'Coordonner la voix et la guitare, et trouver une tonalité confortable.',
+    en: SONG_EN.sing!,
     body: (
       <>
         <p>
@@ -384,6 +309,7 @@ const LESSONS: Lesson[] = [
     id: 'learn',
     title: 'Apprendre un morceau pas à pas',
     goal: 'Suivre une méthode claire et trouver des accords à l’oreille.',
+    en: SONG_EN.learn!,
     body: (
       <>
         <p>
@@ -458,6 +384,7 @@ const LESSONS: Lesson[] = [
     id: 'perform',
     title: 'Jouer pour les autres',
     goal: 'Se préparer à jouer devant du monde, et tenir jusqu’au bout.',
+    en: SONG_EN.perform!,
     body: (
       <>
         <p>
@@ -490,7 +417,7 @@ const LESSONS: Lesson[] = [
         </p>
         <SymbolTable
           head={['Type', 'Accords possibles', 'Rythme conseillé']}
-          rows={REPERTOIRE_TEMPLATES.map((t) => [t.name, t.chords.map((c) => COURSE_CHORDS[c].id).join(' · '), t.rhythm] as const)}
+          rows={REPERTOIRE_TEMPLATES.map((t) => [t.name.fr, t.chords.map((c) => COURSE_CHORDS[c].id).join(' · '), t.rhythm.fr] as const)}
         />
         <h3>Jouer avec un autre guitariste ou un chanteur</h3>
         <ul>

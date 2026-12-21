@@ -7,34 +7,48 @@ import {
   isDiatonicChord,
   parseChord,
   parseGrid,
+  STYLE_NAME,
   reachableKeys,
   shapeOf,
   songKeyRoot,
   transposeChord,
   withChords,
 } from '@/data/songs';
+import { normalize, sortSongs } from '@/modules/songs/songsLogic';
 import { positionsFor } from '@/data/chordPositions';
 import { STRUM_PATTERNS } from '@/data/strumPatterns';
 import { COURSES } from '@/modules/learn/catalog';
 import { CHORD_TYPES, capoOptions, formatNote, parseNote, voicingMatches } from '@/theory';
 
 describe('morceaux : données', () => {
-  it('12 à 16 morceaux, id kebab-case unique', () => {
+  it('au moins 12 morceaux, id kebab-case unique', () => {
     expect(SONGS.length).toBeGreaterThanOrEqual(12);
-    expect(SONGS.length).toBeLessThanOrEqual(16);
     const ids = SONGS.map((s) => s.id);
     expect(new Set(ids).size).toBe(ids.length);
     ids.forEach((id) => expect(id).toMatch(/^[a-z0-9]+(-[a-z0-9]+)*$/));
   });
 
-  it('classés du plus facile au plus dur', () => {
-    const levels = SONGS.map((s) => s.level);
+  it('le tri présente le plus facile d’abord, puis par titre', () => {
+    const sorted = sortSongs(SONGS);
+    expect(sorted).toHaveLength(SONGS.length);
+    const levels = sorted.map((s) => s.level);
     expect(levels).toEqual([...levels].sort());
+    const ones = sorted.filter((s) => s.level === 1).map((s) => normalize(s.title));
+    expect(ones).toEqual([...ones].sort());
+  });
+
+  it('chaque morceau a un style connu, et chaque style est utilisé', () => {
+    for (const s of SONGS) expect(Object.keys(STYLE_NAME), s.id).toContain(s.style);
+    for (const st of ['folk', 'pop-rock', 'blues', 'jazz', 'bossa'])
+      expect(
+        SONGS.some((s) => s.style === st),
+        st,
+      ).toBe(true);
   });
 
   it('champs cohérents : année, tempo, capo, rythmique, cours', () => {
     for (const s of SONGS) {
-      expect(s.year, s.id).toBeGreaterThan(1950);
+      expect(s.year, s.id).toBeGreaterThan(1925);
       expect(s.year, s.id).toBeLessThan(2000);
       expect(s.bpm, s.id).toBeGreaterThanOrEqual(40);
       expect(s.bpm, s.id).toBeLessThanOrEqual(200);
@@ -48,7 +62,7 @@ describe('morceaux : données', () => {
         COURSES.some((c) => c.id === s.course),
         s.id,
       ).toBe(true);
-      expect(s.note.length, s.id).toBeGreaterThan(10);
+      expect(s.note.fr.length, s.id).toBeGreaterThan(10);
     }
   });
 
@@ -74,8 +88,8 @@ describe('morceaux : données', () => {
         expect(bars.length, `${s.id}/${sec.id}`).toBeGreaterThanOrEqual(2);
         // Un accord par temps au plus ; en 4 temps, 2 accords = 2 temps chacun.
         bars.forEach((b) => expect(s.beats % b.length === 0 && b.length <= s.beats, `${s.id}/${sec.id}`).toBe(true));
-        // Les boucles d'accords se lisent par blocs de 2, 4 ou 8 mesures.
-        expect([2, 4, 8, 16]).toContain(bars.length);
+        // Longueurs usuelles : boucles de 2, 4, 8 mesures ; blues de 12 ; thèmes de 16 ou 32.
+        expect(bars.length % 2 === 0 && bars.length <= 32, `${s.id}/${sec.id}`).toBe(true);
       }
     }
   });
@@ -99,15 +113,27 @@ describe('morceaux : données', () => {
       const out = distinctChords(s).filter((c) => !isDiatonicChord(key, s.key.mode, c));
       const outSymbols = out.map((c) => c.symbol).sort();
       expect(Object.keys(s.exceptions ?? {}).sort(), s.id).toEqual(outSymbols);
-      Object.values(s.exceptions ?? {}).forEach((why) => expect(why.length).toBeGreaterThan(20));
+      Object.values(s.exceptions ?? {}).forEach((why) => {
+        expect(why.fr.length).toBeGreaterThan(20);
+        expect(why.en.length).toBeGreaterThan(20);
+      });
     }
   });
 
-  it('le premier accord est la tonique (ou presque : un morceau commence sur I / i)', () => {
-    for (const s of SONGS) {
+  it('le premier accord est la tonique (sauf les standards de jazz qui s’ouvrent sur un ii)', () => {
+    for (const s of SONGS.filter((x) => x.style !== 'jazz' && x.style !== 'bossa')) {
       const first = parseGrid(s.sections[0]!.grid)[0]![0]!;
       expect(['I', 'i', 'i7', 'I7'], s.id).toContain(chordRoman(songKeyRoot(s), s.key.mode, first));
     }
+  });
+
+  it('« % » répète la mesure précédente ; « m7b5 » se lit m7♭5', () => {
+    const bars = parseGrid('Dm7 | % | G7');
+    expect(bars).toHaveLength(3);
+    expect(bars[1]).toBe(bars[0]);
+    expect(() => parseGrid('% | C')).toThrow();
+    expect(parseChord('Bm7b5').symbol).toBe('Bm7♭5');
+    expect(parseChord('B♭maj7').symbol).toBe('B♭maj7');
   });
 
   it('degrés calculés par la théorie', () => {
@@ -146,7 +172,8 @@ describe('morceaux : données', () => {
 describe('morceaux : textes', () => {
   it('les accords entre accolades se lisent et suivent la notation', () => {
     for (const s of SONGS)
-      for (const t of [s.note, s.simplified ?? '']) for (const n of ['fr', 'en'] as const) expect(withChords(t, n)).not.toMatch(/[{}]/);
+      for (const t of [s.note, s.simplified ?? { fr: '', en: '' }])
+        for (const lang of ['fr', 'en'] as const) for (const n of ['fr', 'en'] as const) expect(withChords(t[lang], n)).not.toMatch(/[{}]/);
     expect(withChords('{Em7} et {F#}/{B}', 'fr')).toBe('Mim7 et Fa♯/Si');
     expect(withChords('{Em7}', 'en')).toBe('Em7');
   });
@@ -181,5 +208,39 @@ describe('morceaux : transposition et capo', () => {
     expect(barreFreeCapos(distinctChords(wonder))).toContain(2);
     const stand = SONGS.find((s) => s.id === 'stand-by-me')!;
     expect(barreFreeCapos(distinctChords(stand))).toContain(2);
+  });
+});
+
+describe('morceaux : version anglaise', () => {
+  const nonEmpty = (v: { fr: string; en: string }, what: string) => {
+    expect(v.fr.trim().length, `${what} (fr)`).toBeGreaterThan(0);
+    expect(v.en.trim().length, `${what} (en)`).toBeGreaterThan(0);
+  };
+
+  it('chaque champ texte a une version anglaise non vide', () => {
+    for (const s of SONGS) {
+      nonEmpty(s.note, `${s.id}/note`);
+      if (s.simplified) nonEmpty(s.simplified, `${s.id}/simplified`);
+      if (s.strum.text) nonEmpty(s.strum.text, `${s.id}/strum`);
+      s.sections.forEach((sec) => nonEmpty(sec.name, `${s.id}/${sec.id}`));
+      Object.entries(s.exceptions ?? {}).forEach(([k, v]) => nonEmpty(v, `${s.id}/${k}`));
+    }
+    Object.entries(STYLE_NAME).forEach(([k, v]) => nonEmpty(v, `style ${k}`));
+  });
+
+  it('les accords entre accolades sont les mêmes dans les deux langues', () => {
+    const chords = (t: string) => (t.match(/\{[^}]+\}/g) ?? []).sort();
+    for (const s of SONGS) {
+      expect(chords(s.note.en), s.id).toEqual(chords(s.note.fr));
+      if (s.simplified) expect(chords(s.simplified.en), s.id).toEqual(chords(s.simplified.fr));
+    }
+  });
+
+  it('pas de mot français évident dans l’anglais', () => {
+    const french = /\b(le|la|les|des|une|est|sont|avec|accord|mesure|tonalité|joué)\b/i;
+    for (const s of SONGS) {
+      const texts = [s.note.en, s.simplified?.en ?? '', s.strum.text?.en ?? '', ...s.sections.map((x) => x.name.en)];
+      texts.forEach((t) => expect(t, s.id).not.toMatch(french));
+    }
   });
 });

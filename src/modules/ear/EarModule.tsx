@@ -2,8 +2,9 @@ import { type ReactNode, Suspense, lazy, useState } from 'react';
 import './ear.css';
 import { href } from '@/app/router';
 import { usePreferences } from '@/app/preferences';
+import { useI18n } from '@/i18n';
 import { Segmented } from '@/ui/Controls';
-import { type EarCourse, EAR_COURSES, bestOf, courseById, levelOf } from './earHub';
+import { type EarCourse, EAR_COURSES, bestOf, courseById, courseKeys, levelOf } from './earHub';
 import { IntervalDiscover } from './IntervalDiscover';
 
 // Les jeux se chargent à la demande, comme sur l'accueil.
@@ -13,24 +14,26 @@ const TempoGame = lazy(() => import('@/modules/home/games/TempoGame').then((m) =
 const MelodyGame = lazy(() => import('./MelodyGame').then((m) => ({ default: m.MelodyGame })));
 
 function Hub() {
-  const { expert } = usePreferences();
+  const { level: userLevel } = usePreferences();
+  const { t } = useI18n();
   return (
     <>
       <div className="page-title">
-        <h1>L’oreille</h1>
+        <h1>{t('ear.hub.title')}</h1>
       </div>
       <ul className="ear-hub">
         {EAR_COURSES.map((c, i) => {
-          const level = levelOf(c, expert);
+          const level = levelOf(c, userLevel);
           const best = bestOf(c);
+          const keys = courseKeys(c);
           return (
             <li key={c.id} style={{ ['--i' as string]: i }}>
               <a className="ear-card" href={href(`/oreille/${c.id}`)}>
-                <span className="ear-card-title">{c.title}</span>
-                <span className="ear-card-blurb">{c.blurb}</span>
+                <span className="ear-card-title">{t(keys.title)}</span>
+                <span className="ear-card-blurb">{t(keys.blurb)}</span>
                 <span className="ear-card-meta">
-                  {level && <span>{level}</span>}
-                  {best > 0 && <span>Meilleure série : {best}</span>}
+                  {level && <span>{t(`ear.hub.level.${level}`)}</span>}
+                  {best > 0 && <span>{t('ear.hub.best', { n: best })}</span>}
                 </span>
               </a>
             </li>
@@ -42,17 +45,18 @@ function Hub() {
 }
 
 function Page({ course, children, nav }: { course: EarCourse; children: ReactNode; nav?: ReactNode }) {
+  const { t } = useI18n();
   return (
     <>
       <div className="page-title">
         <p className="eyebrow">
-          <a href={href('/oreille')}>← L’oreille</a>
+          <a href={href('/oreille')}>{t('ear.hub.back')}</a>
         </p>
-        <h1>{course.title}</h1>
+        <h1>{t(courseKeys(course).title)}</h1>
         {nav}
       </div>
       <div className="ear-stage" key={course.id}>
-        <Suspense fallback={<p className="muted">Chargement…</p>}>{children}</Suspense>
+        <Suspense fallback={<p className="muted">{t('ear.loading')}</p>}>{children}</Suspense>
       </div>
     </>
   );
@@ -60,17 +64,18 @@ function Page({ course, children, nav }: { course: EarCourse; children: ReactNod
 
 function IntervalsPage({ course }: { course: EarCourse }) {
   const [tab, setTab] = useState<'discover' | 'train'>('discover');
+  const { t } = useI18n();
   return (
     <Page
       course={course}
       nav={
         <Segmented
-          label="Section"
+          label={t('ear.section')}
           value={tab}
           onChange={setTab}
           options={[
-            { value: 'discover', label: 'Explorer' },
-            { value: 'train', label: 'S’entraîner' },
+            { value: 'discover', label: t('ear.tab.discover') },
+            { value: 'train', label: t('ear.tab.train') },
           ]}
         />
       }

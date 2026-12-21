@@ -1,4 +1,5 @@
 import { type ReactNode, useEffect, useId, useRef } from 'react';
+import { useI18n } from '@/i18n';
 import './modal.css';
 
 interface Props {
@@ -18,6 +19,7 @@ interface Props {
 export function Modal({ open, onClose, title, size = 'md', fixed = false, children }: Props) {
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
+  const { t } = useI18n();
 
   useEffect(() => {
     const d = ref.current;
@@ -56,7 +58,7 @@ export function Modal({ open, onClose, title, size = 'md', fixed = false, childr
             <h2 id={titleId} className="modal-sr">
               {title}
             </h2>
-            <button type="button" className="modal-close" onClick={onClose} aria-label="Fermer">
+            <button type="button" className="modal-close" onClick={onClose} aria-label={t('ui.close')}>
               <svg
                 viewBox="0 0 24 24"
                 width="18"

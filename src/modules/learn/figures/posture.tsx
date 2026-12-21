@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { useI18n } from '@/i18n';
 
 /* Schémas du cours « Tenir sa guitare et régler la sangle ». Style papier : traits fins, couleurs via variables CSS. */
 
@@ -64,15 +65,9 @@ function Svg({ label, viewBox, children }: { label: string; viewBox: string; chi
 
 /** Assis, vue de face : posture folk (guitare sur la jambe droite) ou classique (jambe gauche, repose-pied). */
 export function SeatedFront({ classical = false }: { classical?: boolean }) {
+  const { t } = useI18n();
   return (
-    <Svg
-      viewBox="0 0 320 250"
-      label={
-        classical
-          ? 'Guitariste droitier assis, vue de face : la guitare repose sur la cuisse gauche, le pied gauche est surélevé sur un repose-pied, le manche monte à environ 45 degrés'
-          : 'Guitariste droitier assis, vue de face : la guitare repose sur la cuisse droite, le manche part vers la gauche en montant légèrement'
-      }
-    >
+    <Svg viewBox="0 0 320 250" label={classical ? t('learn-posture.fig.seatedC.aria') : t('learn-posture.fig.seatedF.aria')}>
       {/* chaise */}
       <line x1={90} y1={178} x2={230} y2={178} stroke="var(--ink-3)" strokeWidth={1.5} />
       <line x1={110} y1={178} x2={110} y2={240} stroke="var(--ink-3)" strokeWidth={1.5} />
@@ -103,25 +98,25 @@ export function SeatedFront({ classical = false }: { classical?: boolean }) {
       {classical ? (
         <>
           <Label x={12} y={30}>
-            Guitare sur la cuisse gauche
+            {t('learn-posture.fig.seated.leftThigh')}
           </Label>
           <Label x={12} y={46}>
-            Pied gauche surélevé
+            {t('learn-posture.fig.seated.footRaised')}
           </Label>
           <Label x={308} y={30} anchor="end" accent>
-            Manche à ~45°
+            {t('learn-posture.fig.seated.neck45')}
           </Label>
         </>
       ) : (
         <>
           <Label x={12} y={30}>
-            Guitare sur la cuisse droite
+            {t('learn-posture.fig.seated.rightThigh')}
           </Label>
           <Label x={12} y={46}>
-            Caisse contre le ventre
+            {t('learn-posture.fig.seated.bodyBelly')}
           </Label>
           <Label x={308} y={30} anchor="end" accent>
-            Manche un peu relevé
+            {t('learn-posture.fig.seated.neckUp')}
           </Label>
         </>
       )}
@@ -131,11 +126,9 @@ export function SeatedFront({ classical = false }: { classical?: boolean }) {
 
 /** Assis, de profil : les repères du dos, des épaules, du bras droit. */
 export function SeatedSide() {
+  const { t } = useI18n();
   return (
-    <Svg
-      viewBox="0 0 320 250"
-      label="Guitariste assis, vu de profil : dos droit contre un dossier, épaules basses, tête dans l’alignement, guitare contre le ventre et sur la cuisse, avant-bras droit posé sur le bord de la caisse, pied à plat"
-    >
+    <Svg viewBox="0 0 320 250" label={t('learn-posture.fig.side.aria')}>
       {/* chaise */}
       <line x1={70} y1={70} x2={70} y2={180} stroke="var(--ink-3)" strokeWidth={1.5} />
       <line x1={70} y1={180} x2={170} y2={180} stroke="var(--ink-3)" strokeWidth={1.5} />
@@ -154,28 +147,28 @@ export function SeatedSide() {
       {/* annotations */}
       <line x1={100} y1={52} x2={100} y2={170} stroke="var(--accent)" strokeWidth={1} strokeDasharray="3 3" />
       <Label x={168} y={36} accent>
-        Tête dans l’axe
+        {t('learn-posture.fig.side.head')}
       </Label>
       <Label x={168} y={52}>
-        (ni en avant, ni penchée)
+        {t('learn-posture.fig.side.headSub')}
       </Label>
       <Label x={160} y={86}>
-        Épaules basses
+        {t('learn-posture.fig.side.shoulders')}
       </Label>
       <Label x={160} y={134}>
-        Avant-bras sur
+        {t('learn-posture.fig.side.arm1')}
       </Label>
       <Label x={160} y={148}>
-        le bord de la caisse
+        {t('learn-posture.fig.side.arm2')}
       </Label>
       <Label x={14} y={120}>
-        Dos soutenu
+        {t('learn-posture.fig.side.back1')}
       </Label>
       <Label x={14} y={134}>
-        par le dossier
+        {t('learn-posture.fig.side.back2')}
       </Label>
       <Label x={200} y={236}>
-        Pied à plat
+        {t('learn-posture.fig.side.foot')}
       </Label>
     </Svg>
   );
@@ -183,13 +176,11 @@ export function SeatedSide() {
 
 /** Main gauche : coupe du manche, pouce derrière, doigts arqués. */
 export function LeftHand() {
+  const { t } = useI18n();
   return (
-    <Svg
-      viewBox="0 0 320 210"
-      label="Schéma de la main gauche : vue en coupe du manche, le pouce est derrière le manche à peu près en face de l’index et du majeur, les doigts sont arqués et tombent perpendiculairement aux cordes, près de la frette"
-    >
+    <Svg viewBox="0 0 320 210" label={t('learn-posture.fig.left.aria')}>
       <Label x={14} y={22} accent>
-        Vue en coupe du manche (côté caisse)
+        {t('learn-posture.fig.left.title')}
       </Label>
       {/* manche : touche en haut, dos arrondi en bas */}
       <path d="M 90 60 L 230 60 L 230 78 Q 160 150 90 78 Z" fill="var(--paper-2)" stroke="var(--ink)" strokeWidth={1.5} />
@@ -204,20 +195,20 @@ export function LeftHand() {
       {/* pouce derrière */}
       <ellipse cx={160} cy={112} rx={22} ry={11} fill="var(--accent-soft)" stroke="var(--accent-deep)" strokeWidth={1.5} />
       <Label x={160} y={146} anchor="middle" accent>
-        Pouce derrière, détendu
+        {t('learn-posture.fig.left.thumb')}
       </Label>
       <Label x={160} y={162} anchor="middle">
-        à peu près en face de l’index et du majeur
+        {t('learn-posture.fig.left.thumbSub')}
       </Label>
       <line x1={238} y1={36} x2={216} y2={56} stroke="var(--ink-3)" strokeWidth={1} />
       <Label x={242} y={36}>
-        Doigts arqués,
+        {t('learn-posture.fig.left.fingers1')}
       </Label>
       <Label x={242} y={50}>
-        bouts sur la touche
+        {t('learn-posture.fig.left.fingers2')}
       </Label>
       <Label x={14} y={196}>
-        Les doigts tombent d’aplomb, près de la frette, pas dessus.
+        {t('learn-posture.fig.left.foot')}
       </Label>
     </Svg>
   );
@@ -225,26 +216,24 @@ export function LeftHand() {
 
 /** Main droite : avant-bras sur le bord de la caisse, poignet dans le prolongement. */
 export function RightArm() {
+  const { t } = useI18n();
   return (
-    <Svg
-      viewBox="0 0 320 200"
-      label="Schéma de la main droite vu de dessus : l’avant-bras est posé sur le bord de la caisse, le poignet est dans le prolongement de l’avant-bras, la main arrive au-dessus de la rosace, les doigts ou le médiator touchent les cordes"
-    >
+    <Svg viewBox="0 0 320 200" label={t('learn-posture.fig.right.aria')}>
       <Label x={14} y={22} accent>
-        Vue d’en haut, côté caisse
+        {t('learn-posture.fig.right.title')}
       </Label>
       <ellipse cx={200} cy={115} rx={96} ry={58} fill="var(--paper-2)" stroke="var(--ink)" strokeWidth={1.5} />
       <circle cx={200} cy={115} r={22} fill="var(--ink)" />
       <Limb d="M 8 38 L 140 62 L 200 90" />
       <line x1={146} y1={30} x2={146} y2={70} stroke="var(--accent)" strokeWidth={1.2} strokeDasharray="3 3" />
       <Label x={152} y={36} accent>
-        Le bras repose ici
+        {t('learn-posture.fig.right.rest')}
       </Label>
       <Label x={152} y={50}>
-        (poids du bras, sans serrer)
+        {t('learn-posture.fig.right.restSub')}
       </Label>
       <Label x={14} y={176}>
-        Poignet droit dans le prolongement de l’avant-bras, jamais cassé.
+        {t('learn-posture.fig.right.foot')}
       </Label>
     </Svg>
   );
@@ -252,6 +241,7 @@ export function RightArm() {
 
 /** Deux hauteurs de sangle, debout, vue de face. */
 export function StrapHeights() {
+  const { t } = useI18n();
   const person = (cx: number, y: number, angle: number, title: string) => (
     <g>
       <Head cx={cx} cy={30} />
@@ -265,50 +255,45 @@ export function StrapHeights() {
     </g>
   );
   return (
-    <Svg
-      viewBox="0 0 320 262"
-      label="Deux guitaristes debout, vue de face : à gauche une sangle courte, la guitare à hauteur de la ceinture avec le manche relevé ; à droite une sangle longue, la guitare sur les hanches avec le manche presque horizontal"
-    >
+    <Svg viewBox="0 0 320 262" label={t('learn-posture.fig.strapH.aria')}>
       <line x1={8} y1={130} x2={312} y2={130} stroke="var(--accent)" strokeWidth={1} strokeDasharray="4 4" />
       <Label x={312} y={124} anchor="end">
-        ceinture
+        {t('learn-posture.fig.strapH.belt')}
       </Label>
-      {person(76, 124, 20, 'Haute')}
-      {person(220, 168, 5, 'Basse')}
+      {person(76, 124, 20, t('learn-posture.fig.strapH.high'))}
+      {person(220, 168, 5, t('learn-posture.fig.strapH.low'))}
     </Svg>
   );
 }
 
 /** Où fixer la sangle sur une acoustique. */
 export function StrapPins() {
+  const { t } = useI18n();
   return (
-    <Svg
-      viewBox="0 0 320 300"
-      label="Guitare acoustique vue de face avec ses points d’attache : un bouton de sangle sur l’éclisse tout en bas de la caisse, et deux solutions en haut, soit un lacet attaché à la tête au-dessus du sillet, soit un second bouton au talon du manche"
-    >
+    <Svg viewBox="0 0 320 300" label={t('learn-posture.fig.pins.aria')}>
       <Guitar x={110} y={215} angle={90} scale={0.95} />
       <circle cx={110} cy={258} r={6} fill="var(--accent-soft)" stroke="var(--accent-deep)" strokeWidth={1.5} />
       <line x1={118} y1={264} x2={190} y2={284} stroke="var(--ink-3)" strokeWidth={1} />
       <Label x={194} y={288} accent>
-        A · Bouton à l’éclisse (bas)
+        {t('learn-posture.fig.pins.a')}
       </Label>
       {/* tête : en haut */}
       <circle cx={110} cy={28} r={6} fill="var(--accent-soft)" stroke="var(--accent-deep)" strokeWidth={1.5} />
       <line x1={118} y1={28} x2={160} y2={28} stroke="var(--ink-3)" strokeWidth={1} />
       <Label x={164} y={32} accent>
-        B · Lacet autour de la tête
+        {t('learn-posture.fig.pins.b')}
       </Label>
       <Label x={164} y={46}>
-        (au-dessus du sillet)
+        {t('learn-posture.fig.pins.bSub')}
       </Label>
       {/* talon du manche */}
       <circle cx={110} cy={118} r={6} fill="var(--accent-soft)" stroke="var(--accent-deep)" strokeWidth={1.5} />
       <line x1={118} y1={118} x2={160} y2={118} stroke="var(--ink-3)" strokeWidth={1} />
       <Label x={164} y={116} accent>
-        C · 2ᵉ bouton au talon
+        {t('learn-posture.fig.pins.c')}
       </Label>
       <Label x={164} y={130}>
-        (pose par un luthier)
+        {t('learn-posture.fig.pins.cSub')}
       </Label>
     </Svg>
   );
@@ -316,17 +301,15 @@ export function StrapPins() {
 
 /** Réglage de la sangle en quatre étapes. */
 export function StrapSteps() {
+  const { t } = useI18n();
   const steps: [string, string, string][] = [
-    ['1', 'Rallonge', 'Mets la sangle'],
-    ['2', 'Accroche', 'Aux deux points'],
-    ['3', 'Raccourcis', 'Par petits crans'],
-    ['4', 'Teste', 'Lâche les mains'],
+    ['1', t('learn-posture.fig.steps.t1'), t('learn-posture.fig.steps.s1')],
+    ['2', t('learn-posture.fig.steps.t2'), t('learn-posture.fig.steps.s2')],
+    ['3', t('learn-posture.fig.steps.t3'), t('learn-posture.fig.steps.s3')],
+    ['4', t('learn-posture.fig.steps.t4'), t('learn-posture.fig.steps.s4')],
   ];
   return (
-    <Svg
-      viewBox="0 0 320 250"
-      label="Quatre étapes pour régler la sangle : 1 rallonger la sangle, 2 l’accrocher aux deux points, 3 la raccourcir par petits crans, 4 tester en lâchant les mains"
-    >
+    <Svg viewBox="0 0 320 250" label={t('learn-posture.fig.steps.aria')}>
       {steps.map(([n, title, sub], i) => {
         const x = 8 + (i % 2) * 156;
         const y = 8 + Math.floor(i / 2) * 122;
@@ -341,7 +324,7 @@ export function StrapSteps() {
               {title}
             </text>
             <text x={x + 74} y={y + 50} textAnchor="middle" fontFamily={UI} fontSize={11} fill="var(--ink-2)">
-              {i === 0 ? 'au maximum de sa longueur' : sub}
+              {i === 0 ? t('learn-posture.fig.steps.max') : sub}
             </text>
             {/* mini-schéma */}
             {i === 0 && (
@@ -393,24 +376,22 @@ export function StrapSteps() {
 
 /** Le test des mains lâchées : la guitare reste en place, ou la tête plonge. */
 export function BalanceTest() {
+  const { t } = useI18n();
   return (
-    <Svg
-      viewBox="0 0 320 190"
-      label="Deux guitares tenues par la sangle, mains lâchées : à gauche le manche reste à peu près en place, c’est bon ; à droite la tête plonge vers le bas, la guitare est déséquilibrée, c’est à corriger"
-    >
+    <Svg viewBox="0 0 320 190" label={t('learn-posture.fig.balance.aria')}>
       <Guitar x={74} y={100} angle={10} scale={0.58} />
       <text x={74} y={30} textAnchor="middle" fontFamily={UI} fontSize={22} fill="var(--accent-deep)">
         ✓
       </text>
       <Label x={74} y={178} anchor="middle" accent>
-        Reste en place
+        {t('learn-posture.fig.balance.ok')}
       </Label>
       <Guitar x={234} y={90} angle={-30} scale={0.58} />
       <text x={234} y={30} textAnchor="middle" fontFamily={UI} fontSize={22} fill="var(--ink-2)">
         ✕
       </text>
       <Label x={234} y={178} anchor="middle">
-        La tête plonge
+        {t('learn-posture.fig.balance.ko')}
       </Label>
     </Svg>
   );

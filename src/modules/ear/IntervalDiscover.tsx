@@ -4,7 +4,8 @@ import { RootPicker } from '@/modules/shared/RootPicker';
 import { PlayButton } from '@/ui/PlayButton';
 import { playNote } from '@/audio/engine';
 import { usePreferences } from '@/app/preferences';
-import { INTERVAL_LESSONS, lessonById } from '@/data/intervalLessons';
+import { INTERVAL_LESSONS, lessonById, lessonView } from '@/data/intervalLessons';
+import { useI18n } from '@/i18n';
 import { ChipGroup } from '@/ui/Controls';
 import { Fretboard, type FretMark } from '@/ui/Fretboard';
 import {
@@ -18,8 +19,10 @@ import {
   positionsOfMidi,
   transpose,
   transposeDown,
+  simpleDegree,
 } from '@/theory';
 import { playInterval } from './playback';
+import { DegreeLegend } from '@/ui/DegreeLegend';
 
 /** Choisit, parmi les positions possibles des deux notes, la paire la plus proche sur le manche. */
 export function closestPair(a: number, b: number): [FretPosition, FretPosition] | null {
@@ -39,42 +42,44 @@ export function closestPair(a: number, b: number): [FretPosition, FretPosition] 
 /** Explorer : une fiche par intervalle (écoute, manche, morceaux repères). */
 export function IntervalDiscover() {
   const { fmt } = usePreferences();
+  const { t, tr, locale } = useI18n();
   const [id, setId] = useState('M3');
   const [rootNote, setRootNote] = useState<Note>(note(0));
   const pc = pitchClass(rootNote);
-  const lesson = lessonById(id);
-  const n = lesson.interval.semitones;
+  const lesson = lessonView(locale, lessonById(id));
+  const interval = lessonById(id).interval;
+  const n = interval.semitones;
   const rootMidi = 52 + mod(pc - 4, 12);
-  const up = transpose(rootNote, lesson.interval);
-  const down = transposeDown(rootNote, lesson.interval);
+  const up = transpose(rootNote, interval);
+  const down = transposeDown(rootNote, interval);
 
   const marks = useMemo<FretMark[]>(() => {
     const upPair = closestPair(rootMidi, rootMidi + n);
     const downPair = closestPair(rootMidi, rootMidi - n);
     const out: FretMark[] = [];
     if (upPair) {
-      out.push({ ...upPair[0], variant: 'root', label: fmt(rootNote) });
-      if (n > 0) out.push({ ...upPair[1], variant: 'note', label: fmt(up) });
+      out.push({ ...upPair[0], variant: 'root', degree: 1, label: fmt(rootNote) });
+      if (n > 0) out.push({ ...upPair[1], variant: 'note', degree: simpleDegree(interval), label: fmt(up) });
     }
     if (downPair && n > 0) out.push({ ...downPair[1], variant: 'ghost', label: fmt(down) });
     return out;
-  }, [rootMidi, n, fmt, rootNote, up, down]);
+  }, [rootMidi, n, fmt, rootNote, up, down, interval]);
 
   return (
     <div className="ear-disc">
       <div className="ear-disc-pick">
         <div className="ear-field">
-          <span className="eyebrow">Intervalle</span>
+          <span className="eyebrow">{t('ear.disc.interval')}</span>
           <ChipGroup
-            label="Intervalle"
+            label={t('ear.disc.interval')}
             value={id}
             onChange={setId}
-            options={INTERVAL_LESSONS.map((l) => ({ value: l.id, label: l.short }))}
+            options={INTERVAL_LESSONS.map((l) => ({ value: l.id, label: lessonView(locale, l).short }))}
             square
           />
         </div>
         <div className="ear-field">
-          <span className="eyebrow">Note de départ</span>
+          <span className="eyebrow">{t('ear.disc.start')}</span>
           <RootPicker value={rootNote} onChange={setRootNote} />
         </div>
       </div>
@@ -85,50 +90,47 @@ export function IntervalDiscover() {
           <p className="ear-disc-sum">{lesson.summary}</p>
           <p className="ear-disc-char">{lesson.character}</p>
           <div className="ear-disc-play">
-            <PlayButton start={() => playInterval(rootMidi, rootMidi + n, 'up')}>▶ Montant</PlayButton>
+            <PlayButton start={() => playInterval(rootMidi, rootMidi + n, 'up')}>{t('ear.disc.up')}</PlayButton>
             {n > 0 && (
               <PlayButton className="btn ghost" start={() => playInterval(rootMidi, rootMidi - n, 'down')}>
-                ▶ Descendant
+                {t('ear.disc.down')}
               </PlayButton>
             )}
             {n > 0 && (
               <PlayButton className="btn ghost" start={() => playInterval(rootMidi, rootMidi + n, 'together')}>
-                ▶ Ensemble
+                {t('ear.disc.together')}
               </PlayButton>
             )}
           </div>
           <p className="ear-disc-names">
-            {fmt(rootNote)} → <b>{fmt(up)}</b>
-            {n > 0 && (
-              <>
-                {' '}
-                en montant · <b>{fmt(down)}</b> en descendant
-              </>
-            )}
+            {n > 0
+              ? tr('ear.disc.names.both', { root: fmt(rootNote), up: fmt(up), down: fmt(down) })
+              : tr('ear.disc.names.single', { root: fmt(rootNote), up: fmt(up) })}
           </p>
         </div>
 
         <div className="ear-disc-board">
           <Fretboard
             marks={marks}
-            ariaLabel={`${lesson.name} depuis ${formatNote(rootNote, 'fr')} sur le manche`}
+            ariaLabel={t('ear.disc.boardLabel', { name: lesson.name, root: formatNote(rootNote, locale) })}
             onPositionClick={(p) => playNote(midiAt(p.string, p.fret))}
           />
-          <p className="legend-text">Départ en vermillon, arrivée montante en plein, descendante en pointillé.</p>
+          <DegreeLegend degrees={[1, simpleDegree(interval)]} />
+          <p className="legend-text">{t('ear.disc.boardLegend')}</p>
         </div>
 
         <div className="ear-disc-songs">
-          <h3 className="sub-title">Pour la reconnaître</h3>
+          <h3 className="sub-title">{t('ear.disc.recognise')}</h3>
           <ul className="ear-songs">
             {lesson.examples.map((ex) => (
               <li key={ex.title}>
-                <span className="ear-song-dir">{ex.direction === 'up' ? '↗ montant' : '↘ descendant'}</span>
+                <span className="ear-song-dir">{ex.direction === 'up' ? t('ear.disc.dirUp') : t('ear.disc.dirDown')}</span>
                 <b>{ex.title}</b>
                 {ex.where && <span className="ear-song-where"> — {ex.where}</span>}
               </li>
             ))}
           </ul>
-          <p className="legend-text">Écoute l’écart entre deux notes qui se suivent. Repères cités de mémoire : vérifie à l’oreille.</p>
+          <p className="legend-text">{t('ear.disc.songsHint')}</p>
         </div>
       </div>
     </div>

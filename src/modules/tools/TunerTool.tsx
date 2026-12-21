@@ -3,10 +3,11 @@ import { IN_TUNE_CENTS } from '@/audio/pitch';
 import { CUSTOM_TUNING_ID, DEFAULT_CUSTOM_MIDI, TUNER_PRESETS, type StringNumber, type Tuning, customTuning } from '@/theory';
 import { type MicStatus } from './useMicrophonePitch';
 
+/** Clés de dictionnaire (zone `home`) des messages d'erreur du micro. */
 export const MIC_MESSAGES: Partial<Record<MicStatus, string>> = {
-  denied: 'Le micro est refusé. Autorise-le dans les réglages du navigateur (icône de cadenas, près de l’adresse), puis réessaie.',
-  unavailable: 'Aucun micro disponible sur cet appareil ou ce navigateur.',
-  error: 'Impossible de démarrer le micro. Réessaie, ou utilise les notes de référence.',
+  denied: 'home.mic-denied',
+  unavailable: 'home.mic-unavailable',
+  error: 'home.mic-error',
 };
 
 export const TUNER_KEY = 'tools.tuner';

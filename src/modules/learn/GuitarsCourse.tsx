@@ -1,10 +1,12 @@
 import type { CourseDef, Lesson } from './Course';
 import { Callout, Figure, SymbolTable, VideoLinks, Photo, Photos, GoTo } from './blocks';
+import { GUITARS_EN } from './GuitarsCourse.en';
 import { AcousticAnatomy, BodyShapes, DecisionMap, ElectricAnatomy } from './figures/guitars';
 
 const LESSONS: Lesson[] = [
   {
     id: 'families',
+    en: GUITARS_EN.families!,
     title: 'Les trois grandes familles',
     goal: 'Distinguer guitare classique, folk et électrique, et savoir ce qu’il faut avec chacune.',
     body: (
@@ -78,6 +80,7 @@ const LESSONS: Lesson[] = [
   },
   {
     id: 'anatomy',
+    en: GUITARS_EN.anatomy!,
     title: 'Anatomie d’une guitare',
     goal: 'Connaître le nom des parties d’une guitare acoustique et d’une électrique.',
     body: (
@@ -149,6 +152,7 @@ const LESSONS: Lesson[] = [
   },
   {
     id: 'formats',
+    en: GUITARS_EN.formats!,
     title: 'Tailles et formes',
     goal: 'Comprendre les tailles enfants, les formes de corps et les dimensions du manche.',
     body: (
@@ -236,6 +240,7 @@ const LESSONS: Lesson[] = [
   },
   {
     id: 'materials',
+    en: GUITARS_EN.materials!,
     title: 'Matériaux et construction',
     goal: 'Savoir pourquoi deux guitares de même forme sonnent et coûtent différemment.',
     body: (
@@ -297,6 +302,7 @@ const LESSONS: Lesson[] = [
   },
   {
     id: 'beginner',
+    en: GUITARS_EN.beginner!,
     title: 'Ce qui compte pour un débutant',
     goal: 'Savoir ce qu’il faut vérifier avant de se décider, et éviter les pièges.',
     body: (
@@ -365,6 +371,7 @@ const LESSONS: Lesson[] = [
   },
   {
     id: 'decide',
+    en: GUITARS_EN.decide!,
     title: 'Mon choix en un coup d’œil',
     goal: 'Choisir une famille de guitare à partir de ce que tu veux jouer.',
     body: (
@@ -410,6 +417,7 @@ const LESSONS: Lesson[] = [
   },
   {
     id: 'shop',
+    en: GUITARS_EN.shop!,
     title: 'Essayer en magasin et entretenir',
     goal: 'Savoir quoi vérifier sur une guitare, faire régler la tienne et en prendre soin.',
     body: (

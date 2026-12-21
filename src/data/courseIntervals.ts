@@ -12,6 +12,7 @@ import {
   transpose,
 } from '@/theory';
 import type { TabStep } from './tablature';
+import type { L10n } from '@/i18n/locale';
 
 /**
  * Données et calculs du cours « Les intervalles ». Tout vient de `src/theory` : ici, on ne fait que choisir
@@ -96,19 +97,43 @@ export const SELECTOR_ROOT: Note = note(1); // Ré
 /** Exemples de la leçon « formes sur le manche » : départ, demi-tons, corde d'arrivée forcée. */
 export interface ShapeExample {
   id: string;
-  label: string;
+  label: L10n;
   start: FretPosition;
   semitones: number;
   string: StringNumber;
 }
 export const SHAPE_EXAMPLES: readonly ShapeExample[] = [
-  { id: 'fourth', label: 'Quarte juste : La → Ré, à vide', start: { string: 5, fret: 0 }, semitones: 5, string: 4 },
-  { id: 'fourth-gb', label: 'Quarte juste : Ré → Sol, à vide', start: { string: 4, fret: 0 }, semitones: 5, string: 3 },
-  { id: 'third-gb', label: 'Tierce majeure : Sol → Si, 4 demi-tons', start: { string: 3, fret: 0 }, semitones: 4, string: 2 },
-  { id: 'fifth', label: 'Quinte juste : corde voisine, deux frettes plus haut', start: { string: 6, fret: 0 }, semitones: 7, string: 5 },
+  {
+    id: 'fourth',
+    label: { fr: 'Quarte juste : La → Ré, à vide', en: 'Perfect fourth: A → D, open strings' },
+    start: { string: 5, fret: 0 },
+    semitones: 5,
+    string: 4,
+  },
+  {
+    id: 'fourth-gb',
+    label: { fr: 'Quarte juste : Ré → Sol, à vide', en: 'Perfect fourth: D → G, open strings' },
+    start: { string: 4, fret: 0 },
+    semitones: 5,
+    string: 3,
+  },
+  {
+    id: 'third-gb',
+    label: { fr: 'Tierce majeure : Sol → Si, 4 demi-tons', en: 'Major third: G → B, 4 semitones' },
+    start: { string: 3, fret: 0 },
+    semitones: 4,
+    string: 2,
+  },
+  {
+    id: 'fifth',
+    label: { fr: 'Quinte juste : corde voisine, deux frettes plus haut', en: 'Perfect fifth: next string, two frets higher' },
+    start: { string: 6, fret: 0 },
+    semitones: 7,
+    string: 5,
+  },
   {
     id: 'octave',
-    label: 'Octave : deux cordes plus loin, deux frettes plus haut',
+    label: { fr: 'Octave : deux cordes plus loin, deux frettes plus haut', en: 'Octave: two strings over, two frets higher' },
     start: { string: 6, fret: 0 },
     semitones: 12,
     string: 4,

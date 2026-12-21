@@ -1,0 +1,33 @@
+export default {
+  'fig.chain.aria':
+    'Recording chain: the guitar, then a microphone or a direct input, the audio interface, the computer with its software, and finally headphones or speakers.',
+  'fig.chain.1': '1 · The guitar',
+  'fig.chain.1s': 'the sound, as vibrations',
+  'fig.chain.2': '2 · Mic or cable',
+  'fig.chain.2s': 'mic, piezo, direct jack',
+  'fig.chain.3': '3 · Audio interface',
+  'fig.chain.3s': 'preamp + converter',
+  'fig.chain.4': '4 · Computer + software',
+  'fig.chain.4s': 'DAW: you record here',
+  'fig.chain.5': '5 · Headphones / speakers',
+  'fig.chain.5s': 'you hear yourself',
+  'fig.chain.usb': 'USB',
+  'fig.chain.back': 'return',
+  'fig.chain.foot': 'Headphones usually plug into the interface.',
+  'fig.mic.aria':
+    'Acoustic guitar seen from the front. A microphone placed 15 to 30 centimetres away, slightly to the side, aims at the area where the neck meets the body, rather than at the soundhole.',
+  'fig.mic.hole': 'soundhole',
+  'fig.mic.neck': 'neck',
+  'fig.mic.mic': 'mic',
+  'fig.mic.dist': '15 to 30 cm',
+  'fig.mic.test': 'try it out',
+  'fig.mic.join1': 'where the neck',
+  'fig.mic.join2': 'meets the body',
+  'fig.mic.foot': 'Aiming straight at the soundhole often sounds “boomy”.',
+  'fig.level.aria':
+    'Level scale in dBFS from 0 to minus 48. Above 0, the sound clips. The ideal zone for peaks runs from minus 12 to minus 6. Below minus 24, the signal is weak.',
+  'fig.level.hot': 'too hot: danger',
+  'fig.level.target': '← target zone',
+  'fig.level.low': 'too quiet (noise)',
+  'fig.level.clip': '0 = clipping',
+} as Record<string, string>;
