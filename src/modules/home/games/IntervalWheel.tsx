@@ -9,7 +9,7 @@ export interface WheelItem {
   name: string;
 }
 
-export type WheelState = 'ok' | 'ko' | 'dim' | undefined;
+export type WheelState = 'ok' | 'ko' | 'dim' | 'sel' | undefined;
 
 /** Rayon de l'anneau des réponses, en fraction de la largeur de la roue. */
 const RING = 0.4;

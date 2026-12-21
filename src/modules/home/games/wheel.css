@@ -80,6 +80,14 @@
 .rw-item[data-state='ko'] small {
   color: inherit;
 }
+.rw-item[data-state='sel'] {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--paper);
+}
+.rw-item[data-state='sel'] small {
+  color: inherit;
+}
 .rw-item[data-state='dim'] {
   opacity: 0.3;
 }

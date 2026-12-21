@@ -11,7 +11,7 @@ export default {
   hiddenLevel_other: '{n} exercices de plus aux niveaux supérieurs (Réglages › Niveau).',
   title: 'La technique',
   eyebrow: 'Technique',
-  pickTechnique: 'Technique à travailler',
+  pickTechnique: 'Technique',
   changes: 'Changements d’accords',
   changesIntro: 'Passer d’un accord à l’autre sans casser le rythme : guidé au métronome, ou en défi d’une minute.',
   seeLesson: 'Voir la leçon →',

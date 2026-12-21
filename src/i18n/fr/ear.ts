@@ -1,5 +1,5 @@
 export default {
-  title: 'Intervalles',
+  title: 'Les intervalles',
   'disc.listenShort': 'Écouter',
   'disc.listenExample': 'Écouter l’exemple : {title}',
   'disc.kindTune': 'Début de l’air',
