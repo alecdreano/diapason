@@ -1,3 +1,4 @@
+import { allowSoundInSilentMode, installUnlock, wake } from './unlock';
 import { getVoice, type Voice } from './voice';
 
 /**
@@ -83,6 +84,8 @@ export function onStopAll(cb: () => void): () => void {
 /** Durée restante (ms) des sons déjà programmés. */
 export const remainingMs = (): number => (ctx ? Math.max(0, (soundEnd - ctx.currentTime) * 1000) : 0);
 
+installUnlock(() => ctx);
+
 function ensureContext(): { ctx: AudioContext; master: GainNode } {
   if (!ctx || !master) {
     const Ctor = window.AudioContext ?? (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
@@ -92,7 +95,8 @@ function ensureContext(): { ctx: AudioContext; master: GainNode } {
     master.connect(ctx.destination);
   }
   // Les navigateurs exigent un geste utilisateur : on réveille le contexte à chaque lecture.
-  if (ctx.state === 'suspended') void ctx.resume();
+  allowSoundInSilentMode();
+  wake(ctx);
   return { ctx, master };
 }
 

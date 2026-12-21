@@ -293,7 +293,6 @@ export function createBackingPlayer(opts: {
     start() {
       if (running) return;
       const ctx = getAudioContext();
-      if (ctx.state === 'suspended') void ctx.resume();
       bus = ctx.createGain();
       bus.gain.value = 0.9;
       bus.connect(ctx.destination);
