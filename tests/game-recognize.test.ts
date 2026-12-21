@@ -12,6 +12,7 @@ import {
   checkDegrees,
   degreePalette,
   directionModes,
+  directionsFor,
   drawQuestion,
   emptyScore,
   emptyStats,
@@ -20,11 +21,11 @@ import {
   placeOnFretboard,
   planFor,
   poolOf,
-  presetsFor,
   resolveKey,
   sanitizeSettings,
-  successPercent,
+  presetsFor,
   toggleId,
+  successPercent,
   usableKeys,
 } from '@/modules/home/games/recognizeLogic';
 import { lessonById } from '@/data/intervalLessons';
@@ -45,34 +46,87 @@ const run = (s: RecognizeSettings, n: number, seed = 7, stats: Stats = emptyStat
 };
 
 describe('réglages', () => {
-  it('sanitize : valeurs absentes ou corrompues retombent sur les défauts', () => {
-    expect(sanitizeSettings(null, 2)).toEqual(DEFAULT_SETTINGS);
-    const s = sanitizeSettings({ intervals: ['xx'], choices: 99, fixedPc: -3, direction: 'sideways', section: 'chords' }, 2);
-    expect(s.intervals).toEqual(DEFAULT_SETTINGS.intervals);
-    expect(s.choices).toBe(6);
+  it('sanitize : valeurs absentes ou corrompues retombent sur des réglages valides', () => {
+    const s = sanitizeSettings({ intervals: ['xx'], fixedPc: -3, direction: 'sideways', section: 'chords' }, 2);
     expect(s.fixedPc).toBe(9);
     expect(s.direction).toBe('up');
     expect(s.section).toBe('chords');
+    const fresh = sanitizeSettings(null, 2);
+    expect(fresh).toMatchObject({ section: 'notes', noteFamily: 'intervals', rootMode: 'random', replay: true, instant: true });
   });
-  it('les options avancées sont retirées sous le niveau avancé, et conservées au niveau avancé', () => {
-    const raw = { scales: ['major', 'dorian', 'blues'], chordTypes: ['major', 'dominant9', 'minor'] };
-    expect(sanitizeSettings(raw, 2).scales).toEqual(['major', 'blues']);
-    expect(sanitizeSettings(raw, 3).scales).toEqual(['major', 'dorian', 'blues']);
-    expect(sanitizeSettings(raw, 2).chordTypes).toEqual(['major', 'minor']);
+  it('par défaut, les options proposées viennent du niveau, jamais du stockage : toutes celles du niveau, ni plus ni moins', () => {
+    const raw = { intervals: ['m3', 'M3'], scales: ['major', 'dorian', 'blues'], chordTypes: ['major', 'dominant9', 'minor'] };
+    for (const lvl of [1, 2, 3] as const) {
+      const s = sanitizeSettings(raw, lvl);
+      expect(s.custom).toBe(false);
+      expect(s.intervals).toEqual(allowedIds('intervals', lvl));
+      expect(s.scales).toEqual(allowedIds('scales', lvl));
+      expect(s.chordTypes).toEqual(allowedIds('chords', lvl));
+      expect(s.progressions).toEqual(allowedIds('progressions', lvl));
+    }
     expect(allowedIds('scales', 2)).not.toContain('locrian');
     expect(allowedIds('scales', 3)).toContain('locrian');
+    expect(allowedIds('chords', 2)).not.toContain('dominant9');
+    expect(allowedIds('chords', 3)).toContain('dominant9');
   });
-  it('les préréglages ne contiennent que des options autorisées', () => {
-    for (const lvl of [1, 2, 3] as const) {
-      for (const f of ['intervals', 'scales', 'chords', 'progressions'] as const) {
-        const allowed = allowedIds(f, lvl);
-        for (const p of presetsFor(f, lvl)) {
-          expect(p.ids.length).toBeGreaterThanOrEqual(2);
-          for (const id of p.ids) expect(allowed).toContain(id);
-        }
+  it('à la carte : les listes choisies sont gardées quel que soit le niveau (même des options « avancées » au niveau débutant)', () => {
+    const raw = { custom: true, intervals: ['m2', 'TT', 'M7'], scales: ['locrian', 'dorian'], chordTypes: ['dominant9', 'halfDiminished'] };
+    const s = sanitizeSettings(raw, 1);
+    expect(s.custom).toBe(true);
+    expect(s.intervals).toEqual(['m2', 'TT', 'M7']);
+    expect(s.scales).toEqual(['dorian', 'locrian']); // ordre canonique
+    expect(s.chordTypes).toEqual(['dominant9', 'halfDiminished']);
+  });
+  it('à la carte : une liste invalide (identifiants inconnus, moins de deux options) retombe sur les options du niveau', () => {
+    const s = sanitizeSettings({ custom: true, intervals: ['xx'], scales: ['major'], chordTypes: 'nope' }, 2);
+    expect(s.intervals).toEqual(allowedIds('intervals', 2));
+    expect(s.scales).toEqual(allowedIds('scales', 2));
+    expect(s.chordTypes).toEqual(allowedIds('chords', 2));
+  });
+  it('intervalles : peu pour un débutant, plus ensuite, tous pour un joueur avancé (sans l’unisson)', () => {
+    expect(allowedIds('intervals', 1)).toEqual(['m3', 'M3', 'P4', 'P5', 'P8']);
+    expect(allowedIds('intervals', 2)).toHaveLength(9);
+    expect(allowedIds('intervals', 3)).toHaveLength(12);
+    expect(allowedIds('intervals', 3)).not.toContain('P1');
+    for (const id of allowedIds('intervals', 1)) expect(allowedIds('intervals', 2)).toContain(id);
+    for (const id of allowedIds('intervals', 2)) expect(allowedIds('intervals', 3)).toContain(id);
+  });
+  it('intervalles : le sens vient du niveau (montant pour un débutant, mélangé ensuite), sauf à la carte', () => {
+    expect(sanitizeSettings({ direction: 'down' }, 1).direction).toBe('up');
+    expect(sanitizeSettings({ direction: 'up' }, 2).direction).toBe('mixed');
+    expect(sanitizeSettings({ direction: 'up' }, 3).direction).toBe('mixed');
+    for (const d of ['up', 'down', 'both', 'together', 'mixed'] as const)
+      expect(sanitizeSettings({ custom: true, direction: d }, 1).direction).toBe(d);
+    // les gammes gardent leur sens choisi
+    expect(sanitizeSettings({ section: 'notes', noteFamily: 'scales', direction: 'down' }, 2).direction).toBe('down');
+  });
+  it('sens « montant et descendant » : l’un ou l’autre, jamais les notes ensemble', () => {
+    expect(directionModes('both', 'intervals')).toEqual(['up', 'down']);
+    expect(directionModes('both', 'chords')).toEqual(['up', 'down']);
+    expect(directionModes('both', 'scales')).toEqual(['up', 'down']);
+    expect(directionModes('together', 'intervals')).toEqual(['together']);
+    expect(directionsFor('intervals')).toEqual(['up', 'down', 'both', 'together', 'mixed']);
+    expect(directionsFor('scales')).not.toContain('together');
+    const s = sanitizeSettings({ custom: true, direction: 'both' }, 3);
+    const modes = new Set(run(s, 80, 5).map((q) => (q.kind === 'interval' ? q.mode : '')));
+    expect(modes).toEqual(new Set(['up', 'down']));
+  });
+  it('sens « ensemble » : les deux notes sonnent en même temps', () => {
+    const s = sanitizeSettings({ custom: true, direction: 'together' }, 3);
+    for (const q of run(s, 30, 9)) expect(q.kind === 'interval' && q.mode).toBe('together');
+  });
+  it('préréglages « à la carte » : valables quel que soit le niveau, ordre canonique, au moins deux options', () => {
+    for (const f of ['intervals', 'scales', 'chords', 'progressions'] as const) {
+      const order = canonicalOrder(f);
+      const ps = presetsFor(f);
+      expect(ps.map((p) => p.id)).toEqual(['beginner', 'intermediate', 'all']);
+      for (const p of ps) {
+        expect(p.ids.length).toBeGreaterThanOrEqual(2);
+        for (const id of p.ids) expect(order).toContain(id);
+        expect([...p.ids].sort((a, b) => order.indexOf(a) - order.indexOf(b))).toEqual([...p.ids]);
       }
+      expect(ps[2]!.ids).toEqual(order);
     }
-    expect(presetsFor('chords', 2).map((p) => p.id)).toEqual(['beginner', 'intermediate', 'all']);
   });
   it("toggleId ne descend jamais sous le minimum et garde l'ordre canonique", () => {
     const order = canonicalOrder('chords');
@@ -286,34 +340,36 @@ describe('progressions', () => {
 });
 
 describe('propositions de réponse', () => {
-  const families: RecognizeSettings[] = [
-    base({ intervals: allowedIds('intervals', 2) }),
-    base({ section: 'notes', noteFamily: 'scales', scales: allowedIds('scales', 3) as never }),
-    base({ section: 'chords', chordFamily: 'chords', chordTypes: allowedIds('chords', 3) as never }),
-    base({ section: 'chords', chordFamily: 'progressions' }),
-    base({ section: 'chords', chordFamily: 'progressions', progressions: ['three', 'pop'] }),
+  const families: [string, RecognizeSettings][] = [
+    ['intervalles', sanitizeSettings({}, 3)],
+    ['intervalles (débutant)', sanitizeSettings({}, 1)],
+    ['gammes', sanitizeSettings({ section: 'notes', noteFamily: 'scales' }, 3)],
+    ['types d’accords', sanitizeSettings({ section: 'chords', chordFamily: 'chords' }, 3)],
+    ['progressions', sanitizeSettings({ section: 'chords', chordFamily: 'progressions' }, 3)],
   ];
-  for (const [i, s] of families.entries()) {
-    it(`famille ${i} : contient la bonne réponse, sans doublon, bon nombre, issues des types activés`, () => {
-      for (const choices of [2, 3, 4, 6]) {
-        const st = { ...s, choices };
-        for (const q of run(st, 60, 11 + choices)) {
-          const ch = buildChoices(q, st, seeded(5));
-          expect(ch).toContain(q.key);
-          expect(new Set(ch).size).toBe(ch.length);
-          expect(ch.length).toBe(Math.min(choices, Math.max(poolOf(st).length, q.kind === 'progression' ? choices : 0)) || ch.length);
-          if (q.kind !== 'progression') for (const id of ch) expect(poolOf(st)).toContain(id);
-          else for (const id of ch) expect(REC_PROGRESSIONS.find((p) => p.id === id)!.mode).toBe(q.keyMode);
-          const order = canonicalOrder(st.section === 'notes' ? st.noteFamily : st.chordFamily);
-          expect([...ch].sort((a, b) => order.indexOf(a) - order.indexOf(b))).toEqual(ch);
+  for (const [name, s] of families) {
+    it(`${name} : TOUTES les options sont proposées, une seule fois, toujours dans l’ordre canonique`, () => {
+      const fam = s.section === 'notes' ? s.noteFamily : s.chordFamily;
+      for (const q of run(s, 60, 13)) {
+        const ch = buildChoices(q, s);
+        expect(ch).toContain(q.key);
+        expect(new Set(ch).size).toBe(ch.length);
+        if (q.kind === 'progression') {
+          // une progression est proposée avec celles du même mode que la tonalité annoncée
+          for (const id of ch) expect(REC_PROGRESSIONS.find((p) => p.id === id)!.mode).toBe(q.keyMode);
+          expect(ch).toEqual(poolOf(s).filter((id) => REC_PROGRESSIONS.find((p) => p.id === id)!.mode === q.keyMode));
+        } else {
+          expect(new Set(ch)).toEqual(new Set(poolOf(s)));
         }
+        const order = canonicalOrder(fam);
+        expect([...ch].sort((a, b) => order.indexOf(a) - order.indexOf(b))).toEqual(ch);
       }
     });
   }
-  it('le nombre de choix est limité par le nombre de types activés', () => {
-    const s = base({ intervals: ['m3', 'M3', 'P5'], choices: 6 });
-    const q = run(s, 1)[0]!;
-    expect(buildChoices(q, s).length).toBe(3);
+  it('le tirage ne change pas les propositions : la même liste complète à chaque question (les cases ne bougent pas)', () => {
+    const s = sanitizeSettings({}, 2);
+    const lists = run(s, 30, 3).map((q) => buildChoices(q, s).join('|'));
+    expect(new Set(lists).size).toBe(1);
   });
 });
 

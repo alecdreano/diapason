@@ -275,7 +275,10 @@ describe('application : routes', () => {
     expect(screen.getAllByRole('link', { name: /Accords/ }).length).toBeGreaterThan(0);
   });
   const openSettings = () => fireEvent.click(screen.getByRole('button', { name: /Réglages/ }));
-  const accidental = (name: string) => (openPill('Fondamentale'), within(screen.getByRole('group', { name: 'Altération' })).getByRole('button', { name }));
+  const accidental = (name: string) => (
+    openPill('Fondamentale'),
+    within(screen.getByRole('group', { name: 'Altération' })).getByRole('button', { name })
+  );
   const typeGroup = () => (openPill("Type d'accord"), screen.getByRole('group', { name: "Type d'accord" }));
 
   it("Réglages : changer la notation met à jour l'affichage des notes", async () => {
@@ -295,8 +298,8 @@ describe('application : routes', () => {
   });
   const setLevelTo = (name: 'Débutant' | 'Intermédiaire' | 'Avancé') => {
     if (!screen.queryByRole('dialog', { name: 'Réglages' })) openSettings();
-    const value = { Débutant: '1', Intermédiaire: '2', Avancé: '3' }[name];
-    fireEvent.change(screen.getByRole('combobox', { name: 'Niveau' }), { target: { value } });
+    fireEvent.click(screen.getByRole('button', { name: /^Niveau :/ }));
+    fireEvent.click(screen.getByRole('option', { name }));
   };
   const typeLabels = () =>
     within(typeGroup())

@@ -39,11 +39,17 @@ import {
 // ---------- Réglages ----------
 export type Section = 'notes' | 'chords';
 export type Family = 'intervals' | 'scales' | 'chords' | 'progressions';
-export type Direction = 'up' | 'down' | 'together' | 'mixed';
+/** Sens de lecture : montant, descendant, les deux (l'un ou l'autre), ensemble (les notes en même temps), ou tout mélangé. */
+export type Direction = 'up' | 'down' | 'both' | 'together' | 'mixed';
 export type RootMode = 'random' | 'fixed';
 export type ProgInput = 'choose' | 'slots';
 
 export interface RecognizeSettings {
+  /**
+   * À la carte : vrai = les options et le sens choisis dans les réglages sont utilisés tels quels, quel que soit le niveau ;
+   * faux (défaut) = les options (et le sens des intervalles) suivent le niveau de l'utilisateur.
+   */
+  custom: boolean;
   section: Section;
   noteFamily: 'intervals' | 'scales';
   chordFamily: 'chords' | 'progressions';
@@ -55,8 +61,6 @@ export interface RecognizeSettings {
   rootMode: RootMode;
   /** Classe de hauteur (0 = Do) de la note de départ quand elle est fixe. */
   fixedPc: number;
-  /** Nombre de propositions de réponse (2 à 6). */
-  choices: number;
   replay: boolean;
   /** Vrai : la réponse est jugée dès le clic ; faux : on choisit puis on valide. */
   instant: boolean;
@@ -134,14 +138,20 @@ const SCALE_ORDER: readonly ScaleId[] = [
 /** Intervalles proposés (l'unisson est exclu : rien à reconnaître). */
 const INTERVAL_IDS: readonly string[] = INTERVAL_LESSONS.filter((l) => l.id !== 'P1').map((l) => l.id);
 
-/** Identifiants disponibles pour une famille, dans l'ordre d'affichage ; le niveau de l'utilisateur débride les plus avancés. */
+/** Les intervalles proposés dépendent du niveau : peu pour un débutant, tous pour un joueur avancé. */
+const intervalsForLevel = (level: Level): string[] => {
+  const preset = PRESETS.find((p) => p.id === (level === 1 ? 'beginner' : level === 2 ? 'intermediate' : 'all'))!;
+  return INTERVAL_IDS.filter((id) => preset.intervals.includes(id));
+};
+
+/**
+ * Identifiants proposés pour une famille, dans l'ordre d'affichage. Le niveau de l'utilisateur décide de tout :
+ * on propose TOUJOURS toutes les options de son niveau (plus de choix du nombre de réponses ni de préréglages).
+ */
 export function allowedIds(family: Family, level: Level): string[] {
   switch (family) {
     case 'intervals':
-      // Débutant : les intervalles du préréglage « Intermédiaire » (9) ; ensuite, tous.
-      return level === 1
-        ? INTERVAL_IDS.filter((id) => PRESETS.find((p) => p.id === 'intermediate')!.intervals.includes(id))
-        : [...INTERVAL_IDS];
+      return intervalsForLevel(level);
     case 'scales':
       return forLevel(SCALE_ORDER, (id) => SCALE_LEVEL[id], level);
     case 'chords':
@@ -151,57 +161,8 @@ export function allowedIds(family: Family, level: Level): string[] {
   }
 }
 
-export interface RecPreset {
-  id: string;
-  label: string;
-  ids: readonly string[];
-}
-
-/** Préréglages « Débutant / Intermédiaire / Tous » d'une famille (limités aux options autorisées). */
-export function presetsFor(family: Family, level: Level): RecPreset[] {
-  const allowed = allowedIds(family, level);
-  const keep = (ids: readonly string[]) => ids.filter((i) => allowed.includes(i));
-  let raw: RecPreset[];
-  switch (family) {
-    case 'intervals':
-      raw = PRESETS.map((p) => ({ id: p.id, label: p.label, ids: p.intervals }));
-      break;
-    case 'scales':
-      raw = [
-        { id: 'beginner', label: 'Débutant', ids: ['major', 'naturalMinor'] },
-        { id: 'intermediate', label: 'Intermédiaire', ids: ['major', 'naturalMinor', 'pentatonicMajor', 'pentatonicMinor', 'blues'] },
-        { id: 'all', label: 'Tous', ids: SCALE_ORDER },
-      ];
-      break;
-    case 'chords':
-      raw = [
-        { id: 'beginner', label: 'Débutant', ids: ['major', 'minor', 'dominant7'] },
-        { id: 'intermediate', label: 'Intermédiaire', ids: ['major', 'minor', 'dominant7', 'major7', 'minor7', 'sus2', 'sus4'] },
-        { id: 'all', label: 'Tous', ids: CHORD_TYPE_ORDER },
-      ];
-      break;
-    case 'progressions':
-      raw = [
-        { id: 'beginner', label: 'Débutant', ids: REC_PROGRESSIONS.filter((p) => p.level === 1).map((p) => p.id) },
-        { id: 'intermediate', label: 'Intermédiaire', ids: REC_PROGRESSIONS.filter((p) => p.level <= 2).map((p) => p.id) },
-        { id: 'all', label: 'Tous', ids: REC_PROGRESSIONS.map((p) => p.id) },
-      ];
-      break;
-  }
-  // Au niveau débutant, certains préréglages se confondent (ex. « Tous » = « Intermédiaire ») : on ne garde que le premier.
-  const seen = new Set<string>();
-  return raw
-    .map((p) => ({ ...p, ids: keep(p.ids) }))
-    .filter((p) => p.ids.length >= 2)
-    .filter((p) => {
-      const key = [...p.ids].sort().join('|');
-      if (seen.has(key)) return false;
-      seen.add(key);
-      return true;
-    });
-}
-
 export const DEFAULT_SETTINGS: RecognizeSettings = {
+  custom: false,
   section: 'notes',
   noteFamily: 'intervals',
   chordFamily: 'chords',
@@ -212,11 +173,10 @@ export const DEFAULT_SETTINGS: RecognizeSettings = {
   progressions: REC_PROGRESSIONS.filter((p) => p.level === 1).map((p) => p.id),
   rootMode: 'random',
   fixedPc: 9,
-  choices: 4,
   replay: true,
   instant: true,
   keyCue: true,
-  progInput: 'choose',
+  progInput: 'slots',
   liveBoard: false,
 };
 
@@ -235,61 +195,60 @@ export function lockFocus(s: RecognizeSettings, focus?: Family): RecognizeSettin
     : { ...s, section: 'chords', chordFamily: focus };
 }
 
-/** Réglages d'une page verrouillée : à la première visite (rien de sauvegardé), le niveau Débutant. */
+/** Réglages d'une page verrouillée sur une famille : les options sont celles du niveau de l'utilisateur. */
 export function focusSettings(raw: unknown, focus: Family, level: Level): RecognizeSettings {
-  const s = lockFocus(sanitizeSettings(raw, level), focus);
-  const fresh = !raw || typeof raw !== 'object' || Object.keys(raw).length === 0;
-  const beginner = presetsFor(focus, level).find((p) => p.id === 'beginner');
-  if (!fresh || !beginner) return s;
-  const ids = [...beginner.ids];
-  return focus === 'intervals'
-    ? { ...s, intervals: ids }
-    : focus === 'scales'
-      ? { ...s, scales: ids as ScaleId[] }
-      : focus === 'chords'
-        ? { ...s, chordTypes: ids as ChordTypeId[] }
-        : { ...s, progressions: ids };
+  return lockFocus(sanitizeSettings(raw, level), focus);
 }
-
-export const MIN_CHOICES = 2;
-export const MAX_CHOICES = 6;
 
 const bool = (v: unknown, d: boolean) => (typeof v === 'boolean' ? v : d);
 const oneOf = <T extends string>(v: unknown, list: readonly T[], d: T): T => (list.includes(v as T) ? (v as T) : d);
 
-function cleanList<T extends string>(raw: unknown, family: Family, level: Level, fallback: readonly T[]): T[] {
-  const allowed = allowedIds(family, level);
-  const list = Array.isArray(raw) ? raw.filter((x): x is T => typeof x === 'string' && allowed.includes(x)) : [];
-  const unique = [...new Set(list)];
-  if (unique.length >= 2) return unique;
-  return fallback.filter((x) => allowed.includes(x));
+/** Liste lue du stockage : seulement des identifiants connus (tous niveaux confondus), sans doublon ; sinon `fallback`. */
+function cleanList<T extends string>(raw: unknown, family: Family, fallback: readonly T[]): T[] {
+  const known = canonicalOrder(family);
+  const list = Array.isArray(raw) ? raw.filter((x): x is T => typeof x === 'string' && known.includes(x)) : [];
+  const unique = [...new Set(list)].sort((a, b) => known.indexOf(a) - known.indexOf(b));
+  return unique.length >= 2 ? unique : [...fallback];
 }
 
-/** Réglages lus du stockage (donc non fiables) : complète, filtre et borne. Le niveau limite les options avancées. */
+/**
+ * Réglages lus du stockage (donc non fiables) : complète, filtre et borne.
+ * Par défaut, les options proposées (intervalles, gammes, types d'accords, progressions) viennent du niveau, jamais du stockage.
+ * En mode « à la carte » (`custom`), les listes choisies sont gardées, quel que soit le niveau.
+ */
 export function sanitizeSettings(raw: unknown, level: Level): RecognizeSettings {
   const r = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>;
   const d = DEFAULT_SETTINGS;
-  const choices = typeof r.choices === 'number' && Number.isFinite(r.choices) ? Math.round(r.choices) : d.choices;
   const pc = typeof r.fixedPc === 'number' && Number.isFinite(r.fixedPc) ? mod(Math.round(r.fixedPc), 12) : d.fixedPc;
-  return {
+  const custom = bool(r.custom, d.custom);
+  const list = <T extends string>(key: string, family: Family): T[] => {
+    const byLevel = allowedIds(family, level) as T[];
+    return custom ? cleanList(r[key], family, byLevel) : byLevel;
+  };
+  const s: RecognizeSettings = {
+    custom,
     section: oneOf(r.section, ['notes', 'chords'], d.section),
     noteFamily: oneOf(r.noteFamily, ['intervals', 'scales'], d.noteFamily),
     chordFamily: oneOf(r.chordFamily, ['chords', 'progressions'], d.chordFamily),
-    direction: oneOf(r.direction, ['up', 'down', 'together', 'mixed'], d.direction),
-    intervals: cleanList(r.intervals, 'intervals', level, d.intervals),
-    scales: cleanList(r.scales, 'scales', level, d.scales),
-    chordTypes: cleanList(r.chordTypes, 'chords', level, d.chordTypes),
-    progressions: cleanList(r.progressions, 'progressions', level, d.progressions),
+    direction: oneOf(r.direction, ['up', 'down', 'both', 'together', 'mixed'], d.direction),
+    intervals: list('intervals', 'intervals'),
+    scales: list<ScaleId>('scales', 'scales'),
+    chordTypes: list<ChordTypeId>('chordTypes', 'chords'),
+    progressions: list('progressions', 'progressions'),
     rootMode: oneOf(r.rootMode, ['random', 'fixed'], d.rootMode),
     fixedPc: pc,
-    choices: Math.min(MAX_CHOICES, Math.max(MIN_CHOICES, choices)),
     replay: bool(r.replay, d.replay),
     instant: bool(r.instant, d.instant),
     keyCue: bool(r.keyCue, d.keyCue),
-    progInput: oneOf(r.progInput, ['choose', 'slots'], d.progInput),
+    progInput: 'slots', // la réponse « case par case » avec la roue des degrés est la seule : plus de liste de progressions toutes faites
     liveBoard: bool(r.liveBoard, d.liveBoard),
   };
+  // Intervalles hors « à la carte » : le sens vient du niveau (montant pour un débutant, mélangé ensuite).
+  return !custom && familyOf(s) === 'intervals' ? { ...s, direction: intervalDirection(level) } : s;
 }
+
+/** Sens des intervalles selon le niveau (tant qu'on ne règle pas « à la carte »). */
+export const intervalDirection = (level: Level): Direction => (level === 1 ? 'up' : 'mixed');
 
 /** Types activés pour la famille courante. */
 export function poolOf(s: RecognizeSettings): string[] {
@@ -305,27 +264,60 @@ export function poolOf(s: RecognizeSettings): string[] {
   }
 }
 
-/** Il faut au moins deux types activés pour qu'une question ait un sens. */
-export const isPlayable = (s: RecognizeSettings): boolean => poolOf(s).length >= 2;
+/** Préréglages proposés dans les réglages « à la carte » : valables quel que soit le niveau. */
+export interface RecPreset {
+  id: 'beginner' | 'intermediate' | 'all';
+  ids: readonly string[];
+}
 
-/** Active / désactive un identifiant sans jamais descendre sous `min` éléments (ordre conservé). */
+export function presetsFor(family: Family): RecPreset[] {
+  const all = canonicalOrder(family);
+  switch (family) {
+    case 'intervals':
+      return PRESETS.map((p) => ({ id: p.id as RecPreset['id'], ids: all.filter((i) => p.intervals.includes(i)) }));
+    case 'scales':
+      return [
+        { id: 'beginner', ids: ['major', 'naturalMinor'] },
+        { id: 'intermediate', ids: ['major', 'naturalMinor', 'pentatonicMajor', 'pentatonicMinor', 'blues'] },
+        { id: 'all', ids: all },
+      ];
+    case 'chords':
+      return [
+        { id: 'beginner', ids: ['major', 'minor', 'dominant7'] },
+        { id: 'intermediate', ids: ['major', 'minor', 'dominant7', 'major7', 'minor7', 'sus2', 'sus4'] },
+        { id: 'all', ids: all },
+      ];
+    case 'progressions':
+      return [
+        { id: 'beginner', ids: REC_PROGRESSIONS.filter((p) => p.level === 1).map((p) => p.id) },
+        { id: 'intermediate', ids: REC_PROGRESSIONS.filter((p) => p.level <= 2).map((p) => p.id) },
+        { id: 'all', ids: all },
+      ];
+  }
+}
+
+/** Active / désactive un identifiant sans jamais descendre sous `min` éléments (ordre canonique conservé). */
 export function toggleId<T extends string>(list: readonly T[], id: T, order: readonly string[], min = 2): T[] {
   if (list.includes(id)) return list.length <= min ? [...list] : list.filter((x) => x !== id);
   return [...list, id].sort((a, b) => order.indexOf(a) - order.indexOf(b));
 }
 
+/** Il faut au moins deux types activés pour qu'une question ait un sens. */
+export const isPlayable = (s: RecognizeSettings): boolean => poolOf(s).length >= 2;
+
 /** Sens disponibles pour une famille : l'harmonique n'a pas de sens pour une gamme, et les progressions n'ont pas de sens. */
 export function directionsFor(family: Family): Direction[] {
   if (family === 'progressions') return [];
   if (family === 'scales') return ['up', 'down', 'mixed'];
-  return ['up', 'down', 'together', 'mixed'];
+  return ['up', 'down', 'both', 'together', 'mixed'];
 }
 
 /** Modes de lecture tirables pour une famille et un réglage de sens. */
 export function directionModes(direction: Direction, family: Family): PlayMode[] {
   if (family === 'progressions') return ['together'];
-  if (family === 'scales') return direction === 'down' ? ['down'] : direction === 'mixed' ? ['up', 'down'] : ['up'];
+  if (family === 'scales') return direction === 'down' ? ['down'] : direction === 'mixed' || direction === 'both' ? ['up', 'down'] : ['up'];
   if (direction === 'mixed') return ['up', 'down', 'together'];
+  if (direction === 'both') return ['up', 'down'];
   return [direction];
 }
 
@@ -634,32 +626,17 @@ export function canonicalOrder(family: Family): string[] {
   }
 }
 
-function shuffle<T>(list: readonly T[], rng: () => number): T[] {
-  const a = [...list];
-  for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(rng() * (i + 1));
-    [a[i], a[j]] = [a[j]!, a[i]!];
-  }
-  return a;
-}
-
-/** Propositions (identifiants) : la bonne réponse + des leurres tirés des types activés, dans l'ordre canonique. */
-export function buildChoices(q: Question, s: RecognizeSettings, rng: () => number = Math.random): string[] {
+/**
+ * Propositions de réponse : TOUTES les options proposées (celles du niveau), dans l'ordre canonique, donc toujours à la même place.
+ * Seule exception : une progression est proposée avec les progressions du même mode que la tonalité annoncée (majeur ou mineur).
+ */
+export function buildChoices(q: Question, s: RecognizeSettings): string[] {
   const family = familyOf(s);
-  const wanted = Math.min(MAX_CHOICES, Math.max(MIN_CHOICES, s.choices));
-  let candidates = poolOf(s).filter((id) => id !== q.key);
-  if (q.kind === 'progression') {
-    // Les leurres restent dans le même mode (majeur / mineur), complétés au besoin par tout le catalogue.
-    const sameMode = (id: string) => progressionById(id).mode === q.keyMode && id !== q.key;
-    const enabled = candidates.filter(sameMode);
-    const rest = REC_PROGRESSIONS.map((p) => p.id).filter((id) => sameMode(id) && !enabled.includes(id));
-    candidates = [...shuffle(enabled, rng), ...shuffle(rest, rng)];
-  } else {
-    candidates = shuffle(candidates, rng);
-  }
-  const ids = [q.key, ...candidates.slice(0, wanted - 1)];
+  let ids = poolOf(s);
+  if (q.kind === 'progression') ids = ids.filter((id) => progressionById(id).mode === q.keyMode);
+  if (!ids.includes(q.key)) ids = [...ids, q.key];
   const order = canonicalOrder(family);
-  return ids.sort((a, b) => order.indexOf(a) - order.indexOf(b));
+  return [...ids].sort((a, b) => order.indexOf(a) - order.indexOf(b));
 }
 
 // ---------- Degrés romains ----------
