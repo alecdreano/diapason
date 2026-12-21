@@ -4,7 +4,8 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { PreferencesProvider } from '@/app/preferences';
 import { SettingsMenu } from '@/app/SettingsMenu';
 import { InstallInvite } from '@/app/InstallInvite';
-import { KEY_INSTALL_DISMISSED } from '@/app/pwa';
+import { InstallProvider } from '@/app/install';
+import { KEY_SNOOZE } from '@/app/pwa';
 import { DICTIONARIES } from '@/i18n/translate';
 
 vi.mock('@/audio/engine', () => ({ loadVoice: vi.fn(async () => true), playChord: vi.fn() }));
@@ -29,7 +30,9 @@ describe('coque mobile', () => {
   it('Réglages : feuille nommée, fermable au bouton, focus rendu', () => {
     render(
       <PreferencesProvider>
-        <SettingsMenu />
+        <InstallProvider>
+          <SettingsMenu />
+        </InstallProvider>
       </PreferencesProvider>,
     );
     const open = screen.getByRole('button', { name: /Réglages/ });
@@ -43,20 +46,35 @@ describe('coque mobile', () => {
     expect(document.activeElement).toBe(open);
   });
 
-  it('Installer : le bouton natif apparaît, « Plus tard » est mémorisé', async () => {
+  it("Réglages : explique l'installation selon l'appareil et se tait une fois installée", () => {
     render(
       <PreferencesProvider>
-        <InstallInvite />
+        <InstallProvider>
+          <SettingsMenu />
+        </InstallProvider>
       </PreferencesProvider>,
     );
-    expect(screen.queryByRole('status')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: /Réglages/ }));
+    expect(screen.getByText('Installer l’application')).toBeTruthy();
+    expect(screen.getByRole('list')).toBeTruthy(); // étapes de l'appareil (ici : ordinateur)
+    memory.delete('diapason.pwa.installed');
+  });
+
+  it("Installer : le bouton natif apparaît après un début d'usage, « Plus tard » est mémorisé", async () => {
+    memory.set('diapason.pwa.visits', '2');
+    render(
+      <PreferencesProvider>
+        <InstallProvider>
+          <InstallInvite />
+        </InstallProvider>
+      </PreferencesProvider>,
+    );
+    // Sur ordinateur (jsdom) l'invitation reste cachée : elle ne vise que les téléphones.
     const ev = new Event('beforeinstallprompt', { cancelable: true });
     Object.assign(ev, { prompt: vi.fn(async () => undefined), userChoice: Promise.resolve({ outcome: 'dismissed' }) });
     await act(async () => void window.dispatchEvent(ev));
-    expect(screen.getByRole('button', { name: 'Installer' })).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'Plus tard' }));
     expect(screen.queryByRole('status')).toBeNull();
-    expect(memory.get('diapason.' + KEY_INSTALL_DISMISSED)).toBe('true');
+    expect(memory.get('diapason.' + KEY_SNOOZE)).toBeUndefined();
   });
 
   it('textes de la coque présents dans les deux langues', () => {

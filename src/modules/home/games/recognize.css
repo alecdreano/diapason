@@ -941,7 +941,7 @@
 }
 @media (max-width: 560px) {
   .g-rec-choices {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .g-rec-choice {
     min-height: 200px;

@@ -15,6 +15,7 @@ import { SettingsMenu } from './SettingsMenu';
 import { SoundIndicator } from './SoundIndicator';
 import { UpdateToast } from './UpdateToast';
 import { InstallInvite } from './InstallInvite';
+import { InstallProvider } from './install';
 import { href, useRoute } from './router';
 
 function Header({ path }: { path: string }) {
@@ -103,18 +104,20 @@ export function App() {
   const path = useRoute();
   return (
     <PreferencesProvider>
-      <DocumentTitle />
-      <div className="wrap">
-        <Header path={path} />
-        <main>
-          <Page path={path} />
-        </main>
-      </div>
-      <div className="toast-stack">
-        <UpdateToast />
-        <InstallInvite />
-      </div>
-      <SoundIndicator />
+      <InstallProvider>
+        <DocumentTitle />
+        <div className="wrap">
+          <Header path={path} />
+          <main>
+            <Page path={path} />
+          </main>
+        </div>
+        <div className="toast-stack">
+          <UpdateToast />
+          <InstallInvite />
+        </div>
+        <SoundIndicator />
+      </InstallProvider>
     </PreferencesProvider>
   );
 }

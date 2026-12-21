@@ -3,6 +3,8 @@ import { useI18n, LOCALES } from '@/i18n';
 import { Segmented } from '@/ui/Controls';
 import { loadVoice, playChord } from '@/audio/engine';
 import { getVoice, setVoice, VOICES, type Voice } from '@/audio/voice';
+import { InstallSection } from './InstallSection';
+import { OPEN_SETTINGS_EVENT } from './InstallInvite';
 import { usePreferences } from './preferences';
 
 /** Menu « Réglages » en haut à droite : niveau, notation, son de guitare. Volontairement minimal. */
@@ -31,6 +33,24 @@ export function SettingsMenu() {
     } else if (getVoice() === v) listen();
   };
   const root = useRef<HTMLDivElement>(null);
+  const installRef = useRef<HTMLDivElement>(null);
+  const [scrollToInstall, setScrollToInstall] = useState(false);
+
+  // « Voir comment » (invitation à installer) ouvre les réglages directement sur la section d'installation.
+  useEffect(() => {
+    const onOpen = (e: Event) => {
+      setOpen(true);
+      setScrollToInstall((e as CustomEvent).detail === 'install');
+    };
+    window.addEventListener(OPEN_SETTINGS_EVENT, onOpen);
+    return () => window.removeEventListener(OPEN_SETTINGS_EVENT, onOpen);
+  }, []);
+  useEffect(() => {
+    if (open && scrollToInstall) {
+      installRef.current?.scrollIntoView({ block: 'start', behavior: 'smooth' });
+      setScrollToInstall(false);
+    }
+  }, [open, scrollToInstall]);
   const pop = useRef<HTMLDivElement>(null);
   const btn = useRef<HTMLButtonElement>(null);
   const wasOpen = useRef(false);
@@ -173,6 +193,7 @@ export function SettingsMenu() {
                 ))}
               </div>
             </div>
+            <InstallSection ref={installRef} />
             {failed && (
               <p className="settings-error" role="alert">
                 {t('app.settings.voiceFailed')}

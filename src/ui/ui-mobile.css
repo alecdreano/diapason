@@ -76,7 +76,7 @@
 
 /* Manche : conteneur défilant, largeur confortable, bords estompés comme indice */
 @media (max-width: 760px) {
-  .fretboard {
+  .fretboard:not(.vertical) {
     overflow-x: auto;
     overflow-y: hidden;
     overscroll-behavior-x: contain;
@@ -90,16 +90,22 @@
       #000 calc(100% - var(--fb-fade-r, 0px)),
       transparent 100%
     );
-    mask-image: linear-gradient(to right, transparent 0, #000 var(--fb-fade-l, 0), #000 calc(100% - var(--fb-fade-r, 0px)), transparent 100%);
+    mask-image: linear-gradient(
+      to right,
+      transparent 0,
+      #000 var(--fb-fade-l, 0),
+      #000 calc(100% - var(--fb-fade-r, 0px)),
+      transparent 100%
+    );
   }
-  .fretboard[data-start='false'] {
+  .fretboard:not(.vertical)[data-start='false'] {
     --fb-fade-l: var(--fb-fade);
   }
-  .fretboard[data-end='false'] {
+  .fretboard:not(.vertical)[data-end='false'] {
     --fb-fade-r: var(--fb-fade);
   }
   /* 1,4 × la largeur de référence : rangées de ~42 px, cases de ≥ 70 px aux basses frettes, ≥ 44 px à la frette 12 */
-  .fretboard svg {
+  .fretboard:not(.vertical) svg {
     width: 1460px;
     max-width: none;
     touch-action: pan-x pan-y;
@@ -115,4 +121,21 @@
   .chord-diagram {
     touch-action: manipulation;
   }
+}
+
+/* Manche vertical (téléphone) : tient dans la largeur de l'écran, la page défile verticalement. */
+.fretboard.vertical {
+  max-width: 420px;
+  margin-inline: auto;
+}
+.fretboard.vertical svg {
+  width: 100%;
+  touch-action: manipulation;
+}
+.fb-fretnum.vertical {
+  text-anchor: end;
+  font-size: 13px;
+}
+.fb-label.vertical {
+  font-size: 13px;
 }

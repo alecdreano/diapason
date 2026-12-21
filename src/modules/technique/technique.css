@@ -103,3 +103,32 @@
     padding-inline: var(--s-4);
   }
 }
+
+/* Carte d'exercice sur téléphone : le titre prend toute la largeur, l'objectif passe dessous. */
+@media (max-width: 640px) {
+  .ex-head {
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas:
+      'badge title'
+      'best best';
+    gap: var(--s-2) var(--s-3);
+    align-items: start;
+  }
+  .ex-head > :first-child {
+    grid-area: badge;
+    margin-top: 6px;
+  }
+  .ex-title {
+    grid-area: title;
+    min-width: 0;
+  }
+  .ex-title b {
+    font-size: 18px;
+    overflow-wrap: anywhere;
+  }
+  .ex-best {
+    grid-area: best;
+    white-space: normal;
+    padding-left: 0;
+  }
+}

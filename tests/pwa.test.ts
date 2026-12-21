@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { installOffer, isIos, isIosSafari, type InstallContext } from '@/app/pwa';
+import { detectPlatform, inviteDue, isIos, isIosSafari, nextSnooze, type InviteContext } from '@/app/pwa';
 
 // Le fichier est un script classique (importScripts) : on l'évalue avec un `module` factice, comme CommonJS.
 const load = (): unknown => {
@@ -69,9 +69,24 @@ const IPHONE =
 const CHROME_IOS =
   'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/120.0 Mobile/15E148 Safari/604.1';
 const DESKTOP = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 Version/17.0 Safari/605.1.15';
-const base: InstallContext = { standalone: false, ua: DESKTOP, maxTouchPoints: 0, hasPrompt: false, dismissed: false, iosHintSeen: false };
+const ANDROID = 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Mobile Safari/537.36';
+const SAMSUNG =
+  'Mozilla/5.0 (Linux; Android 14; SM-S911B) AppleWebKit/537.36 (KHTML, like Gecko) SamsungBrowser/23.0 Chrome/115.0 Mobile Safari/537.36';
+const FIREFOX_ANDROID = 'Mozilla/5.0 (Android 14; Mobile; rv:121.0) Gecko/121.0 Firefox/121.0';
+const CHROME_DESKTOP = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36';
+const DAY = 86_400_000;
+const base: InviteContext = {
+  platform: 'android-chromium',
+  standalone: false,
+  installed: false,
+  hasPrompt: true,
+  snooze: null,
+  visits: 2,
+  engagedMs: 0,
+  now: 1_000_000,
+};
 
-describe('invitation à installer', () => {
+describe('plateformes', () => {
   it('détecte iOS', () => {
     expect(isIos(IPHONE)).toBe(true);
     expect(isIos(DESKTOP, 0)).toBe(false);
@@ -79,17 +94,44 @@ describe('invitation à installer', () => {
     expect(isIosSafari(IPHONE)).toBe(true);
     expect(isIosSafari(CHROME_IOS)).toBe(false);
   });
+  it('reconnaît chaque appareil', () => {
+    expect(detectPlatform(IPHONE)).toBe('ios-safari');
+    expect(detectPlatform(CHROME_IOS)).toBe('ios-other');
+    expect(detectPlatform(ANDROID)).toBe('android-chromium');
+    expect(detectPlatform(SAMSUNG)).toBe('android-samsung');
+    expect(detectPlatform(FIREFOX_ANDROID)).toBe('android-firefox');
+    expect(detectPlatform(CHROME_DESKTOP)).toBe('desktop-chromium');
+    expect(detectPlatform(DESKTOP)).toBe('desktop-other');
+  });
+});
+
+describe('invitation à installer', () => {
   it('propose le bouton natif quand le navigateur le permet', () => {
-    expect(installOffer({ ...base, hasPrompt: true })).toBe('prompt');
+    expect(inviteDue(base)).toBe('prompt');
   });
-  it("affiche l'astuce iOS une seule fois", () => {
-    expect(installOffer({ ...base, ua: IPHONE })).toBe('ios');
-    expect(installOffer({ ...base, ua: IPHONE, iosHintSeen: true })).toBeNull();
+  it('iOS : le navigateur ne dit rien, on explique les étapes', () => {
+    expect(inviteDue({ ...base, platform: 'ios-safari', hasPrompt: false })).toBe('steps');
+    expect(inviteDue({ ...base, platform: 'ios-other', hasPrompt: false })).toBe('steps');
   });
-  it('se tait si installée, refusée, ou sans possibilité', () => {
-    expect(installOffer({ ...base, hasPrompt: true, standalone: true })).toBeNull();
-    expect(installOffer({ ...base, hasPrompt: true, dismissed: true })).toBeNull();
-    expect(installOffer({ ...base, ua: IPHONE, standalone: true })).toBeNull();
-    expect(installOffer(base)).toBeNull();
+  it("attend un vrai début d'usage : 2ᵉ visite ou 45 s", () => {
+    expect(inviteDue({ ...base, visits: 1, engagedMs: 10_000 })).toBeNull();
+    expect(inviteDue({ ...base, visits: 1, engagedMs: 45_000 })).toBe('prompt');
+  });
+  it('ne dérange jamais : installée, déjà en mode installé, ordinateur, ou Android sans événement', () => {
+    expect(inviteDue({ ...base, installed: true })).toBeNull();
+    expect(inviteDue({ ...base, standalone: true })).toBeNull();
+    expect(inviteDue({ ...base, platform: 'desktop-chromium' })).toBeNull();
+    expect(inviteDue({ ...base, hasPrompt: false })).toBeNull();
+  });
+  it('« Plus tard » espace les rappels (3 j, 14 j, 60 j) puis arrête', () => {
+    const s1 = nextSnooze(null, base.now);
+    expect(s1).toEqual({ count: 1, until: base.now + 3 * DAY });
+    expect(inviteDue({ ...base, snooze: s1 })).toBeNull();
+    expect(inviteDue({ ...base, snooze: s1, now: s1.until + 1 })).toBe('prompt');
+    const s2 = nextSnooze(s1, s1.until);
+    expect(s2.until - s1.until).toBe(14 * DAY);
+    const s3 = nextSnooze(s2, s2.until);
+    expect(s3.until - s2.until).toBe(60 * DAY);
+    expect(inviteDue({ ...base, snooze: s3, now: s3.until + 1 })).toBeNull();
   });
 });

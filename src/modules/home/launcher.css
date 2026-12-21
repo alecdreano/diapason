@@ -160,7 +160,7 @@
     grid-template-columns: 1fr 1fr;
   }
   .hl-games {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .hl-tile {
     min-height: 140px;
@@ -179,7 +179,7 @@
 }
 @media (max-width: 340px) {
   .hl-tools {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 @media (max-height: 500px) and (orientation: landscape) {

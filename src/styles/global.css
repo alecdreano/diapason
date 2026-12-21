@@ -948,7 +948,7 @@ footer.foot {
 
 @media (max-width: 860px) {
   .chord-layout {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--s-6);
   }
 }
@@ -1447,7 +1447,7 @@ footer.foot {
 @media (max-width: 860px) {
   .metro,
   .tuner-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--s-6);
   }
 }
@@ -1598,7 +1598,7 @@ footer.foot {
 }
 @media (max-width: 760px) {
   .scale-facts {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
@@ -2181,8 +2181,12 @@ footer.foot {
 }
 @media (max-width: 860px) {
   .course {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
+}
+/* Un enfant de grille ne doit jamais élargir la page (sinon le navigateur mobile dézoome tout). */
+.course > * {
+  min-width: 0;
 }
 .course-nav {
   list-style: none;
@@ -3057,4 +3061,49 @@ footer.foot {
   --ink: #0e0d09;
   --paper: #f1ede4;
   border: 1px solid var(--line);
+}
+
+/* Réglages : installer l'application */
+.install-section {
+  border-top: 1px solid var(--line);
+  padding-top: var(--s-4);
+}
+.install-why,
+.install-state {
+  margin: 0;
+  font-size: var(--fs-small);
+  color: var(--ink-2);
+}
+.install-state {
+  color: var(--ok);
+  font-weight: 600;
+}
+.install-device {
+  margin: var(--s-3) 0 var(--s-1);
+  font-weight: 600;
+  font-size: var(--fs-small);
+}
+.install-steps {
+  margin: 0;
+  padding-left: 1.25em;
+  display: grid;
+  gap: var(--s-2);
+  font-size: var(--fs-small);
+  color: var(--ink-2);
+}
+.install-btn {
+  margin-top: var(--s-3);
+}
+.install-done {
+  margin-top: var(--s-3);
+  background: none;
+  border: 0;
+  padding: var(--s-2) 0;
+  min-height: 44px;
+  font: inherit;
+  font-size: var(--fs-small);
+  color: var(--ink-3);
+  text-decoration: underline;
+  text-align: left;
+  cursor: pointer;
 }

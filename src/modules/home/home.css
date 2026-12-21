@@ -517,7 +517,7 @@
 }
 @media (max-width: 860px) {
   .hm-tools {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 @media (prefers-reduced-motion: reduce) {

@@ -692,7 +692,7 @@
 }
 @media (max-width: 520px) {
   .g-pitch-settings {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .g-pitch-intro {
     padding: var(--s-6) var(--s-3);
