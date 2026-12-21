@@ -1,6 +1,8 @@
 import { type ComponentType, type ReactNode, lazy } from 'react';
 import { useI18n } from '@/i18n';
 
+const MelodyGame = lazy(() => import('@/modules/ear/MelodyGame').then((m) => ({ default: m.MelodyGame })));
+
 // Les jeux sont chargés à la demande (un fichier par jeu).
 const files = import.meta.glob<Record<string, ComponentType>>('./games/*Game.tsx');
 const game = (file: string, name: string) =>
@@ -64,6 +66,20 @@ export const GAMES: readonly GameDef[] = [
         <circle cx="24" cy="16" r="4" />
         <circle cx="38" cy="16" r="4" />
         <path d="M2 28 H46" />
+      </svg>
+    ),
+  },
+  {
+    id: 'melody',
+    titleKey: 'home.game-melody-title',
+    blurbKey: 'home.game-melody-blurb',
+    Component: MelodyGame,
+    icon: (
+      <svg viewBox="0 0 48 32" aria-hidden="true">
+        <path d="M2 24 H46 M2 18 H46 M2 12 H46" />
+        <circle cx="10" cy="18" r="3" />
+        <circle cx="22" cy="12" r="3" />
+        <circle cx="34" cy="24" r="3" />
       </svg>
     ),
   },

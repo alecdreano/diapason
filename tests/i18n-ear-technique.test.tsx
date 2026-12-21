@@ -2,7 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { PreferencesProvider } from '@/app/preferences';
-import { EarModule } from '@/modules/ear/EarModule';
+import { IntervalsModule } from '@/modules/ear/IntervalsModule';
 import { TechniqueModule } from '@/modules/technique/TechniqueModule';
 import { EXERCISES, TECHNIQUES, exerciseText } from '@/data/exercises';
 import { INTERVAL_LESSONS, lessonView } from '@/data/intervalLessons';
@@ -45,21 +45,18 @@ const withPrefs = (ui: React.ReactElement) => <PreferencesProvider>{ui}</Prefere
 const FRENCH_MARKS = /[éèêàçùôî]|\b(le|la|les|une|des|ton|ta|tes|corde|doigt)\b/i;
 
 describe('Oreille et Technique en anglais', () => {
-  it('la page Oreille est en anglais', () => {
+  it('la page Intervalles est en anglais', () => {
     english();
-    render(withPrefs(<EarModule />));
-    expect(screen.getByRole('heading', { name: 'Ear training' })).toBeTruthy();
-    expect(screen.getByText('Intervals')).toBeTruthy();
-    expect(screen.queryByText('Intervalles')).toBeNull();
+    render(withPrefs(<IntervalsModule />));
+    expect(screen.getByRole('heading', { name: 'Intervals' })).toBeTruthy();
   });
-  it('la page Oreille reste en français par défaut', () => {
-    render(withPrefs(<EarModule />));
-    expect(screen.getByRole('heading', { name: 'L’oreille' })).toBeTruthy();
-    expect(screen.getByText('Intervalles')).toBeTruthy();
+  it('la page Intervalles reste en français par défaut', () => {
+    render(withPrefs(<IntervalsModule />));
+    expect(screen.getByRole('heading', { name: 'Intervalles' })).toBeTruthy();
   });
   it('les fiches d’intervalles (Explorer) sont en anglais', () => {
     english();
-    render(withPrefs(<EarModule section="intervalles" />));
+    render(withPrefs(<IntervalsModule />));
     expect(screen.getByRole('heading', { name: 'Major third' })).toBeTruthy();
     expect(screen.getByRole('button', { name: /Ascending/ })).toBeTruthy();
     expect(screen.getByText('How to recognise it')).toBeTruthy();

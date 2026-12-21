@@ -309,7 +309,7 @@ const LESSONS: Lesson[] = [
           <p>
             Ces repères sont cités de mémoire : vérifie-les en les chantant, et si l’un ne te parle pas, choisis-en un autre. Ce qui compte,
             c’est l’intervalle entre deux notes, pas la tonalité du morceau. Pour progresser, rien ne vaut la pratique : entraîne-toi dans
-            le module <a href="#/oreille">Oreille</a>.
+            le module <a href="#/intervalles">Intervalles</a>.
           </p>
         </Callout>
         <GoTo to="ear-intervals" />

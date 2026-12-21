@@ -12,21 +12,22 @@ export interface GoTarget {
   label: string;
 }
 
+/** Entraînement de l'oreille : les intervalles ont leur module ; le reste vit sur l'accueil (jeux d'oreille). */
 const EAR_SECTIONS = {
-  intervals: ['intervalles', 'Oreille · Intervalles'],
-  chords: ['accords', 'Oreille · Accords'],
-  scales: ['gammes', 'Oreille · Gammes'],
-  progressions: ['progressions', 'Oreille · Progressions'],
-  melody: ['melodie', 'Oreille · Mélodie'],
-  pitch: ['hauteur', 'Oreille · Retrouver la hauteur'],
-  tempo: ['tempo', 'Oreille · Le bon tempo'],
+  intervals: ['/intervalles', 'Intervalles'],
+  chords: ['/', 'Accueil · jeu « Reconnaître » (accords)'],
+  scales: ['/', 'Accueil · jeu « Reconnaître » (gammes)'],
+  progressions: ['/', 'Accueil · jeu « Reconnaître » (progressions)'],
+  melody: ['/', 'Accueil · dictée mélodique'],
+  pitch: ['/', 'Accueil · retrouver la hauteur'],
+  tempo: ['/', 'Accueil · le bon tempo'],
 } as const;
 
 const techniqueTargets = Object.fromEntries(
   TECHNIQUES.map((t) => [`technique-${t.id}`, { path: `/technique/${t.id}`, label: `Technique · ${t.title}` }]),
 );
 const earTargets = Object.fromEntries(
-  Object.entries(EAR_SECTIONS).map(([k, [id, label]]) => [`ear-${k}`, { path: `/oreille/${id}`, label }]),
+  Object.entries(EAR_SECTIONS).map(([k, [path, label]]) => [`ear-${k}`, { path, label }]),
 );
 
 export const GO_TARGETS = {
@@ -38,7 +39,7 @@ export const GO_TARGETS = {
   songs: { path: '/morceaux', label: 'Morceaux' },
   rhythm: { path: '/rythme', label: 'Rythme' },
   technique: { path: '/technique', label: 'Technique' },
-  ear: { path: '/oreille', label: 'Oreille' },
+  ear: { path: '/intervalles', label: 'Intervalles' },
   ...techniqueTargets,
   ...earTargets,
 } as const satisfies Record<string, GoTarget>;
@@ -76,9 +77,8 @@ const STATIC_PATHS = new Set([
   '/morceaux',
   '/rythme',
   '/technique',
-  '/oreille',
+  '/intervalles',
 ]);
-const EAR_IDS: ReadonlySet<string> = new Set(Object.values(EAR_SECTIONS).map(([id]) => id));
 const TECHNIQUE_IDS: ReadonlySet<string> = new Set(TECHNIQUES.map((t) => t.id));
 
 /** Vrai si l'adresse (sans « # ») ouvre une page existante. `lessons` donne, pour un cours, la liste de ses leçons (null si le cours n'existe pas). */
@@ -87,7 +87,6 @@ export function isValidPath(path: string, lessons: (courseId: string) => readonl
   const [, root, a, b, extra] = path.split('/');
   if (extra !== undefined) return false;
   if (root === 'technique') return b === undefined && a !== undefined && TECHNIQUE_IDS.has(a);
-  if (root === 'oreille') return b === undefined && a !== undefined && EAR_IDS.has(a);
   if (root === 'bases' && a !== undefined) {
     const l = lessons(a);
     return l !== null && (b === undefined || l.includes(b));

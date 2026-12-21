@@ -225,7 +225,7 @@ describe('application : routes', () => {
       '/gammes': 'Les gammes',
       '/manche': 'Le manche',
       '/rythme': 'Le rythme',
-      '/oreille': 'L’oreille',
+      '/intervalles': 'Intervalles',
       '/technique': 'La technique',
       '/morceaux': 'Les morceaux',
     };

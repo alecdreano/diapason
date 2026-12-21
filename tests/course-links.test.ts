@@ -15,7 +15,7 @@ describe('renvois des cours vers l’application', () => {
   });
 
   it('le validateur refuse les adresses inexistantes', () => {
-    for (const p of ['/outils', '/technique/inconnu', '/oreille/inconnu', '/bases/inconnu', '/bases/chords/inconnue', '/accords/x'])
+    for (const p of ['/outils', '/technique/inconnu', '/oreille', '/bases/inconnu', '/bases/chords/inconnue', '/accords/x'])
       expect(isValidPath(p, lessonsOf), p).toBe(false);
   });
 

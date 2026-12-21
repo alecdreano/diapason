@@ -14,6 +14,6 @@ export const MODULES: readonly ModuleInfo[] = [
   { id: 'fretboard', path: '/manche', title: 'Le manche', description: 'Connaître chaque note, s’entraîner', ready: true },
   { id: 'songs', path: '/morceaux', title: 'Morceaux', description: 'Grilles d’accords de morceaux célèbres', ready: true },
   { id: 'rhythm', path: '/rythme', title: 'Rythme', description: 'Strumming, métronome, contretemps', ready: true },
-  { id: 'ear', path: '/oreille', title: 'Oreille', description: 'Intervalles et justesse', ready: true },
+  { id: 'intervals', path: '/intervalles', title: 'Intervalles', description: 'Explorer et reconnaître les intervalles', ready: true },
   { id: 'technique', path: '/technique', title: 'Technique', description: 'Changements d’accords, arpèges', ready: true },
 ];

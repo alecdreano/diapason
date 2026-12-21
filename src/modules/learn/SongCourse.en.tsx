@@ -343,7 +343,7 @@ export const SONG_EN: Record<string, { title: string; goal: string; body: ReactN
         </ul>
         <p>
           In a key you only have a handful of possible chords (see <Next to="harmony">Harmony</Next>): this narrows the search enormously.
-          To train your ear, the <a href="#/oreille">Ear</a> module helps you recognise intervals and chord qualities.
+          To train your ear, the <a href="#/intervalles">Intervals</a> module and the ear games on the home page help you recognise intervals and chord qualities.
         </p>
         <VideoLinks
           items={[

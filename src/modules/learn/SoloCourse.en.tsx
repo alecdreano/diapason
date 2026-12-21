@@ -448,7 +448,7 @@ export const SOLO_EN: Record<string, { title: string; goal: string; body: ReactN
         <ul>
           <li>Learn one box a week, each time playing it over a chord chart.</li>
           <li>
-            Listen to solos you like and try to find their notes by ear (the <a href="#/oreille">Ear</a> module can train you for this).
+            Listen to solos you like and try to find their notes by ear (the ear games on the home page and the <a href="#/intervalles">Intervals</a> module can train you for this).
           </li>
           <li>
             Add techniques: bends, slides, legato (“<a href="#/bases/techniques">Techniques</a>” course).

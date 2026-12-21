@@ -18,6 +18,8 @@ export default {
   'game-pitch-title': 'Retrouver la hauteur',
   'game-pitch-blurb': 'Écoute une note, puis retrouve-la.',
   'game-tempo-title': 'Le bon tempo',
+  'game-melody-title': "Dictée mélodique",
+  'game-melody-blurb': "Note les degrés d’une petite mélodie après son repère.",
   'game-tempo-blurb': 'Devine, tape ou reproduis un tempo.',
   'mic-denied': 'Le micro est refusé. Autorise-le dans les réglages du navigateur (icône de cadenas, près de l’adresse), puis réessaie.',
   'mic-unavailable': 'Aucun micro disponible sur cet appareil ou ce navigateur.',

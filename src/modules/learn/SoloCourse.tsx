@@ -473,8 +473,8 @@ const LESSONS: Lesson[] = [
         <ul>
           <li>Apprends une boîte par semaine, chaque fois en la jouant sur une grille.</li>
           <li>
-            Écoute des solos que tu aimes et essaie d’en retrouver les notes à l’oreille (module <a href="#/oreille">Oreille</a> pour t’y
-            entraîner).
+            Écoute des solos que tu aimes et essaie d’en retrouver les notes à l’oreille (les jeux d’oreille de l’accueil et le module <a href="#/intervalles">Intervalles</a> t’y
+            entraînent).
           </li>
           <li>
             Ajoute des techniques : bends, glissés, legato (cours « <a href="#/bases/techniques">Techniques</a> »).

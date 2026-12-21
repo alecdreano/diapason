@@ -364,8 +364,8 @@ const LESSONS: Lesson[] = [
         </ul>
         <p>
           Dans une tonalité, tu n’as que quelques accords possibles (voir <Next to="harmony">Harmonie</Next>) : cela réduit énormément la
-          recherche. Pour entraîner ton oreille, le module <a href="#/oreille">Oreille</a> t’aide à reconnaître intervalles et qualités
-          d’accords.
+          recherche. Pour entraîner ton oreille, le module <a href="#/intervalles">Intervalles</a> et les jeux d’oreille de l’accueil t’aident à reconnaître intervalles et
+          qualités d’accords.
         </p>
         <VideoLinks
           items={[

@@ -294,7 +294,7 @@ export const INTERVAL_EN: Record<string, { title: string; goal: string; body: Re
           <p>
             These references are quoted from memory: check them by singing them, and if one doesn’t ring a bell, pick another. What matters
             is the interval between two notes, not the key of the song. To improve, nothing beats practice: train in the{' '}
-            <a href="#/oreille">Ear</a> module.
+            <a href="#/intervalles">Intervals</a> module.
           </p>
         </Callout>
         <GoTo to="ear-intervals" />

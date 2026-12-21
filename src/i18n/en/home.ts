@@ -18,6 +18,8 @@ export default {
   'game-pitch-title': 'Match the pitch',
   'game-pitch-blurb': 'Listen to a note, then find it again.',
   'game-tempo-title': 'The right tempo',
+  'game-melody-title': "Melody dictation",
+  'game-melody-blurb': "Write down the degrees of a short melody after its reference.",
   'game-tempo-blurb': 'Guess, tap or reproduce a tempo.',
   'mic-denied': 'The microphone is blocked. Allow it in your browser settings (padlock icon next to the address), then try again.',
   'mic-unavailable': 'No microphone available on this device or browser.',

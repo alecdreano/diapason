@@ -70,12 +70,5 @@ describe('niveaux : Technique et Oreille', () => {
     expect(visible(2)).toBeLessThan(visible(3));
     expect(visible(3)).toBe(EXERCISES.length);
   });
-  it('Oreille : les parcours s’ouvrent avec le niveau', async () => {
-    const { coursesFor } = await import('@/modules/ear/earHub');
-    const ids = (lv: 1 | 2 | 3) => coursesFor(lv).map((c) => c.id);
-    expect(ids(1)).toEqual(['intervalles', 'accords', 'hauteur']);
-    expect(ids(2)).toEqual(expect.arrayContaining(['gammes', 'tempo', 'melodie']));
-    expect(ids(2)).not.toContain('progressions');
-    expect(ids(3)).toHaveLength(7);
-  });
+
 });

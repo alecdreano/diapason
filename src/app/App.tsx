@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import { LearnModule } from '@/modules/learn/LearnModule';
 import { ChordsModule } from '@/modules/chords/ChordsModule';
 import { MancheModule } from '@/modules/manche/MancheModule';
-import { EarModule } from '@/modules/ear/EarModule';
+import { IntervalsModule } from '@/modules/ear/IntervalsModule';
 import { ScalesModule } from '@/modules/scales/ScalesModule';
 import { RhythmModule } from '@/modules/rhythm/RhythmModule';
 import { SongsModule } from '@/modules/songs/SongsModule';
@@ -79,6 +79,14 @@ function NotFound({ path }: { path: string }) {
   );
 }
 
+/** Ancienne adresse : on renvoie vers la nouvelle sans laisser de page vide. */
+function Redirect({ to }: { to: string }) {
+  useEffect(() => {
+    window.location.replace(href(to));
+  }, [to]);
+  return null;
+}
+
 function Page({ path }: { path: string }) {
   if (path === '/') return <Home />;
   if (path === '/bases' || path.startsWith('/bases/')) return <LearnModule courseId={path.split('/')[2]} lessonId={path.split('/')[3]} />;
@@ -89,7 +97,8 @@ function Page({ path }: { path: string }) {
   if (path === '/morceaux' || path.startsWith('/morceaux/')) return <SongsModule songId={path.split('/')[2]} />;
   if (path === '/rythme') return <RhythmModule />;
   if (path === '/technique' || path.startsWith('/technique/')) return <TechniqueModule technique={path.split('/')[2]} />;
-  if (path === '/oreille' || path.startsWith('/oreille/')) return <EarModule section={path.split('/')[2]} />;
+  if (path === '/intervalles') return <IntervalsModule />;
+  if (path === '/oreille' || path.startsWith('/oreille/')) return <Redirect to="/intervalles" />; // ancien module Oreille
   return <NotFound path={path} />;
 }
 
