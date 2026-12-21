@@ -5,63 +5,96 @@ import { useI18n } from '@/i18n';
 import { chordFullNameL } from '@/i18n/names';
 import { playChord } from '@/audio/engine';
 import { positionsFor } from '@/data/chordPositions';
-import { availableTypes, typeLabel } from '@/modules/chords/selection';
+import { typeLabel } from '@/modules/chords/selection';
 import { positionLabel } from '@/modules/chords/view';
-import { RootPill } from '@/modules/shared/RootPill';
+import { RootGrid } from '@/modules/shared/RootGrid';
 import { ChordDiagram } from '@/ui/ChordDiagram';
-import { ChipGroup } from '@/ui/Controls';
+import { ParamPill } from '@/ui/ParamPill';
+import { ChordTypeCards } from './ChordTypeCards';
+import { NoteChips } from './NoteChips';
+import { ChoiceStep, FunnelBack, RootStep } from './Funnel';
 import { DegreeLegend } from '@/ui/DegreeLegend';
 import { voicingDegrees } from '@/modules/chords/view';
-import { CHORD_TYPES, type ChordTypeId, type Note, chordNotes, chordSymbol, degreeLabel, simpleDegree, voicingMidi } from '@/theory';
+import { CHORD_TYPES, type ChordTypeId, type Note, chordNotes, chordSymbol, simpleDegree, voicingMidi } from '@/theory';
 
-/** Dictionnaire d'accords : à gauche les choix, à droite le résultat. On part de rien. */
+/**
+ * Dictionnaire d'accords en trois écrans, chacun léger :
+ * 1. la fondamentale (une grille de 12 notes, rien d'autre) ;
+ * 2. le type d'accord (les 6 courants, les autres dépliables), avec la note choisie en grand ;
+ * 3. le résultat : les paramètres en pastilles en haut (modifiables d'un geste), les doigtés dessous.
+ * L'accord s'ouvre dès que le type est choisi.
+ */
 export function ChordDictionary() {
-  const { fmt, notation, level } = usePreferences();
+  const { fmt, notation } = usePreferences();
   const { t, locale } = useI18n();
   const [root, setRoot] = useState<Note | null>(null);
   const [type, setType] = useState<ChordTypeId | null>(null);
   const [playing, setPlaying] = useState<string | null>(null);
-  const types = availableTypes(level);
   const def = type ? CHORD_TYPES[type] : null;
   const positions = useMemo(() => (root && type ? positionsFor(root, type) : []), [root, type]);
+
+  if (!root) return <RootStep onPick={setRoot} />;
+
+  if (!type || !def) {
+    return (
+      <ChoiceStep title={t('home-tools.chord-title-type')} backLabel={t('home-tools.chord-change-root')} onBack={() => setRoot(null)}>
+        <ChordTypeCards root={root} current={null} onPick={setType} />
+      </ChoiceStep>
+    );
+  }
 
   return (
     <div className="dict2">
       <aside className="dict2-side">
+        {/* Retour : la flèche ramène au choix du type (la fondamentale est gardée), puis à la fondamentale */}
+        <FunnelBack onClick={() => setType(null)} label={t('home-tools.chord-change-type')} />
         <div className="dict2-block">
-          <RootPill value={root} onChange={setRoot} label={t('home-tools.root')} />
+          {/* Mêmes choix en un appui que l'entrée : pas de note puis d'altération à régler séparément */}
+          <ParamPill label={t('home-tools.root')} value={fmt(root)}>
+            {(close) => (
+              <div className="ck-pop">
+                <RootGrid
+                  label={t('home-tools.root')}
+                  value={root}
+                  onPick={(n) => {
+                    setRoot(n);
+                    close();
+                  }}
+                />
+              </div>
+            )}
+          </ParamPill>
         </div>
         <div className="dict2-block">
-          <ChipGroup
-            pill
-            label={t('home-tools.chord-type')}
-            value={type as ChordTypeId}
-            onChange={setType}
-            options={types.map((ct) => ({ value: ct, label: typeLabel(ct, locale) }))}
-          />
+          <ParamPill label={t('home-tools.chord-type')} value={typeLabel(type, locale)}>
+            {(close) => (
+              <div className="ck-pop">
+                <ChordTypeCards
+                  root={root}
+                  current={type}
+                  onPick={(ct) => {
+                    setType(ct);
+                    close();
+                  }}
+                />
+              </div>
+            )}
+          </ParamPill>
         </div>
       </aside>
 
       <section className="dict2-main" aria-live="polite">
-        {!root || !type || !def ? (
-          <div className="dict2-empty">
-            <span aria-hidden="true">♪</span>
-            <p>{t('home-tools.chord-empty')}</p>
-          </div>
-        ) : (
+        {
           <>
             <header className="dict2-hero">
               <h3 className="dict-name">{chordSymbol(root, def, notation)}</h3>
               <div className="dict-sub">
                 <span>{chordFullNameL(locale, root, def, notation)}</span>
-                <ul className="dict-notes" aria-label={t('home-tools.chord-notes')}>
-                  {chordNotes(root, def).map((n, i) => (
-                    <li key={i} data-root={i === 0}>
-                      <b>{fmt(n)}</b>
-                      <small>{degreeLabel(def.intervals[i]!)}</small>
-                    </li>
-                  ))}
-                </ul>
+                <NoteChips
+                  root={root}
+                  notes={chordNotes(root, def).map((n, i) => ({ note: n, interval: def.intervals[i]! }))}
+                  label={t('home-tools.chord-notes')}
+                />
               </div>
             </header>
             {positions.length === 0 ? (
@@ -98,7 +131,7 @@ export function ChordDictionary() {
             )}
             <DegreeLegend degrees={def.intervals.map((iv) => simpleDegree(iv))} />
           </>
-        )}
+        }
       </section>
     </div>
   );

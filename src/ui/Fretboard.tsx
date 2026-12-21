@@ -35,7 +35,7 @@ interface Props {
 }
 
 /** Vrai quand l'écran est étroit : le manche se dessine alors à la verticale (cordes de haut en bas), sans défilement latéral. */
-function useNarrow(): boolean {
+export function useNarrow(): boolean {
   const query = '(max-width: 640px)';
   const [narrow, setNarrow] = useState(
     () => typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia(query).matches,
@@ -91,7 +91,9 @@ export function Fretboard({ marks, maxFret = MAX_FRET, minFret = 0, onPan, onPos
   const midX = (n: number) => (n === 0 && atNut ? OPEN_X : (fretX(n - 1) + fretX(n)) / 2);
   const rowY = (s: StringNumber) => TOP + (s - 1) * GAP;
   // Vertical : les frettes gardent des proportions réelles, adoucies (moitié réel, moitié régulier) pour que chaque case reste facile à toucher.
-  const vFretY = (n: number) => V_NUT + V_LEN * (0.5 * ((F(n) - F(left)) / norm) + 0.5 * ((n - left) / (maxFret - left)));
+  // Hors du sillet il n'y a pas de cordes à vide à dessiner : on ne garde qu'une petite marge au-dessus de la première frette.
+  const vNut = atNut ? V_NUT : 12;
+  const vFretY = (n: number) => vNut + V_LEN * (0.5 * ((F(n) - F(left)) / norm) + 0.5 * ((n - left) / (maxFret - left)));
   const vMidY = (n: number) => (n === 0 && atNut ? V_OPEN : (vFretY(n - 1) + vFretY(n)) / 2);
   const colX = (s: StringNumber) => V_LEFT + (6 - s) * V_GAP;
   const cx = (s: StringNumber, f: number) => (vertical ? colX(s) : midX(f));
@@ -207,26 +209,30 @@ export function Fretboard({ marks, maxFret = MAX_FRET, minFret = 0, onPan, onPos
       <svg viewBox={vertical ? `0 0 ${VW} ${vHeight}` : `0 0 ${W} ${H}`} role="img" aria-label={ariaLabel}>
         {vertical ? (
           <>
-            <rect className="fb-board" x={V_LEFT - 22} y={V_NUT} width={boardW} height={vFretY(maxFret) - V_NUT} rx={3} />
+            <rect className="fb-board" x={V_LEFT - 22} y={vNut} width={boardW} height={vFretY(maxFret) - vNut} rx={3} />
             {frets.filter(isSingleInlay).map((f) => (
               <circle key={f} className="fb-inlay" cx={V_LEFT + V_GAP * 2.5} cy={vMidY(f)} r={6} />
             ))}
-            {frets.filter(isDoubleInlay).flatMap((f) => [1.5, 3.5].map((k) => <circle key={`${f}:${k}`} className="fb-inlay" cx={V_LEFT + V_GAP * k} cy={vMidY(f)} r={6} />))}
+            {frets
+              .filter(isDoubleInlay)
+              .flatMap((f) =>
+                [1.5, 3.5].map((k) => <circle key={`${f}:${k}`} className="fb-inlay" cx={V_LEFT + V_GAP * k} cy={vMidY(f)} r={6} />),
+              )}
             {frets
               .filter((f) => f > 0 && (f !== minFret || !atNut))
               .map((f) => (
                 <line key={f} className="fb-fret" y1={vFretY(f)} y2={vFretY(f)} x1={V_LEFT - 22} x2={V_LEFT - 22 + boardW} />
               ))}
             {atNut ? (
-              <rect className="fb-nut" x={V_LEFT - 22} y={V_NUT - 5} width={boardW} height={5} />
+              <rect className="fb-nut" x={V_LEFT - 22} y={vNut - 5} width={boardW} height={5} />
             ) : (
-              <line className="fb-fret" y1={V_NUT} y2={V_NUT} x1={V_LEFT - 22} x2={V_LEFT - 22 + boardW} />
+              <line className="fb-fret" y1={vNut} y2={vNut} x1={V_LEFT - 22} x2={V_LEFT - 22 + boardW} />
             )}
             {STRING_NUMBERS.map((s) => (
               <line
                 key={s}
                 className="fb-string"
-                y1={V_NUT}
+                y1={vNut}
                 y2={vFretY(maxFret)}
                 x1={colX(s)}
                 x2={colX(s)}
@@ -245,7 +251,11 @@ export function Fretboard({ marks, maxFret = MAX_FRET, minFret = 0, onPan, onPos
             {frets.filter(isSingleInlay).map((f) => (
               <circle key={f} className="fb-inlay" cx={midX(f)} cy={TOP + GAP * 2.5} r={5} />
             ))}
-            {frets.filter(isDoubleInlay).flatMap((f) => [1.5, 3.5].map((k) => <circle key={`${f}:${k}`} className="fb-inlay" cx={midX(f)} cy={TOP + GAP * k} r={5} />))}
+            {frets
+              .filter(isDoubleInlay)
+              .flatMap((f) =>
+                [1.5, 3.5].map((k) => <circle key={`${f}:${k}`} className="fb-inlay" cx={midX(f)} cy={TOP + GAP * k} r={5} />),
+              )}
             {frets
               .filter((f) => f > 0)
               .map((f) => (
@@ -293,7 +303,7 @@ export function Fretboard({ marks, maxFret = MAX_FRET, minFret = 0, onPan, onPos
                     x={colX(s) - V_GAP / 2}
                     y={f === 0 && atNut ? 0 : vFretY(f - 1)}
                     width={V_GAP}
-                    height={f === 0 && atNut ? V_NUT - 5 : vFretY(f) - vFretY(f - 1)}
+                    height={f === 0 && atNut ? vNut - 5 : vFretY(f) - vFretY(f - 1)}
                   />
                 ) : (
                   <rect
