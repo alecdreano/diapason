@@ -1,0 +1,469 @@
+import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { stopAll } from '@/audio/engine';
+import { Metronome } from '@/audio/metronome';
+import { tempoName } from '@/audio/beatClock';
+import {
+  GUESS_MAX,
+  GUESS_MIN,
+  STEADINESS_LABEL,
+  VERDICT_LABEL,
+  appendTap,
+  clampGuess,
+  deviationPct,
+  pickTempo,
+  steadinessOf,
+  tapDeviations,
+  tapEstimate,
+  tapPoints,
+  tempoPoints,
+  verdictOf,
+  type Verdict,
+} from './tempoLogic';
+import './tempo.css';
+import { GameActions } from './GameActions';
+
+type Mode = 'guess' | 'tap' | 'repro';
+type Phase = 'idle' | 'play' | 'result';
+
+interface Result {
+  points: number;
+  verdict: Verdict;
+  pct: number;
+  /** Tempo donné (devine) ou mesuré (tape, reproduis) ; null si trop peu de taps. */
+  value: number | null;
+  cv?: number;
+  devs?: number[];
+}
+
+const MODES: { id: Mode; label: string; hint: string }[] = [
+  { id: 'guess', label: 'Devine le tempo', hint: 'Écoute, puis écris le tempo.' },
+  { id: 'tap', label: 'Tape le tempo', hint: 'Tape ce tempo, sans aucun son pour t’aider.' },
+  { id: 'repro', label: 'Reproduis le tempo', hint: 'Écoute 4 temps, puis garde le tempo en tapant.' },
+];
+const ICONS: Record<Mode, ReactNode> = {
+  guess: (
+    <svg viewBox="0 0 96 64" aria-hidden="true">
+      <path d="M8 32 H20 L28 12 L40 52 L50 22 L58 40 L64 32 H88" />
+    </svg>
+  ),
+  tap: (
+    <svg viewBox="0 0 96 64" aria-hidden="true">
+      <circle cx="48" cy="32" r="12" />
+      <circle cx="48" cy="32" r="24" className="s" />
+      <circle cx="48" cy="32" r="30" className="s f" />
+    </svg>
+  ),
+  repro: (
+    <svg viewBox="0 0 96 64" aria-hidden="true">
+      <circle cx="16" cy="32" r="6" className="s" />
+      <circle cx="38" cy="32" r="6" className="s" />
+      <circle cx="60" cy="32" r="6" />
+      <circle cx="82" cy="32" r="6" />
+    </svg>
+  ),
+};
+const MODE_BLURB: Record<Mode, string> = {
+  guess: 'On t’en joue un, tu l’écris.',
+  tap: 'On te donne un chiffre, tu le tapes.',
+  repro: 'Tu l’écoutes, puis tu le gardes en tapant.',
+};
+/** Nombre de taps de chaque manche : toujours 8. */
+const TAPS_NEEDED = 8;
+const FRIEZE_TAPS = 14;
+const FRIEZE_MAX_MS = 120;
+
+const signed = (n: number, digits = 1) => `${n > 0 ? '+' : n < 0 ? '−' : ''}${Math.abs(n).toFixed(digits).replace('.', ',')}`;
+
+/** Anneau de précision qui se dessine au résultat. */
+function AccuracyRing({ points, verdict }: { points: number | null; verdict: Verdict | null }) {
+  const R = 118;
+  const C = 2 * Math.PI * R;
+  const [drawn, setDrawn] = useState(0);
+  useEffect(() => {
+    if (points === null) {
+      setDrawn(0);
+      return;
+    }
+    const id = requestAnimationFrame(() => setDrawn(points));
+    return () => cancelAnimationFrame(id);
+  }, [points]);
+  return (
+    <svg className="g-tempo-ring" viewBox="0 0 260 260" aria-hidden="true">
+      <circle className="g-tempo-ring-track" cx="130" cy="130" r={R} />
+      <circle
+        className={`g-tempo-ring-arc ${verdict ?? ''}`}
+        cx="130"
+        cy="130"
+        r={R}
+        strokeDasharray={C}
+        strokeDashoffset={C * (1 - drawn / 100)}
+        transform="rotate(-90 130 130)"
+      />
+    </svg>
+  );
+}
+
+/** Anneau de temps : se remplit pendant que tu tapes. */
+function TimeRing({ ratio }: { ratio: number }) {
+  const R = 118;
+  const C = 2 * Math.PI * R;
+  return (
+    <svg className="g-tempo-ring" viewBox="0 0 260 260" aria-hidden="true">
+      <circle className="g-tempo-ring-track" cx="130" cy="130" r={R} />
+      <circle
+        className="g-tempo-ring-arc time"
+        cx="130"
+        cy="130"
+        r={R}
+        strokeDasharray={C}
+        strokeDashoffset={C * (1 - Math.min(1, ratio))}
+        transform="rotate(-90 130 130)"
+      />
+    </svg>
+  );
+}
+
+/** Frise : écart de chaque tap à la grille idéale (au-dessus = en avance, en dessous = en retard). */
+function Frieze({ devs }: { devs: number[] }) {
+  const W = 420;
+  const H = 110;
+  const mid = H / 2;
+  const shown = devs.slice(-FRIEZE_TAPS);
+  const step = W / (FRIEZE_TAPS + 1);
+  const scale = (mid - 10) / FRIEZE_MAX_MS;
+  return (
+    <svg className="g-tempo-frieze" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Écart de chaque tap à la grille idéale">
+      <line className="g-tempo-grid" x1="0" x2={W} y1={mid} y2={mid} />
+      <line className="g-tempo-band" x1="0" x2={W} y1={mid - 30 * scale} y2={mid - 30 * scale} />
+      <line className="g-tempo-band" x1="0" x2={W} y1={mid + 30 * scale} y2={mid + 30 * scale} />
+      <text className="g-tempo-axis" x="4" y="12">
+        en avance
+      </text>
+      <text className="g-tempo-axis" x="4" y={H - 4}>
+        en retard
+      </text>
+      {shown.map((d, i) => {
+        const x = step * (i + 1 + FRIEZE_TAPS - shown.length);
+        const yy = mid + Math.max(-FRIEZE_MAX_MS, Math.min(FRIEZE_MAX_MS, d)) * scale;
+        return (
+          <g key={devs.length - shown.length + i}>
+            <line className="g-tempo-stem" x1={x} x2={x} y1={mid} y2={yy} />
+            <circle className={`g-tempo-dot ${Math.abs(d) <= 30 ? 'ok' : ''}`} cx={x} cy={yy} r="5" />
+          </g>
+        );
+      })}
+    </svg>
+  );
+}
+
+export function TempoGame() {
+  const [mode, setMode] = useState<Mode>('guess');
+  const [phase, setPhase] = useState<Phase>('idle');
+  const [chosen, setChosen] = useState(false);
+  const [target, setTarget] = useState(100);
+  const [result, setResult] = useState<Result | null>(null);
+  const [text, setText] = useState('');
+  const [taps, setTaps] = useState<number[]>([]);
+  const [playing, setPlaying] = useState(false);
+  const [beat, setBeat] = useState(0);
+  const [pulse, setPulse] = useState(0);
+
+  const metroRef = useRef<Metronome | null>(null);
+  const prevTempo = useRef<number | null>(null);
+  const countLimit = useRef(0);
+  const countRef = useRef(0);
+  const finished = useRef(false);
+
+  const getMetro = useCallback(() => {
+    if (!metroRef.current) {
+      const m = new Metronome(() => {
+        countRef.current += 1;
+        setBeat(countRef.current);
+        setPulse((n) => n + 1);
+        if (countLimit.current > 0 && countRef.current >= countLimit.current) {
+          m.stop();
+          setPlaying(false);
+        }
+      });
+      m.onHalt = () => setPlaying(false);
+      metroRef.current = m;
+    }
+    return metroRef.current;
+  }, []);
+
+  const stopClicks = useCallback(() => {
+    metroRef.current?.stop();
+    setPlaying(false);
+  }, []);
+
+  /** `beats` > 0 : le métronome s'arrête après ce nombre de temps. */
+  const startClicks = useCallback(
+    (bpm: number, beats = 0) => {
+      stopAll();
+      countRef.current = 0;
+      countLimit.current = beats;
+      setBeat(0);
+      getMetro().start({ bpm, beatsPerBar: 4, subdivision: 1, accent: false, volume: 0.85 });
+      setPlaying(true);
+    },
+    [getMetro],
+  );
+
+  useEffect(() => () => metroRef.current?.stop(), []);
+
+  const beginRound = useCallback(
+    (m: Mode) => {
+      const t = pickTempo('all', prevTempo.current);
+      prevTempo.current = t;
+      finished.current = false;
+      setTarget(t);
+      setResult(null);
+      setText('');
+      setTaps([]);
+      setPhase('play');
+      if (m === 'guess') startClicks(t);
+      else if (m === 'repro') startClicks(t, 4);
+      else stopClicks();
+    },
+    [startClicks, stopClicks],
+  );
+
+  const leave = () => {
+    stop();
+    setChosen(false);
+  };
+  const stop = () => {
+    stopClicks();
+    stopAll();
+    setPhase('idle');
+    setResult(null);
+  };
+
+  const finish = (r: Result) => {
+    if (finished.current) return;
+    finished.current = true;
+    stopClicks();
+    setResult(r);
+    setPhase('result');
+  };
+
+  /* ---- Devine ---- */
+  const guessValue = text.trim() === '' ? null : clampGuess(Number(text));
+  const validGuess = guessValue !== null && Number.isFinite(guessValue);
+  const submitGuess = () => {
+    if (!validGuess) return;
+    const pct = deviationPct(guessValue, target);
+    finish({ points: tempoPoints(pct), verdict: verdictOf(pct), pct, value: guessValue });
+  };
+
+  /* ---- Tape / Reproduis ---- */
+  const estimate = useMemo(() => tapEstimate(taps), [taps]);
+  const devs = useMemo(() => (phase !== 'idle' && mode !== 'guess' ? tapDeviations(taps, target) : []), [taps, target, phase, mode]);
+
+  const submitTaps = useCallback(
+    (list: number[]) => {
+      const e = tapEstimate(list);
+      if (!e || list.length < TAPS_NEEDED) {
+        finish({ points: 0, verdict: 'far', pct: 100, value: null });
+        return;
+      }
+      const pct = deviationPct(e.bpm, target);
+      finish({
+        points: tapPoints(e.bpm, target, e.cv),
+        verdict: verdictOf(pct),
+        pct,
+        value: e.bpm,
+        cv: e.cv,
+        devs: tapDeviations(list, target),
+      });
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [target],
+  );
+
+  const canTap = phase === 'play' && (mode === 'tap' || (mode === 'repro' && !playing));
+  const onTap = () => {
+    if (!canTap) return;
+    const t = performance.now();
+    setTaps((list) => appendTap(list, t));
+    setPulse((n) => n + 1);
+  };
+
+  // La manche se termine au huitième tap, ni plus ni moins.
+  useEffect(() => {
+    if (phase === 'play' && mode !== 'guess' && taps.length >= TAPS_NEEDED) submitTaps(taps.slice(0, TAPS_NEEDED));
+  }, [taps, phase, mode, submitTaps]);
+
+  useEffect(() => {
+    if (!canTap) return;
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.code === 'Space' || e.code === 'Enter') && !e.repeat && !(e.target instanceof HTMLInputElement)) {
+        e.preventDefault();
+        onTap();
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  });
+
+  const modeInfo = MODES.find((m) => m.id === mode)!;
+  const showBpm = mode !== 'guess' || phase === 'result';
+
+  if (!chosen) {
+    return (
+      <div className="g-tempo g-tempo-funnel">
+        <h3 className="g-tempo-fq">Quel exercice ?</h3>
+        <div className="g-tempo-choices">
+          {MODES.map((m) => (
+            <button
+              key={m.id}
+              type="button"
+              className="g-tempo-choice"
+              onClick={() => {
+                setChosen(true);
+                setMode(m.id);
+                beginRound(m.id);
+              }}
+            >
+              <span className="g-tempo-choice-icon">{ICONS[m.id]}</span>
+              <b>{m.label}</b>
+              <span>{MODE_BLURB[m.id]}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="g-tempo">
+      <div className="g-tempo-top">
+        <button type="button" className="g-tempo-crumb" onClick={leave} aria-label="Changer de mode de jeu">
+          <span aria-hidden="true">←</span>
+          <b>{modeInfo.label}</b>
+        </button>
+      </div>
+
+      <div className={`g-tempo-stage ${phase === 'result' ? 'solved' : ''}`}>
+        {phase === 'result' && result ? (
+          <AccuracyRing points={result.value === null ? 0 : result.points} verdict={result.verdict} />
+        ) : (
+          <TimeRing ratio={mode !== 'guess' && phase === 'play' ? taps.length / TAPS_NEEDED : 0} />
+        )}
+        <button
+          type="button"
+          className={`g-tempo-disc ${canTap ? 'tappable' : ''}`}
+          onPointerDown={(e) => {
+            e.preventDefault();
+            onTap();
+          }}
+          disabled={!canTap}
+          aria-label={canTap ? 'Zone de tap : tape le tempo' : 'Tempo'}
+        >
+          {playing || canTap ? <i key={pulse} className="g-tempo-wave" /> : null}
+          {phase === 'idle' ? (
+            <span className="g-tempo-note">♩</span>
+          ) : showBpm ? (
+            <>
+              <span className="g-tempo-bpm">
+                {result?.value !== undefined && phase === 'result' && mode !== 'guess' ? (result.value ?? '–') : target}
+              </span>
+              <span className="g-tempo-unit">BPM</span>
+              <span className="g-tempo-name">{tempoName(target)}</span>
+            </>
+          ) : (
+            <span className="g-tempo-q">?</span>
+          )}
+        </button>
+        {mode === 'repro' && phase === 'play' && playing && (
+          <div className="g-tempo-count" aria-hidden="true">
+            {[1, 2, 3, 4].map((n) => (
+              <span key={n} className={beat >= n ? 'on' : ''} />
+            ))}
+          </div>
+        )}
+      </div>
+
+      {phase === 'idle' && (
+        <div className="g-tempo-actions">
+          <p className="g-tempo-hint">{modeInfo.hint}</p>
+          <button type="button" className="btn" onClick={() => beginRound(mode)}>
+            Jouer
+          </button>
+        </div>
+      )}
+
+      {phase === 'play' && mode === 'guess' && (
+        <form
+          className="g-tempo-guess"
+          onSubmit={(e) => {
+            e.preventDefault();
+            submitGuess();
+          }}
+        >
+          <label className="g-tempo-input">
+            <input
+              inputMode="numeric"
+              autoFocus
+              placeholder="BPM"
+              value={text}
+              aria-label="Ton estimation du tempo, en BPM"
+              onChange={(e) => setText(e.target.value.replace(/\D/g, '').slice(0, 3))}
+            />
+            <span>BPM</span>
+          </label>
+          <button type="submit" className="btn" disabled={!validGuess}>
+            Envoyer
+          </button>
+          <p className="g-tempo-hint">
+            Entre {GUESS_MIN} et {GUESS_MAX}.
+          </p>
+        </form>
+      )}
+
+      {phase === 'play' && mode !== 'guess' && (
+        <div className="g-tempo-live">
+          <p className="g-tempo-hint">
+            {taps.length === 0
+              ? mode === 'repro' && playing
+                ? 'Écoute les 4 temps…'
+                : 'Tape pour commencer (clic, toucher ou Espace)'
+              : `${estimate ? estimate.bpm.toFixed(1).replace('.', ',') + ' BPM' : '…'} · ${taps.length}/${TAPS_NEEDED}`}
+          </p>
+          {taps.length > 1 && <Frieze devs={devs} />}
+        </div>
+      )}
+
+      {phase === 'result' && result && (
+        <div className="g-tempo-result" role="status">
+          <span className={`g-tempo-verdict ${result.verdict}`}>
+            {result.value === null ? 'Trop peu de taps' : VERDICT_LABEL[result.verdict]}
+          </span>
+          {result.value !== null && (
+            <p className="g-tempo-detail">
+              {mode === 'guess' ? (
+                <>
+                  Tu as écrit <b>{result.value}</b> · c’était <b>{target} BPM</b> ({signed(((result.value - target) / target) * 100)} %)
+                </>
+              ) : (
+                <>
+                  Tu as tapé <b>{result.value.toFixed(1).replace('.', ',')} BPM</b> · demandé <b>{target}</b> (
+                  {signed(result.pct * Math.sign(result.value - target))} %)
+                  {result.cv !== undefined && <> · {STEADINESS_LABEL[steadinessOf(result.cv)].toLowerCase()}</>}
+                </>
+              )}
+            </p>
+          )}
+          {result.devs && result.devs.length > 1 && <Frieze devs={result.devs} />}
+          <GameActions primary={{ label: 'Continuer', onClick: () => beginRound(mode), autoFocus: true }}>
+            {mode !== 'tap' && (
+              <button type="button" className="btn ghost" onClick={() => (playing ? stopClicks() : startClicks(target))}>
+                {playing ? 'Couper' : 'Écouter le tempo'}
+              </button>
+            )}
+          </GameActions>
+        </div>
+      )}
+    </div>
+  );
+}

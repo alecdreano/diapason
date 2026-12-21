@@ -1,0 +1,142 @@
+/* Accords : entraînement (grille), explorateur, galerie, tonalités. */
+.pgrid-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--s-4) var(--s-5);
+  margin-bottom: var(--s-4);
+}
+.pgrid-key {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: var(--s-2) var(--s-4);
+  margin: 0;
+}
+.pgrid-key b {
+  font: 400 var(--fs-h3) / 1.1 var(--font-display);
+}
+.pgrid-key span {
+  color: var(--ink-3);
+  font-size: var(--fs-small);
+}
+.pgrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--s-3);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.pcard {
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--paper);
+  transition:
+    background var(--t-base),
+    border-color var(--t-base);
+}
+.pcard.open {
+  border-color: var(--ink);
+}
+.pcard[data-on='true'] {
+  background: var(--accent-soft);
+  border-color: var(--accent-deep);
+}
+.pcard-main {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--s-2);
+  width: 100%;
+  padding: var(--s-4);
+  background: none;
+  border: 0;
+  border-radius: var(--r-sm);
+  text-align: left;
+}
+.pcard-num {
+  font: 500 var(--fs-label) var(--font-ui);
+  letter-spacing: 0.06em;
+  color: var(--accent-deep);
+  border: 1px solid var(--accent-deep);
+  border-radius: var(--r-pill);
+  padding: 1px var(--s-3);
+}
+.pcard-name {
+  font: 300 clamp(44px, 5.5vw, 64px) / 1 var(--font-display);
+  letter-spacing: -0.04em;
+  overflow-wrap: anywhere;
+}
+.pcard-hint {
+  font-size: var(--fs-small);
+  color: var(--ink-3);
+  transition: color var(--t-fast);
+}
+.pcard-main:hover .pcard-hint {
+  color: var(--accent-deep);
+}
+.pcard-solution {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--s-2);
+  padding: 0 var(--s-4) var(--s-4);
+}
+.pcard-solution .chord-diagram {
+  max-width: 150px;
+}
+.pcard-solution .cap-line {
+  margin: 0;
+}
+@media (max-width: 900px) {
+  .pgrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Explorateur */
+.chord-section {
+  margin-top: var(--s-6);
+}
+.chord-section.tight {
+  margin-top: var(--s-5);
+}
+.fretboard-block {
+  border-top: 1px solid var(--line);
+}
+
+/* Galerie : état vide */
+.gallery-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--s-3);
+}
+.gallery-empty p {
+  margin: 0;
+}
+
+/* Tonalités et capo */
+.keys-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-4);
+  margin-bottom: var(--s-6);
+}
+.keys-section > .sub-title {
+  margin: 0;
+}
+.keys-section > p {
+  margin: 0;
+  max-width: 680px;
+}
+.capo-now {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+}
+.capo-now .prog-chords {
+  margin: 0;
+}

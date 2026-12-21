@@ -1,0 +1,183 @@
+/* Module « L'oreille » : page de parcours et fiches d'intervalles — tout est préfixé ear-. Jetons de tokens.css uniquement. */
+.ear-hub {
+  list-style: none;
+  margin: 0 0 var(--s-7);
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: var(--s-4);
+}
+.ear-hub > li {
+  display: flex;
+  animation: ear-rise var(--t-slow) var(--ease) both;
+  animation-delay: calc(var(--i) * 40ms);
+}
+.ear-card {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  padding: var(--s-5);
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--surface);
+  color: var(--ink);
+  text-decoration: none;
+  transition:
+    border-color var(--t-fast),
+    background var(--t-base),
+    transform var(--t-base) var(--ease);
+}
+.ear-card:hover {
+  border-color: var(--ink);
+  transform: translateY(-2px);
+}
+.ear-card:focus-visible {
+  outline: 2px solid var(--accent-deep);
+  outline-offset: 2px;
+}
+.ear-card-title {
+  font: 400 var(--fs-h3) / 1.1 var(--font-display);
+}
+.ear-card-blurb {
+  color: var(--ink-2);
+  font-size: var(--fs-small);
+}
+.ear-card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+  margin-top: auto;
+  padding-top: var(--s-3);
+  min-height: 1.4em;
+  font: 500 var(--fs-label) var(--font-ui);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+.ear-card-meta > span + span::before {
+  content: '·';
+  margin-right: var(--s-2);
+}
+.ear-stage {
+  margin-bottom: var(--s-7);
+  animation: ear-rise var(--t-slow) var(--ease);
+}
+
+/* ---- Explorer (intervalles) ---- */
+.ear-disc {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-5);
+}
+.ear-disc-pick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-4) var(--s-6);
+  align-items: flex-start;
+}
+.ear-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+}
+.ear-disc-body {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: var(--s-5) var(--s-6);
+  padding: var(--s-5);
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--surface);
+  animation: ear-rise var(--t-base) var(--ease);
+}
+.ear-disc-lesson {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+}
+.ear-disc-lesson > * {
+  margin: 0;
+}
+.ear-disc-title {
+  font: 400 var(--fs-h3) / 1.1 var(--font-display);
+}
+.ear-disc-sum {
+  color: var(--ink-2);
+  font-size: var(--fs-small);
+}
+.ear-disc-play {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+}
+.ear-disc-names {
+  font-size: var(--fs-small);
+  color: var(--ink-2);
+}
+.ear-disc-names b {
+  font-family: var(--font-display);
+  color: var(--ink);
+}
+.ear-disc-board {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+}
+.ear-disc-board .legend-text {
+  margin: 0;
+}
+.ear-disc-songs {
+  grid-column: 1 / -1;
+  padding-top: var(--s-4);
+  border-top: 1px solid var(--line);
+}
+.ear-songs {
+  list-style: none;
+  margin: var(--s-3) 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2) var(--s-5);
+}
+.ear-songs li {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s-2);
+}
+.ear-song-dir {
+  font: 500 var(--fs-label) var(--font-ui);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent-deep);
+}
+.ear-song-where {
+  color: var(--ink-3);
+  font-size: var(--fs-small);
+}
+@keyframes ear-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (max-width: 900px) {
+  .ear-disc-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ear-hub > li,
+  .ear-stage,
+  .ear-disc-body {
+    animation: none !important;
+  }
+  .ear-card {
+    transition: none;
+  }
+}

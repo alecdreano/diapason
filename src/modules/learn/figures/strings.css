@@ -1,0 +1,18 @@
+.sfig {
+  display: block;
+  width: 100%;
+  max-width: 560px;
+  height: auto;
+  margin-inline: auto;
+}
+.sfig text {
+  font-family: var(--font-ui);
+  fill: var(--ink);
+}
+.sfig .sfig-muted {
+  fill: var(--ink-3);
+}
+.sfig .sfig-num {
+  fill: var(--paper);
+  font-weight: 600;
+}

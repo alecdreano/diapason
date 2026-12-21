@@ -1,0 +1,20 @@
+.g-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-3);
+  width: 100%;
+  margin-top: var(--s-2);
+}
+.g-actions-primary {
+  min-width: 200px;
+  padding: 14px 36px;
+  font-size: var(--fs-body);
+  font-weight: 600;
+}
+@media (max-width: 560px) {
+  .g-actions-primary {
+    flex: 1 1 100%;
+  }
+}

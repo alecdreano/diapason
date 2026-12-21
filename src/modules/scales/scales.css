@@ -1,0 +1,39 @@
+/* Les gammes */
+.sc-actions {
+  display: flex;
+  gap: var(--s-3);
+  flex-wrap: wrap;
+}
+.sc-name {
+  font: italic 400 26px var(--font-display);
+}
+.sc-facts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--s-6);
+  margin-bottom: var(--s-5);
+  padding: var(--s-5);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+}
+.sc-facts p {
+  margin: 0;
+}
+.sc-facts .eyebrow {
+  margin-bottom: var(--s-2);
+}
+.sc-notes {
+  font: 400 26px/1.3 var(--font-display);
+  margin-bottom: var(--s-2);
+}
+.sc-small {
+  color: var(--ink-3);
+  font-size: var(--fs-small);
+  margin-top: var(--s-2);
+}
+@media (max-width: 760px) {
+  .sc-facts {
+    grid-template-columns: 1fr;
+  }
+}

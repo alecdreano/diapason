@@ -1,0 +1,18 @@
+.tfig {
+  display: block;
+  width: 100%;
+  max-width: 440px;
+  height: auto;
+  margin-inline: auto;
+}
+.tfig text {
+  font-family: var(--font-ui);
+  fill: var(--ink);
+}
+.tfig .tfig-muted {
+  fill: var(--ink-3);
+}
+.tfig .tfig-num {
+  fill: var(--paper);
+  font-weight: 600;
+}

@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Diapason — Design system « Papier »</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..600;1,9..144,300..500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="papier-tokens.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 var(--fs-body)/1.55 var(--font-ui);-webkit-font-smoothing:antialiased}
+.wrap{max-width:var(--wrap);margin:0 auto;padding:0 var(--gutter)}
+button{font:inherit;color:inherit;cursor:pointer}
+.eyebrow{font:500 var(--fs-label) var(--font-ui);letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3);margin:0 0 var(--s-4)}
+h1{font:300 var(--fs-hero)/.88 var(--font-display);letter-spacing:-.045em;margin:0}
+h2{font:400 var(--fs-h2)/1.05 var(--font-display);letter-spacing:-.03em;margin:0 0 var(--s-2)}
+h3{font:400 var(--fs-h3)/1.1 var(--font-display);letter-spacing:-.02em;margin:0 0 var(--s-3)}
+.lede{color:var(--ink-2);margin:0 0 var(--s-6);max-width:640px}
+section{padding:var(--s-8) 0;border-top:1px solid var(--line)}
+.intro{padding:var(--s-8) 0 var(--s-7)}
+.intro h1{font-size:clamp(56px,9vw,120px)}.intro h1 em{color:var(--accent);font-style:italic}
+.grid{display:grid;gap:var(--s-5)}.g2{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}
+.box{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-sm);padding:var(--s-5)}
+.cap{font-size:13px;color:var(--ink-3);margin-top:var(--s-3)}
+code{font:500 12px ui-monospace,Menlo,monospace;background:var(--paper-2);padding:2px 6px;border-radius:4px}
+
+/* Couleurs */
+.sw{border:1px solid var(--line);border-radius:var(--r-sm);overflow:hidden;background:var(--surface)}
+.sw i{display:block;height:84px}.sw div{padding:var(--s-3) var(--s-4);font-size:13px;line-height:1.35}
+.sw b{display:block;font-weight:600;font-size:14px}.sw span{color:var(--ink-3)}
+
+/* Contrôles */
+.btn{border:1px solid var(--ink);background:var(--ink);color:var(--paper);border-radius:var(--r-pill);padding:10px 22px;font-weight:500;font-size:var(--fs-small);transition:transform var(--t-fast) var(--ease),background var(--t-base),color var(--t-base)}
+.btn:hover{background:var(--accent-deep);border-color:var(--accent-deep)}.btn:active{transform:scale(.97)}
+.btn.ghost{background:none;color:var(--ink)}.btn.ghost:hover{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.btn.accent{background:var(--accent-deep);border-color:var(--accent-deep)}.btn.accent:hover{background:var(--ink);border-color:var(--ink)}
+.btn:focus-visible,.chip:focus-visible,.seg button:focus-visible{outline:2px solid var(--accent-deep);outline-offset:3px}
+.row{display:flex;flex-wrap:wrap;gap:var(--s-3);align-items:center}
+.seg{display:inline-flex;border:1px solid var(--ink);border-radius:var(--r-pill);padding:2px}
+.seg button{border:0;background:none;padding:5px 14px;border-radius:var(--r-pill);font-size:13px;font-weight:500;transition:background var(--t-base),color var(--t-base)}
+.seg button.is-active{background:var(--ink);color:var(--paper)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:none;border-radius:var(--r-pill);padding:6px 14px;font-size:14px;transition:border-color var(--t-fast),background var(--t-base),color var(--t-base)}
+.chip:hover{border-color:var(--ink)}.chip.is-active{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.chip.sq{min-width:46px;padding:6px 10px}
+.tag{display:inline-block;font:500 11px var(--font-ui);letter-spacing:.08em;text-transform:uppercase;border:1px solid var(--line);border-radius:var(--r-pill);padding:2px 10px;color:var(--ink-2)}
+.tag.acc{border-color:var(--accent-deep);color:var(--accent-deep)}
+input[type=range]{accent-color:var(--ink);width:220px}
+.tempo{display:flex;align-items:baseline;gap:var(--s-2)}.tempo b{font:300 44px/1 var(--font-display);letter-spacing:-.03em;min-width:80px}
+.beats{display:flex;gap:var(--s-3)}
+.beat{width:22px;height:22px;border-radius:50%;border:1.5px solid var(--ink);transition:background var(--t-fast),transform var(--t-fast) var(--ease)}
+.beat.on{background:var(--ink);transform:scale(1.25)}.beat.first.on{background:var(--accent-deep);border-color:var(--accent-deep)}
+
+/* Navigation / index */
+.hdr{display:flex;align-items:center;justify-content:space-between;padding:var(--s-4) 0}
+.logo{font:500 24px var(--font-display);letter-spacing:-.02em}.logo i{color:var(--accent);font-style:normal}
+.hdr nav{display:flex;gap:28px;font-size:14px;color:var(--ink-3)}.hdr nav a{color:inherit;text-decoration:none;padding-bottom:2px;border-bottom:1px solid transparent}
+.hdr nav a:hover{color:var(--ink)}.hdr nav a.current{color:var(--ink);border-color:var(--accent-deep)}
+.idx a{display:grid;grid-template-columns:56px 1fr 1.2fr 32px;align-items:baseline;gap:var(--s-4);padding:var(--s-4) 0;border-bottom:1px solid var(--line);color:inherit;text-decoration:none;transition:padding var(--t-base) var(--ease)}
+.idx a:hover{padding-left:var(--s-3)}.idx a:hover .ar{color:var(--accent-deep);transform:translateX(6px)}
+.idx .n{font-size:14px;color:var(--ink-3)}.idx .t{font:400 30px/1 var(--font-display);letter-spacing:-.02em}.idx .d{color:var(--ink-3)}.ar{transition:var(--t-base);text-align:right;font-size:20px}
+
+/* Cartes d'outil */
+.tool{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-sm)}
+.tool-head{display:flex;justify-content:space-between;align-items:center;padding:var(--s-4) var(--s-5);border-bottom:1px solid var(--line);gap:var(--s-4);flex-wrap:wrap}
+.tool-body{padding:var(--s-5)}
+
+/* Notes (états) */
+.states{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--s-5)}
+.state{display:flex;gap:var(--s-3);align-items:center;font-size:13px;color:var(--ink-2)}
+.state b{display:block;color:var(--ink);font-weight:600;font-size:14px}
+.dot{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font:600 11px var(--font-ui);flex:none}
+.dot.note{background:var(--ink);color:var(--paper)}
+.dot.root{background:var(--accent-deep);color:var(--paper)}
+.dot.sel{background:var(--ink);color:var(--paper);box-shadow:0 0 0 3px var(--paper),0 0 0 4.5px var(--ink)}
+.dot.ghost{background:transparent;color:var(--ink-3);border:1px dashed var(--ink-3)}
+.dot.hidden{background:var(--paper-2);color:var(--ink-3);border:1.5px solid var(--ink)}
+.dot.ok{background:var(--ok);color:#fff}.dot.ko{background:var(--ko);color:#fff}
+.dot.dim{background:#d9d4c6;color:var(--ink-3)}
+
+/* Manche */
+#fretboard svg{width:100%;height:auto;display:block}
+.fb-board{fill:var(--paper-2)}.fb-string{stroke:#8a8476}.fb-fret{stroke:#bdb6a4;stroke-width:1.5}
+.fb-nut{fill:var(--ink)}.fb-inlay{fill:#d4cdba}
+.fb-dot{fill:var(--ink)}.fb-dot.root{fill:var(--accent-deep)}
+.fb-label{fill:var(--paper);font-family:Inter;font-weight:600;text-anchor:middle;pointer-events:none}
+.fb-fretnum{fill:var(--ink-3);font:500 11px Inter;text-anchor:middle}
+.fb-note{cursor:pointer}.fb-note .fb-dot{transition:transform var(--t-base) var(--ease);transform-box:fill-box;transform-origin:center}
+.fb-note:hover .fb-dot{transform:scale(1.15)}.fb-note:active .fb-dot{transform:scale(.92)}
+.fb-ring{fill:none;stroke:var(--accent-deep);stroke-width:2;transform-box:fill-box;transform-origin:center;animation:ring var(--t-slow) var(--ease) forwards;pointer-events:none}
+@keyframes ring{from{transform:scale(1);opacity:.9}to{transform:scale(2.4);opacity:0}}
+.legend{display:flex;justify-content:space-between;align-items:center;margin-top:var(--s-4);padding-top:var(--s-4);border-top:1px solid var(--line);flex-wrap:wrap;gap:var(--s-3)}
+#scale-title{font:italic 400 26px var(--font-display)}
+#scale-notes{display:flex;gap:18px}.note-chip{display:flex;flex-direction:column;align-items:center;line-height:1.1}
+.note-chip b{font:400 24px var(--font-display)}.note-chip i{font:500 11px var(--font-ui);font-style:normal;color:var(--ink-3)}.note-chip.root b{color:var(--accent-deep)}
+
+/* Accords */
+#chords{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--ink)}
+.chord-card{margin:0;padding:var(--s-5) var(--s-4) var(--s-4);border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+.chord-card:last-child{border-right:0}
+.chord-name{display:flex;align-items:baseline;gap:10px}.chord-name b{font:400 40px/1 var(--font-display);letter-spacing:-.03em}.chord-name span{font-size:13px;color:var(--ink-3)}
+.chord-card svg{width:100%;max-width:170px;display:block;margin:10px 0}
+.cd-string,.cd-fret{stroke:var(--ink);stroke-width:1}.cd-nut{stroke:var(--ink);stroke-width:4}
+.cd-dot{fill:var(--ink)}.cd-dot.root{fill:var(--accent-deep)}
+.cd-finger{fill:var(--paper);font:600 10px Inter;text-anchor:middle}
+.cd-open{fill:none;stroke:var(--ink);stroke-width:1.4}.cd-open.root{stroke:var(--accent-deep)}
+.cd-mute{stroke:var(--ink-3);stroke-width:1.4;fill:none;stroke-linecap:round}
+.cd-barre{fill:var(--ink)}.cd-basefret{font:500 10px Inter;fill:var(--ink-3)}
+.chord-notes{font-size:13px;color:var(--ink-3)}
+
+/* Tablature */
+.tab svg{width:100%;height:auto;display:block}
+.tab line{stroke:var(--ink);stroke-width:1}.tab .bar{stroke-width:1.5}
+.tab text.f{font:500 15px var(--font-ui);text-anchor:middle;fill:var(--ink)}.tab rect.bg{fill:var(--surface)}
+.tab text.fing{font:500 11px var(--font-ui);text-anchor:middle;fill:var(--ink-3)}
+.tab text.tabl{font:600 12px var(--font-ui);fill:var(--ink);text-anchor:middle}
+.tab .play{fill:var(--accent-soft)}
+
+/* Strumming */
+.strum{display:grid;grid-template-columns:repeat(8,1fr);gap:0;border-top:1px solid var(--ink);border-left:1px solid var(--line)}
+.strum>div{border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:var(--s-3) 0;text-align:center}
+.strum .cnt{font:500 12px var(--font-ui);color:var(--ink-3);letter-spacing:.04em}.strum .cnt.b{color:var(--ink);font-weight:600}
+.strum .ar2{font:400 34px/1 var(--font-display)}
+.strum .dn{color:var(--ink)}.strum .up{color:var(--accent-deep)}.strum .gh{color:#cfc9b8}
+.strum .cur{background:var(--accent-soft)}
+.legend2{display:flex;gap:var(--s-5);margin-top:var(--s-3);font-size:13px;color:var(--ink-3)}
+
+/* Mouvement */
+table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:left;padding:var(--s-3) var(--s-4);border-bottom:1px solid var(--line);vertical-align:top}
+th{font:500 var(--fs-label) var(--font-ui);letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3)}
+ol.dec{padding-left:20px;color:var(--ink-2)}ol.dec li{margin:0 0 var(--s-3)}ol.dec b{color:var(--ink)}
+footer{padding:var(--s-6) 0 var(--s-8);color:var(--ink-3);font-size:14px;border-top:1px solid var(--line)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div class="intro">
+  <p class="eyebrow">Diapason · Design system · Direction Papier</p>
+  <h1>Un outil de précision, <em>sur du papier.</em></h1>
+  <p class="lede" style="margin-top:32px;font-size:20px">Fond crème, encre, un seul accent. Le serif donne la voix, le sans-serif porte l'interface, et le manche reste l'élément le plus soigné de l'écran.</p>
+</div>
+
+<section>
+  <p class="eyebrow">01 · Principes</p>
+  <div class="grid g4">
+    <div><h3>Un seul accent</h3><p class="lede">Le vermillon est réservé à ce qui compte : la fondamentale, l'élément actif, l'action principale.</p></div>
+    <div><h3>L'encre d'abord</h3><p class="lede">Les éléments structurants sont en noir. Le gris sert aux légendes, jamais à l'information essentielle.</p></div>
+    <div><h3>Le serif parle</h3><p class="lede">Fraunces pour les titres, les noms d'accords et de notes. Inter pour tout ce qui se manipule.</p></div>
+    <div><h3>Le mouvement répond</h3><p class="lede">Une animation confirme un geste (note jouée, clic) ou rythme le temps. Jamais de décoration.</p></div>
+  </div>
+</section>
+
+<section>
+  <p class="eyebrow">02 · Couleurs</p>
+  <h2>Palette</h2>
+  <p class="lede">Contrastes mesurés sur le fond papier. Le vermillon vif (3,6:1) est réservé aux grands titres et aux éléments graphiques. Dès qu'il porte du texte ou qu'il est un texte, on utilise <code>--accent-deep</code> (4,8:1).</p>
+  <div class="grid g4">
+    <div class="sw"><i style="background:var(--paper);border-bottom:1px solid var(--line)"></i><div><b>Papier</b><code>--paper #F5F2EC</code><br><span>Fond de page</span></div></div>
+    <div class="sw"><i style="background:var(--paper-2)"></i><div><b>Papier creusé</b><code>--paper-2 #ECE7DC</code><br><span>Touche du manche</span></div></div>
+    <div class="sw"><i style="background:var(--surface);border-bottom:1px solid var(--line)"></i><div><b>Surface</b><code>--surface #FFFFFF</code><br><span>Zones d'outil</span></div></div>
+    <div class="sw"><i style="background:var(--ink)"></i><div><b>Encre</b><code>--ink #16150F</code><br><span>16,4:1 · texte, traits</span></div></div>
+    <div class="sw"><i style="background:var(--ink-2)"></i><div><b>Encre 2</b><code>--ink-2 #5E594C</code><br><span>6,3:1 · texte secondaire</span></div></div>
+    <div class="sw"><i style="background:var(--ink-3)"></i><div><b>Encre 3</b><code>--ink-3 #6F6A5C</code><br><span>4,8:1 · légendes</span></div></div>
+    <div class="sw"><i style="background:var(--accent)"></i><div><b>Vermillon</b><code>--accent #E4472B</code><br><span>3,6:1 · grands titres, graphisme</span></div></div>
+    <div class="sw"><i style="background:var(--accent-deep)"></i><div><b>Vermillon profond</b><code>--accent-deep #C23A1F</code><br><span>4,8:1 · fondamentale, actions, texte</span></div></div>
+    <div class="sw"><i style="background:var(--accent-soft)"></i><div><b>Halo</b><code>--accent-soft #F7DDD6</code><br><span>Mesure en cours, survol</span></div></div>
+    <div class="sw"><i style="background:var(--ok)"></i><div><b>Juste</b><code>--ok #2F7D4F</code><br><span>Quiz : bonne réponse</span></div></div>
+    <div class="sw"><i style="background:var(--ko)"></i><div><b>Faux</b><code>--ko #B3261E</code><br><span>Quiz : erreur</span></div></div>
+    <div class="sw"><i style="background:var(--line)"></i><div><b>Filet</b><code>--line #D9D3C4</code><br><span>Décoratif uniquement</span></div></div>
+  </div>
+</section>
+
+<section>
+  <p class="eyebrow">03 · Typographie</p>
+  <h2>Deux voix</h2>
+  <div class="grid g2" style="margin-top:var(--s-6)">
+    <div class="box">
+      <p class="eyebrow">Fraunces · titres, notes, accords</p>
+      <div style="font:300 96px/.9 var(--font-display);letter-spacing:-.045em">Do♯</div>
+      <div style="font:400 44px/1.05 var(--font-display);letter-spacing:-.03em;margin-top:16px">Pentatonique mineure</div>
+      <div style="font:italic 400 26px var(--font-display);margin-top:12px">Gamme de La, position 1</div>
+    </div>
+    <div class="box">
+      <p class="eyebrow">Inter · interface, libellés, nombres</p>
+      <div style="font:600 20px var(--font-ui)">Choisis une fondamentale</div>
+      <p style="font-size:16px;margin:8px 0">Corps de texte 16 px : explications, consignes d'exercice.</p>
+      <p style="font-size:14px;color:var(--ink-3);margin:0">Légende 14 px · Fond du manche, frette 5</p>
+      <p class="eyebrow" style="margin:16px 0 0">Libellé 12 px · capitales</p>
+    </div>
+  </div>
+  <p class="cap">Échelle : 12 · 14 · 16 · 28 · 44 · 56 · 176 px. Interlettrage serré (−0,03 à −0,045 em) sur les grands titres.</p>
+</section>
+
+<section>
+  <p class="eyebrow">04 · Espacements et formes</p>
+  <h2>Base 4, formes sobres</h2>
+  <div class="row" style="margin:var(--s-6) 0;align-items:flex-end;gap:var(--s-5)">
+    <div><div style="width:4px;height:4px;background:var(--ink)"></div><div class="cap">4</div></div>
+    <div><div style="width:8px;height:8px;background:var(--ink)"></div><div class="cap">8</div></div>
+    <div><div style="width:12px;height:12px;background:var(--ink)"></div><div class="cap">12</div></div>
+    <div><div style="width:16px;height:16px;background:var(--ink)"></div><div class="cap">16</div></div>
+    <div><div style="width:24px;height:24px;background:var(--ink)"></div><div class="cap">24</div></div>
+    <div><div style="width:32px;height:32px;background:var(--ink)"></div><div class="cap">32</div></div>
+    <div><div style="width:48px;height:48px;background:var(--ink)"></div><div class="cap">48</div></div>
+    <div><div style="width:72px;height:72px;background:var(--ink)"></div><div class="cap">72</div></div>
+  </div>
+  <p class="cap">Cartes et zones d'outil : rayon 6 px, filet 1 px. Boutons, chips et segments : forme « pilule ». Pas d'ombres portées : la profondeur vient des filets et du contraste de fond.</p>
+</section>
+
+<section>
+  <p class="eyebrow">05 · Contrôles</p>
+  <h2>Composants d'interface</h2>
+  <div class="grid g2" style="margin-top:var(--s-6)">
+    <div class="box">
+      <p class="eyebrow">Boutons</p>
+      <div class="row"><button class="btn">Principal</button><button class="btn accent">Écouter</button><button class="btn ghost">Secondaire</button></div>
+      <p class="eyebrow" style="margin-top:var(--s-5)">Segment</p>
+      <div class="seg" id="seg-demo"><button class="is-active">Notes</button><button>Degrés</button></div>
+      <p class="eyebrow" style="margin-top:var(--s-5)">Étiquettes</p>
+      <div class="row"><span class="tag">Débutant</span><span class="tag acc">À travailler</span><span class="tag">Barré</span></div>
+    </div>
+    <div class="box">
+      <p class="eyebrow">Fondamentale et gamme (chips)</p>
+      <div class="chips" id="chips-demo"><button class="chip sq">Do</button><button class="chip sq">Ré</button><button class="chip sq is-active">La</button><button class="chip sq">Si♭</button></div>
+      <div class="chips" style="margin-top:var(--s-3)"><button class="chip is-active">Pentatonique mineure</button><button class="chip">Majeure</button><button class="chip">Blues</button></div>
+      <p class="eyebrow" style="margin-top:var(--s-5)">Tempo et pulsation</p>
+      <div class="row" style="gap:var(--s-5)">
+        <div class="tempo"><b id="bpm">80</b><span class="cap" style="margin:0">BPM</span></div>
+        <input id="bpm-in" type="range" min="40" max="200" value="80" aria-label="Tempo">
+      </div>
+      <div class="row" style="margin-top:var(--s-4);gap:var(--s-5)">
+        <div class="beats" id="beats"><span class="beat first"></span><span class="beat"></span><span class="beat"></span><span class="beat"></span></div>
+        <button class="btn ghost" id="beat-toggle">Démarrer</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <p class="eyebrow">06 · Navigation</p>
+  <h2>En-tête et index des outils</h2>
+  <div class="box" style="margin-top:var(--s-6)">
+    <div class="hdr" style="padding-top:0"><div class="logo">Diapason<i>.</i></div>
+      <nav><a href="#">Accords</a><a href="#" class="current">Gammes</a><a href="#">Manche</a><a href="#">Rythme</a><a href="#">Oreille</a><a href="#">Outils</a></nav>
+      <div class="seg"><button class="is-active">Do Ré Mi</button><button>C D E</button></div></div>
+    <div class="idx" style="margin-top:var(--s-5);border-top:1px solid var(--ink)">
+      <a href="#"><span class="n">01</span><span class="t">Accords</span><span class="d">Dictionnaire, explorateur, grilles aléatoires</span><span class="ar">→</span></a>
+      <a href="#"><span class="n">02</span><span class="t">Gammes</span><span class="d">Notes et positions sur le manche</span><span class="ar">→</span></a>
+    </div>
+  </div>
+  <p class="cap">L'onglet courant est souligné en vermillon profond. Survol d'une ligne d'index : décalage de 12 px et flèche qui avance.</p>
+</section>
+
+<section>
+  <p class="eyebrow">07 · Visualisations</p>
+  <h2>Le vocabulaire du manche</h2>
+  <p class="lede">États d'une note, partagés par le manche, les diagrammes, les quiz et les tablatures. Une note a toujours le même aspect, où qu'elle apparaisse.</p>
+  <div class="box">
+    <div class="states">
+      <div class="state"><span class="dot note">Do</span><div><b>Note de la gamme</b>Encre pleine</div></div>
+      <div class="state"><span class="dot root">La</span><div><b>Fondamentale</b>Vermillon profond</div></div>
+      <div class="state"><span class="dot sel">Mi</span><div><b>Sélection</b>Halo + anneau</div></div>
+      <div class="state"><span class="dot ghost">Sol</span><div><b>Hors gamme</b>Tirets, optionnel</div></div>
+      <div class="state"><span class="dot hidden">?</span><div><b>À deviner</b>Quiz, nom masqué</div></div>
+      <div class="state"><span class="dot ok">Ré</span><div><b>Juste</b>Vert, bref</div></div>
+      <div class="state"><span class="dot ko">Ré</span><div><b>Faux</b>Rouge, bref</div></div>
+      <div class="state"><span class="dot dim">Fa</span><div><b>Estompée</b>Hors position active</div></div>
+    </div>
+  </div>
+
+  <div class="tool" style="margin-top:var(--s-6)">
+    <div class="tool-head"><div class="chips" id="roots"></div><div class="chips" id="scales"></div><div class="seg"><button data-m="notes">Notes</button><button data-m="degrees">Degrés</button></div><div class="seg"><button data-n="fr">Do Ré Mi</button><button data-n="en">C D E</button></div></div>
+    <div class="tool-body"><div id="fretboard"></div>
+      <div class="legend"><div id="scale-title"></div><div id="scale-notes"></div></div></div>
+  </div>
+  <p class="cap">Essaie de cliquer sur une note : l'anneau figure la corde qui vibre (le son arrivera avec l'audio). Rangée du haut = corde 1 (Mi aigu), comme sur une tablature.</p>
+
+  <div class="tool" style="margin-top:var(--s-6)"><div id="chords"></div></div>
+  <p class="cap">Cercle = corde à vide, croix = corde étouffée, fondamentale en vermillon, doigts de 1 (index) à 4 (auriculaire). Pour un accord haut sur le manche, seule la zone utile est affichée, avec son numéro de frette.</p>
+
+  <div class="grid g2" style="margin-top:var(--s-6)">
+    <div>
+      <p class="eyebrow">Tablature · arpège de Do (p i m i)</p>
+      <div class="box tab" id="tab"></div>
+    </div>
+    <div>
+      <p class="eyebrow">Strumming · motif folk à 8 croches</p>
+      <div class="box">
+        <div class="strum" id="strum"></div>
+        <div class="legend2"><span><b style="color:var(--ink)">↓</b> vers le bas</span><span><b style="color:var(--accent-deep)">↑</b> vers le haut</span><span><b style="color:#b9b3a1">↓</b> geste à vide</span></div>
+        <div class="row" style="margin-top:var(--s-4)"><button class="btn ghost" id="strum-toggle">Suivre le tempo</button><span class="cap" style="margin:0">La mesure en cours est en halo.</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <p class="eyebrow">08 · Mouvement</p>
+  <h2>Quand ça bouge</h2>
+  <table style="margin-top:var(--s-5)">
+    <tr><th>Geste</th><th>Réponse</th><th>Durée</th></tr>
+    <tr><td>Note jouée</td><td>Anneau qui s'étend et s'efface autour de la note</td><td>420 ms</td></tr>
+    <tr><td>Survol d'une note</td><td>Léger grossissement (115 %)</td><td>220 ms</td></tr>
+    <tr><td>Pulsation du métronome</td><td>Le point de la pulsation grossit, le premier temps est vermillon</td><td>Synchro audio</td></tr>
+    <tr><td>Changement de gamme ou d'accord</td><td>Fondu des notes, sans déplacement</td><td>220 ms</td></tr>
+    <tr><td>Réponse au quiz</td><td>Pastille verte ou rouge, puis note suivante</td><td>600 ms</td></tr>
+    <tr><td>Réduction des animations</td><td>Toutes les durées passent à 0 si le système le demande</td><td>—</td></tr>
+  </table>
+</section>
+
+<section>
+  <p class="eyebrow">09 · Points à valider</p>
+  <h2>Mes choix, et ce que je conteste</h2>
+  <ol class="dec" style="margin-top:var(--s-5)">
+    <li><b>Deux vermillons.</b> Le vif devient un accent de titre ; le profond porte la fondamentale et les actions. Sans cela, l'étiquette d'une fondamentale (texte clair sur rouge) échouerait aux critères d'accessibilité.</li>
+    <li><b>Pas d'ombres portées.</b> Pour rester fidèle au papier : filets fins et fonds contrastés. L'espace respire, mais ça demande de bons alignements.</li>
+    <li><b>Étiquettes de 10-11 px dans les notes du manche.</b> Lisible sur grand écran, limite sur petit. Au passage au mobile, on agrandira ou on réduira le nombre de notes visibles.</li>
+    <li><b>Polices à héberger.</b> Pour la PWA hors-ligne, Fraunces et Inter seront incluses dans le projet plutôt que chargées depuis Google (phase 3).</li>
+    <li><b>Pas de mode sombre pour l'instant.</b> Cohérent avec ta demande ; la palette en variables CSS permettra de l'ajouter plus tard.</li>
+  </ol>
+</section>
+
+<footer>Diapason · Design system Papier · jetons : <code>design/papier-tokens.css</code></footer>
+</div>
+
+<script src="shared/diapason-demo.js"></script>
+<script>
+// Démos réservées à cette page de design (le vrai métronome utilisera l'horloge Web Audio).
+document.querySelectorAll('#seg-demo button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#seg-demo button').forEach(x=>x.classList.toggle('is-active',x===b))});
+document.querySelectorAll('#chips-demo button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#chips-demo button').forEach(x=>x.classList.toggle('is-active',x===b))});
+
+// Tablature : arpège de Do en p i m i (cordes 5, 3, 2, 3, 4, 3, 2, 3)
+(()=>{const n=[[5,3,'p'],[3,0,'i'],[2,1,'m'],[3,0,'i'],[4,2,'p'],[3,0,'i'],[2,1,'m'],[3,0,'i']];
+ const W=520,H=150,x0=44,dx=56,y=(s)=>30+(s-1)*16;
+ let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Tablature">`;
+ for(let i=1;i<=6;i++) s+=`<line x1="${x0-14}" x2="${W-8}" y1="${y(i)}" y2="${y(i)}"/>`;
+ s+=`<line class="bar" x1="${x0-14}" x2="${x0-14}" y1="${y(1)}" y2="${y(6)}"/><line class="bar" x1="${W-8}" x2="${W-8}" y1="${y(1)}" y2="${y(6)}"/>`;
+ s+=`<text class="tabl" x="14" y="${y(3.5)+4}">TAB</text>`;
+ n.forEach(([st,f,fi],i)=>{const x=x0+i*dx;s+=`<rect class="bg" x="${x-9}" y="${y(st)-9}" width="18" height="18"/><text class="f" x="${x}" y="${y(st)+5}">${f}</text><text class="fing" x="${x}" y="${y(6)+26}">${fi}</text>`});
+ document.getElementById('tab').innerHTML=s+'</svg>';})();
+
+// Strumming : ↓ . ↓ ↑ . ↑ ↓ ↑ (le geste continue même sans frapper les cordes)
+(()=>{const cnt=['1','&','2','&','3','&','4','&'],dir=['d','u','d','u','d','u','d','u'],hit=[1,0,1,1,0,1,1,1];
+ let h='';cnt.forEach((c,i)=>h+=`<div class="cnt${i%2?'':' b'}" data-i="${i}">${c}</div>`);
+ dir.forEach((d,i)=>h+=`<div class="ar2 ${hit[i]?(d==='d'?'dn':'up'):'gh'}" data-i="${i}">${d==='d'?'↓':'↑'}</div>`);
+ document.getElementById('strum').innerHTML=h;})();
+
+// Pulsation de démonstration : une croche par pas, 4 temps ; le motif de strumming suit
+let timer=null,step=0;
+const beats=[...document.querySelectorAll('#beats .beat')];
+function tick(){
+  beats.forEach((b,i)=>b.classList.toggle('on',i===Math.floor(step/2)%4));
+  document.querySelectorAll('#strum [data-i]').forEach(e=>e.classList.toggle('cur',+e.dataset.i===step%8));
+  step++;}
+function start(){stop();step=0;tick();timer=setInterval(tick,60000/+document.getElementById('bpm-in').value/2);}
+function stop(){clearInterval(timer);timer=null;beats.forEach(b=>b.classList.remove('on'));document.querySelectorAll('#strum .cur').forEach(e=>e.classList.remove('cur'));}
+function toggle(){timer?stop():start();document.getElementById('beat-toggle').textContent=timer?'Arrêter':'Démarrer';document.getElementById('strum-toggle').textContent=timer?'Arrêter':'Suivre le tempo';}
+document.getElementById('beat-toggle').onclick=toggle;document.getElementById('strum-toggle').onclick=toggle;
+document.getElementById('bpm-in').oninput=e=>{document.getElementById('bpm').textContent=e.target.value;if(timer)start();};
+
+// Anneau « corde qui vibre » au clic sur une note du manche
+document.getElementById('fretboard').addEventListener('click',e=>{
+  const g=e.target.closest('.fb-note');if(!g)return;const c=g.querySelector('circle');
+  const r=document.createElementNS('http://www.w3.org/2000/svg','circle');
+  r.setAttribute('class','fb-ring');['cx','cy'].forEach(a=>r.setAttribute(a,c.getAttribute(a)));r.setAttribute('r','13');
+  g.parentNode.appendChild(r);r.addEventListener('animationend',()=>r.remove());});
+</script>
+</body>
+</html>

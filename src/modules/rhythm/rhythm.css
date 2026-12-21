@@ -1,0 +1,113 @@
+/* Le rythme */
+.rh-strum {
+  display: grid;
+  gap: var(--s-2);
+}
+.rh-slot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s-1);
+  padding: var(--s-3) 0;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  transition:
+    background var(--t-fast),
+    color var(--t-fast),
+    border-color var(--t-fast);
+}
+.rh-slot[data-beat='false'] {
+  border-style: dashed;
+}
+.rh-slot[data-on='true'] {
+  background: var(--accent-deep);
+  border-color: var(--accent-deep);
+  color: var(--paper);
+}
+.rh-count {
+  font: 500 var(--fs-small) var(--font-ui);
+  opacity: 0.7;
+}
+.rh-arrow {
+  font: 400 34px/1 var(--font-display);
+}
+.rh-arrow.none {
+  opacity: 0.25;
+}
+.rh-text {
+  margin: var(--s-4) 0 0;
+}
+.rh-text + .rh-text {
+  margin-top: var(--s-1);
+}
+.rh-small {
+  color: var(--ink-3);
+  font-size: var(--fs-small);
+}
+.rh-chords {
+  display: flex;
+  gap: var(--s-3);
+  flex-wrap: wrap;
+  margin-top: var(--s-4);
+}
+.rh-chords .prog-chord[data-on='true'] {
+  background: var(--ink);
+  color: var(--paper);
+  border-color: var(--ink);
+}
+
+/* Tempo : même geste que le métronome de l'accueil (saisie, ±5, flèches haut/bas) */
+.rh-tempo {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  flex-wrap: wrap;
+}
+.rh-bpm {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s-2);
+}
+.rh-bpm-input {
+  width: 3.2ch;
+  padding: 0;
+  border: 0;
+  border-bottom: 1px solid transparent;
+  border-radius: 0;
+  background: none;
+  font: 300 36px/1 var(--font-display);
+  text-align: center;
+  color: var(--ink);
+}
+.rh-bpm-input:hover {
+  border-bottom-color: var(--line);
+}
+.rh-bpm-input:focus {
+  outline: none;
+  border-bottom-color: var(--accent-deep);
+}
+.rh-bpm span {
+  font: 500 var(--fs-label) var(--font-ui);
+  letter-spacing: 0.14em;
+  color: var(--ink-3);
+}
+.rh-tempo input[type='range'] {
+  width: 160px;
+  accent-color: var(--accent-deep);
+}
+.rh-tempo-name {
+  color: var(--ink-3);
+  font-size: var(--fs-small);
+}
+.tool > .legend.rh-foot {
+  padding: var(--s-4) var(--s-5);
+  margin-top: 0;
+}
+.rh-click {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+}
+.rh-click > .eyebrow {
+  margin: 0;
+}

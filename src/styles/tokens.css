@@ -1,0 +1,66 @@
+/* Diapason — jetons de design, direction « Papier ».
+ * Source de vérité visuelle : le futur projet importera ce fichier tel quel. */
+:root {
+  /* Couleurs */
+  --paper: #f5f2ec; /* fond de page */
+  --paper-2: #ece7dc; /* surfaces creusées (touche du manche) */
+  --surface: #ffffff; /* cartes et zones d'outil */
+  --ink: #16150f; /* texte, traits, éléments actifs */
+  --ink-2: #5e594c; /* texte secondaire (6,25:1 sur papier) */
+  --ink-3: #6f6a5c; /* légendes, libellés (4,83:1) */
+  --line: #d9d3c4; /* filets décoratifs */
+  --line-strong: #16150f; /* filets structurants */
+  --accent: #e4472b; /* vermillon : grands titres, éléments graphiques (3,6:1) */
+  --accent-deep: #c23a1f; /* vermillon texte et fonds portant du texte (4,8:1) */
+  --stage: #16150f; /* scènes sombres des jeux */
+  --stage-raised: #25231b;
+  --stage-ink: #f5f2ec;
+  --accent-soft: #f7ddd6; /* halo, survol, fond d'état */
+  --ok: #2f7d4f; /* bonne réponse */
+  --ko: #b3261e; /* mauvaise réponse */
+
+  /* Typographie */
+  --font-display: 'Fraunces Variable', Fraunces, 'Iowan Old Style', Georgia, serif;
+  --font-ui: 'Inter Variable', Inter, system-ui, -apple-system, sans-serif;
+  --fs-hero: clamp(72px, 12vw, 176px);
+  --fs-h1: 56px;
+  --fs-h2: 44px;
+  --fs-h3: 28px;
+  --fs-body: 16px;
+  --fs-small: 14px;
+  --fs-label: 12px; /* capitales, interlettrage .14em */
+
+  /* Espacements (base 4) */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 24px;
+  --s-6: 32px;
+  --s-7: 48px;
+  --s-8: 72px;
+  --s-9: 112px;
+
+  /* Formes */
+  --r-sm: 6px; /* cartes, zones d'outil */
+  --r-pill: 999px; /* boutons, chips, segments */
+  --bw: 1px;
+
+  /* Mouvement */
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --t-fast: 120ms;
+  --t-base: 220ms;
+  --t-slow: 420ms;
+
+  /* Mise en page */
+  --wrap: 1180px;
+  --gutter: 40px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --t-fast: 0ms;
+    --t-base: 0ms;
+    --t-slow: 0ms;
+  }
+}

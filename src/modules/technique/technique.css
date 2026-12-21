@@ -1,0 +1,36 @@
+/* Technique : tablature lisible, en-tête, filtres de niveau. */
+.tabstaff-wrap {
+  max-width: 100%;
+  overflow-x: auto;
+  margin: var(--s-4) 0;
+}
+.tabstaff-wrap > .tabstaff {
+  max-width: none;
+  margin: 0;
+}
+.tech-intro {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2) var(--s-4);
+  margin: 0;
+  padding: var(--s-4) var(--s-5);
+  border-bottom: 1px solid var(--line);
+  color: var(--ink-2);
+}
+.tech-filter {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  flex-wrap: wrap;
+  margin-bottom: var(--s-2);
+}
+.tech-empty {
+  margin: 0;
+  color: var(--ink-3);
+}
+.ex-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+}

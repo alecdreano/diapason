@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Diapason — Direction C « Studio »</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0B0B0B;--mute:#6B6B6B;--line:#0B0B0B;--soft:#E7E7E7;--hl:#D9FF3F;--bg:#fff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 "Space Grotesk",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1240px;margin:0 auto;border-left:1px solid var(--line);border-right:1px solid var(--line)}
+.mono{font-family:"JetBrains Mono",monospace;font-size:12px;letter-spacing:.04em;text-transform:uppercase}
+button{font:inherit;color:inherit;cursor:pointer}
+header{display:flex;align-items:stretch;border-bottom:1px solid var(--line)}
+.logo{padding:18px 28px;font:700 20px "Space Grotesk";letter-spacing:-.03em;border-right:1px solid var(--line);display:flex;align-items:center;gap:8px}
+.logo b{background:var(--hl);padding:0 6px}
+nav{display:flex;flex:1}
+nav a{display:flex;align-items:center;padding:0 20px;color:var(--ink);text-decoration:none;border-right:1px solid var(--soft)}
+nav a:hover{background:var(--hl)}
+.seg{display:flex;border-left:1px solid var(--line)}
+.seg button{border:0;background:none;padding:0 18px;font:500 12px "JetBrains Mono";text-transform:uppercase;letter-spacing:.04em}
+.seg button.is-active{background:var(--ink);color:var(--hl)}
+.hero{display:grid;grid-template-columns:1fr 340px;border-bottom:1px solid var(--line)}
+.hero-main{padding:72px 28px 56px}
+h1{font:700 clamp(52px,8.5vw,128px)/.92 "Space Grotesk";letter-spacing:-.055em;margin:0}
+h1 mark{background:var(--hl);padding:0 .08em}
+.hero-side{border-left:1px solid var(--line);padding:28px;display:flex;flex-direction:column;justify-content:flex-end;gap:12px;color:var(--mute)}
+.hero-side p{margin:0;color:var(--ink);font-size:18px;line-height:1.35}
+.mods{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid var(--line)}
+.mod{padding:22px 28px 28px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);color:inherit;text-decoration:none;min-height:190px;display:flex;flex-direction:column;justify-content:space-between;transition:background .15s}
+.mod:nth-child(4n){border-right:0}.mod:nth-last-child(-n+4){border-bottom:0}
+.mod:hover{background:var(--hl)}
+.mod h3{font:700 30px/1 "Space Grotesk";letter-spacing:-.04em;margin:0 0 8px}
+.mod p{margin:0;font-size:14px;color:var(--mute)}.mod:hover p{color:var(--ink)}
+.sec-head{display:flex;justify-content:space-between;align-items:flex-end;padding:56px 28px 20px;border-bottom:1px solid var(--line)}
+h2{font:700 40px/1 "Space Grotesk";letter-spacing:-.045em;margin:0}
+.controls{display:grid;grid-template-columns:90px 1fr;border-bottom:1px solid var(--line)}
+.controls>div{padding:14px 16px;border-bottom:1px solid var(--soft)}
+.controls>div:nth-last-child(-n+2){border-bottom:0}
+.controls .k{border-right:1px solid var(--soft);color:var(--mute);padding-left:28px}
+.chips{display:flex;flex-wrap:wrap;gap:4px}
+.chip{border:1px solid var(--soft);background:#fff;padding:5px 12px;font:500 13px "JetBrains Mono";transition:.1s}
+.chip:hover{border-color:var(--ink)}
+.chip.is-active{background:var(--ink);border-color:var(--ink);color:var(--hl)}
+.stage{padding:32px 20px 8px;border-bottom:1px solid var(--line)}
+#fretboard svg{width:100%;height:auto;display:block}
+.fb-board{fill:#F6F6F6}.fb-string{stroke:#0B0B0B}.fb-fret{stroke:#0B0B0B;stroke-width:1}
+.fb-nut{fill:#0B0B0B}.fb-inlay{fill:#D0D0D0}
+.fb-dot{fill:#fff;stroke:#0B0B0B;stroke-width:1.5}.fb-dot.root{fill:var(--hl)}
+.fb-label{fill:#0B0B0B;font:500 11px "JetBrains Mono";text-anchor:middle}.fb-label.root{font-weight:700}
+.fb-fretnum{fill:var(--mute);font:500 11px "JetBrains Mono";text-anchor:middle}
+.legend{display:flex;justify-content:space-between;align-items:center;padding:16px 8px 16px;flex-wrap:wrap;gap:12px}
+#scale-title{font:700 20px "Space Grotesk";letter-spacing:-.02em}
+#scale-notes{display:flex;gap:6px}
+.note-chip{border:1px solid var(--ink);padding:3px 10px;display:flex;gap:8px;align-items:baseline;font-family:"JetBrains Mono";font-size:13px}
+.note-chip i{font-style:normal;color:var(--mute);font-size:11px}
+.note-chip.root{background:var(--hl)}
+#chords{display:grid;grid-template-columns:repeat(4,1fr)}
+.chord-card{margin:0;padding:24px 28px;border-right:1px solid var(--line)}
+.chord-card:last-child{border-right:0}
+.chord-name{display:flex;justify-content:space-between;align-items:baseline}
+.chord-name b{font:700 44px/1 "Space Grotesk";letter-spacing:-.05em}
+.chord-name span{font:500 11px "JetBrains Mono";text-transform:uppercase;color:var(--mute)}
+.chord-card svg{width:100%;max-width:170px;display:block;margin:10px 0}
+.cd-string,.cd-fret{stroke:var(--ink);stroke-width:1}
+.cd-nut{stroke:var(--ink);stroke-width:4}
+.cd-dot{fill:var(--ink)}.cd-dot.root{fill:var(--hl);stroke:var(--ink);stroke-width:1.5}
+.cd-finger{fill:#fff;font:700 10px "JetBrains Mono";text-anchor:middle}
+.cd-dot.root+.cd-finger{fill:var(--ink)}
+.cd-open{fill:none;stroke:var(--ink);stroke-width:1.4}.cd-open.root{fill:var(--hl)}
+.cd-mute{stroke:var(--ink);stroke-width:1.4;fill:none}
+.cd-barre{fill:var(--ink)}.cd-basefret{font:500 10px "JetBrains Mono";fill:var(--mute)}
+.chord-notes{font:500 12px "JetBrains Mono";color:var(--mute)}
+footer{display:flex;justify-content:space-between;padding:20px 28px;border-top:1px solid var(--line);color:var(--mute)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo"><b>D</b>iapason</div>
+    <nav class="mono"><a href="#">Accords</a><a href="#">Gammes</a><a href="#">Manche</a><a href="#">Rythme</a><a href="#">Oreille</a><a href="#">Outils</a></nav>
+    <div class="seg" role="group" aria-label="Notation"><button data-n="fr">Do Ré Mi</button><button data-n="en">C D E</button></div>
+  </header>
+
+  <div class="hero">
+    <div class="hero-main"><h1>Joue <mark>juste</mark>.<br>Vérifie.<br>Répète.</h1></div>
+    <div class="hero-side"><span class="mono">Boîte à outils guitare</span><p>Sept outils interactifs pour comprendre le manche, les accords et les gammes.</p></div>
+  </div>
+
+  <div class="mods">
+    <a class="mod" href="#"><span class="mono">01</span><div><h3>Accords</h3><p>Dictionnaire, explorateur, grilles</p></div></a>
+    <a class="mod" href="#"><span class="mono">02</span><div><h3>Gammes</h3><p>Notes et positions</p></div></a>
+    <a class="mod" href="#"><span class="mono">03</span><div><h3>Manche</h3><p>Connaître chaque note</p></div></a>
+    <a class="mod" href="#"><span class="mono">04</span><div><h3>Rythme</h3><p>Strumming, métronome</p></div></a>
+    <a class="mod" href="#"><span class="mono">05</span><div><h3>Oreille</h3><p>Intervalles, justesse</p></div></a>
+    <a class="mod" href="#"><span class="mono">06</span><div><h3>Technique</h3><p>Mains, arpèges</p></div></a>
+    <a class="mod" href="#"><span class="mono">07</span><div><h3>Tonalités</h3><p>Accords d'une tonalité, capo</p></div></a>
+    <a class="mod" href="#"><span class="mono">08</span><div><h3>Outils</h3><p>Accordeur, métronome</p></div></a>
+  </div>
+
+  <div class="sec-head"><h2>Gammes</h2><span class="mono">Aperçu interactif</span></div>
+  <div class="controls">
+    <div class="k mono">Note</div><div id="roots" class="chips"></div>
+    <div class="k mono">Gamme</div><div id="scales" class="chips"></div>
+    <div class="k mono">Étiquette</div><div class="chips"><div class="seg" style="border:0" role="group"><button data-m="notes" style="padding:5px 12px;border:1px solid var(--soft)">Notes</button><button data-m="degrees" style="padding:5px 12px;border:1px solid var(--soft)">Degrés</button></div></div>
+  </div>
+  <div class="stage"><div id="fretboard"></div><div class="legend"><div id="scale-title"></div><div id="scale-notes"></div></div></div>
+
+  <div class="sec-head"><h2>Accords</h2><span class="mono">○ à vide · ✕ étouffée · 1–4 doigts</span></div>
+  <div id="chords"></div>
+
+  <footer class="mono"><span>Diapason — Maquette phase 2</span><span>Direction C · Studio</span></footer>
+</div>
+<script src="shared/diapason-demo.js"></script>
+</body>
+</html>

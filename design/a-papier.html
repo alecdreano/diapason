@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Diapason — Direction A « Papier »</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..600;1,9..144,300..500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#F5F2EC;--paper2:#ECE7DC;--ink:#16150F;--mute:#6F6A5C;--line:#D9D3C4;--acc:#E4472B}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 16px/1.55 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1180px;margin:0 auto;padding:0 40px}
+button{font:inherit;color:inherit;cursor:pointer}
+header{display:flex;align-items:center;justify-content:space-between;padding:28px 0}
+.logo{font:500 24px Fraunces,serif;letter-spacing:-.02em}
+.logo i{color:var(--acc);font-style:normal}
+nav{display:flex;gap:28px;font-size:14px;color:var(--mute)}
+nav a{color:inherit;text-decoration:none}nav a:hover{color:var(--ink)}
+.seg{display:inline-flex;border:1px solid var(--ink);border-radius:99px;padding:2px}
+.seg button{border:0;background:none;padding:5px 14px;border-radius:99px;font-size:13px;font-weight:500}
+.seg button.is-active{background:var(--ink);color:var(--paper)}
+.hero{padding:72px 0 64px;border-bottom:1px solid var(--ink)}
+.hero h1{font:300 clamp(72px,12vw,176px)/.88 Fraunces,serif;letter-spacing:-.045em;margin:0}
+.hero h1 em{font-style:italic;color:var(--acc)}
+.hero p{max-width:520px;font-size:20px;line-height:1.45;margin:32px 0 0;color:var(--mute)}
+.eyebrow{font:500 12px Inter;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);margin:0 0 20px}
+.index{list-style:none;margin:0;padding:0}
+.index a{display:grid;grid-template-columns:72px 1fr 1.2fr 40px;align-items:baseline;gap:16px;padding:24px 0;border-bottom:1px solid var(--line);color:inherit;text-decoration:none;transition:padding .25s}
+.index a:hover{padding-left:12px}.index a:hover .arrow{color:var(--acc);transform:translateX(6px)}
+.index .n{font:400 14px Inter;color:var(--mute)}
+.index .t{font:400 34px/1 Fraunces,serif;letter-spacing:-.02em}
+.index .d{color:var(--mute)}
+.arrow{transition:.25s;font-size:22px;text-align:right}
+section{padding:72px 0;border-bottom:1px solid var(--line)}
+h2{font:400 44px/1.05 Fraunces,serif;letter-spacing:-.03em;margin:0 0 8px}
+.lede{color:var(--mute);margin:0 0 32px}
+.controls{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center;margin-bottom:28px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:none;border-radius:99px;padding:6px 14px;font-size:14px;transition:.15s}
+.chip:hover{border-color:var(--ink)}
+.chip.is-active{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+#roots .chip{min-width:46px;padding:6px 10px}
+.stage{background:#fff;border:1px solid var(--line);border-radius:6px;padding:28px 24px 12px}
+#fretboard svg{width:100%;height:auto;display:block}
+.fb-board{fill:var(--paper2)}.fb-string{stroke:#8a8476}.fb-fret{stroke:#bdb6a4;stroke-width:1.5}
+.fb-nut{fill:var(--ink)}.fb-inlay{fill:#d4cdba}
+.fb-dot{fill:var(--ink)}.fb-dot.root{fill:var(--acc)}
+.fb-label{fill:var(--paper);font-family:Inter;font-weight:600;text-anchor:middle}
+.fb-fretnum{fill:var(--mute);font:500 11px Inter;text-anchor:middle}
+.fb-note{transition:opacity .2s}
+.legend{display:flex;justify-content:space-between;align-items:center;margin:20px 0 0;padding-top:16px;border-top:1px solid var(--line);flex-wrap:wrap;gap:12px}
+#scale-title{font:italic 400 26px Fraunces,serif}
+#scale-notes{display:flex;gap:18px}
+.note-chip{display:flex;flex-direction:column;align-items:center;line-height:1.1}
+.note-chip b{font:400 24px Fraunces,serif}.note-chip i{font:500 11px Inter;font-style:normal;color:var(--mute)}
+.note-chip.root b{color:var(--acc)}
+#chords{display:grid;grid-template-columns:repeat(4,1fr);gap:0;border-top:1px solid var(--ink)}
+.chord-card{margin:0;padding:24px 20px 20px;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+.chord-card:last-child{border-right:0}
+.chord-name{display:flex;align-items:baseline;gap:10px}
+.chord-name b{font:400 40px/1 Fraunces,serif;letter-spacing:-.03em}
+.chord-name span{font-size:13px;color:var(--mute)}
+.chord-card svg{width:100%;max-width:170px;display:block;margin:10px 0}
+.cd-string,.cd-fret{stroke:var(--ink);stroke-width:1}.cd-string{stroke-width:.9}
+.cd-nut{stroke:var(--ink);stroke-width:4}
+.cd-dot{fill:var(--ink)}.cd-dot.root{fill:var(--acc)}
+.cd-finger{fill:var(--paper);font:600 10px Inter;text-anchor:middle}
+.cd-open{fill:none;stroke:var(--ink);stroke-width:1.4}.cd-open.root{stroke:var(--acc)}
+.cd-mute{stroke:var(--mute);stroke-width:1.4;fill:none;stroke-linecap:round}
+.cd-barre{fill:var(--ink)}.cd-basefret{font:500 10px Inter;fill:var(--mute)}
+.chord-notes{font-size:13px;color:var(--mute)}
+footer{padding:40px 0 64px;color:var(--mute);font-size:14px;display:flex;justify-content:space-between}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo">Diapason<i>.</i></div>
+    <nav><a href="#">Accords</a><a href="#">Gammes</a><a href="#">Manche</a><a href="#">Rythme</a><a href="#">Oreille</a><a href="#">Outils</a></nav>
+    <div class="seg" role="group" aria-label="Notation"><button data-n="fr">Do Ré Mi</button><button data-n="en">C D E</button></div>
+  </header>
+
+  <div class="hero">
+    <p class="eyebrow">Boîte à outils pour guitaristes</p>
+    <h1>Jouer<br><em>juste</em>, pas à pas.</h1>
+    <p>Des outils interactifs pour comprendre le manche, les accords et les gammes, puis les travailler à ton rythme.</p>
+  </div>
+
+  <section>
+    <p class="eyebrow">Les outils</p>
+    <ul class="index">
+      <li><a href="#"><span class="n">01</span><span class="t">Accords</span><span class="d">Dictionnaire, explorateur, grilles aléatoires</span><span class="arrow">→</span></a></li>
+      <li><a href="#"><span class="n">02</span><span class="t">Gammes</span><span class="d">Notes et positions sur le manche</span><span class="arrow">→</span></a></li>
+      <li><a href="#"><span class="n">03</span><span class="t">Le manche</span><span class="d">Connaître chaque note, s'entraîner</span><span class="arrow">→</span></a></li>
+      <li><a href="#"><span class="n">04</span><span class="t">Rythme</span><span class="d">Strumming, métronome, contretemps</span><span class="arrow">→</span></a></li>
+      <li><a href="#"><span class="n">05</span><span class="t">Oreille</span><span class="d">Intervalles et justesse</span><span class="arrow">→</span></a></li>
+      <li><a href="#"><span class="n">06</span><span class="t">Technique</span><span class="d">Indépendance des mains, arpèges</span><span class="arrow">→</span></a></li>
+      <li><a href="#"><span class="n">07</span><span class="t">Outils</span><span class="d">Accordeur, métronome, capo</span><span class="arrow">→</span></a></li>
+    </ul>
+  </section>
+
+  <section>
+    <p class="eyebrow">Aperçu · Gammes</p>
+    <h2>Voir la gamme sur le manche.</h2>
+    <p class="lede">Choisis une fondamentale et une gamme. La fondamentale est toujours en rouge.</p>
+    <div class="controls">
+      <div id="roots" class="chips"></div>
+      <div id="scales" class="chips"></div>
+      <div class="seg" role="group"><button data-m="notes">Notes</button><button data-m="degrees">Degrés</button></div>
+    </div>
+    <div class="stage">
+      <div id="fretboard"></div>
+      <div class="legend"><div id="scale-title"></div><div id="scale-notes"></div></div>
+    </div>
+  </section>
+
+  <section>
+    <p class="eyebrow">Aperçu · Accords</p>
+    <h2>Un diagramme, une vérité.</h2>
+    <p class="lede">Cordes à vide en cercle, cordes étouffées en croix, doigts numérotés de 1 (index) à 4 (auriculaire).</p>
+    <div id="chords"></div>
+  </section>
+
+  <footer><span>Diapason · Maquette Phase 2</span><span>Direction A — Papier</span></footer>
+</div>
+<script src="shared/diapason-demo.js"></script>
+</body>
+</html>

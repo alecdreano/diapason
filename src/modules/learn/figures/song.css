@@ -1,0 +1,65 @@
+/* Grille d'accords du cours « Accompagner une chanson » : mesures séparées par des barres, mesure active en surbrillance. */
+.sgrid {
+  margin: var(--s-4) 0;
+}
+.sgrid-name {
+  font-family: var(--font-display);
+  font-weight: 600;
+  margin: 0 0 var(--s-2);
+}
+.sgrid-bars {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border-top: 1px solid var(--ink-3);
+  border-bottom: 1px solid var(--ink-3);
+  border-left: 3px double var(--ink-3);
+  border-right: 3px double var(--ink-3);
+}
+.sgrid-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  gap: var(--s-1);
+  min-height: 3rem;
+  padding: var(--s-2) var(--s-1);
+  border-right: 1px solid var(--ink-3);
+  border-bottom: 1px solid var(--line);
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  color: var(--ink);
+}
+.sgrid-bar:nth-child(4n) {
+  border-right: 0;
+}
+.sgrid-bar:nth-last-child(-n + 4) {
+  border-bottom: 0;
+}
+.sgrid-bar.pct {
+  color: var(--ink-3);
+}
+.sgrid-bar.on {
+  background: var(--accent-soft);
+  color: var(--accent-deep);
+}
+.sgrid-bar .split {
+  color: var(--ink-3);
+  font-family: var(--font-ui);
+  font-size: 0.9rem;
+}
+@media (max-width: 480px) {
+  .sgrid-bars {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .sgrid-bar:nth-child(4n) {
+    border-right: 1px solid var(--ink-3);
+  }
+  .sgrid-bar:nth-child(2n) {
+    border-right: 0;
+  }
+  .sgrid-bar:nth-last-child(-n + 4) {
+    border-bottom: 1px solid var(--line);
+  }
+  .sgrid-bar:nth-last-child(-n + 2) {
+    border-bottom: 0;
+  }
+}

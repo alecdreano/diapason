@@ -1,0 +1,116 @@
+# Diapason — guide pour les agents IA
+
+Application web statique d'outils pour guitaristes (niveau débutant à intermédiaire, guitare folk).
+Projet personnel entre amis : **pas de backend, pas de base de données**. Interface en français.
+
+## Commandes
+
+```bash
+npm run dev         # serveur de développement (Vite)
+npm test            # tests (Vitest) — à lancer avant de conclure toute modification
+npm run typecheck   # TypeScript strict
+npm run lint        # ESLint (règles « React Compiler » désactivées volontairement, voir eslint.config.js)
+npm run check       # lint + typecheck + tests
+npm run build       # typecheck + build de production (dist/)
+```
+
+## Méthode de travail (décidée avec l'utilisateur)
+
+- Avancer **un module à la fois**, valider chaque résultat avec l'utilisateur avant de passer au suivant.
+- Expliquer toute décision structurante avant de la figer. Être force de proposition, contredire quand c'est pertinent.
+- **Un module excellent plutôt que six moyens.** Pas de complexité sans justification concrète.
+- Déploiement : **local uniquement pour l'instant** (pas de dépôt Git distant ni de GitHub Pages tant que non demandé).
+
+## Architecture
+
+```
+src/theory/    Cœur musical : TypeScript pur, AUCUNE dépendance à React, au DOM ou à l'audio
+src/data/      Données pédagogiques typées (doigtés d'accords, patterns…) — à venir
+src/audio/     Synthèse (Karplus-Strong) et lecture ; interface unique : playNote / playChord / playSequence
+src/ui/        Composants visuels partagés, sans logique musicale (Fretboard, contrôles)
+src/modules/   Un dossier par outil (manche, accords, gammes…) + registry.ts (liste des outils)
+src/app/       Coque : routage par « # », préférences (notation), stockage local
+src/styles/    tokens.css (jetons du design system) + global.css
+tests/         Tests du cœur théorique, de l'audio synthétisé et de la logique des modules
+design/        Maquettes de référence (phase 2) — ne pas importer depuis src/
+```
+
+Règles :
+
+1. **Source de vérité unique.** Toute logique musicale (notes, intervalles, gammes, accords, fréquences, positions)
+   vit dans `src/theory/`. Les composants lui _demandent_ les données ; ils n'en recalculent jamais.
+2. Les composants de `src/ui/` ne connaissent pas la théorie : ils dessinent des repères qu'on leur donne.
+3. Les données d'accords (doigtés) sont **curées à la main** puis **vérifiées par test** contre la théorie
+   (`voicingMatches` : aucune note étrangère, notes essentielles présentes ; la quinte peut manquer dans un accord de 4 notes,
+   ex. Do7 x32310). `tests/chord-positions.test.ts` valide automatiquement TOUS les doigtés, pour les 12 fondamentales,
+   et exige que la basse soit la fondamentale et qu'un doigt soit indiqué si et seulement si la corde est appuyée.
+   Pour un nouvel accord ouvert, ajouter une entrée à `OPEN_CHORDS` ; pour une nouvelle forme mobile, une entrée à `SHAPES`.
+4. Pas de bibliothèque de théorie musicale ni de bibliothèque de composants : le cœur est petit et le design est sur mesure.
+5. État : état local React + contexte de préférences. Pas de gestionnaire d'état global.
+6. Stockage : `localStorage` via `src/app/storage.ts` uniquement (préfixe `diapason.`).
+7. Éviter les noms de fichiers qui ne diffèrent que par la casse (`quiz.ts` / `Quiz.tsx` casse le build sur macOS).
+
+## Conventions musicales (non négociables)
+
+- **Accordage standard** : Mi2 La2 Ré3 Sol3 Si3 Mi4. **Corde 1 = Mi aigu, corde 6 = Mi grave** (numérotation de tablature).
+- Dans un doigté (`Voicing.frets`), l'ordre va de la **corde 6 à la corde 1** (lecture d'un diagramme, de gauche à droite).
+  `null` = corde étouffée (non jouée) ; `0` = corde à vide. Ne jamais confondre les deux.
+- Doigts de la main gauche : **1 = index, 2 = majeur, 3 = annulaire, 4 = auriculaire**. Main droite : p, i, m, a.
+- Les notes sont **orthographiées** (lettre + altération) : Fa♯ ≠ Sol♭, Fa♯ majeur contient Mi♯. Utiliser `transpose` / `scaleTones`,
+  jamais un tableau de 12 noms.
+- Notation : Do Ré Mi (défaut) ou C D E, au choix de l'utilisateur (`usePreferences().fmt`).
+- Positions : frettes 0 à 12 (zone réglable 5 / 7 / 12). La frette 12 = octave de la corde à vide.
+- Fréquences : La4 = 440 Hz, tempérament égal (`midiToFrequency`).
+
+## Design (direction « Papier », validée)
+
+- Tout vient de `src/styles/tokens.css` ; ne pas écrire de couleur ou d'espacement « en dur ».
+- Un seul accent : le vermillon. `--accent-deep` pour le texte et les fonds portant du texte (contraste 4,8:1) ; `--accent` pour grands titres et graphisme.
+- Fraunces pour titres, noms de notes et d'accords ; Inter pour l'interface. Polices auto-hébergées (`@fontsource-variable`).
+- Pas d'ombres portées. Rayon 6 px (cartes), forme « pilule » (boutons, chips, segments).
+- États d'une note, identiques partout : `note`, `root`, `selected`, `ghost`, `hidden` (« ? »), `ok`, `ko`, `dim`.
+- Animations sobres, toujours liées à un geste ; elles s'annulent avec `prefers-reduced-motion`.
+- Référence visuelle complète : `design/papier-system.html`.
+
+## État d'avancement
+
+- ✅ Cœur théorique + tests (`src/theory`), synthèse audio testée en justesse (±8 cents), coque d'app, design system.
+- ✅ Module **Le manche** (explorateur + quiz à tirage pondéré par les erreurs) — validé par l'utilisateur.
+- ✅ Module **Accords** livré et validé : 9 types (majeur, mineur, 7, maj7, m7, sus2, sus4, add9, power), formes mobiles Mi/La + ~19 accords ouverts, « ce qui change » entre deux types, doigtés vérifiés par test pour les 12 fondamentales.
+- ✅ Module **Outils** : métronome (horloge audio `BeatClock` + `Metronome`, tap tempo) et accordeur (détection YIN `src/audio/pitch.ts`, micro, notes de référence).
+- ✅ Module **Oreille** : Explorer (fiches `src/data/intervalLessons.ts`), S'entraîner (intervalles) et Accords (qualité), tirage pondéré par les erreurs (`src/app/adaptive.ts`, `modules/ear/earLogic.ts`). Les morceaux-repères sont cités de mémoire.
+- ✅ Modules **Gammes** (boîtes calculées par `scaleBoxes`), **Tonalités + capo** (`src/theory/keys.ts` ; l'outil `modules/keys/KeysTool.tsx` est une section du module Accords, après Explorateur et Galerie ; l'ancienne adresse `#/tonalites` ouvre cette section), **Rythme** (`data/strumPatterns.ts`, lecture sur l'horloge audio), **Technique** (changements d'accords guidés + défi 1 min, arpèges `data/fingerPatterns.ts`, lire diagrammes/tablatures) — livrés, en attente de validation.
+- ✅ PWA hors-ligne : `public/sw.js` (réseau d'abord pour la page, cache d'abord pour les ressources), manifeste, icône SVG ; enregistrée seulement en production.
+- ⚠️ Jamais vérifié à l'oreille / avec un micro réel : sons, accordeur, métronome (testés en logique et à l'écran seulement).
+- ✅ Contenu élargi : types d'accords (diminué, demi-diminué, sixte, mineur sixte, neuvième, 7sus4) vérifiés pour les 12 fondamentales ; modes et mineure harmonique dans Gammes (boîtes voisines en filigrane) ; shuffle et triolets dans Rythme ; **accordages alternatifs** dans Le manche et Accords (préférence `tuning` dans `usePreferences()`, doigtés calculés par `theory/voicings.ts` hors accordage standard).
+- ✅ Solidité : ESLint (`npm run lint`) + Prettier (`npm run format`), `npm run check` = lint + typecheck + tests ; tests de composants (jsdom, `tests/components.test.tsx`) ; manche accessible au clavier (flèches, Entrée/Espace) ; page « introuvable » ; icônes PNG (192, 512, maskable, apple-touch).
+- ✅ Module **Les bases** (`src/modules/learn/`, routes `/bases` puis `/bases/<cours>`, premier outil) : accueil par thèmes (Lire et comprendre / Bien jouer / Le matériel et la pratique) + « Par où commencer ? » (`STARTER_PATH`), 19 cours déclarés dans `learn/catalog.ts` (un `CourseDef` par fichier `*Course.tsx`, leçons `Lesson[]`, progression sauvegardée sous `learn.<id>`). Blocs partagés dans `learn/blocks.tsx` (`ChordFigure`, `TabPlayer`, `RhythmPlayer`, `Figure`, `VideoLinks`, `SymbolTable`, `Callout`) ; schémas SVG dans `learn/figures/` ; données testées dans `data/course*.ts` (accords, tablatures `tablature.ts`/`scheduleTab`, rythme, intervalles, cordes, enregistrement…). Règles : aucune URL de vidéo inventée (`VideoLinks` = recherches YouTube), contenu de matériel « indicatif » à relire, exemples musicaux originaux ou domaine public. Les numéros « Outil NN » viennent de `toolNumber()` (registry).
+- ✅ **Bouton d'écoute à bascule partout** : `src/ui/PlayButton.tsx` + `audio/usePlayToggle.ts` ; le moteur (`audio/engine.ts`) suit les sources actives (`stopAll`, `onStopAll`, `remainingMs`). Un second clic coupe, un nouveau clic repart de zéro ; toute nouvelle écoute coupe la précédente. Les clics isolés (note du manche, corde d'un diagramme) restent de simples déclencheurs courts.
+- ✅ **Sélecteur de fondamentale uniforme** : `modules/shared/RootPicker` (note + ♭♮♯) dans Accords, Tonalités, Gammes, Le manche, Oreille (découvrir).
+- ✅ **Tonalités et capo** est une section du module Accords (`modules/keys/KeysTool.tsx`), plus un outil à part (`#/tonalites` y renvoie).
+- ⚠️ Jamais vérifié à l'oreille / avec un micro réel : sons, accordeur, métronome, rendus des techniques de tablature (testés en logique et à l'écran seulement).
+- ✅ **Mode expert** (menu Réglages en haut à droite, avec la notation Do Ré Mi / C D E) : par défaut, accords simples (majeur, mineur, 7, maj7, m7, power chord) ; l'expert débride tous les types d'accords, les modes des gammes, les septièmes des tonalités, les rythmiques et arpèges de niveau 3, les accordages alternatifs de l'accordeur. Fondamentale d'accord = note + altération (♭ ♮ ♯) via `RootPicker`. Galerie : position « Toutes » par défaut.
+- ✅ **Accueil refondu** (`src/app/Home.tsx`) : accordeur et métronome compacts (`modules/home/MiniTuner.tsx`, `MiniMetronome.tsx` ; mêmes clés de stockage que la page Outils : `tools.tuner`, `tools.metronome`), puis 3 jeux d'oreille (`modules/home/games/` : `RecognizeGame` intervalles/gammes/accords/degrés, `PitchMatchGame` retrouver la hauteur, `TempoGame` le bon tempo ; un fichier de logique pure `*Logic.ts` testé par jeu, CSS propre préfixé `g-<nom>-`). `GamesSection` charge les jeux à la demande via `import.meta.glob`.
+- ✅ **Plus de module Outils** (supprimé) : accordeur et métronome vivent uniquement sur l'accueil (`MiniTuner`, `MiniMetronome`). `modules/tools/` ne garde que les briques partagées de l'accordeur (`Dial`, `VibratingString`, `useMicrophonePitch`). Les cours de Les bases renvoient vers l'accueil.
+- ✅ **Technique** : une seule page (puces : 12 techniques + « Changements d'accords » ; les arpèges sont sous Fingerstyle). ~150 exercices dans `src/data/exercises/` (types, `validateExercise`, tests `tests/exercises*.test.ts`), carte d'exercice avec tablature jouable, tempo, clic, répétitions, meilleur tempo sauvegardé (`technique.best.<id>`). Adresses `#/technique/<technique>` ; `#/bases/techniques/<leçon>` ouvre la leçon.
+- ✅ **Pastille de son** (`app/SoundIndicator.tsx`) : visible dès que du son joue (`isSounding`, `onActivity`, `setBusy` dans `audio/engine.ts`), un clic coupe tout (`stopAll`, les métronomes aussi via `onHalt`). Tout nouveau son de longue durée doit se déclarer (`setBusy`) ou passer par `track`.
+- ✅ **Photos** libres (Wikimedia Commons) dans `public/photos/`, crédits dans `src/data/photos.ts`, bloc `Photo`/`Photos` (`learn/blocks.tsx`) : le crédit est obligatoire (CC BY / CC BY-SA).
+- Vocabulaire commun : sections **Explorer** / **S'entraîner** ; « Justes » et « Série » pour les scores ; « Fondamentale » (accords, gammes), « Tonalité ».
+- ⏸️ Accordages alternatifs dans Le manche / Accords : mis de côté (UI retirée, `usePreferences().tuning` toujours standard ; `theory/voicings.ts` et `modules/chords/TunedChords.tsx` conservés, non branchés).
+- ⏳ Non fait : version mobile, accordages alternatifs dans Gammes/Tonalités, doigtés curés à la main hors accordage standard.
+
+- ✅ **Accueil en cartes + fenêtres** (`src/app/Home.tsx`, `ui/Modal.tsx` sur `<dialog>`) : Outils (accordeur, métronome, dictionnaires d'accords et de gammes : `modules/home/tools/`) et « Travaille ton oreille » (3 jeux, `modules/home/games.tsx`).
+- ✅ **Oreille** refondue en parcours (`#/oreille/<intervalles|accords|gammes|progressions|melodie|hauteur|tempo>`), jeux réutilisés (`RecognizeGame focus`), dictée mélodique (`ear/melodyLogic.ts`).
+- ✅ **Les bases** renvoient vers les modules (`learn/links.ts`, bloc `GoTo`). 
+- ✅ **Les morceaux** (`/morceaux`, `src/data/songs.ts`, `src/modules/songs/`) : 13 titres cultes de niveau 1 à 3, grilles d'accords seules (jamais de paroles ni de riffs note à note), « une mesure par accord » sauf mention, degrés calculés par `chordRoman`, capo et transposition. Chaque grille est vérifiée par test (doigtés, accords hors tonalité déclarés en `exceptions`). **Tempos et durées d'accords à faire relire par un guitariste.** (Une première version du module avait été supprimée : l'utilisateur la voulait recentrée sur des classiques que tout le monde apprend.)
+- ✅ Accords / S'entraîner : grilles = vraies progressions de 4 accords dans une tonalité (`chords/practice.ts`).
+
+## Ajouter un module
+
+1. Définir objectif, contenu pédagogique et interactions ; les présenter à l'utilisateur.
+2. Étendre `src/theory/` d'abord (avec tests), puis les données, puis l'interface.
+3. Créer `src/modules/<nom>/`, passer `ready: true` dans `registry.ts`, ajouter la route dans `App.tsx`.
+4. Vérifier : `npm test`, `npm run typecheck`, `npm run build`, puis test réel dans le navigateur (son compris).
+
+- TypeScript est en 6.x (et non 7) car typescript-eslint ne supporte pas encore TS 7. Les installs se font avec `--legacy-peer-deps`.
+- Les tests de composants utilisent `// @vitest-environment jsdom` en tête de fichier et un localStorage en mémoire.
