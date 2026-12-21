@@ -34,23 +34,43 @@
   padding-bottom: 6px;
 }
 .dict-notes {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--s-2);
+  /* Une seule ligne : des colonnes de largeur égale (60 px au plus), donc 7 notes tiennent sur un téléphone */
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 6px;
+  width: min(100%, calc(var(--n, 5) * 60px + (var(--n, 5) - 1) * 6px));
   list-style: none;
   margin: 0;
   padding: 0;
 }
 .dict-notes li {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  min-width: 44px;
-  padding: 6px 10px;
+  min-width: 0;
   border: 1px solid var(--line);
   border-radius: var(--r-pill);
   background: var(--surface);
+  transition: border-color var(--t-fast);
+}
+.dict-notes li > button {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 6px 2px;
+  border: 0;
+  border-radius: inherit;
+  background: none;
+  color: inherit;
   line-height: 1.15;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.dict-notes li:hover,
+.dict-notes li[data-on='true'] {
+  border-color: var(--ink);
+}
+.dict-notes li > button:active {
+  transform: scale(0.94);
 }
 .dict-notes li[data-root='true'] {
   background: var(--accent-deep);
@@ -442,5 +462,116 @@
 @media (max-width: 640px) {
   .ck-pop {
     width: 100%;
+  }
+}
+
+/* Flèches pour parcourir le manche (en plus du glisser) : une petite pastille ronde au-dessus et en dessous (téléphone),
+   de chaque côté en horizontal. Invisibles quand elles ne servent à rien (la place est gardée pour que rien ne bouge). */
+.neck-nav {
+  display: flex;
+  gap: 2px;
+}
+.neck-nav.v {
+  flex-direction: column;
+  align-items: center;
+}
+.neck-nav.h {
+  flex-direction: row;
+  align-items: center;
+}
+.neck-nav .dict-board {
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+}
+.neck-arrow {
+  flex: none;
+  width: 36px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: var(--r-pill);
+  background: var(--surface);
+  color: var(--ink-2);
+  touch-action: manipulation;
+  transition:
+    border-color var(--t-fast),
+    background var(--t-fast);
+}
+.neck-nav.h .neck-arrow {
+  width: 28px;
+  height: 36px;
+}
+.neck-arrow:hover:not([aria-hidden='true']) {
+  border-color: var(--ink);
+}
+.neck-arrow:active:not([aria-hidden='true']) {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--paper);
+}
+.neck-arrow[aria-hidden='true'] {
+  visibility: hidden; /* rien à afficher, mais la place est gardée */
+}
+.neck-arrow svg {
+  width: 18px;
+  height: 18px;
+}
+
+/* Positions de la gamme : un sélecteur segmenté pleine largeur « Toutes | 1 | 2 | 3… » (les notes hors de la position s'estompent sur le manche) */
+.pos {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+}
+.pos-label {
+  font: 500 var(--fs-label) var(--font-ui);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+.pos-strip {
+  display: grid;
+  grid-template-columns: 2fr repeat(var(--n, 5), minmax(0, 1fr));
+  gap: 3px;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-pill);
+  background: var(--surface);
+}
+.pos-strip button {
+  min-height: 40px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: none;
+  color: inherit;
+  font: 500 15px var(--font-ui);
+  touch-action: manipulation;
+  transition:
+    background var(--t-fast),
+    color var(--t-fast);
+}
+.pos-strip button:hover {
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
+}
+.pos-strip button[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--paper);
+}
+@media (hover: none) {
+  .pos-strip button:hover:not([aria-pressed='true']) {
+    background: none;
+  }
+}
+
+/* Grand écran : un peu plus large (les blocs de fondamentales tiennent sur une ligne) */
+@media (min-width: 641px) {
+  .ck {
+    max-width: 640px;
+  }
+  /* Choix du type / de la gamme : 3 colonnes, pour que même la liste dépliée tienne sans défiler */
+  .ck-step2 .ck-types {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }

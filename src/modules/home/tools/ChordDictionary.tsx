@@ -11,9 +11,11 @@ import { RootGrid } from '@/modules/shared/RootGrid';
 import { ChordDiagram } from '@/ui/ChordDiagram';
 import { ParamPill } from '@/ui/ParamPill';
 import { ChordTypeCards } from './ChordTypeCards';
+import { NoteChips } from './NoteChips';
+import { ChoiceStep, FunnelBack, RootStep } from './Funnel';
 import { DegreeLegend } from '@/ui/DegreeLegend';
 import { voicingDegrees } from '@/modules/chords/view';
-import { CHORD_TYPES, type ChordTypeId, type Note, chordNotes, chordSymbol, degreeLabel, simpleDegree, voicingMidi } from '@/theory';
+import { CHORD_TYPES, type ChordTypeId, type Note, chordNotes, chordSymbol, simpleDegree, voicingMidi } from '@/theory';
 
 /**
  * Dictionnaire d'accords en trois écrans, chacun léger :
@@ -31,37 +33,13 @@ export function ChordDictionary() {
   const def = type ? CHORD_TYPES[type] : null;
   const positions = useMemo(() => (root && type ? positionsFor(root, type) : []), [root, type]);
 
-  if (!root) {
-    return (
-      <div className="ck">
-        <h3 className="ck-title">{t('home-tools.chord-title-root')}</h3>
-        <RootGrid label={t('home-tools.root')} onPick={setRoot} />
-      </div>
-    );
-  }
+  if (!root) return <RootStep onPick={setRoot} />;
 
   if (!type || !def) {
     return (
-      <div className="ck ck-step2">
-        <header className="ck-head">
-          <button type="button" className="ck-back" onClick={() => setRoot(null)} aria-label={t('home-tools.chord-change-root')}>
-            <svg
-              viewBox="0 0 24 24"
-              width="20"
-              height="20"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.8"
-              strokeLinecap="round"
-              aria-hidden="true"
-            >
-              <path d="M15 5l-7 7 7 7" />
-            </svg>
-          </button>
-          <h3 className="ck-title">{t('home-tools.chord-title-type')}</h3>
-        </header>
+      <ChoiceStep title={t('home-tools.chord-title-type')} backLabel={t('home-tools.chord-change-root')} onBack={() => setRoot(null)}>
         <ChordTypeCards root={root} current={null} onPick={setType} />
-      </div>
+      </ChoiceStep>
     );
   }
 
@@ -69,20 +47,7 @@ export function ChordDictionary() {
     <div className="dict2">
       <aside className="dict2-side">
         {/* Retour : la flèche ramène au choix du type (la fondamentale est gardée), puis à la fondamentale */}
-        <button type="button" className="ck-back" onClick={() => setType(null)} aria-label={t('home-tools.chord-change-type')}>
-          <svg
-            viewBox="0 0 24 24"
-            width="20"
-            height="20"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.8"
-            strokeLinecap="round"
-            aria-hidden="true"
-          >
-            <path d="M15 5l-7 7 7 7" />
-          </svg>
-        </button>
+        <FunnelBack onClick={() => setType(null)} label={t('home-tools.chord-change-type')} />
         <div className="dict2-block">
           {/* Mêmes choix en un appui que l'entrée : pas de note puis d'altération à régler séparément */}
           <ParamPill label={t('home-tools.root')} value={fmt(root)}>
@@ -125,14 +90,11 @@ export function ChordDictionary() {
               <h3 className="dict-name">{chordSymbol(root, def, notation)}</h3>
               <div className="dict-sub">
                 <span>{chordFullNameL(locale, root, def, notation)}</span>
-                <ul className="dict-notes" aria-label={t('home-tools.chord-notes')}>
-                  {chordNotes(root, def).map((n, i) => (
-                    <li key={i} data-root={i === 0}>
-                      <b>{fmt(n)}</b>
-                      <small>{degreeLabel(def.intervals[i]!)}</small>
-                    </li>
-                  ))}
-                </ul>
+                <NoteChips
+                  root={root}
+                  notes={chordNotes(root, def).map((n, i) => ({ note: n, interval: def.intervals[i]! }))}
+                  label={t('home-tools.chord-notes')}
+                />
               </div>
             </header>
             {positions.length === 0 ? (

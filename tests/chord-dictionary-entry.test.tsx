@@ -161,4 +161,14 @@ describe("dictionnaire d'accords : entrée en deux étapes", () => {
     expect(document.querySelector('.dict-name')?.textContent).toBe('Mi♭7');
     expect(document.querySelector('.pp-pop')).toBeNull();
   });
+
+  it('les notes de l’accord se touchent pour les entendre', async () => {
+    const { playNote } = await import('@/audio/engine');
+    vi.mocked(playNote).mockClear();
+    show();
+    pickRoot('La');
+    pickType('Mineur, Lam');
+    for (const note of ['La', 'Do', 'Mi']) fireEvent.click(screen.getByRole('button', { name: `Jouer ${note}` }));
+    expect(vi.mocked(playNote).mock.calls.map((c) => c[0])).toEqual([57, 60, 64]);
+  });
 });

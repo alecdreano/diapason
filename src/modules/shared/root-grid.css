@@ -88,3 +88,18 @@
 .rg-sep span {
   font: 400 22px / 1 var(--font-display);
 }
+
+/* Grand écran (entrée des dictionnaires) : la fenêtre est large mais pas très haute, donc on met chaque bloc sur UNE ligne
+   (7 naturelles, puis 5 dièses, puis 5 bémols) au lieu de 4 + 3 et 3 + 2 : tout tient sans défiler. Le téléphone ne change pas. */
+@media (min-width: 641px) {
+  .ck > .rg {
+    gap: var(--s-3);
+  }
+  .ck > .rg .rg-break {
+    display: none;
+  }
+  .ck > .rg .rg-key {
+    flex: 0 0 calc((100% - 6 * var(--s-3)) / 7);
+    min-height: 88px;
+  }
+}
