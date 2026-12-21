@@ -32,4 +32,8 @@ export default {
   'grid-droneMinor': 'Minor drone',
   'grid-droneMajor': 'Major drone',
   note: 'Fully synthesized, deliberately discreet sound. Key: {key}. Change the tempo or the chart while it plays.',
+  scaleTitle: 'What to play over it',
+  scaleLive: "Scale notes are colored by degree. Start the chart: the current chord's tones stand out, with the chord root in orange.",
+  scaleHint: "Pick a scale and it appears on the fretboard. While the chart plays, the current chord's tones stand out.",
+  board: '{name} from {root}',
 } as Record<string, string>;

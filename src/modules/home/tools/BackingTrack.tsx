@@ -7,6 +7,7 @@ import {
   BACKING_BPM_MAX,
   BACKING_BPM_MIN,
   GRIDS,
+  GRID_SCALES,
   GRID_ORDER,
   type GridId,
   STYLES,
@@ -14,11 +15,15 @@ import {
   type StyleId,
   clampBackingBpm,
   resolveGrid,
+  slotRoot,
 } from '@/data/backing';
 import { useI18n } from '@/i18n';
 import { RootPicker } from '@/modules/shared/RootPicker';
 import { ChipGroup } from '@/ui/Controls';
-import { COMMON_ROOTS, type Note } from '@/theory';
+import { scaleName } from '@/i18n/names';
+import { type FretMark, Fretboard } from '@/ui/Fretboard';
+import { DegreeLegend } from '@/ui/DegreeLegend';
+import { CHORD_TYPES, COMMON_ROOTS, type Note, SCALES, degreeLabel, midiAt, mod, pitchClass, scaleTones, simpleDegree } from '@/theory';
 
 const KEY = 'backing';
 interface Saved {
@@ -43,7 +48,7 @@ function load(): Saved {
 
 /** Backing track : une grille d'accords qui tourne en boucle avec batterie, basse et clavier synthétiques, pour improviser dessus. */
 export function BackingTrack() {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const { fmt, notation } = usePreferences();
   const [cfg, setCfg] = useState<Saved>(load);
   const [playing, setPlaying] = useState(false);
@@ -81,9 +86,45 @@ export function BackingTrack() {
     }
   };
   const setBpm = useCallback((n: number) => patch({ bpm: clampBackingBpm(n) }), []);
-  const pickStyle = (id: StyleId) => patch({ style: id, grid: STYLES[id].grid, bpm: STYLES[id].bpm });
+  const pickGrid = (g: GridId) => {
+    setTipIdx(0);
+    patch({ grid: g });
+  };
+  const pickStyle = (id: StyleId) => {
+    setTipIdx(0);
+    patch({ style: id, grid: STYLES[id].grid, bpm: STYLES[id].bpm });
+  };
   const rootNote = (n: Note) => patch({ root: COMMON_ROOTS.findIndex((r) => r.letter === n.letter && r.accidental === n.accidental) });
   const cols = Math.min(4, bars.length);
+
+  // Gamme conseillée, dessinée sur le manche ; pendant la lecture, les notes de l'accord en cours ressortent.
+  const tips = GRID_SCALES[cfg.grid];
+  const [tipIdx, setTipIdx] = useState(0);
+  const tip = tips[Math.min(tipIdx, tips.length - 1)]!;
+  const scale = SCALES[tip.scale];
+  const scaleRoot = slotRoot(root, tip.semis);
+  const tones = useMemo(() => scaleTones(scaleRoot, scale), [scaleRoot, scale]);
+  const current = pos ? bars[pos.bar]?.[pos.slot] : undefined;
+  const marks = useMemo<FretMark[]>(() => {
+    const byPc = new Map(tones.map((tn) => [pitchClass(tn.note), tn] as const));
+    const chordPcs = new Set(current ? CHORD_TYPES[current.type].intervals.map((iv) => (current.pc + iv.semitones) % 12) : []);
+    const out: FretMark[] = [];
+    for (let s = 1; s <= 6; s++)
+      for (let f = 0; f <= 12; f++) {
+        const pc = mod(midiAt(s as 1, f), 12);
+        const tone = byPc.get(pc);
+        if (!tone) continue;
+        const isChordRoot = current ? pc === current.pc : tone.interval.semitones === 0;
+        out.push({
+          string: s as 1,
+          fret: f,
+          variant: isChordRoot ? 'root' : chordPcs.has(pc) ? 'selected' : 'note',
+          degree: simpleDegree(tone.interval),
+          label: degreeLabel(tone.interval),
+        });
+      }
+    return out;
+  }, [tones, current]);
 
   return (
     <div className="bk">
@@ -130,6 +171,19 @@ export function BackingTrack() {
         </div>
       </section>
 
+      <section className="bk-scale" aria-label={t('backing.scaleTitle')}>
+        <h3>{t('backing.scaleTitle')}</h3>
+        <ChipGroup
+          label={t('backing.scaleTitle')}
+          value={Math.min(tipIdx, tips.length - 1)}
+          onChange={setTipIdx}
+          options={tips.map((tp, i) => ({ value: i, label: `${fmt(slotRoot(root, tp.semis))} ${scaleName(locale, tp.scale)}` }))}
+        />
+        <p className="muted bk-note">{t(current ? 'backing.scaleLive' : 'backing.scaleHint')}</p>
+        <Fretboard marks={marks} maxFret={12} ariaLabel={t('backing.board', { name: scaleName(locale, tip.scale), root: fmt(scaleRoot) })} />
+        <DegreeLegend degrees={tones.map((tn) => simpleDegree(tn.interval))} />
+      </section>
+
       <div className="bk-controls">
         <div className="bk-field">
           <span className="bk-label">{t('backing.style')}</span>
@@ -137,7 +191,7 @@ export function BackingTrack() {
         </div>
         <div className="bk-field">
           <span className="bk-label">{t('backing.gridLabel')}</span>
-          <ChipGroup label={t('backing.gridLabel')} value={cfg.grid} onChange={(g) => patch({ grid: g })} options={GRID_ORDER.map((id) => ({ value: id, label: t(`backing.grid-${id}`) }))} />
+          <ChipGroup label={t('backing.gridLabel')} value={cfg.grid} onChange={pickGrid} options={GRID_ORDER.map((id) => ({ value: id, label: t(`backing.grid-${id}`) }))} />
         </div>
         <div className="bk-field">
           <span className="bk-label">{t('backing.key')}</span>

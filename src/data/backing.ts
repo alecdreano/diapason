@@ -9,6 +9,7 @@ import {
   pitchClass,
   transpose,
   type Notation,
+  type ScaleId,
 } from '@/theory';
 
 /**
@@ -260,6 +261,27 @@ export const GRIDS: Record<GridId, GridDef> = {
 export const GRID_ORDER: readonly GridId[] = [
   'blues12', 'minorBlues', 'iiVI', 'turnaround', 'minorIiVI', 'andalusian', 'dorianVamp', 'mixoVamp', 'pop', 'minorRock', 'droneMinor', 'droneMajor',
 ];
+
+/** Gammes conseillées par grille (la première est la plus sûre) : fondamentale en demi-tons depuis la tonalité. */
+export interface ScaleTip {
+  semis: number;
+  scale: ScaleId;
+}
+const tip = (scale: ScaleId, semis = 0): ScaleTip => ({ semis, scale });
+export const GRID_SCALES: Record<GridId, readonly ScaleTip[]> = {
+  blues12: [tip('pentatonicMinor'), tip('blues'), tip('pentatonicMajor'), tip('mixolydian')],
+  minorBlues: [tip('pentatonicMinor'), tip('blues'), tip('dorian'), tip('naturalMinor')],
+  iiVI: [tip('major'), tip('pentatonicMajor')],
+  turnaround: [tip('major'), tip('pentatonicMajor')],
+  minorIiVI: [tip('harmonicMinor'), tip('naturalMinor')],
+  andalusian: [tip('naturalMinor'), tip('pentatonicMinor'), tip('harmonicMinor')],
+  dorianVamp: [tip('dorian'), tip('pentatonicMinor')],
+  mixoVamp: [tip('mixolydian'), tip('pentatonicMajor')],
+  pop: [tip('major'), tip('pentatonicMajor')],
+  minorRock: [tip('naturalMinor'), tip('pentatonicMinor')],
+  droneMinor: [tip('dorian'), tip('naturalMinor'), tip('pentatonicMinor'), tip('blues'), tip('phrygian')],
+  droneMajor: [tip('major'), tip('lydian'), tip('pentatonicMajor'), tip('mixolydian')],
+};
 
 /** Bornes de tempo de l'outil (au-delà de la plage « jolie » du style : on laisse le choix). */
 export const BACKING_BPM_MIN = 40;

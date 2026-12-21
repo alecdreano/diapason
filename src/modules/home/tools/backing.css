@@ -132,3 +132,14 @@
     transition: none;
   }
 }
+
+.bk-scale {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+  min-width: 0;
+}
+.bk-scale h3 {
+  margin: 0;
+  font: 400 20px / 1.2 var(--font-display);
+}

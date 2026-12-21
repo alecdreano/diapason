@@ -3,6 +3,7 @@ import {
   BACKING_BPM_MAX,
   BACKING_BPM_MIN,
   GRIDS,
+  GRID_SCALES,
   GRID_ORDER,
   STYLES,
   STYLE_ORDER,
@@ -14,7 +15,7 @@ import {
   slotAt,
   stepSeconds,
 } from '@/data/backing';
-import { CHORD_TYPES, COMMON_ROOTS, pitchClass } from '@/theory';
+import { SCALES, CHORD_TYPES, COMMON_ROOTS, pitchClass } from '@/theory';
 
 describe('backing — données', () => {
   it('chaque style a des motifs de la bonne longueur et une grille connue', () => {
@@ -82,5 +83,22 @@ describe('backing — temps', () => {
     expect(clampBackingBpm(5)).toBe(BACKING_BPM_MIN);
     expect(clampBackingBpm(999)).toBe(BACKING_BPM_MAX);
     expect(clampBackingBpm(100.4)).toBe(100);
+  });
+});
+
+describe('backing — gammes conseillées', () => {
+  it('chaque grille a au moins une gamme existante', () => {
+    for (const id of GRID_ORDER) {
+      expect(GRID_SCALES[id].length).toBeGreaterThan(0);
+      for (const tp of GRID_SCALES[id]) expect(SCALES[tp.scale]).toBeDefined();
+    }
+  });
+  it('la première gamme contient toutes les notes des accords (hors blues)', () => {
+    for (const id of ['iiVI', 'turnaround', 'pop', 'mixoVamp', 'dorianVamp', 'minorRock'] as const) {
+      const sc = SCALES[GRID_SCALES[id][0]!.scale];
+      const pcs = new Set(sc.intervals.map((i) => i.semitones % 12));
+      for (const bar of GRIDS[id].bars)
+        for (const slot of bar) for (const iv of CHORD_TYPES[slot.type].intervals) expect(pcs.has((slot.semis + iv.semitones) % 12)).toBe(true);
+    }
   });
 });
