@@ -13,6 +13,7 @@ import { Home } from './Home';
 import { PreferencesProvider } from './preferences';
 import { SettingsMenu } from './SettingsMenu';
 import { SoundIndicator } from './SoundIndicator';
+import { Onboarding } from './Onboarding';
 import { UpdateToast } from './UpdateToast';
 import { InstallInvite } from './InstallInvite';
 import { InstallProvider } from './install';
@@ -117,6 +118,7 @@ export function App() {
           <InstallInvite />
         </div>
         <SoundIndicator />
+        <Onboarding />
       </InstallProvider>
     </PreferencesProvider>
   );

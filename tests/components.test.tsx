@@ -43,6 +43,7 @@ Object.defineProperty(window, 'localStorage', {
 
 beforeEach(() => {
   window.localStorage.clear();
+  window.localStorage.setItem('diapason.onboarded', 'true'); // le parcours d'accueil a son propre test
   window.scrollTo = vi.fn();
 });
 afterEach(cleanup);
@@ -374,5 +375,39 @@ describe('bouton d’écoute à bascule', () => {
     fireEvent.click(stop);
     expect(start).toHaveBeenCalledTimes(1);
     expect(engine.stopAll).toHaveBeenCalled();
+  });
+});
+
+describe("parcours d'accueil", () => {
+  const open = async () => {
+    window.localStorage.clear();
+    window.location.hash = '#/';
+    const { App } = await import('@/app/App');
+    await act(async () => {
+      render(<App />);
+    });
+  };
+  it('propose langue, thème, son, niveau à la première visite, puis ne revient plus', async () => {
+    await open();
+    expect(screen.getByText('Bienvenue')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'English' }));
+    expect(screen.getByText('Which look?')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Dark' }));
+    expect(window.localStorage.getItem('diapason.theme')).toBe('"dark"');
+    fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
+    expect(screen.getByText('Which guitar sound?')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
+    fireEvent.click(screen.getByRole('button', { name: /Advanced/ }));
+    expect(window.localStorage.getItem('diapason.level')).toBe('3');
+    fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Get started' }));
+    expect(window.localStorage.getItem('diapason.onboarded')).toBe('true');
+    expect(window.localStorage.getItem('diapason.onboarding.pending')).toBeNull();
+    expect(screen.queryByText('All set')).toBeNull();
+  });
+  it('« Passer » ferme le parcours et le marque comme fait', async () => {
+    await open();
+    fireEvent.click(screen.getByRole('button', { name: 'Passer' }));
+    expect(window.localStorage.getItem('diapason.onboarded')).toBe('true');
   });
 });

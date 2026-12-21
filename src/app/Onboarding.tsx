@@ -1,0 +1,178 @@
+import { useEffect, useState } from 'react';
+import './onboarding.css';
+import { loadVoice, playChord } from '@/audio/engine';
+import { VOICES, getVoice, setVoice, type Voice } from '@/audio/voice';
+import { type Level } from '@/data/levels';
+import { LOCALES, useI18n } from '@/i18n';
+import { Modal } from '@/ui/Modal';
+import { ONBOARDED_KEY, PENDING_KEY, readNeedsOnboarding } from './firstVisit';
+import { usePreferences } from './preferences';
+import { removeKey, saveJson } from './storage';
+import type { ThemeChoice } from './theme';
+
+const STEPS = ['language', 'theme', 'voice', 'level', 'done'] as const;
+type Step = (typeof STEPS)[number];
+const THEMES: readonly ThemeChoice[] = ['system', 'light', 'dark'];
+const LEVELS: readonly Level[] = [1, 2, 3];
+
+/** Petit parcours d'accueil, à la toute première visite : langue → thème → son de guitare → niveau. Tout reste modifiable dans Réglages. */
+export function Onboarding() {
+  const { t } = useI18n();
+  const { locale, setLocale, theme, setTheme, level, setLevel } = usePreferences();
+  const [open, setOpen] = useState(readNeedsOnboarding);
+  const [step, setStep] = useState<Step>('language');
+  const [voice, setVoiceState] = useState<Voice>(getVoice());
+  const [loading, setLoading] = useState<Voice | null>(null);
+  const idx = STEPS.indexOf(step);
+
+  useEffect(() => {
+    if (open) saveJson(PENDING_KEY, true);
+  }, [open]);
+
+  if (!open) return null;
+
+  const finish = () => {
+    saveJson(ONBOARDED_KEY, true);
+    removeKey(PENDING_KEY);
+    // Réglages par défaut non touchés : on les enregistre pour qu'ils soient « choisis » (et que le parcours ne revienne pas).
+    setLocale(locale);
+    setTheme(theme);
+    setLevel(level);
+    setOpen(false);
+  };
+  const next = () => setStep(STEPS[Math.min(STEPS.length - 1, idx + 1)]!);
+  const back = () => setStep(STEPS[Math.max(0, idx - 1)]!);
+
+  const chooseVoice = async (v: Voice) => {
+    setVoice(v);
+    setVoiceState(v);
+    setLoading(v);
+    const ok = await loadVoice(v);
+    setLoading((cur) => (cur === v ? null : cur));
+    if (ok && getVoice() === v) playChord([43, 47, 50, 55, 59, 67], { strumMs: 35 });
+  };
+
+  return (
+    <Modal open onClose={finish} title={t('onboarding.title')}>
+      <div className="ob">
+        <header className="ob-top">
+          {idx > 0 && step !== 'done' ? (
+            <button type="button" className="btn ghost" onClick={back}>
+              ← {t('onboarding.back')}
+            </button>
+          ) : (
+            <span />
+          )}
+          <ol className="ob-dots" aria-label={t('onboarding.progress')}>
+            {STEPS.map((s, i) => (
+              <li key={s} className={i === idx ? 'on' : i < idx ? 'done' : ''} />
+            ))}
+          </ol>
+          {step !== 'done' ? (
+            <button type="button" className="btn ghost ob-skip" onClick={finish}>
+              {t('onboarding.skip')}
+            </button>
+          ) : (
+            <span />
+          )}
+        </header>
+
+        <div className="ob-step" key={step}>
+          {step === 'language' && (
+            <>
+              <p className="ob-brand">Diapason</p>
+              <h3 className="ob-title">{t('onboarding.welcome')}</h3>
+              <div className="ob-cards ob-row">
+                {LOCALES.map((l) => (
+                  <button
+                    key={l.id}
+                    type="button"
+                    className={'ob-card' + (locale === l.id ? ' sel' : '')}
+                    aria-pressed={locale === l.id}
+                    onClick={() => {
+                      setLocale(l.id);
+                      next();
+                    }}
+                  >
+                    <b>{l.name}</b>
+                  </button>
+                ))}
+              </div>
+            </>
+          )}
+
+          {step === 'theme' && (
+            <>
+              <h3 className="ob-title">{t('onboarding.theme')}</h3>
+              <div className="ob-cards ob-row">
+                {THEMES.map((th) => (
+                  <button key={th} type="button" className={'ob-card ob-theme ' + th + (theme === th ? ' sel' : '')} aria-pressed={theme === th} onClick={() => setTheme(th)}>
+                    <span className="ob-swatch" aria-hidden="true" />
+                    <b>{t(`app.settings.theme.${th}`)}</b>
+                  </button>
+                ))}
+              </div>
+              <button type="button" className="btn primary ob-cta" onClick={next}>
+                {t('onboarding.next')}
+              </button>
+            </>
+          )}
+
+          {step === 'voice' && (
+            <>
+              <h3 className="ob-title">{t('onboarding.voice')}</h3>
+              <p className="ob-sub">{t('onboarding.voiceHint')}</p>
+              <div className="ob-cards ob-grid" role="radiogroup" aria-label={t('onboarding.voice')}>
+                {VOICES.map((v) => (
+                  <button
+                    key={v.id}
+                    type="button"
+                    role="radio"
+                    aria-checked={voice === v.id}
+                    aria-busy={loading === v.id}
+                    className={'ob-card' + (voice === v.id ? ' sel' : '')}
+                    onClick={() => void chooseVoice(v.id)}
+                  >
+                    <b>{t(`app.voice.${v.id}.name`)}</b>
+                    <span>{loading === v.id ? t('app.settings.loading') : t(`app.voice.${v.id}.hint`)}</span>
+                  </button>
+                ))}
+              </div>
+              <button type="button" className="btn primary ob-cta" onClick={next}>
+                {t('onboarding.next')}
+              </button>
+            </>
+          )}
+
+          {step === 'level' && (
+            <>
+              <h3 className="ob-title">{t('onboarding.level')}</h3>
+              <p className="ob-sub">{t('onboarding.levelHint')}</p>
+              <div className="ob-cards ob-grid ob-levels">
+                {LEVELS.map((l) => (
+                  <button key={l} type="button" className={'ob-card' + (level === l ? ' sel' : '')} aria-pressed={level === l} onClick={() => setLevel(l)}>
+                    <b>{t(`app.level.${l}`)}</b>
+                    <span>{t(`onboarding.level-${l}`)}</span>
+                  </button>
+                ))}
+              </div>
+              <button type="button" className="btn primary ob-cta" onClick={next}>
+                {t('onboarding.next')}
+              </button>
+            </>
+          )}
+
+          {step === 'done' && (
+            <>
+              <h3 className="ob-title">{t('onboarding.done')}</h3>
+              <p className="ob-sub">{t('onboarding.doneHint')}</p>
+              <button type="button" className="btn primary ob-cta" onClick={finish}>
+                {t('onboarding.start')}
+              </button>
+            </>
+          )}
+        </div>
+      </div>
+    </Modal>
+  );
+}
