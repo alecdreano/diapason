@@ -33,7 +33,7 @@ export default {
   'grid-droneMajor': 'Drone majeur',
   note: 'Son entièrement synthétique, volontairement discret. Tonalité : {key}. Change le tempo ou la grille pendant la lecture.',
   scaleTitle: 'Sur quoi jouer',
-  scaleLive: "Les notes de la gamme sont colorées par degré. Lance la grille : les notes de l’accord en cours ressortent (cercles pleins), la fondamentale de l’accord en orange.",
+  scaleLive: "Les notes de la gamme sont colorées par degré. Lance la grille : les notes de l’accord en cours ressortent, la fondamentale de l’accord en orange.",
   scaleHint: "Choisis une gamme : elle s’affiche sur le manche. Quand la grille tourne, les notes de l’accord en cours ressortent.",
   board: '{name} de {root}',
 } as Record<string, string>;
