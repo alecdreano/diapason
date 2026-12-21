@@ -1,4 +1,8 @@
 export default {
+  'strum.name': "Strumming",
+  'fp.name': "Fingerpicking",
+  'strum.blurb': "Right-hand strumming patterns to follow with the click, over real chord progressions: from simple downstrokes to the shuffle.",
+  'fp.blurb': "Fingerpicking patterns (thumb and fingers) to play over your chords, one tempo at a time.",
   'section': 'Section',
   'section.exercises': 'Exercises',
   'section.strumming': 'Strumming',

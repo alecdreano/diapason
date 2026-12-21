@@ -1,10 +1,10 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { PreferencesProvider } from '@/app/preferences';
 import { ScalesModule } from '@/modules/scales/ScalesModule';
 import { MancheModule } from '@/modules/manche/MancheModule';
-import { RhythmModule } from '@/modules/rhythm/RhythmModule';
+import { ExerciseLibrary } from '@/modules/technique/ExerciseLibrary';
 
 vi.mock('@/audio/engine', () => ({
   playNote: vi.fn(),
@@ -61,9 +61,10 @@ describe('gammes / manche / rythme : langue', () => {
     renderIn('en', <MancheModule />);
     expect(screen.getByRole('heading', { name: 'The fretboard' })).toBeTruthy();
   });
-  it('Le rythme en anglais', () => {
-    renderIn('en', <RhythmModule />);
-    expect(screen.getByRole('heading', { name: 'Rhythm' })).toBeTruthy();
+  it('Le strumming en anglais (technique)', () => {
+    renderIn('en', <ExerciseLibrary initial="strumming" />);
+    fireEvent.click(screen.getAllByRole('button', { name: /Quarter notes/ })[0]!);
     expect(screen.getByRole('button', { name: /Start/ })).toBeTruthy();
+    expect(screen.getByText(/Right-hand strumming patterns/)).toBeTruthy();
   });
 });

@@ -91,12 +91,14 @@ function Page({ path }: { path: string }) {
   if (path.startsWith('/jouer/')) return <Home key={path} initialOpen={path.split('/')[2]} sub={path.split('/')[3]} />;
   if (path === '/bases' || path.startsWith('/bases/')) return <LearnModule courseId={path.split('/')[2]} lessonId={path.split('/')[3]} />;
   if (path === '/accords') return <ChordsModule />;
+  if (path === '/accords/changements') return <ChordsModule initialMode="changes" />;
+  if (path === '/technique/changes') return <Redirect to="/accords/changements" />; // le travail des changements d'accords est une section d'Accords
   if (path === '/manche') return <MancheModule />;
   if (path === '/gammes') return <ScalesModule />;
   if (path === '/tonalites') return <ChordsModule initialMode="keys" />;
   if (path === '/morceaux' || path.startsWith('/morceaux/')) return <SongsModule songId={path.split('/')[2]} />;
   if (path === '/technique' || path.startsWith('/technique/')) return <TechniqueModule key={path} sub={path.split('/')[2]} />;
-  if (path === '/rythme') return <Redirect to="/technique/strumming" />; // l'ancien module Rythme est devenu « Strumming »
+  if (path === '/rythme') return <Redirect to="/technique/strumming" />; // l'ancien module Rythme est devenu la technique « Strumming »
   if (path === '/intervalles') return <IntervalsModule />;
   if (path === '/oreille' || path.startsWith('/oreille/')) return <Redirect to="/intervalles" />; // ancien module Oreille
   return <NotFound path={path} />;

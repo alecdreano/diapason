@@ -4,6 +4,7 @@ export default {
   'mode.explore': 'Explorer',
   'mode.gallery': 'Galerie',
   'mode.practice': 'S’entraîner',
+  'mode.changes': 'Changements',
   'mode.keys': 'Tonalités',
   major: 'majeur',
   minor: 'mineur',

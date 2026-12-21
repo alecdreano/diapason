@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { PreferencesProvider } from '@/app/preferences';
 import { Quiz } from '@/modules/manche/Quiz';
-import { RhythmModule } from '@/modules/rhythm/RhythmModule';
+import { ExerciseLibrary } from '@/modules/technique/ExerciseLibrary';
 import { ScalesModule } from '@/modules/scales/ScalesModule';
 
 vi.mock('@/audio/engine', () => ({
@@ -48,16 +48,14 @@ describe('quiz du manche (interface)', () => {
   });
 });
 
-describe('rythme (interface)', () => {
-  it('le tempo se saisit à la main et se borne', () => {
-    wrap(<RhythmModule />);
-    const input = screen.getByLabelText('Tempo en battements par minute') as HTMLInputElement;
-    fireEvent.focus(input);
-    fireEvent.change(input, { target: { value: '120' } });
-    fireEvent.blur(input);
-    expect(input.value).toBe('120');
-    fireEvent.click(screen.getByLabelText('Plus 5 BPM'));
-    expect(input.value).toBe('125');
+describe('strumming (interface)', () => {
+  it('chaque rythmique est une carte repliable, avec tempo et clic', () => {
+    wrap(<ExerciseLibrary initial="strumming" />);
+    const cards = screen.getAllByRole('article');
+    expect(cards.length).toBeGreaterThan(3);
+    fireEvent.click(cards[0]!.querySelector('button.ex-head')!);
+    expect(screen.getByLabelText('Tempo de l’exercice')).toBeTruthy();
+    expect(screen.getByRole('button', { name: /Lancer|Démarrer|Start/ })).toBeTruthy();
   });
 });
 

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import { audioNow, onStopAll, playNote, scheduleClick } from '@/audio/engine';
 import { PlayButton } from '@/ui/PlayButton';
 import { ChipGroup, Segmented } from '@/ui/Controls';
@@ -18,9 +18,11 @@ import { usePreferences } from '@/app/preferences';
 import { useI18n } from '@/i18n';
 import { scheduleTab, tabDurationMs, toTabColumns } from '@/data/tablature';
 import { LevelBadge, type Level } from '@/modules/shared/levels';
+import { FINGER_PATTERNS } from '@/data/fingerPatterns';
+import { STRUM_PATTERNS } from '@/data/strumPatterns';
+import { FingerCard, StrumCard } from './PatternCards';
 import { TabStaff } from './TabStaff';
 import './technique.css';
-import { FingerpickingTool } from './FingerpickingTool';
 
 const bestKey = (id: string) => `technique.best.${id}`;
 
@@ -163,12 +165,18 @@ function ExerciseCard({ ex, open, onToggle }: { ex: Exercise; open: boolean; onT
   );
 }
 
+const STRUM = 'strumming';
+const FINGER = 'fingerpicking';
+type Pick = TechniqueId | typeof STRUM | typeof FINGER;
+
 /** Tout le travail technique au même endroit : une technique (ou les changements d'accords), puis ses exercices. */
 export function ExerciseLibrary({ initial }: { initial?: string }) {
   const { t, tp, locale } = useI18n();
   const { level: userLevel } = usePreferences();
   const techniques = techniquesFor(userLevel);
-  const [tech, setTech] = useState<TechniqueId>(() => techniques.find((t) => t.id === initial)?.id ?? techniques[0]!.id);
+  const [tech, setTech] = useState<Pick>(() =>
+    initial === STRUM || initial === FINGER ? initial : (techniques.find((t) => t.id === initial)?.id ?? techniques[0]!.id),
+  );
   const [openId, setOpenId] = useState<string | null>(null);
   const [level, setLevelState] = useState<Level | 0>(() => loadJson<Level | 0>('technique.level', 0));
   const setLevel = (l: Level | 0) => {
@@ -178,77 +186,89 @@ export function ExerciseLibrary({ initial }: { initial?: string }) {
   };
   // Exercices (et techniques entières) réservés aux niveaux supérieurs : on le dit, sans les montrer.
   const hiddenCount = EXERCISES.filter((e) => e.level > userLevel || techniqueInfo(e.technique).level > userLevel).length;
-  const info = techniqueInfo(tech);
-  const all = exercisesAt(tech, userLevel);
-  const levels = ([1, 2, 3] as const).filter((l) => all.some((e) => e.level === l));
+  const isStrum = tech === STRUM;
+  const isFinger = tech === FINGER;
+  const info = isStrum || isFinger ? null : techniqueInfo(tech);
+  // Exercices et motifs ont la même présentation : une liste de cartes repliables, filtrable par niveau.
+  const items: { id: string; level: Level; card: (open: boolean, toggle: () => void) => ReactNode }[] = isStrum
+    ? STRUM_PATTERNS.filter((p) => p.level <= userLevel).map((p) => ({
+        id: p.id,
+        level: p.level,
+        card: (open, toggle) => <StrumCard p={p} open={open} onToggle={toggle} />,
+      }))
+    : isFinger
+      ? FINGER_PATTERNS.filter((p) => p.level <= userLevel).map((p) => ({
+          id: p.id,
+          level: p.level,
+          card: (open, toggle) => <FingerCard p={p} open={open} onToggle={toggle} />,
+        }))
+      : exercisesAt(tech as TechniqueId, userLevel).map((ex) => ({
+          id: ex.id,
+          level: ex.level,
+          card: (open, toggle) => <ExerciseCard ex={ex} open={open} onToggle={toggle} />,
+        }));
+  const levels = ([1, 2, 3] as const).filter((l) => items.some((e) => e.level === l));
   // Un niveau mémorisé qui n'existe pas pour cette technique ne filtre rien.
   const active: Level | 0 = levels.includes(level as Level) ? level : 0;
-  const list = active ? all.filter((e) => e.level === active) : all;
+  const list = active ? items.filter((e) => e.level === active) : items;
   return (
-    <>
-      <div className="tool">
-        <div className="tool-head">
-          <div className="field">
-            <ChipGroup
-              pill
-              label={t('technique.pickTechnique')}
-              value={tech}
-              onChange={(next) => {
-                setTech(next);
-                setOpenId(null);
-              }}
-              options={techniques.map((tech) => ({ value: tech.id, label: techniqueText(locale, tech).title }))}
-            />
-          </div>
-        </div>
-        <p className="tech-intro">
-          <span>{techniqueText(locale, info).blurb}</span> <a href={href(`/bases/techniques/${info.lesson}`)}>{t('technique.seeLesson')}</a>
-        </p>
-        {
-          <div className="tool-body ex-list">
-            {levels.length > 1 && (
-              <div className="tech-filter">
-                <Segmented
-                  pill
-                  label={t('technique.level.filter')}
-                  value={active}
-                  onChange={setLevel}
-                  options={[
-                    { value: 0 as Level | 0, label: t('technique.level.all') },
-                    ...levels.map((l) => ({ value: l as Level | 0, label: t(`technique.level.${l}`) })),
-                  ]}
-                />
-              </div>
-            )}
-            {list.length === 0 && <p className="tech-empty">{t('technique.empty')}</p>}
-            {hiddenCount > 0 && (
-              <p className="tech-hidden" role="note">
-                {tp('technique.hiddenLevel', hiddenCount)}
-              </p>
-            )}
-            {list.map((ex, i) => {
-              const head =
-                !active && ex.level !== list[i - 1]?.level ? (
-                  <h3 className="ex-level-title">
-                    <LevelBadge level={ex.level} named />
-                  </h3>
-                ) : null;
-              return (
-                <div key={ex.id}>
-                  {head}
-                  <ExerciseCard ex={ex} open={openId === ex.id} onToggle={() => setOpenId(openId === ex.id ? null : ex.id)} />
-                </div>
-              );
-            })}
-          </div>
-        }
+    <div className="tool">
+      <div className="tool-head param-bar">
+        <ChipGroup
+          pill
+          label={t('technique.pickTechnique')}
+          value={tech}
+          onChange={(next) => {
+            setTech(next);
+            setOpenId(null);
+          }}
+          options={[
+            ...techniques.map((x) => ({ value: x.id as Pick, label: techniqueText(locale, x).title })),
+            { value: STRUM as Pick, label: t('technique.strum.name') },
+            { value: FINGER as Pick, label: t('technique.fp.name') },
+          ]}
+        />
+        {levels.length > 1 && (
+          <Segmented
+            pill
+            label={t('technique.level.filter')}
+            value={active}
+            onChange={setLevel}
+            options={[
+              { value: 0 as Level | 0, label: t('technique.level.all') },
+              ...levels.map((l) => ({ value: l as Level | 0, label: t(`technique.level.${l}`) })),
+            ]}
+          />
+        )}
       </div>
-      {tech === 'fingerstyle' && (
-        <>
-          <h2 className="sub-title">{t('technique.fingerpicking.title')}</h2>
-          <FingerpickingTool />
-        </>
-      )}
-    </>
+      <p className="tech-intro">
+        {info ? (
+          <>
+            <span>{techniqueText(locale, info).blurb}</span>{' '}
+            <a href={href(`/bases/techniques/${info.lesson}`)}>{t('technique.seeLesson')}</a>
+          </>
+        ) : (
+          <span>{t(isStrum ? 'technique.strum.blurb' : 'technique.fp.blurb')}</span>
+        )}
+      </p>
+      <div className="tool-body ex-list">
+        {list.length === 0 && <p className="tech-empty">{t('technique.empty')}</p>}
+        {hiddenCount > 0 && !isStrum && !isFinger && (
+          <p className="tech-hidden" role="note">
+            {tp('technique.hiddenLevel', hiddenCount)}
+          </p>
+        )}
+        {list.map((it, i) => (
+          <div key={it.id}>
+            {!active && it.level !== list[i - 1]?.level && (
+              <h3 className="ex-level-title">
+                <LevelBadge level={it.level} named />
+              </h3>
+            )}
+            {it.card(openId === it.id, () => setOpenId(openId === it.id ? null : it.id))}
+          </div>
+        ))}
+      </div>
+    </div>
   );
 }

@@ -71,6 +71,7 @@ const STATIC_PATHS = new Set([
   '/',
   '/bases',
   '/accords',
+  '/accords/changements',
   '/tonalites',
   '/gammes',
   '/manche',
@@ -84,7 +85,7 @@ const TECHNIQUE_IDS: ReadonlySet<string> = new Set(TECHNIQUES.map((t) => t.id));
 /** Vrai si l'adresse (sans « # ») ouvre une page existante. `lessons` donne, pour un cours, la liste de ses leçons (null si le cours n'existe pas). */
 /** Entrées du volet « Travaille ton jeu » de l'accueil (adresses `/jouer/<id>`). */
 const PLAY_IDS = new Set(['chord-practice', 'fret-quiz', 'improvise']);
-const TECHNIQUE_SECTIONS = new Set(['changes', 'strumming', 'fingerpicking']);
+const TECHNIQUE_SECTIONS = new Set(['strumming', 'fingerpicking']);
 
 export function isValidPath(path: string, lessons: (courseId: string) => readonly string[] | null): boolean {
   if (STATIC_PATHS.has(path)) return true;

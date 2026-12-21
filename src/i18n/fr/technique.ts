@@ -1,4 +1,8 @@
 export default {
+  'strum.name': "Strumming",
+  'fp.name': "Arpèges",
+  'strum.blurb': "Des rythmiques de main droite à suivre au clic, sur de vraies grilles d’accords : du simple « bas-bas » au shuffle.",
+  'fp.blurb': "Des motifs d’arpèges (pouce et doigts) à jouer sur tes accords, un tempo après l’autre.",
   'section': 'Section',
   'section.exercises': 'Exercices',
   'section.strumming': 'Strumming',
