@@ -243,25 +243,59 @@ export function PitchMatchGame() {
     let phaseShift = 0;
     let last = 0;
     let energy = viz.current.energy;
-    /** Une corde tendue d'un bord à l'autre : onde stationnaire, plus de ventres quand le son monte, traînée de mouvement. */
-    const string = (hz: number, e: number, t: number, color: string, width: number, alpha: number, trail: number): void => {
-      const c = wavesFor(hz);
+    /** Une corde tendue d'un bord à l'autre : onde stationnaire, plus de ventres quand le son monte, traînée de mouvement diffuse. */
+    const trace = (c: number, amp: number, swing: number, harmonic: number): void => {
       const cy = h * 0.4;
+      ctx.beginPath();
+      for (let x = 0; x <= w; x += 3) {
+        const u = x / w;
+        const env = Math.pow(Math.sin(Math.PI * u), 0.9);
+        const y =
+          cy +
+          amp * env * swing * (Math.sin(2 * Math.PI * c * u) + harmonic * Math.sin(4 * Math.PI * c * u + 1.1 * swing));
+        if (x === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+    };
+    const string = (hz: number, e: number, t: number, color: string, soft: boolean): void => {
+      const c = wavesFor(hz);
       const amp = Math.min(h * 0.17, 130) * (0.12 + 0.88 * e);
-      for (let k = trail; k >= 0; k--) {
-        const swing = Math.cos(t - k * 0.16);
-        ctx.beginPath();
-        for (let x = 0; x <= w; x += 3) {
-          const u = x / w;
-          const y = cy + amp * swing * Math.pow(Math.sin(Math.PI * u), 0.9) * Math.sin(2 * Math.PI * c * u);
-          if (x === 0) ctx.moveTo(x, y);
-          else ctx.lineTo(x, y);
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.strokeStyle = color;
+      if (soft) {
+        // Traînée : le souvenir du mouvement, de plus en plus pâle.
+        for (let k = 9; k >= 1; k--) {
+          trace(c, amp, Math.cos(t - k * 0.13), 0.22);
+          ctx.lineWidth = 1.5;
+          ctx.globalAlpha = 0.3 / (1 + k * 0.55);
+          ctx.stroke();
         }
-        ctx.strokeStyle = color;
-        ctx.lineWidth = k === 0 ? width : width * 0.8;
-        ctx.globalAlpha = alpha * (k === 0 ? 1 : 0.38 / k);
-        ctx.lineCap = 'round';
+        // Halo : plusieurs traits larges et très transparents, empilés.
+        for (const [width, alpha] of [
+          [22, 0.04],
+          [13, 0.07],
+          [7, 0.12],
+        ] as const) {
+          trace(c, amp, Math.cos(t), 0.22);
+          ctx.lineWidth = width;
+          ctx.globalAlpha = alpha * (0.4 + 0.6 * e);
+          ctx.stroke();
+        }
+        trace(c, amp, Math.cos(t), 0.22);
+        ctx.lineWidth = 2.2;
+        ctx.globalAlpha = 0.95;
+        ctx.shadowColor = color;
+        ctx.shadowBlur = 14;
         ctx.stroke();
+        ctx.shadowBlur = 0;
+      } else {
+        for (let k = 3; k >= 0; k--) {
+          trace(c, amp, Math.cos(t - k * 0.16), 0);
+          ctx.lineWidth = 1.4;
+          ctx.globalAlpha = k === 0 ? 0.5 : 0.12 / k;
+          ctx.stroke();
+        }
       }
       ctx.globalAlpha = 1;
     };
@@ -269,15 +303,28 @@ export function PitchMatchGame() {
       ctx.clearRect(0, 0, w, h);
       const v = viz.current;
       const cy = h * 0.4;
-      // La corde au repos et ses deux chevilles.
+      if (v.targetHz !== null) string(v.targetHz, energy * 0.9, phaseShift * 0.8, ink, false);
+      string(v.hz, energy, phaseShift, accent, true);
+      // Les extrémités se fondent dans le papier.
+      ctx.globalCompositeOperation = 'destination-out';
+      for (const [x0, x1] of [
+        [0, w * 0.18],
+        [w, w * 0.82],
+      ] as const) {
+        const g = ctx.createLinearGradient(x0, 0, x1, 0);
+        g.addColorStop(0, 'rgba(0,0,0,1)');
+        g.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = g;
+        ctx.fillRect(Math.min(x0, x1), 0, Math.abs(x1 - x0), h);
+      }
+      ctx.globalCompositeOperation = 'source-over';
+      // La corde au repos : un fil très fin.
       ctx.strokeStyle = faint;
       ctx.lineWidth = 1;
       ctx.beginPath();
-      ctx.moveTo(0, cy);
-      ctx.lineTo(w, cy);
+      ctx.moveTo(w * 0.08, cy);
+      ctx.lineTo(w * 0.92, cy);
       ctx.stroke();
-      if (v.targetHz !== null) string(v.targetHz, energy * 0.9, phaseShift * 0.8, ink, 1.6, 0.4, 2);
-      string(v.hz, energy, phaseShift, accent, 2.6, 1, 5);
     };
     let raf = 0;
     const frame = (now: number): void => {
