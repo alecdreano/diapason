@@ -1,6 +1,6 @@
 import { INTERVALS as I, type Interval, transpose } from './intervals';
 import { type Note, mod, pitchClass } from './notes';
-import { type FretPosition, MAX_FRET, STRING_NUMBERS, midiAt } from './tuning';
+import { type FretPosition, MAX_FRET, NECK_FRETS, STRING_NUMBERS, midiAt } from './tuning';
 
 export type ScaleId =
   | 'pentatonicMinor'
@@ -88,4 +88,57 @@ export function scaleBoxes(root: Note, scale: ScaleDefinition, maxFret: number =
     if (ok) boxes.push({ from, to, positions });
   }
   return boxes;
+}
+
+/**
+ * Une « position » de gamme : le schéma (la « boîte ») qui part d'un degré de la gamme joué sur la corde de Mi grave.
+ * La position 1 part de la fondamentale, la 2 du degré suivant, etc. ; plus la fondamentale est haute sur le Mi grave,
+ * plus tout le schéma est haut sur le manche. Le même schéma revient 12 frettes plus haut ou plus bas : `positions`
+ * contient toutes ses occurrences sur le manche, `from`/`to` la première (celle qui part de la fondamentale du Mi grave).
+ */
+export interface ScalePosition {
+  /** Numéro de la position (1 = part de la fondamentale). */
+  number: number;
+  /** Degré de la gamme (indice dans `scale.intervals`, 0 = fondamentale) joué en premier sur le Mi grave. */
+  degreeIndex: number;
+  from: number;
+  to: number;
+  positions: FretPosition[];
+}
+
+export function scalePositions(root: Note, scale: ScaleDefinition, neckFrets: number = NECK_FRETS): ScalePosition[] {
+  const pcs = scalePitchClasses(root, scale);
+  const inScale = (string: (typeof STRING_NUMBERS)[number], fret: number) => pcs.has(mod(midiAt(string, fret), 12));
+  const rootFret = mod(pitchClass(root) - 4, 12); // fret de la fondamentale sur le Mi grave (0 à 11)
+  const baseWidth = scale.intervals.length >= 7 ? 5 : 4;
+  const out: ScalePosition[] = [];
+  scale.intervals.forEach((iv, degreeIndex) => {
+    const start = rootFret + iv.semitones; // frette du degré sur le Mi grave
+    let found: { from: number; to: number } | null = null;
+    for (const width of [baseWidth, baseWidth + 1]) {
+      for (let from = start - (width - 1); from <= start && !found; from++) {
+        if (from < 0) continue;
+        const to = from + width - 1;
+        let ok = true;
+        // le Mi grave commence bien par ce degré : aucune note de la gamme plus bas dans la fenêtre
+        for (let f = from; f < start; f++) if (inScale(6, f)) ok = false;
+        for (const s of STRING_NUMBERS) {
+          let n = 0;
+          for (let f = from; f <= to; f++) if (inScale(s, f)) n++;
+          if (n < 2) ok = false;
+        }
+        if (ok) found = { from, to };
+      }
+      if (found) break;
+    }
+    const win = found ?? { from: start, to: start + baseWidth - 1 };
+    const positions: FretPosition[] = [];
+    for (let shift = -24; shift <= 24; shift += 12) {
+      if (win.from + shift < 0 || win.to + shift > neckFrets) continue;
+      for (const s of STRING_NUMBERS)
+        for (let f = win.from; f <= win.to; f++) if (inScale(s, f + shift)) positions.push({ string: s, fret: f + shift });
+    }
+    out.push({ number: degreeIndex + 1, degreeIndex, from: win.from, to: win.to, positions });
+  });
+  return out;
 }

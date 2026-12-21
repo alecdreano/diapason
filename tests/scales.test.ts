@@ -8,6 +8,7 @@ import {
   parseNote,
   pitchClass,
   scaleBoxes,
+  scalePositions,
   scalePitchClasses,
   scaleRunMidi,
   scaleTones,
@@ -97,5 +98,46 @@ describe('boîtes de gammes', () => {
     const box = scaleBoxes(parseNote('A'), SCALES.pentatonicMinor).find((b) => b.from === 5)!;
     expect(box).toBeDefined();
     expect(box.positions.filter((p) => p.string === 6).map((p) => p.fret)).toEqual([5, 8]);
+  });
+});
+
+describe('positions de gammes (schémas partant du Mi grave)', () => {
+  it('une position par note de la gamme, de la fondamentale vers l’aigu', () => {
+    for (const id of scaleIds)
+      for (const r of COMMON_ROOTS) {
+        const ps = scalePositions(r, SCALES[id]);
+        expect(ps).toHaveLength(SCALES[id].intervals.length);
+        expect(ps.map((p) => p.number)).toEqual(ps.map((_, i) => i + 1));
+        for (let i = 1; i < ps.length; i++) expect(ps[i]!.from, `${id} ${formatNote(r, 'en')}`).toBeGreaterThanOrEqual(ps[i - 1]!.from);
+      }
+  });
+  it('chaque position ne contient que des notes de la gamme, au moins 2 par corde, et part du bon degré sur le Mi grave', () => {
+    for (const id of scaleIds)
+      for (const r of COMMON_ROOTS) {
+        const pcs = scalePitchClasses(r, SCALES[id]);
+        const rootFret = mod(pitchClass(r) - 4, 12);
+        scalePositions(r, SCALES[id]).forEach((pos) => {
+          const label = `${id} ${formatNote(r, 'en')} pos ${pos.number}`;
+          for (const p of pos.positions) expect(pcs.has(mod(midiAt(p.string, p.fret), 12)), label).toBe(true);
+          // la première occurrence peut dépasser le manche (frette > 24) : on regarde alors celle 12 frettes plus bas
+          const shift = pos.to > 24 ? 12 : 0;
+          const primary = pos.positions.filter((p) => p.fret >= pos.from - shift && p.fret <= pos.to - shift);
+          for (let s = 1; s <= 6; s++) expect(primary.filter((p) => p.string === s).length, label).toBeGreaterThanOrEqual(2);
+          const lowest = Math.min(...primary.filter((p) => p.string === 6).map((p) => p.fret));
+          expect(lowest, label).toBe(rootFret + SCALES[id].intervals[pos.degreeIndex]!.semitones - shift);
+        });
+      }
+  });
+  it('La pentatonique mineure : position 1 = frettes 5–8, position 2 = frettes 7–10', () => {
+    const ps = scalePositions(parseNote('A'), SCALES.pentatonicMinor);
+    expect([ps[0]!.from, ps[0]!.to]).toEqual([5, 8]);
+    expect([ps[1]!.from, ps[1]!.to]).toEqual([7, 10]);
+    expect(ps[0]!.positions.filter((p) => p.string === 6 && p.fret <= 12).map((p) => p.fret)).toEqual([5, 8]);
+  });
+  it('plus la fondamentale est haute sur le Mi grave, plus le schéma est haut', () => {
+    const f = (n: string) => scalePositions(parseNote(n), SCALES.pentatonicMinor)[0]!.from;
+    expect(f('E')).toBe(0);
+    expect(f('G')).toBe(3);
+    expect(f('B')).toBe(7);
   });
 });

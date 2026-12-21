@@ -3107,3 +3107,16 @@ footer.foot {
   text-align: left;
   cursor: pointer;
 }
+
+
+.fretboard.pannable {
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+}
+.fretboard.pannable:active {
+  cursor: grabbing;
+}
+.fretboard.pannable.vertical {
+  touch-action: pan-x;
+}

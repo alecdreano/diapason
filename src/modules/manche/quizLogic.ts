@@ -6,6 +6,8 @@ import { type FretPosition, type StringNumber, type Tuning, STRING_NUMBERS, midi
  * Le tirage favorise les positions où l'utilisateur se trompe (répétition espacée simplifiée).
  */
 export interface QuizSettings {
+  /** Première frette incluse (0 par défaut). */
+  minFret?: number;
   maxFret: number;
   strings: readonly StringNumber[];
   /** false = notes naturelles seulement (Do Ré Mi Fa Sol La Si). */
@@ -30,7 +32,7 @@ export function candidatePositions(s: QuizSettings): FretPosition[] {
   const out: FretPosition[] = [];
   for (const string of STRING_NUMBERS) {
     if (!s.strings.includes(string)) continue;
-    for (let fret = 0; fret <= s.maxFret; fret++) {
+    for (let fret = s.minFret ?? 0; fret <= s.maxFret; fret++) {
       const pos = { string, fret };
       if (s.accidentals || NATURAL_PITCH_CLASSES.includes(pitchClassAt(pos, s.tuning))) out.push(pos);
     }

@@ -18,12 +18,13 @@ import {
   midiAt,
   mod,
   pitchClass,
-  scaleBoxes,
+  scalePositions,
   scaleRunMidi,
   scaleTones,
   simpleDegree,
 } from '@/theory';
 import { SCALE_LEVEL, forLevel } from '@/data/levels';
+import { panWindow, MAX_PAN } from '@/ui/neckWindow';
 import { DegreeLegend } from '@/ui/DegreeLegend';
 import { useI18n } from '@/i18n';
 import { scaleName } from '@/i18n/names';
@@ -41,11 +42,13 @@ export function ScalesModule() {
   const scaleOrder = forLevel([...SCALE_ORDER, ...EXPERT_SCALES], (id) => SCALE_LEVEL[id], level);
   const scaleId = scaleOrder.includes(scaleChoice) ? scaleChoice : 'pentatonicMinor';
   const [labels, setLabels] = useState<'notes' | 'degrees'>('notes');
-  const [boxIndex, setBoxIndex] = useState(-1); // -1 = tout le manche
-  const [others, setOthers] = useState(true); // montrer les autres boîtes en filigrane
+  const [boxIndex, setBoxIndex] = useState(-1); // -1 = toute la gamme, partout
+  const [others, setOthers] = useState(true); // montrer le reste de la gamme en filigrane
+  const [start, setStart] = useState(0); // début de la fenêtre de 12 frettes
+  const { minFret, maxFret } = panWindow(start);
   const scale = SCALES[scaleId];
   const tones = useMemo(() => scaleTones(root, scale), [root, scale]);
-  const boxes = useMemo(() => scaleBoxes(root, scale), [root, scale]);
+  const boxes = useMemo(() => scalePositions(root, scale), [root, scale]);
   const box = boxIndex >= 0 ? boxes[Math.min(boxIndex, boxes.length - 1)] : undefined;
 
   const marks = useMemo<FretMark[]>(() => {
@@ -53,7 +56,7 @@ export function ScalesModule() {
     const inBox = box ? new Set(box.positions.map((p) => `${p.string}:${p.fret}`)) : null;
     const out: FretMark[] = [];
     for (let s = 1; s <= 6; s++)
-      for (let f = 0; f <= 12; f++) {
+      for (let f = minFret; f <= maxFret; f++) {
         const tone = byPc.get(mod(midiAt(s as 1, f), 12));
         if (!tone) continue;
         const outside = inBox !== null && !inBox.has(`${s}:${f}`);
@@ -67,7 +70,12 @@ export function ScalesModule() {
         });
       }
     return out;
-  }, [tones, box, labels, fmt, others]);
+  }, [tones, box, labels, fmt, others, minFret, maxFret]);
+  const choosePosition = (i: number) => {
+    setBoxIndex(i);
+    const b = i >= 0 ? boxes[i] : undefined;
+    if (b) setStart(Math.max(0, Math.min(MAX_PAN, b.from - (b.from > 0 ? 1 : 0)))); // amène le schéma dans la fenêtre
+  };
   const nameInSentence = (id: ScaleId) => (locale === 'fr' ? scaleName(locale, id).toLowerCase() : scaleName(locale, id));
 
   const rootMidi = 48 + pc; // Do3 + hauteur
@@ -99,6 +107,7 @@ export function ScalesModule() {
               onChange={(v) => {
                 setScaleId(v);
                 setBoxIndex(-1);
+                setStart(0);
               }}
               options={scaleOrder.map((id) => ({ value: id, label: scaleName(locale, id) }))}
             />
@@ -106,14 +115,14 @@ export function ScalesModule() {
         </div>
         <div className="tool-head">
           <div className="field">
-            <span className="eyebrow">{t('scales.zone')}</span>
+            <span className="eyebrow">{t('scales.position')}</span>
             <ChipGroup
-              label={t('scales.zoneAria')}
+              label={t('scales.positionAria')}
               value={boxIndex}
-              onChange={setBoxIndex}
+              onChange={choosePosition}
               options={[
-                { value: -1, label: t('scales.wholeNeck') },
-                ...boxes.map((b, i) => ({ value: i, label: t('scales.frets', { from: b.from, to: b.to }) })),
+                { value: -1, label: t('scales.allPositions') },
+                ...boxes.map((b, i) => ({ value: i, label: String(b.number) })),
               ]}
             />
           </div>
@@ -146,6 +155,9 @@ export function ScalesModule() {
         </div>
         <Fretboard
           marks={marks}
+          minFret={minFret}
+          maxFret={maxFret}
+          onPan={setStart}
           onPositionClick={onPositionClick}
           ariaLabel={t('scales.fretboardAria', { scale: scaleName(locale, scaleId), root: fmt(root) })}
         />

@@ -50,12 +50,12 @@ describe('gammes / manche / rythme : langue', () => {
     renderIn('en', <ScalesModule />);
     expect(screen.getByRole('heading', { name: 'Scales' })).toBeTruthy();
     expect(screen.getByText('Hear it in real songs', { exact: false })).toBeTruthy();
-    expect(screen.getByText('Whole fretboard')).toBeTruthy();
+    expect(screen.getByText('All')).toBeTruthy();
   });
   it('Gammes en français', () => {
     renderIn('fr', <ScalesModule />);
     expect(screen.getByRole('heading', { name: 'Les gammes' })).toBeTruthy();
-    expect(screen.getByText('Tout le manche')).toBeTruthy();
+    expect(screen.getByText('Toutes')).toBeTruthy();
   });
   it('Le manche en anglais', () => {
     renderIn('en', <MancheModule />);

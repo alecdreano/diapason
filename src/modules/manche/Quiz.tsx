@@ -12,7 +12,7 @@ const statsKeyFor = (tuningId: string) => (tuningId === 'standard' ? 'quiz.manch
 const BEST_KEY = 'quiz.manche.best';
 type Status = 'asking' | 'right' | 'wrong';
 
-export function Quiz({ maxFret }: { maxFret: number }) {
+export function Quiz({ maxFret, minFret = 0, onPan }: { maxFret: number; minFret?: number; onPan?: (start: number) => void }) {
   const { fmt, tuning } = usePreferences();
   const { t, tr } = useI18n();
   const STATS_KEY = statsKeyFor(tuning.id);
@@ -31,7 +31,7 @@ export function Quiz({ maxFret }: { maxFret: number }) {
   const targetRef = useRef(target);
   targetRef.current = target;
 
-  const settings = useMemo(() => ({ maxFret, strings, accidentals, tuning }), [maxFret, strings, accidentals, tuning]);
+  const settings = useMemo(() => ({ minFret, maxFret, strings, accidentals, tuning }), [minFret, maxFret, strings, accidentals, tuning]);
   const choices = answerChoices(accidentals);
   const names = (p: number) => enharmonicNames(p).map(fmt).join(' / ');
 
@@ -130,7 +130,7 @@ export function Quiz({ maxFret }: { maxFret: number }) {
         </div>
         {target ? (
           <>
-            <Fretboard marks={marks} maxFret={maxFret} ariaLabel={t('fretboard.quiz.aria')} />
+            <Fretboard marks={marks} onPan={onPan} minFret={minFret} maxFret={maxFret} ariaLabel={t('fretboard.quiz.aria')} />
             <div className="mq-answers" role="group" aria-label={t('fretboard.quiz.question')}>
               {choices.map((pc) => (
                 <button

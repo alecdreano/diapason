@@ -8,6 +8,10 @@ import { type Note, enharmonicNames, mod, note, pitchClass } from './notes';
 export type StringNumber = 1 | 2 | 3 | 4 | 5 | 6;
 export const STRING_NUMBERS: readonly StringNumber[] = [1, 2, 3, 4, 5, 6];
 export const MAX_FRET = 12;
+/** Longueur totale du manche proposée à l'écran (frettes 0 à 24) : on en voit 12 à la fois et on fait glisser la fenêtre vers l'aigu. */
+export const NECK_FRETS = 24;
+/** Nombre de frettes visibles à la fois (frettes 0 à 12 au départ). */
+export const VIEW_FRETS = 12;
 
 const OPEN_MIDI: Record<StringNumber, number> = { 6: 40, 5: 45, 4: 50, 3: 55, 2: 59, 1: 64 };
 

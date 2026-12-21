@@ -8,21 +8,19 @@ import { Fretboard, type FretMark } from '@/ui/Fretboard';
 import {
   type FretPosition,
   type Note,
-  STRING_NUMBERS,
   enharmonicNames,
   pitchClass,
   midiAt,
   mod,
-  openStringMidi,
   positionsOfPitchClass,
 } from '@/theory';
 import { NATURAL_PITCH_CLASSES } from './quizLogic';
 
 type Guides = 'naturals' | 'none';
 
-export function Explorer({ maxFret }: { maxFret: number }) {
+export function Explorer({ maxFret, minFret = 0, onPan }: { maxFret: number; minFret?: number; onPan?: (start: number) => void }) {
   const { fmt, tuning } = usePreferences();
-  const { t, tp } = useI18n();
+  const { t } = useI18n();
   // Par défaut aucune note n'est choisie : tout le manche est affiché. Repères : aucun par défaut.
   const [root, setRoot] = useState<Note | null>(null);
   const pc = root ? pitchClass(root) : null;
@@ -30,7 +28,10 @@ export function Explorer({ maxFret }: { maxFret: number }) {
   const [guides, setGuides] = useState<Guides>('none');
 
   const names = (p: number) => enharmonicNames(p).map(fmt).join(' / ');
-  const positions = useMemo(() => (pc === null ? [] : positionsOfPitchClass(pc, maxFret, tuning)), [pc, maxFret, tuning]);
+  const positions = useMemo(
+    () => (pc === null ? [] : positionsOfPitchClass(pc, maxFret, tuning).filter((p) => p.fret >= minFret)),
+    [pc, maxFret, minFret, tuning],
+  );
 
   const marks = useMemo<FretMark[]>(() => {
     const out: FretMark[] = [];
@@ -38,7 +39,7 @@ export function Explorer({ maxFret }: { maxFret: number }) {
       // Toutes les notes : les naturelles en plein, les altérées en filigrane.
       for (let p = 0; p < 12; p++) {
         const natural = NATURAL_PITCH_CLASSES.includes(p);
-        for (const pos of positionsOfPitchClass(p, maxFret, tuning))
+        for (const pos of positionsOfPitchClass(p, maxFret, tuning).filter((q) => q.fret >= minFret))
           out.push({ ...pos, variant: natural ? 'note' : 'ghost', label: fmt(enharmonicNames(p)[0]!) });
       }
       return out;
@@ -46,26 +47,20 @@ export function Explorer({ maxFret }: { maxFret: number }) {
     if (guides === 'naturals') {
       for (const np of NATURAL_PITCH_CLASSES) {
         if (np === pc) continue;
-        for (const p of positionsOfPitchClass(np, maxFret, tuning))
+        for (const p of positionsOfPitchClass(np, maxFret, tuning).filter((q) => q.fret >= minFret))
           out.push({ ...p, variant: 'ghost', label: fmt(enharmonicNames(np)[0]!) });
       }
     }
     const label = fmt(enharmonicNames(pc)[0]!);
     for (const p of positions) out.push({ ...p, variant: 'root', label });
     return out;
-  }, [guides, pc, positions, maxFret, fmt, tuning]);
+  }, [guides, pc, positions, maxFret, minFret, fmt, tuning]);
 
   const onPositionClick = (p: FretPosition) => {
     const midi = midiAt(p.string, p.fret, tuning);
     setPc(mod(midi, 12));
     playNote(midi);
   };
-
-  const byString = STRING_NUMBERS.map((s) => ({
-    string: s,
-    open: fmt(enharmonicNames(mod(openStringMidi(s, tuning), 12))[0]!),
-    frets: positions.filter((p) => p.string === s).map((p) => p.fret),
-  }));
 
   return (
     <div className="tool">
@@ -101,31 +96,12 @@ export function Explorer({ maxFret }: { maxFret: number }) {
       <div className="tool-body">
         <Fretboard
           marks={marks}
+          minFret={minFret}
           maxFret={maxFret}
+          onPan={onPan}
           onPositionClick={onPositionClick}
           ariaLabel={pc === null ? t('fretboard.explorer.ariaAll') : t('fretboard.explorer.aria', { note: names(pc) })}
         />
-        <div className="legend">
-          <div className="mn-name">
-            {pc === null ? t('fretboard.explorer.all') : names(pc)}
-            <small>
-              {pc === null
-                ? t('fretboard.explorer.allCount', { max: maxFret })
-                : tp('fretboard.explorer.count', positions.length, { max: maxFret })}
-            </small>
-          </div>
-          <span className="mn-hint">{t(pc === null ? 'fretboard.explorer.hintAll' : 'fretboard.explorer.hint')}</span>
-        </div>
-        {pc !== null && (
-          <div className="mn-positions">
-            {byString.map((r) => (
-              <div key={r.string}>
-                <b>{t('fretboard.explorer.string', { n: r.string, open: r.open })}</b>
-                {r.frets.length ? r.frets.map((f) => (f === 0 ? t('fretboard.open') : f)).join(' · ') : '—'}
-              </div>
-            ))}
-          </div>
-        )}
       </div>
     </div>
   );
