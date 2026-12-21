@@ -213,7 +213,6 @@ export function SongPage({ song }: { song: Song }) {
               />
             </div>
             <div className="field">
-              <span className="eyebrow">{t('songs.capo.eyebrow')}</span>
               <div className="sg-capo">
                 <ChipGroup
                   pill

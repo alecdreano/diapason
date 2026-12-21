@@ -77,19 +77,29 @@ export function ChordExplorer({ selection, onSelect }: Props) {
             options={availableTypes(level).map((ty) => ({ value: ty, label: typeLabel(ty, locale) }))}
           />
         </div>
+        {positions.length > 1 && (
+          <Segmented
+            pill
+            label={t('chords.explorer.positionAria')}
+            value={position!.id}
+            onChange={(id) => onSelect({ positionId: id })}
+            options={positions.map((p) => ({ value: p.id, label: positionLabel(p, fmt, true, locale) }))}
+          />
+        )}
+        <Segmented
+          pill
+          label={t('chords.explorer.underStrings')}
+          value={mode}
+          onChange={setMode}
+          options={[
+            { value: 'notes', label: t('chords.explorer.labelNotes') },
+            { value: 'degrees', label: t('chords.explorer.labelDegrees') },
+          ]}
+        />
       </div>
 
       <div className="tool-body chord-layout">
         <div className="chord-stage">
-          {positions.length > 1 && (
-            <Segmented
-              pill
-              label={t('chords.explorer.positionAria')}
-              value={position!.id}
-              onChange={(id) => onSelect({ positionId: id })}
-              options={positions.map((p) => ({ value: p.id, label: positionLabel(p, fmt, true, locale) }))}
-            />
-          )}
           {position && view ? (
             <>
               <div className="chord-diagram-wrap">
@@ -140,22 +150,6 @@ export function ChordExplorer({ selection, onSelect }: Props) {
                 </span>
               </div>
             ))}
-          </div>
-
-          <div className="row chord-section tight">
-            <span className="eyebrow" style={{ margin: 0 }}>
-              {t('chords.explorer.underStrings')}
-            </span>
-            <Segmented
-              pill
-              label={t('chords.explorer.labelsAria')}
-              value={mode}
-              onChange={setMode}
-              options={[
-                { value: 'notes', label: t('chords.explorer.labelNotes') },
-                { value: 'degrees', label: t('chords.explorer.labelDegrees') },
-              ]}
-            />
           </div>
 
           <p className="eyebrow chord-section">{t('chords.explorer.changes')}</p>

@@ -372,8 +372,8 @@ h3 {
 }
 .tool-head {
   display: flex;
-  justify-content: space-between;
-  align-items: flex-end;
+  justify-content: flex-start; /* paramètres groupés à gauche, côte à côte */
+  align-items: center;
   padding: var(--s-4) var(--s-5);
   border-bottom: 1px solid var(--line);
   gap: var(--s-5);
@@ -3119,4 +3119,37 @@ footer.foot {
 }
 .fretboard.pannable.vertical {
   touch-action: pan-x;
+}
+
+/* Barre de paramètres (pastilles) en tête d'un outil, et bloc de faits sous le manche : communs à Gammes, Intervalles… */
+.param-bar {
+  align-items: center;
+  justify-content: flex-start;
+  gap: var(--s-3) var(--s-4);
+}
+.facts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--s-6);
+  margin-bottom: var(--s-5);
+  padding: var(--s-5);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+}
+.facts > * {
+  min-width: 0;
+}
+.facts p {
+  margin: 0;
+}
+.facts .eyebrow {
+  margin-bottom: var(--s-2);
+}
+@media (max-width: 760px) {
+  .facts {
+    grid-template-columns: minmax(0, 1fr);
+    padding: var(--s-4);
+    gap: var(--s-4);
+  }
 }

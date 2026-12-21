@@ -73,9 +73,9 @@ export function IntervalDiscover() {
   }, [pc, n, fmt, rootNote, up, down, interval]);
 
   return (
-    <div className="ear-disc">
-      <div className="ear-disc-pick">
-        <div className="ear-field">
+    <>
+      <div className="tool">
+        <div className="tool-head param-bar">
           <ChipGroup
             pill
             label={t('ear.disc.interval')}
@@ -87,18 +87,17 @@ export function IntervalDiscover() {
             }))}
             square
           />
-        </div>
-        <div className="ear-field">
           <RootPill label={t('ear.disc.start')} value={rootNote} onChange={setRootNote} />
         </div>
-      </div>
-
-      <div className="ear-disc-body" key={id}>
-        <div className="ear-disc-lesson">
-          <h2 className="ear-disc-title">{lesson.name}</h2>
-          <p className="ear-disc-sum">{lesson.summary}</p>
-          <p className="ear-disc-char">{lesson.character}</p>
-          <div className="ear-disc-play">
+        <Fretboard
+          marks={marks}
+          ariaLabel={t('ear.disc.boardLabel', { name: lesson.name, root: formatNote(rootNote, locale) })}
+          onPositionClick={(p) => playNote(midiAt(p.string, p.fret))}
+        />
+        <DegreeLegend degrees={[1, simpleDegree(interval)]} />
+        <div className="legend">
+          <div className="sc-name">{lesson.name}</div>
+          <div className="sc-actions">
             <PlayButton start={() => playInterval(rootMidi, rootMidi + n, 'up')}>{t('ear.disc.up')}</PlayButton>
             {n > 0 && (
               <PlayButton className="btn ghost" start={() => playInterval(rootMidi, rootMidi - n, 'down')}>
@@ -111,25 +110,23 @@ export function IntervalDiscover() {
               </PlayButton>
             )}
           </div>
+        </div>
+      </div>
+
+      <div className="facts" key={id}>
+        <div className="ear-disc-lesson">
+          <h2 className="ear-disc-title">{lesson.name}</h2>
+          <p className="ear-disc-sum">{lesson.summary}</p>
+          <p className="ear-disc-char">{lesson.character}</p>
           <p className="ear-disc-names">
             {n > 0
               ? tr('ear.disc.names.both', { root: fmt(rootNote), up: fmt(up), down: fmt(down) })
               : tr('ear.disc.names.single', { root: fmt(rootNote), up: fmt(up) })}
           </p>
-        </div>
-
-        <div className="ear-disc-board">
-          <Fretboard
-            marks={marks}
-            ariaLabel={t('ear.disc.boardLabel', { name: lesson.name, root: formatNote(rootNote, locale) })}
-            onPositionClick={(p) => playNote(midiAt(p.string, p.fret))}
-          />
-          <DegreeLegend degrees={[1, simpleDegree(interval)]} />
           <p className="legend-text">{t('ear.disc.boardLegend')}</p>
         </div>
-
         <div className="ear-disc-songs">
-          <h3 className="sub-title">{t('ear.disc.recognise')}</h3>
+          <p className="eyebrow">{t('ear.disc.recognise')}</p>
           <ul className="ear-songs">
             {lesson.examples.map((ex) => (
               <li key={ex.title}>
@@ -152,6 +149,6 @@ export function IntervalDiscover() {
           <p className="legend-text">{t('ear.disc.songsHint')}</p>
         </div>
       </div>
-    </div>
+    </>
   );
 }

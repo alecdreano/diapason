@@ -93,7 +93,7 @@ export function ScalesModule() {
         <h1>{t('scales.title')}</h1>
       </div>
       <div className="tool">
-        <div className="tool-head sc-bar">
+        <div className="tool-head param-bar">
           <RootPill value={root} onChange={setRoot} label={t('scales.root')} />
           <ParamPill label={t('scales.scale')} value={scaleName(locale, scaleId)}>
             {(close) => (
@@ -150,7 +150,7 @@ export function ScalesModule() {
           </div>
         </div>
       </div>
-      <div className="sc-facts">
+      <div className="facts">
         <div>
           <p className="eyebrow">{t('scales.theNotes')}</p>
           <p className="sc-notes">
