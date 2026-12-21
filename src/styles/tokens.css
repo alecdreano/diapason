@@ -38,10 +38,10 @@
   /* Typographie */
   --font-display: 'Fraunces Variable', Fraunces, 'Iowan Old Style', Georgia, serif;
   --font-ui: 'Inter Variable', Inter, system-ui, -apple-system, sans-serif;
-  --fs-hero: clamp(72px, 12vw, 176px);
-  --fs-h1: 56px;
-  --fs-h2: 44px;
-  --fs-h3: 28px;
+  --fs-hero: clamp(56px, 12vw, 176px);
+  --fs-h1: clamp(34px, 4.5vw + 10px, 56px); /* fluide : 56 px dès 1024 px de large */
+  --fs-h2: clamp(28px, 3.5vw + 8px, 44px);
+  --fs-h3: clamp(22px, 1.6vw + 12px, 28px);
   --fs-body: 16px;
   --fs-small: 14px;
   --fs-label: 12px; /* capitales, interlettrage .14em */
@@ -70,7 +70,11 @@
 
   /* Mise en page */
   --wrap: 1180px;
-  --gutter: 40px;
+  --gutter: clamp(16px, 4.5vw - 6px, 40px); /* 16 px à 360 px, 40 px dès 1024 px */
+  --safe-top: env(safe-area-inset-top, 0px); /* encoche, barre d'accueil iOS */
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
 }
 
 /* Thème sombre : mêmes noms de jetons, valeurs recalculées (contrastes vérifiés par tests/degree-colors.test.ts).

@@ -6,8 +6,33 @@
 }
 html {
   -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent; /* le retour tactile passe par :active */
+}
+/* Application installée : pas de « tirer pour rafraîchir » ni de rebond qui décalerait la page. */
+@media (display-mode: standalone) {
+  html {
+    overscroll-behavior-y: none;
+  }
+}
+/* Pas de délai de double-tap ni de zoom parasite sur les contrôles. */
+a,
+button,
+input,
+select,
+textarea,
+summary,
+label,
+[role='button'],
+[role='radio'],
+[role='tab'],
+[role='switch'] {
+  touch-action: manipulation;
 }
 body {
+  min-height: 100vh;
+  min-height: 100dvh;
+  overflow-x: clip;
   margin: 0;
   background: var(--paper);
   color: var(--ink);
@@ -34,7 +59,7 @@ a {
 .wrap {
   max-width: var(--wrap);
   margin: 0 auto;
-  padding: 0 var(--gutter);
+  padding: var(--safe-top) max(var(--gutter), var(--safe-right)) var(--safe-bottom) max(var(--gutter), var(--safe-left));
 }
 .eyebrow {
   font: 500 var(--fs-label) var(--font-ui);
@@ -68,6 +93,26 @@ h3 {
   color: var(--ink-2);
   margin: 0 0 var(--s-6);
   max-width: 640px;
+}
+
+/* Retour tactile : l'équivalent sobre du survol */
+.btn:active:not(:disabled),
+.chip:active {
+  border-color: var(--ink);
+}
+.btn.ghost:active:not(:disabled) {
+  background: var(--accent-soft);
+}
+.seg button:active:not([aria-pressed='true']) {
+  background: var(--accent-soft);
+}
+/* Champs ≥ 16 px sur écran tactile : iOS ne zoome pas à la prise de focus */
+@media (pointer: coarse) {
+  input:not([type='range'], [type='checkbox'], [type='radio']),
+  select,
+  textarea {
+    font-size: 16px;
+  }
 }
 
 /* En-tête */
@@ -589,16 +634,57 @@ footer.foot {
 }
 
 @media (max-width: 860px) {
-  :root {
-    --gutter: 20px;
-  }
+  /* En-tête : logo + Réglages sur une ligne, puis une barre d'onglets qui défile (l'onglet courant est centré par App.tsx). */
   .hdr {
     flex-wrap: wrap;
+    gap: var(--s-1) var(--s-4);
+    padding: var(--s-3) 0 0;
   }
   .hdr nav {
     order: 3;
-    width: 100%;
+    flex: 1 0 100%;
+    gap: var(--s-1);
+    margin: 0 calc(-1 * var(--gutter));
+    padding: 0 var(--gutter);
     overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+    border-bottom: 1px solid var(--line);
+    /* bords fondus : indice qu'on peut faire défiler */
+    -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 var(--gutter), #000 calc(100% - 28px), transparent);
+    mask-image: linear-gradient(90deg, transparent 0, #000 var(--gutter), #000 calc(100% - 28px), transparent);
+  }
+  .hdr nav::-webkit-scrollbar {
+    display: none;
+  }
+  .hdr nav a,
+  .hdr nav span {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 var(--s-3);
+    border-bottom: 2px solid transparent;
+    scroll-snap-align: center;
+  }
+  .hdr nav a:active {
+    color: var(--ink);
+    background: var(--accent-soft);
+  }
+  .hdr nav a[aria-current='page'] {
+    border-color: var(--accent-deep);
+  }
+  .page-title {
+    padding: var(--s-5) 0 var(--s-4);
+    gap: var(--s-4);
+  }
+  .tool-head {
+    padding: var(--s-3) var(--s-4);
+    gap: var(--s-3);
+  }
+  .tool-body {
+    padding: var(--s-4);
   }
   .idx a,
   .idx .soon {
@@ -1913,6 +1999,10 @@ footer.foot {
   border-radius: 50%;
   background: var(--accent-deep);
 }
+.settings-backdrop,
+.settings-head {
+  display: none;
+}
 .settings-pop {
   position: absolute;
   right: 0;
@@ -2559,6 +2649,97 @@ footer.foot {
   justify-content: space-between;
 }
 
+/* Réglages en feuille (bas de l'écran) sur téléphone */
+@media (max-width: 640px) {
+  html.sheet-open {
+    overflow: hidden;
+  }
+  .settings-btn {
+    min-height: 44px;
+  }
+  .settings-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 59;
+    background: rgb(22 21 15 / 0.45);
+    animation: sheet-fade var(--t-base) var(--ease);
+  }
+  .settings-pop {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    top: auto;
+    z-index: 60;
+    width: auto;
+    max-height: 88vh;
+    max-height: 88dvh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border-width: 1px 0 0;
+    border-radius: 14px 14px 0 0;
+    padding: 0 max(var(--s-4), var(--safe-right)) calc(var(--s-5) + var(--safe-bottom)) max(var(--s-4), var(--safe-left));
+    animation: sheet-up var(--t-slow) var(--ease);
+  }
+  .settings-pop:focus {
+    outline: none;
+  }
+  .settings-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: var(--paper);
+    padding: var(--s-3) 0 var(--s-2);
+    border-bottom: 1px solid var(--line);
+  }
+  .settings-title {
+    font: 400 var(--fs-h3) var(--font-display);
+  }
+  .settings-close {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    display: grid;
+    place-items: center;
+  }
+  .settings-close:active {
+    background: var(--ink);
+    color: var(--paper);
+  }
+  .settings-line {
+    flex-wrap: wrap;
+  }
+  .voice-item {
+    min-height: 56px;
+  }
+  .voice-item:active {
+    border-color: var(--ink);
+  }
+}
+@keyframes sheet-up {
+  from {
+    transform: translateY(40px);
+    opacity: 0;
+  }
+}
+@keyframes sheet-fade {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .settings-pop,
+  .settings-backdrop {
+    animation: none;
+  }
+}
+
 /* ---------- Indicateur de son flottant ---------- */
 .sound-pill {
   position: fixed;
@@ -2629,6 +2810,77 @@ footer.foot {
 .sound-pill:hover .sound-stop,
 .sound-pill:focus-visible .sound-stop {
   max-width: 12px;
+}
+/* Téléphone : pastille compacte dans le coin (zone sûre), sans survol : le carré « stop » est toujours visible. */
+@media (max-width: 640px) {
+  .sound-pill {
+    right: max(12px, var(--safe-right));
+    bottom: max(12px, var(--safe-bottom));
+  }
+  /* de la place sous le contenu pour que la pastille ne cache jamais le bas de page */
+  .wrap {
+    padding-bottom: calc(72px + var(--safe-bottom));
+  }
+}
+@media (hover: none) {
+  .sound-pill {
+    gap: 10px;
+  }
+  .sound-pill .sound-stop {
+    max-width: 12px;
+  }
+  .sound-pill:active {
+    background: var(--accent-deep);
+  }
+}
+
+/* Messages discrets (mise à jour, installation) : en bas à gauche, à côté de la pastille de son */
+.toast-stack {
+  position: fixed;
+  z-index: 55;
+  left: max(20px, var(--safe-left));
+  bottom: max(20px, var(--safe-bottom));
+  width: min(380px, calc(100% - 40px));
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  pointer-events: none;
+}
+.toast {
+  pointer-events: auto;
+  background: var(--paper);
+  border: 1px solid var(--ink);
+  border-radius: var(--r-sm);
+  padding: var(--s-3) var(--s-4);
+  animation: pill-in 260ms var(--ease);
+}
+.toast-text {
+  margin: 0 0 var(--s-3);
+  font-size: var(--fs-small);
+  line-height: 1.45;
+}
+.toast-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+}
+.toast-btn {
+  padding: 8px 18px;
+  min-height: 44px;
+}
+@media (max-width: 640px) {
+  .toast-stack {
+    left: max(12px, var(--safe-left));
+    bottom: max(12px, var(--safe-bottom));
+    /* laisse la place à la pastille de son (≈ 50 px) à droite */
+    width: auto;
+    right: calc(max(12px, var(--safe-right)) + 62px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .toast {
+    animation: none;
+  }
 }
 @keyframes sound-bar {
   0%,

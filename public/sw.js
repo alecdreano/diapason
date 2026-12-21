@@ -1,30 +1,84 @@
 /* Diapason — service worker : fonctionnement hors-ligne après une première visite.
-   Pages : réseau d'abord (toujours à jour), cache en secours. Ressources : cache d'abord, mise à jour en arrière-plan. */
-const CACHE = 'diapason-v2';
+   - Coque (page, icônes, manifeste, ressources versionnées) pré-cachée à l'installation.
+   - Pages : réseau d'abord, cache puis page « hors-ligne » en secours.
+   - Sons de guitare : cache d'abord, remplis à la demande (l'application les précharge déjà).
+   - Autres ressources : « stale-while-revalidate » (cache tout de suite, mise à jour en arrière-plan).
+   - Nouvelle version : elle attend (waiting) jusqu'à ce que la page envoie SKIP_WAITING (bouton « Recharger »). */
+importScripts('sw-lib.js');
+const L = self.DiapasonSW;
 
 self.addEventListener('install', (event) => {
-  event.waitUntil(caches.open(CACHE).then((c) => c.addAll(['./', 'icon.svg', 'icon-192.png', 'icon-512.png', 'manifest.webmanifest'])).then(() => self.skipWaiting()));
+  event.waitUntil(
+    (async () => {
+      const cache = await caches.open(L.SHELL_CACHE);
+      await cache.addAll(L.CORE);
+      // Ressources versionnées de la page : au mieux (un échec ne bloque pas l'installation).
+      try {
+        const res = await fetch('./', { cache: 'reload' });
+        const urls = L.extractAssetUrls(await res.clone().text()).map((u) => new URL(u, self.registration.scope).href);
+        const assets = await caches.open(L.ASSET_CACHE);
+        await Promise.all(urls.map((u) => assets.add(u).catch(() => undefined)));
+      } catch {
+        /* hors-ligne pendant l'installation : la coque de base suffit */
+      }
+    })(),
+  );
 });
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim()),
+    (async () => {
+      const names = await caches.keys();
+      await Promise.all(L.staleCaches(names).map((n) => caches.delete(n)));
+      await self.clients.claim();
+    })(),
   );
 });
 
+self.addEventListener('message', (event) => {
+  if (event.data && event.data.type === 'SKIP_WAITING') self.skipWaiting();
+});
+
+async function navigate(req) {
+  try {
+    const res = await fetch(req);
+    if (L.cacheable(res)) (await caches.open(L.SHELL_CACHE)).put('./', res.clone());
+    return res;
+  } catch {
+    return (await caches.match('./')) || (await caches.match(L.OFFLINE_URL)) || Response.error();
+  }
+}
+
+async function cacheFirst(req, cacheName) {
+  const cache = await caches.open(cacheName);
+  const hit = await cache.match(req);
+  if (hit) return hit;
+  const res = await fetch(req);
+  if (L.cacheable(res)) cache.put(req, res.clone());
+  return res;
+}
+
+async function staleWhileRevalidate(req, event) {
+  const cache = await caches.open(L.ASSET_CACHE);
+  const hit = await cache.match(req);
+  const update = fetch(req)
+    .then((res) => {
+      if (L.cacheable(res)) cache.put(req, res.clone());
+      return res;
+    })
+    .catch(() => undefined);
+  if (hit) {
+    event.waitUntil(update);
+    return hit;
+  }
+  return (await update) || Response.error();
+}
+
 self.addEventListener('fetch', (event) => {
   const req = event.request;
-  if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) return;
-  if (req.mode === 'navigate') {
-    event.respondWith(
-      fetch(req).then((res) => { const copy = res.clone(); caches.open(CACHE).then((c) => c.put('./', copy)); return res; }).catch(() => caches.match('./')),
-    );
-    return;
-  }
-  event.respondWith(
-    caches.match(req).then((hit) => {
-      const network = fetch(req).then((res) => { if (res.ok) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(req, copy)); } return res; });
-      return hit || network;
-    }),
-  );
+  const kind = L.routeFor(req, self.location.origin);
+  if (kind === 'ignore') return;
+  if (kind === 'navigate') event.respondWith(navigate(req));
+  else if (kind === 'sound') event.respondWith(cacheFirst(req, L.SOUND_CACHE));
+  else event.respondWith(staleWhileRevalidate(req, event));
 });

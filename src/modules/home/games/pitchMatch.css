@@ -637,3 +637,108 @@
   max-width: 34ch;
   color: var(--ink-2);
 }
+
+/* ---------- Mobile : Retrouver la hauteur ---------- */
+.g-pitch button {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+/* Le ruban et la scène captent le geste : aucun défilement ni zoom de page pendant le glissement */
+.g-pitch-ribbon,
+.g-pitch-handle {
+  touch-action: none;
+  -webkit-touch-callout: none;
+}
+.g-pitch-viz,
+.g-pitch-canvas {
+  touch-action: pan-y;
+  -webkit-user-select: none;
+  user-select: none;
+}
+@media (pointer: coarse), (max-width: 640px) {
+  .g-pitch .btn,
+  .g-pitch .chip,
+  .g-pitch .seg button {
+    min-height: 44px;
+  }
+  .g-pitch .chip {
+    min-width: 44px;
+  }
+  .g-pitch-ribbon {
+    height: 112px;
+  }
+  .g-pitch-handle {
+    width: 56px;
+    margin-left: -28px;
+  }
+  .g-pitch-knob {
+    width: 36px;
+    height: 36px;
+  }
+  .g-pitch-fine {
+    gap: var(--s-3);
+  }
+  .g-pitch-pip {
+    min-width: 32px;
+    height: 32px;
+  }
+}
+@media (hover: none) {
+  .g-pitch-intro .btn:hover {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--on-color);
+  }
+}
+@media (max-width: 520px) {
+  .g-pitch-settings {
+    grid-template-columns: 1fr;
+  }
+  .g-pitch-intro {
+    padding: var(--s-6) var(--s-3);
+  }
+  .g-pitch-intro .g-pitch-lead {
+    font-size: 25px;
+  }
+  .g-pitch-viz {
+    height: 150px;
+  }
+  .g-pitch-mark-name {
+    font-size: 17px;
+  }
+  .g-pitch-error-num {
+    font-size: 44px;
+  }
+  .g-pitch-controls {
+    gap: var(--s-2);
+  }
+  .g-pitch-controls .spacer {
+    display: none;
+  }
+  .g-pitch-controls .btn {
+    flex: 1 1 130px;
+  }
+  .g-pitch-actions .btn {
+    flex: 1 1 140px;
+  }
+  .g-pitch-avg {
+    font-size: 56px;
+  }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .g-pitch {
+    gap: var(--s-3);
+  }
+  .g-pitch-viz {
+    height: 96px;
+  }
+  .g-pitch-ribbon {
+    height: 88px;
+  }
+  .g-pitch-intro {
+    padding: var(--s-4);
+  }
+  .g-pitch-error-num {
+    font-size: 36px;
+  }
+}

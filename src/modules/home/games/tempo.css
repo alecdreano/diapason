@@ -456,3 +456,120 @@
 .g-tempo-top {
   width: 100%;
 }
+
+/* ---------- Mobile : Le bon tempo ---------- */
+.g-tempo button,
+.g-tempo input {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+/* La zone de tape ne doit ni faire défiler ni zoomer : le tap est déclenché au toucher (pointerdown) */
+.g-tempo-disc,
+.g-tempo-stage {
+  touch-action: none;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.g-tempo-disc.tappable {
+  min-height: 44px;
+}
+@media (hover: none) {
+  .g-tempo-choice:hover {
+    transform: none;
+    background: var(--ink);
+    border-color: var(--ink);
+  }
+  .g-tempo-choice:hover::before {
+    opacity: 0.55;
+  }
+  .g-tempo-choice:active {
+    background: var(--accent-deep);
+    border-color: var(--accent-deep);
+  }
+  .g-tempo-crumb:hover {
+    background: none;
+    color: inherit;
+  }
+}
+@media (pointer: coarse), (max-width: 640px) {
+  .g-tempo .btn,
+  .g-tempo-modes button,
+  .g-tempo-crumb {
+    min-height: 44px;
+  }
+  .g-tempo-input input {
+    font-size: 44px; /* ≥ 16 px : pas de zoom iOS */
+    min-height: 48px;
+  }
+}
+@media (max-width: 760px) {
+  .g-tempo-choice {
+    flex-direction: row;
+    justify-content: flex-start;
+    min-height: 96px;
+    padding: var(--s-4);
+    gap: var(--s-4);
+    text-align: left;
+  }
+  .g-tempo-choice-icon {
+    margin-bottom: 0;
+    flex: none;
+  }
+  .g-tempo-choice-icon svg {
+    width: 84px;
+    height: 56px;
+  }
+  .g-tempo-choice b {
+    font-size: 24px;
+  }
+  .g-tempo-choice > span:last-child {
+    flex: 1;
+  }
+  .g-tempo-choices {
+    gap: var(--s-3);
+  }
+}
+@media (max-width: 480px) {
+  .g-tempo-fq {
+    font-size: 26px;
+  }
+  .g-tempo-stage {
+    width: min(100%, 280px);
+  }
+  .g-tempo-bpm {
+    font-size: 56px;
+  }
+  .g-tempo-modes {
+    width: 100%;
+    justify-content: center;
+  }
+  .g-tempo-modes button {
+    flex: 1 1 auto;
+    padding: 8px 12px;
+  }
+  .g-tempo-actions .btn {
+    min-width: 200px;
+  }
+  .g-tempo-verdict {
+    font-size: 26px;
+  }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .g-tempo {
+    gap: var(--s-3);
+  }
+  .g-tempo-stage {
+    width: min(100%, 200px);
+  }
+  .g-tempo-bpm {
+    font-size: 44px;
+  }
+  .g-tempo-note,
+  .g-tempo-q {
+    font-size: 56px;
+  }
+  .g-tempo-choice {
+    min-height: 84px;
+  }
+}

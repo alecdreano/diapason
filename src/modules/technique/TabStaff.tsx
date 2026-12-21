@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { StringNumber } from '@/theory';
 import './technique.css';
 
@@ -41,6 +41,20 @@ export function TabStaff({
   const W = LEFT + columns.length * COL + 8;
   const H = TOP + GAP * 5 + (footer ? 40 : 22);
   const wrap = useRef<HTMLDivElement>(null);
+  // Indice de défilement : bords dégradés là où la tablature continue.
+  const [edges, setEdges] = useState({ left: false, right: false });
+  const measure = useCallback(() => {
+    const el = wrap.current;
+    if (!el) return;
+    const left = el.scrollLeft > 4;
+    const right = el.scrollLeft + el.clientWidth < el.scrollWidth - 4;
+    setEdges((e) => (e.left === left && e.right === right ? e : { left, right }));
+  }, []);
+  useEffect(() => {
+    measure();
+    window.addEventListener('resize', measure);
+    return () => window.removeEventListener('resize', measure);
+  }, [measure, columns.length]);
   // Pendant la lecture, la colonne active reste visible.
   useEffect(() => {
     const el = wrap.current;
@@ -51,7 +65,12 @@ export function TabStaff({
   const y = (s: StringNumber) => TOP + (s - 1) * GAP;
   const names = ['e', 'B', 'G', 'D', 'A', 'E'];
   return (
-    <div className="tabstaff-wrap" ref={wrap}>
+    <div
+      className={'tabstaff-wrap' + (edges.left ? ' fade-l' : '') + (edges.right ? ' fade-r' : '')}
+      ref={wrap}
+      onScroll={measure}
+      tabIndex={edges.left || edges.right ? 0 : undefined}
+    >
       <svg className="tabstaff" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={ariaLabel} width={W * SCALE} height={H * SCALE}>
         {names.map((n, i) => (
           <g key={n}>

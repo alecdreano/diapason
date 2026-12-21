@@ -35,3 +35,215 @@
   color: var(--ink-2);
   font-size: var(--fs-small);
 }
+
+/* ---------- Mobile : cours « Les bases » ---------- */
+.lschema-art {
+  max-width: 100%;
+}
+
+@media (max-width: 860px) {
+  /* Liste des leçons : une bande défilante (puces d'au moins 44 px), plus une colonne interminable. */
+  .course-nav {
+    flex-direction: row;
+    gap: var(--s-2);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x proximity;
+    padding-bottom: var(--s-2);
+    margin-inline: calc(var(--s-4) * -1);
+    padding-inline: var(--s-4);
+    -webkit-overflow-scrolling: touch;
+    mask-image: linear-gradient(to right, transparent 0, #000 var(--s-4), #000 calc(100% - var(--s-5)), transparent 100%);
+  }
+  .course-nav li {
+    flex: none;
+    scroll-snap-align: center;
+  }
+  .course-nav button {
+    width: auto;
+    min-height: 44px;
+    align-items: center;
+    max-width: 17rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: var(--s-2) var(--s-4);
+    white-space: nowrap;
+    touch-action: manipulation;
+  }
+  .course-nav button > span:nth-child(2) {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .course-nav button[aria-current='true'] {
+    border-color: var(--accent-deep);
+  }
+}
+
+@media (max-width: 640px) {
+  .lesson h2 {
+    font-size: 24px;
+  }
+  .lesson-foot .btn {
+    flex: 1 1 0;
+    min-height: 44px;
+    touch-action: manipulation;
+  }
+  .goto-link,
+  .course-switch a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding-inline: 16px;
+    touch-action: manipulation;
+  }
+  .goto-link:active {
+    background: var(--accent-soft);
+  }
+  .ccard-grid {
+    grid-template-columns: repeat(auto-fill, minmax(min(250px, 100%), 1fr));
+  }
+  .path {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .path-link {
+    min-height: 44px;
+  }
+  .lesson .btn,
+  .lesson .play-row .btn {
+    min-height: 44px;
+    touch-action: manipulation;
+  }
+
+  /* Diagrammes d'accords : deux par ligne. */
+  .lfigs {
+    gap: var(--s-4) var(--s-3);
+  }
+  .lfig {
+    width: calc(50% - var(--s-2));
+    min-width: 0;
+  }
+  .lfig-name {
+    overflow-wrap: anywhere;
+  }
+
+  /* Rythme : les cases se resserrent, le comptage reste lisible. */
+  .rcell.beat .rcount {
+    font-size: 15px;
+  }
+
+  /* Tableaux de symboles : une carte par ligne (symbole + nom en tête, explication dessous). */
+  .symtable-wrap {
+    overflow-x: visible;
+  }
+  .symtable:not(.symtable-grid),
+  .symtable:not(.symtable-grid) tbody {
+    display: block;
+    max-width: none;
+  }
+  .symtable:not(.symtable-grid) thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .symtable:not(.symtable-grid) tr {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 2px var(--s-3);
+    align-items: baseline;
+    padding: var(--s-3) 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .symtable:not(.symtable-grid) td {
+    display: block;
+    padding: 0;
+    border: 0;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .symtable:not(.symtable-grid) td:nth-child(3) {
+    grid-column: 1 / -1;
+    color: var(--ink-2);
+  }
+  .symtable:not(.symtable-grid) .sym {
+    white-space: normal;
+  }
+  /* Tableau croisé (transposition) : il défile, la première colonne reste en place. */
+  .symtable-wrap:has(.symtable-grid) {
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
+    background:
+      linear-gradient(to right, var(--paper) 30%, transparent) left / 24px 100% no-repeat local,
+      linear-gradient(to left, var(--paper) 30%, transparent) right / 24px 100% no-repeat local,
+      linear-gradient(to right, var(--line), transparent) left / 8px 100% no-repeat scroll,
+      linear-gradient(to left, var(--line), transparent) right / 8px 100% no-repeat scroll;
+  }
+  .symtable-grid th,
+  .symtable-grid td {
+    white-space: nowrap;
+  }
+  .symtable-grid td.sym {
+    position: sticky;
+    left: 0;
+    background: var(--paper);
+  }
+
+  /*
+   * Schémas : les petits SVG se redimensionnent à 100 % ; leurs textes de 9 à 11 unités
+   * deviendraient illisibles à 360 px, on les relève à 12 (réglage mobile seulement).
+   */
+  .lschema-art svg:not([viewBox^='0 0 5']) text[font-size='9'],
+  .lschema-art svg:not([viewBox^='0 0 5']) text[font-size='9.5'],
+  .lschema-art svg:not([viewBox^='0 0 5']) text[font-size='10'],
+  .lschema-art svg:not([viewBox^='0 0 5']) text[font-size='10.5'],
+  .lschema-art svg:not([viewBox^='0 0 5']) text[font-size='11'],
+  .lschema-art svg:not([viewBox^='0 0 5']) text[font-size='11.5'] {
+    font-size: 12px;
+  }
+
+  /* Schémas larges (≥ 450 unités) : taille réelle, le conteneur défile, bords dégradés comme indice. */
+  .lschema-art:has(svg[viewBox^='0 0 5']),
+  .lschema-art:has(svg[viewBox^='0 0 45']),
+  .lschema-art:has(svg[viewBox^='0 0 46']),
+  .lschema-art:has(svg[viewBox^='0 0 47']),
+  .lschema-art:has(svg[viewBox^='0 0 48']),
+  .lschema-art:has(svg[viewBox^='0 0 49']) {
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
+    background:
+      linear-gradient(to right, var(--paper) 30%, transparent) left / 24px 100% no-repeat local,
+      linear-gradient(to left, var(--paper) 30%, transparent) right / 24px 100% no-repeat local,
+      linear-gradient(to right, var(--line), transparent) left / 8px 100% no-repeat scroll,
+      linear-gradient(to left, var(--line), transparent) right / 8px 100% no-repeat scroll;
+  }
+  .lschema-art svg[viewBox^='0 0 5'],
+  .lschema-art svg[viewBox^='0 0 45'],
+  .lschema-art svg[viewBox^='0 0 46'],
+  .lschema-art svg[viewBox^='0 0 47'],
+  .lschema-art svg[viewBox^='0 0 48'],
+  .lschema-art svg[viewBox^='0 0 49'] {
+    min-width: 520px;
+  }
+}
+
+@media (max-width: 480px) {
+  .kx-scale,
+  .note-row {
+    gap: var(--s-2);
+  }
+  .note-row .btn,
+  .kx-note {
+    min-height: 44px;
+  }
+}
+
+@media (hover: none) {
+  .goto-link:hover,
+  .ccard-link:hover,
+  .path-link:hover {
+    background: transparent;
+  }
+}

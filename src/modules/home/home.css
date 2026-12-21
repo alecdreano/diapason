@@ -126,13 +126,15 @@
   border-color: var(--accent-deep);
   border-width: 3px;
 }
-from {
-  opacity: 0.55;
-  transform: scale(0.85);
-}
-to {
-  opacity: 0;
-  transform: scale(1.35);
+@keyframes hm-wave {
+  from {
+    opacity: 0.55;
+    transform: scale(0.85);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.35);
+  }
 }
 .hm-bpm {
   position: absolute;
@@ -346,9 +348,11 @@ to {
   font-size: 11px;
   letter-spacing: 0.06em;
 }
-from {
-  opacity: 0;
-  transform: translateY(-4px);
+@keyframes hm-pop {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
 }
 .hm-seg {
   display: grid;
@@ -381,9 +385,11 @@ from {
   gap: var(--s-4);
   animation: hm-fade var(--t-slow) var(--ease);
 }
-from {
-  opacity: 0;
-  transform: translateY(6px);
+@keyframes hm-fade {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
 }
 .hm-strings {
   display: grid;
@@ -582,4 +588,176 @@ from {
   flex: 1;
   height: 1px;
   background: var(--line);
+}
+
+/* ---------- Mobile : accueil, accordeur, métronome (pouce, 360–430 px, paysage) ---------- */
+.hm-card button,
+.hm-card .hm-switch,
+.hm-card .btn {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.hm-menu-list {
+  overscroll-behavior: contain;
+  width: min(280px, calc(100vw - 2 * var(--s-5)));
+}
+.hm-menu-list button:active {
+  background: var(--accent-soft);
+}
+@media (pointer: coarse), (max-width: 640px) {
+  .hm-menu-btn {
+    min-height: 44px;
+    padding: 0 18px;
+  }
+  .hm-seg button {
+    min-height: 44px;
+  }
+  .hm-tap {
+    min-height: 48px;
+    padding: 0 36px;
+  }
+  .hm-round {
+    width: 48px;
+    height: 48px;
+  }
+  .hm-menu-list button {
+    min-height: 44px;
+    font-size: 15px;
+  }
+  .hm-menu-list button span {
+    font-size: 12px;
+  }
+  .hm-switch {
+    min-height: 44px;
+    font-size: 15px;
+  }
+  .hm-switch span {
+    width: 46px;
+    height: 28px;
+  }
+  .hm-switch span::after {
+    width: 20px;
+    height: 20px;
+  }
+  .hm-switch input:checked + span::after {
+    transform: translateX(18px);
+  }
+  .hm-string {
+    min-height: 124px;
+  }
+  .hm-string span {
+    font-size: 12px;
+  }
+  .hm-pick span {
+    font-size: 12px;
+  }
+}
+/* Pas de survol collant après un tape */
+@media (hover: none) {
+  .hm-round:hover,
+  .hm-tap:hover {
+    background: none;
+    color: inherit;
+  }
+  .hm-round:active,
+  .hm-tap:active {
+    background: var(--ink);
+    color: var(--paper);
+  }
+  .hm-go:hover {
+    transform: none;
+  }
+  .hm-pick:hover,
+  .hm-string:hover:not(.playing),
+  .hm-menu-btn:hover:not([aria-expanded='true']) {
+    border-color: var(--line);
+  }
+  .hm-menu-list button:hover {
+    background: none;
+  }
+  .hm-bpm-input:hover {
+    border-bottom-color: transparent;
+  }
+}
+@media (max-width: 480px) {
+  .hm-card {
+    min-height: 0;
+    padding: var(--s-4);
+  }
+  .hm-card::before {
+    left: var(--s-4);
+  }
+  .hm-head h2 {
+    font-size: 21px;
+  }
+  .hm-metro-stage {
+    gap: var(--s-2);
+  }
+  .hm-bpm-input {
+    font-size: 54px;
+  }
+  .hm-metro-controls {
+    gap: var(--s-2);
+  }
+  .hm-pick {
+    padding: var(--s-2);
+    min-height: 66px;
+  }
+  .hm-go {
+    width: 76px;
+    height: 76px;
+  }
+  .hm-strings {
+    gap: 4px;
+  }
+  .hm-string b {
+    font-size: 21px;
+  }
+  .hm-dial-note b {
+    font-size: 56px;
+  }
+  .hm-section-title {
+    font-size: 26px;
+    margin-bottom: var(--s-4);
+  }
+}
+@media (max-width: 360px) {
+  .hm-bpm-input {
+    font-size: 46px;
+  }
+  .hm-round {
+    width: 44px;
+    height: 44px;
+  }
+}
+/* Paysage téléphone : tout doit tenir dans la fenêtre sans empiler d'éléments hauts */
+@media (max-height: 500px) and (orientation: landscape) {
+  .hm-tools {
+    grid-template-columns: 1fr 1fr;
+  }
+  .hm-card {
+    min-height: 0;
+  }
+  .hm-disc {
+    flex-basis: 170px;
+    width: min(100%, 170px);
+  }
+  .hm-bpm-input {
+    font-size: 46px;
+  }
+  .hm-dial {
+    max-width: 240px;
+  }
+  .hm-string {
+    min-height: 100px;
+  }
+  .hm-string .vstring {
+    height: 36px;
+  }
+  .hm-dial-note b {
+    font-size: 44px;
+  }
+  .hm-tuner-body {
+    gap: var(--s-2);
+  }
 }

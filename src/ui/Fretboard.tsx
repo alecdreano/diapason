@@ -1,4 +1,5 @@
-import { type KeyboardEvent, useRef, useState } from 'react';
+import { type KeyboardEvent, useCallback, useEffect, useRef, useState } from 'react';
+import './ui-mobile.css';
 import { useI18n } from '@/i18n';
 import { type FretPosition, type StringNumber, MAX_FRET, STRING_NUMBERS } from '@/theory';
 
@@ -55,6 +56,22 @@ export function Fretboard({ marks, maxFret = MAX_FRET, onPositionClick, ariaLabe
   const markAt = new Map(marks.map((m) => [`${m.string}:${m.fret}`, m] as const));
   const numbered = frets.filter((f) => f > 0 && (SINGLE_INLAYS.includes(f) || f === 12 || f === maxFret));
 
+  // Défilement horizontal (téléphone) : on signale par un bord estompé s'il reste du manche à voir de chaque côté.
+  const scroller = useRef<HTMLDivElement>(null);
+  const [edges, setEdges] = useState({ start: true, end: true });
+  const measure = useCallback(() => {
+    const el = scroller.current;
+    if (!el) return;
+    const start = el.scrollLeft <= 2;
+    const end = el.scrollLeft + el.clientWidth >= el.scrollWidth - 2;
+    setEdges((e) => (e.start === start && e.end === end ? e : { start, end }));
+  }, []);
+  useEffect(() => {
+    measure();
+    window.addEventListener('resize', measure);
+    return () => window.removeEventListener('resize', measure);
+  }, [measure, maxFret]);
+
   const click = (pos: FretPosition) => {
     if (!onPositionClick) return;
     const id = ringId.current++;
@@ -85,7 +102,7 @@ export function Fretboard({ marks, maxFret = MAX_FRET, onPositionClick, ariaLabe
     `${f === 0 ? t('ui.fretboard.open', { s }) : t('ui.fretboard.fret', { s, f })}${m?.label && m.variant !== 'hidden' ? `, ${m.label}` : ''}`;
 
   return (
-    <div className="fretboard">
+    <div className="fretboard" ref={scroller} onScroll={measure} data-start={edges.start} data-end={edges.end}>
       <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={ariaLabel}>
         <rect className="fb-board" x={NUT} y={TOP - 14} width={LEN} height={GAP * 5 + 28} rx={3} />
         {SINGLE_INLAYS.filter((f) => f <= maxFret).map((f) => (
@@ -126,7 +143,14 @@ export function Fretboard({ marks, maxFret = MAX_FRET, onPositionClick, ariaLabe
                     }
                   : {})}
               >
-                <circle className="fb-hit" cx={midX(f)} cy={rowY(s)} r={R + 2} />
+                {/* Zone de tape : la case entière (frette × corde), sans chevauchement avec les voisines. */}
+                <rect
+                  className="fb-hit"
+                  x={f === 0 ? 0 : fretX(f - 1)}
+                  y={rowY(s) - GAP / 2}
+                  width={f === 0 ? NUT - 5 : fretX(f) - fretX(f - 1)}
+                  height={GAP}
+                />
                 {m && (
                   <>
                     <circle className={`fb-dot ${m.variant}${degreeClass(m)}`} cx={midX(f)} cy={rowY(s)} r={R} />

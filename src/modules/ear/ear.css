@@ -181,3 +181,46 @@
     transition: none;
   }
 }
+
+/* Mobile */
+.ear-card {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.ear-card:active {
+  border-color: var(--ink);
+  background: var(--accent-soft);
+}
+@media (hover: none) {
+  .ear-card:hover {
+    transform: none;
+    border-color: var(--line);
+  }
+}
+@media (max-width: 640px) {
+  .ear-hub {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s-3);
+  }
+  .ear-card {
+    padding: var(--s-4);
+    min-height: 44px;
+  }
+  .ear-disc-body {
+    padding: var(--s-4);
+  }
+  .ear-disc-pick {
+    gap: var(--s-4);
+  }
+  .ear-disc-play .btn {
+    min-height: 44px;
+    touch-action: manipulation;
+  }
+  .ear-songs {
+    flex-direction: column;
+    gap: var(--s-3);
+  }
+  .ear-songs li {
+    flex-wrap: wrap;
+  }
+}

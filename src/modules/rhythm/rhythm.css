@@ -111,3 +111,67 @@
 .rh-click > .eyebrow {
   margin: 0;
 }
+
+/* Mobile */
+.rh-slot {
+  min-width: 0;
+}
+.rh-bpm-input,
+.rh-tempo input[type='range'] {
+  touch-action: manipulation;
+}
+@media (max-width: 640px) {
+  .rh-strum {
+    --rh-slot-min: 36px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x proximity;
+    padding-bottom: var(--s-2);
+    mask-image: linear-gradient(to right, #000 calc(100% - 20px), transparent);
+  }
+  .rh-slot {
+    scroll-snap-align: start;
+    padding: var(--s-3) 0;
+  }
+  .rh-arrow {
+    font-size: 30px;
+  }
+  .rh-tempo {
+    gap: var(--s-3);
+  }
+  .rh-tempo .btn,
+  .rh-click .btn,
+  .rh-click button,
+  .legend.rh-foot .btn {
+    min-height: 44px;
+    min-width: 44px;
+    touch-action: manipulation;
+  }
+  .rh-bpm-input {
+    font-size: 36px;
+    min-height: 44px;
+  }
+  .rh-tempo input[type='range'] {
+    flex: 1 1 100%;
+    width: 100%;
+    min-height: 44px;
+    order: 5;
+  }
+  .rh-tempo-name {
+    flex: 1 1 100%;
+  }
+  .rh-click {
+    flex-wrap: wrap;
+  }
+  .tool > .legend.rh-foot {
+    padding: var(--s-4);
+  }
+  .rh-chords {
+    gap: var(--s-2);
+  }
+}
+@media (hover: none) {
+  .rh-bpm-input:hover {
+    border-bottom-color: transparent;
+  }
+}

@@ -207,3 +207,91 @@
 .dict2-main .dict-board > * {
   width: 100%;
 }
+
+/* ---------- Mobile : dictionnaires dans une feuille ---------- */
+.dict-card {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.dict2-side,
+.dict2-main {
+  overscroll-behavior: contain;
+}
+.dict-card:active {
+  border-color: var(--accent-deep);
+  background: var(--accent-soft);
+}
+@media (hover: none) {
+  .dict-card:hover {
+    transform: none;
+    border-color: var(--line);
+  }
+  .dict-card[data-on='true']:hover {
+    border-color: var(--accent-deep);
+  }
+}
+@media (pointer: coarse), (max-width: 640px) {
+  .dict2 .chip,
+  .dict2 .seg button,
+  .dict-controls .chip,
+  .dict-controls .seg button,
+  .dict-actions .btn {
+    min-height: 44px;
+  }
+  .dict2 .chip {
+    min-width: 44px;
+  }
+  .dict2-block .chips {
+    gap: var(--s-2);
+  }
+}
+@media (max-width: 760px) {
+  /* Une seule colonne : la fenêtre défile en entier, les choix d'abord puis le résultat */
+  .dict2-side,
+  .dict2-main {
+    overflow: visible;
+  }
+  .dict2-main {
+    padding: var(--s-3);
+  }
+  .dict2-main .dict-grid {
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: var(--s-3);
+  }
+  .dict2-main .dict-card {
+    padding: var(--s-4) var(--s-2) var(--s-3);
+  }
+  .dict2-main .dict-card .chord-diagram {
+    max-width: 150px;
+  }
+  .dict2-hero .dict-name {
+    font-size: clamp(44px, 14vw, 64px);
+  }
+  .dict-notes li {
+    min-width: 44px;
+  }
+}
+@media (max-width: 380px) {
+  .dict2-main .dict-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: var(--s-2);
+  }
+  .dict2-main .dict-card .chord-diagram {
+    max-width: 130px;
+  }
+}
+/* Paysage bas : choix à gauche (défilement propre), résultat à droite, comme sur ordinateur */
+@media (max-height: 500px) and (orientation: landscape) and (min-width: 561px) {
+  .dict2 {
+    grid-template-columns: 220px 1fr;
+    height: calc(100dvh - 90px);
+  }
+  .dict2-side,
+  .dict2-main {
+    overflow-y: auto;
+  }
+  .dict2-side {
+    border-right: 1px solid var(--line);
+    padding-right: var(--s-3);
+  }
+}

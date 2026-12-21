@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { StringNumber } from '@/theory';
+import './ui-mobile.css';
 
 /**
  * Diagramme d'accord vertical, en SVG. Composant purement visuel (aucune théorie) :

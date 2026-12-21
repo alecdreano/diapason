@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { LearnModule } from '@/modules/learn/LearnModule';
 import { ChordsModule } from '@/modules/chords/ChordsModule';
 import { MancheModule } from '@/modules/manche/MancheModule';
@@ -13,16 +13,26 @@ import { Home } from './Home';
 import { PreferencesProvider } from './preferences';
 import { SettingsMenu } from './SettingsMenu';
 import { SoundIndicator } from './SoundIndicator';
+import { UpdateToast } from './UpdateToast';
+import { InstallInvite } from './InstallInvite';
 import { href, useRoute } from './router';
 
 function Header({ path }: { path: string }) {
   const { t } = useI18n();
+  const nav = useRef<HTMLElement>(null);
+  // Sur téléphone la barre d'onglets défile : l'onglet courant reste visible (sans animer la page, juste la barre).
+  useEffect(() => {
+    const bar = nav.current;
+    const cur = bar?.querySelector<HTMLElement>('[aria-current="page"]');
+    if (!bar || !cur || bar.scrollWidth <= bar.clientWidth) return;
+    bar.scrollLeft = cur.offsetLeft - (bar.clientWidth - cur.offsetWidth) / 2;
+  }, [path]);
   return (
     <header className="hdr">
       <a className="logo" href={href('/')}>
         Diapason<i>.</i>
       </a>
-      <nav aria-label={t('app.nav.label')}>
+      <nav ref={nav} aria-label={t('app.nav.label')}>
         {MODULES.map((m) =>
           m.ready ? (
             <a key={m.id} href={href(m.path)} aria-current={path === m.path || path.startsWith(m.path + '/') ? 'page' : undefined}>
@@ -99,6 +109,10 @@ export function App() {
         <main>
           <Page path={path} />
         </main>
+      </div>
+      <div className="toast-stack">
+        <UpdateToast />
+        <InstallInvite />
       </div>
       <SoundIndicator />
     </PreferencesProvider>

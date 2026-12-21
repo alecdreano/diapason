@@ -31,6 +31,19 @@ export function SettingsMenu() {
     } else if (getVoice() === v) listen();
   };
   const root = useRef<HTMLDivElement>(null);
+  const pop = useRef<HTMLDivElement>(null);
+  const btn = useRef<HTMLButtonElement>(null);
+  const wasOpen = useRef(false);
+
+  // Clavier / lecteur d'écran : le focus entre dans le panneau à l'ouverture et revient au bouton à la fermeture.
+  useEffect(() => {
+    if (open) pop.current?.focus({ preventScroll: true });
+    else if (wasOpen.current) btn.current?.focus({ preventScroll: true });
+    wasOpen.current = open;
+    // Feuille plein bas sur téléphone : la page derrière ne défile pas.
+    document.documentElement.classList.toggle('sheet-open', open);
+    return () => document.documentElement.classList.remove('sheet-open');
+  }, [open]);
 
   useEffect(() => {
     if (!open) return;
@@ -50,7 +63,14 @@ export function SettingsMenu() {
 
   return (
     <div className="settings" ref={root}>
-      <button type="button" className="settings-btn" aria-haspopup="dialog" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
+      <button
+        type="button"
+        ref={btn}
+        className="settings-btn"
+        aria-haspopup="dialog"
+        aria-expanded={open}
+        onClick={() => setOpen((v) => !v)}
+      >
         <svg
           viewBox="0 0 24 24"
           width="16"
@@ -68,73 +88,98 @@ export function SettingsMenu() {
         {t('app.settings.button')}
       </button>
       {open && (
-        <div className="settings-pop" role="dialog" aria-label={t('app.settings.button')}>
-          <div className="settings-row">
-            <span className="eyebrow">{t('app.settings.level')}</span>
-            <Segmented
-              label={t('app.settings.level')}
-              value={level}
-              onChange={setLevel}
-              options={([1, 2, 3] as const).map((l) => ({ value: l, label: t(`app.level.${l}`) }))}
-            />
-          </div>
-          <div className="settings-row">
-            <span className="eyebrow">{t('app.settings.theme')}</span>
-            <Segmented
-              label={t('app.settings.theme')}
-              value={theme}
-              onChange={setTheme}
-              options={[
-                { value: 'system', label: t('app.settings.theme.system') },
-                { value: 'light', label: t('app.settings.theme.light') },
-                { value: 'dark', label: t('app.settings.theme.dark') },
-              ]}
-            />
-          </div>
-          <div className="settings-line">
-            <span className="eyebrow">{t('app.settings.notation')}</span>
-            <Segmented
-              label={t('app.settings.notationLabel')}
-              value={notation}
-              onChange={setNotation}
-              options={[
-                { value: 'fr', label: t('app.settings.notation.fr') },
-                { value: 'en', label: t('app.settings.notation.en') },
-              ]}
-            />
-          </div>
-          <div className="settings-line">
-            <span className="eyebrow">{t('app.settings.language')}</span>
-            <Segmented label={t('app.settings.language')} value={locale} onChange={setLocale} options={LOCALES.map((l) => ({ value: l.id, label: l.name }))} />
-          </div>
-          <div className="settings-row">
-            <span className="eyebrow" id="voice-label">
-              {t('app.settings.voice')}
-            </span>
-            <div className="voice-list" role="radiogroup" aria-labelledby="voice-label">
-              {VOICES.map((v) => (
-                <button
-                  key={v.id}
-                  type="button"
-                  role="radio"
-                  aria-checked={voice === v.id}
-                  aria-busy={loadingVoice === v.id}
-                  className="voice-item"
-                  onClick={() => void chooseVoice(v.id)}
+        <>
+          <div className="settings-backdrop" aria-hidden="true" onClick={() => setOpen(false)} />
+          <div className="settings-pop" role="dialog" aria-label={t('app.settings.button')} tabIndex={-1} ref={pop}>
+            <div className="settings-head">
+              <span className="settings-title">{t('app.settings.button')}</span>
+              <button type="button" className="settings-close" onClick={() => setOpen(false)} aria-label={t('shell.settings.close')}>
+                <svg
+                  viewBox="0 0 24 24"
+                  width="18"
+                  height="18"
+                  aria-hidden="true"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
                 >
-                  <span className="voice-name">{t(`app.voice.${v.id}.name`)}</span>
-                  <span className="voice-hint">{loadingVoice === v.id ? t('app.settings.loading') : t(`app.voice.${v.id}.hint`)}</span>
-                  {loadingVoice === v.id && <span className="voice-spinner" aria-hidden="true" />}
-                </button>
-              ))}
+                  <path d="M6 6l12 12M18 6L6 18" />
+                </svg>
+              </button>
             </div>
+            <div className="settings-row">
+              <span className="eyebrow">{t('app.settings.level')}</span>
+              <Segmented
+                label={t('app.settings.level')}
+                value={level}
+                onChange={setLevel}
+                options={([1, 2, 3] as const).map((l) => ({ value: l, label: t(`app.level.${l}`) }))}
+              />
+            </div>
+            <div className="settings-row">
+              <span className="eyebrow">{t('app.settings.theme')}</span>
+              <Segmented
+                label={t('app.settings.theme')}
+                value={theme}
+                onChange={setTheme}
+                options={[
+                  { value: 'system', label: t('app.settings.theme.system') },
+                  { value: 'light', label: t('app.settings.theme.light') },
+                  { value: 'dark', label: t('app.settings.theme.dark') },
+                ]}
+              />
+            </div>
+            <div className="settings-line">
+              <span className="eyebrow">{t('app.settings.notation')}</span>
+              <Segmented
+                label={t('app.settings.notationLabel')}
+                value={notation}
+                onChange={setNotation}
+                options={[
+                  { value: 'fr', label: t('app.settings.notation.fr') },
+                  { value: 'en', label: t('app.settings.notation.en') },
+                ]}
+              />
+            </div>
+            <div className="settings-line">
+              <span className="eyebrow">{t('app.settings.language')}</span>
+              <Segmented
+                label={t('app.settings.language')}
+                value={locale}
+                onChange={setLocale}
+                options={LOCALES.map((l) => ({ value: l.id, label: l.name }))}
+              />
+            </div>
+            <div className="settings-row">
+              <span className="eyebrow" id="voice-label">
+                {t('app.settings.voice')}
+              </span>
+              <div className="voice-list" role="radiogroup" aria-labelledby="voice-label">
+                {VOICES.map((v) => (
+                  <button
+                    key={v.id}
+                    type="button"
+                    role="radio"
+                    aria-checked={voice === v.id}
+                    aria-busy={loadingVoice === v.id}
+                    className="voice-item"
+                    onClick={() => void chooseVoice(v.id)}
+                  >
+                    <span className="voice-name">{t(`app.voice.${v.id}.name`)}</span>
+                    <span className="voice-hint">{loadingVoice === v.id ? t('app.settings.loading') : t(`app.voice.${v.id}.hint`)}</span>
+                    {loadingVoice === v.id && <span className="voice-spinner" aria-hidden="true" />}
+                  </button>
+                ))}
+              </div>
+            </div>
+            {failed && (
+              <p className="settings-error" role="alert">
+                {t('app.settings.voiceFailed')}
+              </p>
+            )}
           </div>
-          {failed && (
-            <p className="settings-error" role="alert">
-              {t('app.settings.voiceFailed')}
-            </p>
-          )}
-        </div>
+        </>
       )}
     </div>
   );

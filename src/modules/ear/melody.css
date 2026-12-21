@@ -209,12 +209,64 @@
     transform: none;
   }
 }
+@media (hover: none) {
+  .ear-mel-key-btn:hover,
+  .ear-mel-play:hover:not([data-playing='true']) {
+    background: none;
+    border-color: var(--ink);
+  }
+  .ear-mel-play:hover:not([data-playing='true']) {
+    background: var(--ink);
+  }
+}
+.ear-mel-key-btn:active {
+  background: var(--accent-soft);
+  border-color: var(--accent-deep);
+}
+.ear-mel-key-btn,
+.ear-mel-slot,
+.ear-mel-play {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
 @media (max-width: 560px) {
+  .ear-mel-card {
+    padding: var(--s-4) var(--s-3);
+    width: 100%;
+    box-sizing: border-box;
+  }
+  .ear-mel-slots {
+    gap: var(--s-2);
+  }
   .ear-mel-slot {
-    width: 68px;
+    width: 60px;
+    min-height: 88px;
+    padding: var(--s-3) var(--s-1);
+  }
+  .ear-mel-slotv {
+    font-size: 28px;
   }
   .ear-mel-keys {
     grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--s-3);
+    width: 100%;
+  }
+  .ear-mel-key-btn {
+    min-height: 56px;
+  }
+  .ear-mel-actions {
+    flex-wrap: wrap;
+    width: 100%;
+  }
+  .ear-mel-actions .btn {
+    min-height: 44px;
+  }
+  .ear-mel-play {
+    width: 80px;
+    height: 80px;
+  }
+  .ear-mel-scores {
+    gap: var(--s-4);
   }
 }
 @media (prefers-reduced-motion: reduce) {

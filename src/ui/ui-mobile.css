@@ -1,0 +1,118 @@
+/* Adaptation tactile / petit écran des composants partagés (manche, diagramme, contrôles).
+   Ordinateur inchangé : tout est sous @media. Spécificité volontairement un cran au-dessus de global.css. */
+
+/* Retour tactile sobre et pas de délai de double-tap */
+.seg > button,
+.chips > .chip,
+.fb-pos.clickable,
+.cd-hit {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Pas de survol sur écran tactile : retour par :active */
+@media (hover: none) {
+  .fb-pos.clickable:hover .fb-hit,
+  .cd-hit:hover {
+    fill: transparent;
+    opacity: 1;
+  }
+  .fb-pos.clickable:active .fb-hit,
+  .cd-hit:active {
+    fill: var(--accent-soft);
+  }
+  .chips > .chip:hover:not([aria-pressed='true']) {
+    border-color: var(--line);
+  }
+}
+
+/* Cibles ≥ 44 px (écrans tactiles) */
+@media (pointer: coarse) {
+  .seg > button {
+    min-height: 44px;
+    min-width: 44px;
+    padding-inline: 16px;
+    font-size: 15px;
+  }
+  .chips {
+    gap: 8px;
+  }
+  .chips > .chip {
+    min-height: 44px;
+    padding: 6px 16px;
+    font-size: 15px;
+  }
+  .chips > .chip.sq {
+    min-width: 48px;
+    padding-inline: 10px;
+  }
+  .root-picker .seg > button {
+    font-size: 18px;
+  }
+  .deg-legend {
+    gap: var(--s-2) var(--s-4);
+  }
+}
+
+/* Sélecteurs : un segment trop long défile au lieu de déborder */
+@media (max-width: 640px) {
+  .seg {
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+    overscroll-behavior-x: contain;
+  }
+  .seg::-webkit-scrollbar {
+    display: none;
+  }
+  .seg > button {
+    flex: none;
+    white-space: nowrap;
+  }
+  .root-picker {
+    gap: var(--s-2) var(--s-3);
+  }
+}
+
+/* Manche : conteneur défilant, largeur confortable, bords estompés comme indice */
+@media (max-width: 760px) {
+  .fretboard {
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+    --fb-fade: 28px;
+    -webkit-mask-image: linear-gradient(
+      to right,
+      transparent 0,
+      #000 var(--fb-fade-l, 0),
+      #000 calc(100% - var(--fb-fade-r, 0px)),
+      transparent 100%
+    );
+    mask-image: linear-gradient(to right, transparent 0, #000 var(--fb-fade-l, 0), #000 calc(100% - var(--fb-fade-r, 0px)), transparent 100%);
+  }
+  .fretboard[data-start='false'] {
+    --fb-fade-l: var(--fb-fade);
+  }
+  .fretboard[data-end='false'] {
+    --fb-fade-r: var(--fb-fade);
+  }
+  /* 1,4 × la largeur de référence : rangées de ~42 px, cases de ≥ 70 px aux basses frettes, ≥ 44 px à la frette 12 */
+  .fretboard svg {
+    width: 1460px;
+    max-width: none;
+    touch-action: pan-x pan-y;
+  }
+}
+
+/* Diagramme d'accord : plus large sur téléphone pour agrandir les cordes cliquables */
+@media (max-width: 860px) {
+  .chord-diagram-wrap {
+    max-width: min(100%, 340px);
+    margin-inline: auto;
+  }
+  .chord-diagram {
+    touch-action: manipulation;
+  }
+}

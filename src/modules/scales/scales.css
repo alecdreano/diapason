@@ -37,3 +37,18 @@
     grid-template-columns: 1fr;
   }
 }
+@media (max-width: 640px) {
+  .sc-actions .btn {
+    min-height: 44px;
+    touch-action: manipulation;
+  }
+  .sc-name,
+  .sc-notes {
+    font-size: 22px;
+    overflow-wrap: anywhere;
+  }
+  .sc-facts {
+    padding: var(--s-4);
+    gap: var(--s-4);
+  }
+}

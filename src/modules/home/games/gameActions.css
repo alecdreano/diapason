@@ -18,3 +18,12 @@
     flex: 1 1 100%;
   }
 }
+@media (pointer: coarse), (max-width: 640px) {
+  .g-actions .btn,
+  .g-actions-primary {
+    min-height: 48px;
+  }
+  .g-actions {
+    touch-action: manipulation;
+  }
+}

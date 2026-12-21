@@ -70,6 +70,12 @@ export function Course({ def, lessonId }: { def: CourseDef; lessonId?: string })
     }
     document.getElementById('lesson-top')?.scrollIntoView?.({ block: 'start' });
   }, [index]);
+  // Sur petit écran la liste des leçons défile à l'horizontale : la leçon courante reste visible.
+  const navRef = useRef<HTMLOListElement>(null);
+  useEffect(() => {
+    const el = navRef.current?.querySelector<HTMLElement>('[aria-current="true"]');
+    if (el?.scrollIntoView) el.scrollIntoView({ block: 'nearest', inline: 'center' });
+  }, [index]);
   const go = (i: number) => {
     setProgress((p) => ({ current: i, done: p.done }));
   };
@@ -84,7 +90,7 @@ export function Course({ def, lessonId }: { def: CourseDef; lessonId?: string })
     <div className="tool">
       <div className="tool-body course">
         <nav aria-label={t('learn.lessons')}>
-          <ol className="course-nav">
+          <ol className="course-nav" ref={navRef}>
             {lessons.map((l, i) => (
               <li key={l.id}>
                 <button type="button" aria-current={i === progress.current} onClick={() => go(i)}>

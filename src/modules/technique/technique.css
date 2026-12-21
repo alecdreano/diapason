@@ -2,6 +2,9 @@
 .tabstaff-wrap {
   max-width: 100%;
   overflow-x: auto;
+  overscroll-behavior-x: contain;
+  touch-action: pan-x pan-y;
+  -webkit-overflow-scrolling: touch;
   margin: var(--s-4) 0;
 }
 .tabstaff-wrap > .tabstaff {
@@ -33,4 +36,70 @@
   display: flex;
   flex-direction: column;
   gap: var(--s-3);
+}
+
+/* Indice de défilement : bords qui s'estompent là où la tablature continue. */
+.tabstaff-wrap.fade-l {
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 28px);
+  mask-image: linear-gradient(to right, transparent, #000 28px);
+}
+.tabstaff-wrap.fade-r {
+  -webkit-mask-image: linear-gradient(to left, transparent, #000 28px);
+  mask-image: linear-gradient(to left, transparent, #000 28px);
+}
+.tabstaff-wrap.fade-l.fade-r {
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 28px, #000 calc(100% - 28px), transparent);
+  mask-image: linear-gradient(to right, transparent, #000 28px, #000 calc(100% - 28px), transparent);
+}
+.tabstaff-wrap:focus-visible {
+  outline: 2px solid var(--accent-deep);
+  outline-offset: 2px;
+}
+
+/* Cibles tactiles et barres de tempo au pouce (écrans tactiles ou étroits). */
+@media (pointer: coarse), (max-width: 640px) {
+  .ex-head {
+    min-height: 56px;
+  }
+  .ex-controls .chip,
+  .ex-foot .chip,
+  .ex-controls .btn,
+  .changes-stage ~ .legend .btn,
+  .bpm-line .btn,
+  .bpm-field input {
+    min-height: 44px;
+    touch-action: manipulation;
+  }
+  .ex-tempo input[type='range'] {
+    min-height: 44px;
+    touch-action: manipulation;
+  }
+  .bpm-field input,
+  .ex-tempo input {
+    font-size: 16px;
+  }
+}
+@media (max-width: 640px) {
+  .ex-controls {
+    gap: var(--s-3);
+  }
+  .ex-tempo {
+    flex: 1 1 100%;
+    order: -1;
+  }
+  .ex-tempo input[type='range'] {
+    width: 100%;
+  }
+  .ex-foot {
+    gap: var(--s-3);
+  }
+  .tech-intro {
+    padding: var(--s-3) var(--s-4);
+  }
+  .bpm-line {
+    flex-wrap: wrap;
+  }
+  .tool-body.changes-stage {
+    padding-inline: var(--s-4);
+  }
 }

@@ -67,3 +67,17 @@
   color: var(--ink-3);
   font-size: var(--fs-small);
 }
+@media (max-width: 640px) {
+  .ss {
+    padding: var(--s-4);
+  }
+  .ss-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ss-link {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    touch-action: manipulation;
+  }
+}

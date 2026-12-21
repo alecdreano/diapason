@@ -150,7 +150,7 @@ export function RhythmModule() {
             className="rh-strum"
             role="img"
             aria-label={t('rhythm.patternAria', { name: text.name, summary: text.summary })}
-            style={{ gridTemplateColumns: `repeat(${pattern.slots.length}, minmax(0, 1fr))` }}
+            style={{ gridTemplateColumns: `repeat(${pattern.slots.length}, minmax(var(--rh-slot-min, 0px), 1fr))` }}
           >
             {pattern.slots.map((s, i) => (
               <div key={i} className="rh-slot" data-on={current?.slot === i} data-beat={i % pattern.perBeat === 0}>

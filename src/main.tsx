@@ -17,7 +17,4 @@ createRoot(document.getElementById('root')!).render(
   </StrictMode>,
 );
 
-// Hors-ligne (PWA) : uniquement dans la version construite, pour ne pas gêner le développement.
-if (import.meta.env.PROD && 'serviceWorker' in navigator) {
-  window.addEventListener('load', () => void navigator.serviceWorker.register('./sw.js').catch(() => undefined));
-}
+// Hors-ligne (PWA) : le service worker est enregistré par <UpdateToast> (src/app/UpdateToast.tsx), en production seulement.

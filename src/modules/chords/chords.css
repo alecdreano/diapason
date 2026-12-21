@@ -140,3 +140,66 @@
 .capo-now .prog-chords {
   margin: 0;
 }
+
+/* Petits écrans : grilles adaptatives sans débordement, cibles confortables */
+@media (max-width: 640px) {
+  .gallery {
+    grid-template-columns: repeat(auto-fill, minmax(min(132px, 100%), 1fr));
+    gap: var(--s-3);
+  }
+  .progs {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ccards {
+    grid-template-columns: repeat(auto-fill, minmax(min(150px, 100%), 1fr));
+  }
+  .capo-grid {
+    grid-template-columns: repeat(auto-fill, minmax(min(130px, 100%), 1fr));
+  }
+  .tool-head {
+    padding: var(--s-4);
+    gap: var(--s-4);
+  }
+  .tool-head .field {
+    min-width: 0;
+    max-width: 100%;
+  }
+  .prog-head {
+    flex-wrap: wrap;
+  }
+  .tone-list {
+    gap: var(--s-4);
+  }
+}
+@media (max-width: 480px) {
+  .pgrid {
+    gap: var(--s-2);
+  }
+  .pcard-main {
+    padding: var(--s-3);
+  }
+  .pcard-name {
+    font-size: 40px;
+  }
+  .pcard-solution {
+    padding: 0 var(--s-3) var(--s-3);
+  }
+  .chord-title {
+    font-size: clamp(56px, 18vw, 88px);
+  }
+  .chord-layout {
+    gap: var(--s-5);
+  }
+}
+@media (pointer: coarse) {
+  .gcard,
+  .capo-opt,
+  .pcard-main {
+    min-height: 44px;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .ccard-btn {
+    min-height: 44px;
+  }
+}

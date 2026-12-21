@@ -152,7 +152,7 @@ function TransposeTable({ id }: { id: string }) {
   const rows = TRANSPOSE_KEYS.map((k) => ({ k, chords: progressionChords(k, prog) }));
   return (
     <div className="symtable-wrap">
-      <table className="symtable">
+      <table className="symtable symtable-grid">
         <thead>
           <tr>
             <th>{t('learn-harmony.transpose.head.key')}</th>

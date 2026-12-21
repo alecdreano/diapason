@@ -3,7 +3,7 @@ import { type Note, type Notation, type Tuning, STANDARD_TUNING, formatNote } fr
 import { DEFAULT_LEVEL, type Level, parseLevel } from '@/data/levels';
 import { DEFAULT_LOCALE, type Locale, parseLocale } from '@/i18n/locale';
 import { loadJson, saveJson } from './storage';
-import { THEME_COLOR, parseTheme, resolveTheme, type ThemeChoice } from './theme';
+import { THEME_COLOR, parseTheme, resolveTheme, type ResolvedTheme, type ThemeChoice } from './theme';
 
 interface Preferences {
   /** Langue de l'interface (français par défaut). */
@@ -64,7 +64,12 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
       const root = document.documentElement;
       if (resolved === 'dark') root.setAttribute('data-theme', 'dark');
       else root.removeAttribute('data-theme');
-      document.querySelector('meta[name="theme-color"]')?.setAttribute('content', THEME_COLOR[resolved]);
+      // Deux balises (clair / sombre, selon le système) : on les aligne sur le choix manuel, sinon on laisse « media » décider.
+      document.querySelectorAll('meta[name="theme-color"]').forEach((m) => {
+        const media = m.getAttribute('media') ?? '';
+        const own: ResolvedTheme = media.includes('dark') ? 'dark' : 'light';
+        m.setAttribute('content', THEME_COLOR[theme === 'system' && media ? own : resolved]);
+      });
     };
     apply();
     if (theme !== 'system' || !mq) return;
@@ -72,7 +77,18 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
     return () => mq.removeEventListener('change', apply);
   }, [theme]);
   const value = useMemo<Preferences>(
-    () => ({ locale, setLocale, notation, setNotation, fmt: (n) => formatNote(n, notation), level, setLevel, theme, setTheme, tuning: STANDARD_TUNING }),
+    () => ({
+      locale,
+      setLocale,
+      notation,
+      setNotation,
+      fmt: (n) => formatNote(n, notation),
+      level,
+      setLevel,
+      theme,
+      setTheme,
+      tuning: STANDARD_TUNING,
+    }),
     [locale, setLocale, notation, setNotation, level, setLevel, theme, setTheme],
   );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

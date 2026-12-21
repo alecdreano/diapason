@@ -189,9 +189,11 @@ export function SymbolTable({
         <tbody>
           {rows.map(([sym, name, text]) => (
             <tr key={sym + name}>
-              <td className="sym">{sym}</td>
-              <td>{name}</td>
-              <td>{text}</td>
+              <td className="sym" data-label={head[0]}>
+                {sym}
+              </td>
+              <td data-label={head[1]}>{name}</td>
+              <td data-label={head[2]}>{text}</td>
             </tr>
           ))}
         </tbody>
