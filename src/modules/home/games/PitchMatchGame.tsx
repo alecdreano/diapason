@@ -1,25 +1,20 @@
 import { useEffect, useRef, useState } from 'react';
 import { usePreferences } from '@/app/preferences';
-import { loadJson, saveJson } from '@/app/storage';
 import { useI18n } from '@/i18n';
 import { onStopAll, setToneFrequency, startTone, stopAll, stopTone } from '@/audio/engine';
 import {
   GAP_MS,
   LISTEN_MS,
-  ROUNDS,
-  bestKey,
   clamp,
   dragDelta,
   feedbackFor,
   formatHz,
   formatScore,
   formatSignedCents,
-  drawSeries,
-  isBetter,
+  drawRound,
   nearestNote,
   pitchToHz,
   scoreRound,
-  seriesScore,
   tierFor,
   wavelengthFor,
   windowOf,
@@ -28,7 +23,7 @@ import {
 } from './pitchMatchLogic';
 import './pitchMatch.css';
 
-type Phase = 'idle' | 'listen' | 'adjust' | 'result' | 'final';
+type Phase = 'idle' | 'listen' | 'adjust' | 'result';
 interface RoundResult extends RoundScore {
   answer: number;
   target: number;
@@ -51,18 +46,13 @@ export function PitchMatchGame() {
   const win = windowOf(level);
 
   const [phase, setPhase] = useState<Phase>('idle');
-  const [specs, setSpecs] = useState<RoundSpec[]>([]);
-  const [round, setRound] = useState(0);
-  const [listenIdx, setListenIdx] = useState(0);
+  const [spec, setSpec] = useState<RoundSpec | null>(null);
   const [value, setValueState] = useState(0);
   const [touched, setTouched] = useState(false);
-  const [results, setResults] = useState<RoundResult[]>([]);
+  const [last, setLast] = useState<RoundResult | null>(null);
   const [heard, setHeard] = useState<'target' | 'yours' | null>(null);
-  const [best, setBest] = useState<number | undefined>(() => loadJson<number | undefined>(bestKey(level), undefined));
-  const [record, setRecord] = useState(false);
-
   const phaseRef = useRef<Phase>('idle');
-  const specsRef = useRef<RoundSpec[]>([]);
+  const specRef = useRef<RoundSpec | null>(null);
   const valueRef = useRef(0);
   const toneRef = useRef(false);
   const timers = useRef<number[]>([]);
@@ -111,44 +101,37 @@ export function PitchMatchGame() {
 
   // --- Déroulé ----------------------------------------------------------------------------------------------
 
-  const listenTo = (i: number, list: RoundSpec[]): void => {
-    setListenIdx(i);
-    setPhase('listen');
-    phaseRef.current = 'listen';
-    viz.current.targetHz = null;
-    viz.current.energy = 1;
-    sing(list[i]!.target);
-    later(() => {
-      hush();
-      viz.current.energy = 0.12;
-    }, LISTEN_MS);
-    later(() => (i + 1 < list.length ? listenTo(i + 1, list) : startAdjust(0, list)), LISTEN_MS + GAP_MS);
-  };
-
-  const startAdjust = (i: number, list: RoundSpec[]): void => {
+  const startAdjust = (sp: RoundSpec): void => {
     hush();
-    setRound(i);
-    valueRef.current = list[i]!.start;
-    setValueState(list[i]!.start);
+    valueRef.current = sp.start;
+    setValueState(sp.start);
     setTouched(false);
     setHeard(null);
-    viz.current.hz = pitchToHz(list[i]!.start);
+    viz.current.hz = pitchToHz(sp.start);
     viz.current.targetHz = null;
     viz.current.energy = 0.14;
     phaseRef.current = 'adjust';
     setPhase('adjust');
   };
 
-  const startSeries = (): void => {
+  /** Une manche : on entend le son, puis on le retrouve. Les manches s'enchaînent sans fin. */
+  const startRound = (previous?: number): void => {
     clearTimers();
     stopAll();
-    const list = drawSeries(level);
-    specsRef.current = list;
-    setSpecs(list);
-    setResults([]);
-    setRecord(false);
-    setBest(loadJson<number | undefined>(bestKey(level), undefined));
-    listenTo(0, list);
+    const sp = drawRound(level, Math.random, previous);
+    specRef.current = sp;
+    setSpec(sp);
+    setLast(null);
+    phaseRef.current = 'listen';
+    setPhase('listen');
+    viz.current.targetHz = null;
+    viz.current.energy = 1;
+    sing(sp.target);
+    later(() => {
+      hush();
+      viz.current.energy = 0.12;
+    }, LISTEN_MS);
+    later(() => startAdjust(sp), LISTEN_MS + GAP_MS);
   };
 
   const setValue = (v: number): void => {
@@ -166,39 +149,23 @@ export function PitchMatchGame() {
   };
 
   const validate = (): void => {
-    if (phaseRef.current !== 'adjust') return;
-    const spec = specsRef.current[round]!;
+    const sp = specRef.current;
+    if (!sp || phaseRef.current !== 'adjust') return;
     hush();
-    const score = scoreRound(valueRef.current, spec.target, level);
-    setResults((r) => [...r, { ...score, answer: valueRef.current, target: spec.target }]);
-    viz.current.targetHz = pitchToHz(spec.target);
+    const score = scoreRound(valueRef.current, sp.target, level);
+    setLast({ ...score, answer: valueRef.current, target: sp.target });
+    viz.current.targetHz = pitchToHz(sp.target);
     viz.current.energy = 1;
     setHeard(null);
     phaseRef.current = 'result';
     setPhase('result');
   };
 
-  const next = (): void => {
-    hush();
-    if (round + 1 < ROUNDS) {
-      startAdjust(round + 1, specsRef.current);
-      return;
-    }
-    const total = seriesScore(results.map((r) => r.score));
-    const prev = loadJson<number | undefined>(bestKey(level), undefined);
-    if (isBetter(total, prev)) {
-      saveJson(bestKey(level), total);
-      setRecord(prev !== undefined);
-    }
-    viz.current.targetHz = null;
-    viz.current.energy = 0.5;
-    phaseRef.current = 'final';
-    setPhase('final');
-  };
+  const next = (): void => startRound(specRef.current?.target);
 
   /** Comparer à l'oreille : la cible ou ta réponse, 1,6 s ; un second appui coupe. */
   const audition = (which: 'target' | 'yours'): void => {
-    const r = results[round];
+    const r = last;
     if (!r) return;
     clearTimers();
     if (heard === which) {
@@ -362,10 +329,7 @@ export function PitchMatchGame() {
   // --- Rendu ------------------------------------------------------------------------------------------------
 
   const hz = (pitch: number): string => formatHz(pitchToHz(pitch), locale);
-  const spec = specs[round];
-  const last = results[round];
   const verdict = (score: number): string => t(`home-pitch.v-${tierFor(score)}-${Math.round(score) % 2}`);
-  const finalScore = seriesScore(results.map((r) => r.score));
 
   const note = last && spec ? nearestNote(last.target) : null;
   const noteName = note ? `${fmt(note.note)}${note.octave}` : '';
@@ -395,13 +359,8 @@ export function PitchMatchGame() {
 
       {phase === 'idle' && (
         <div className="g-pitch-ui g-pitch-intro">
-          <p className="g-pitch-kicker">{t('home-pitch.lead-how')}</p>
           <p className="g-pitch-lead">{t('home-pitch.lead')}</p>
-          <p className="g-pitch-sub">
-            {t(`home-pitch.range-${level}`)}
-            {best !== undefined && <> · {t('home-pitch.best', { n: formatScore(best, locale) })}</>}
-          </p>
-          <button type="button" className="g-pitch-cta" onClick={startSeries}>
+          <button type="button" className="g-pitch-cta" onClick={() => startRound()}>
             {t('home-pitch.play')}
           </button>
         </div>
@@ -409,17 +368,13 @@ export function PitchMatchGame() {
 
       {phase === 'listen' && (
         <div className="g-pitch-ui" role="status">
-          <div className="g-pitch-top">
-            <span className="g-pitch-count">{t('home-pitch.listen-count', { n: listenIdx + 1, total: ROUNDS })}</span>
-            <span className="g-pitch-prompt">{t('home-pitch.listen')}</span>
-          </div>
           <div className="g-pitch-bottom">
             <div className="g-pitch-line">
-              <span className="g-pitch-hz">{hz(specs[listenIdx]!.target)}</span>
+              <span className="g-pitch-hz">{hz(spec!.target)}</span>
               <span className="g-pitch-unit">{t('home-pitch.hz')}</span>
             </div>
             <div className="g-pitch-progress" aria-hidden="true">
-              <span key={listenIdx} style={{ animationDuration: `${LISTEN_MS}ms` }} />
+              <span key={spec?.target} style={{ animationDuration: `${LISTEN_MS}ms` }} />
             </div>
           </div>
         </div>
@@ -428,10 +383,9 @@ export function PitchMatchGame() {
       {(phase === 'adjust' || phase === 'result') && (
         <div className="g-pitch-ui">
           <div className="g-pitch-top">
-            <span className="g-pitch-count">{t('home-pitch.round-count', { n: round + 1, total: ROUNDS })}</span>
             {phase === 'adjust' ? (
               <span className="g-pitch-prompt" data-quiet={touched}>
-                {touched ? t('home-pitch.recreate', { n: round + 1 }) : t('home-pitch.drag-hint')}
+                {touched ? '' : t('home-pitch.drag-hint')}
               </span>
             ) : (
               last && (
@@ -484,7 +438,7 @@ export function PitchMatchGame() {
                 <button
                   type="button"
                   className="g-pitch-go"
-                  aria-label={round + 1 < ROUNDS ? t('home-pitch.next') : t('home-pitch.see-total')}
+                  aria-label={t('home-pitch.next')}
                   onClick={next}
                   autoFocus
                 >
@@ -499,39 +453,6 @@ export function PitchMatchGame() {
                   } · ${t('home-pitch.nearest', { note: noteName })}`
                 : ' '}
             </p>
-          </div>
-        </div>
-      )}
-
-      {phase === 'final' && (
-        <div className="g-pitch-ui" role="status">
-          <div className="g-pitch-top">
-            <span className="g-pitch-count">{t('home-pitch.final-title')}</span>
-            <div className="g-pitch-score" data-fb={feedbackFor(finalScore)}>
-              <span className="g-pitch-score-num">{formatScore(finalScore, locale)}</span>
-              <span className="g-pitch-prompt">{t(`home-pitch.f-${tierFor(finalScore)}`)}</span>
-            </div>
-          </div>
-          <div className="g-pitch-bottom">
-            <p className="g-pitch-record" data-new={record}>
-              {record
-                ? t('home-pitch.final-best')
-                : best !== undefined
-                  ? t('home-pitch.final-prev', { n: formatScore(Math.max(best, finalScore), locale) })
-                  : ''}
-            </p>
-            <ol className="g-pitch-rounds" aria-label={t('home-pitch.rounds')}>
-              {results.map((r, i) => (
-                <li key={i} data-fb={feedbackFor(r.score)}>
-                  <span>{i + 1}</span>
-                  <span className="g-pitch-rounds-err">{formatSignedCents(r.signed, locale)}</span>
-                  <b>{formatScore(r.score, locale)}</b>
-                </li>
-              ))}
-            </ol>
-            <button type="button" className="g-pitch-cta" onClick={startSeries} autoFocus>
-              {t('home-pitch.again')}
-            </button>
           </div>
         </div>
       )}

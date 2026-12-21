@@ -1,13 +1,12 @@
 /**
  * « Retrouver la hauteur » : logique pure (aucun React, DOM ni audio).
  *
- * Principe : on écoute cinq sons d'affilée, puis on les recrée de mémoire un par un en faisant glisser une hauteur.
+ * Principe : on écoute un son, puis on le retrouve de mémoire en faisant glisser une hauteur ; les manches s'enchaînent sans fin.
  * Les hauteurs sont des « demi-tons flottants » (échelle MIDI continue : 69 = La4 = 440 Hz) ; l'écart se mesure en cents.
  */
 import { midiToFrequency, enharmonicNames, type Note } from '@/theory';
 import type { Level } from '@/data/levels';
 
-export const ROUNDS = 5;
 /** Durée d'écoute de chaque son et silence entre deux sons (ms). */
 export const LISTEN_MS = 2600;
 export const GAP_MS = 700;
@@ -68,26 +67,18 @@ export const MIN_SPACING_ST = 2.5;
 /** Écart de départ entre le curseur et la cible (demi-tons). */
 export const START_GAP: readonly [number, number] = [4, 9];
 
-/** Tire une série : 5 sons continus (pas de notes entières), distincts, et un point de départ éloigné de chaque cible. */
-export function drawSeries(level: Level, rng: Rng = Math.random, count: number = ROUNDS): RoundSpec[] {
+/** Tire une manche : un son continu (pas une note entière), à au moins MIN_SPACING_ST du précédent, et un départ éloigné. */
+export function drawRound(level: Level, rng: Rng = Math.random, previous?: number): RoundSpec {
   const { low, high } = LEVELS[level];
   const win = windowOf(level);
-  // n valeurs triées à au moins MIN_SPACING_ST les unes des autres (on répartit au hasard la marge restante), puis mélangées.
-  const spacing = Math.min(MIN_SPACING_ST, (high - low) / Math.max(1, count - 1));
-  const slack = high - low - (count - 1) * spacing;
-  const offsets = Array.from({ length: count }, () => rng() * slack).sort((x, y) => x - y);
-  const targets = offsets.map((o, i) => low + o + i * spacing);
-  for (let i = targets.length - 1; i > 0; i--) {
-    const j = Math.min(i, Math.floor(rng() * (i + 1)));
-    [targets[i], targets[j]] = [targets[j]!, targets[i]!];
+  let target = low + rng() * (high - low);
+  for (let i = 0; i < 40 && previous !== undefined && Math.abs(target - previous) < MIN_SPACING_ST; i++) {
+    target = low + rng() * (high - low);
   }
-  return targets.map((target) => {
-    const gap = START_GAP[0] + rng() * (START_GAP[1] - START_GAP[0]);
-    let sign = rng() < 0.5 ? -1 : 1;
-    const fits = (v: number): boolean => v >= win.min && v <= win.max;
-    if (!fits(target + sign * gap)) sign = -sign;
-    return { target, start: clamp(target + sign * gap, win.min, win.max) };
-  });
+  const gap = START_GAP[0] + rng() * (START_GAP[1] - START_GAP[0]);
+  let sign = rng() < 0.5 ? -1 : 1;
+  if (target + sign * gap < win.min || target + sign * gap > win.max) sign = -sign;
+  return { target, start: clamp(target + sign * gap, win.min, win.max) };
 }
 
 // --- Geste -------------------------------------------------------------------------------------------------
@@ -121,9 +112,6 @@ export function scoreRound(answer: number, target: number, level: Level): RoundS
   return { signed, error: Math.abs(signed), score: scoreFor(signed, level) };
 }
 
-export const seriesScore = (scores: readonly number[]): number =>
-  scores.length === 0 ? 0 : round1(scores.reduce((s, v) => s + v, 0) / scores.length);
-
 export type Tier = 'perfect' | 'superb' | 'great' | 'good' | 'meh' | 'far' | 'lost';
 export const TIERS: readonly Tier[] = ['perfect', 'superb', 'great', 'good', 'meh', 'far', 'lost'];
 
@@ -140,10 +128,6 @@ export function tierFor(score: number): Tier {
 
 /** Palier de couleur du retour : juste (vert), moyen (neutre), faux (rouge). */
 export const feedbackFor = (score: number): 'ok' | 'mid' | 'ko' => (score >= 72 ? 'ok' : score >= 28 ? 'mid' : 'ko');
-
-/** Meilleur score : plus grand = meilleur, par niveau. */
-export const bestKey = (level: Level): string => `game.pitch.best.${level}`;
-export const isBetter = (score: number, best: number | undefined): boolean => best === undefined || score > best;
 
 // --- Noms de notes -----------------------------------------------------------------------------------------
 

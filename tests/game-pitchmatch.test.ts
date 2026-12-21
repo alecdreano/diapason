@@ -2,25 +2,21 @@ import { describe, expect, it } from 'vitest';
 import {
   LEVELS,
   MIN_SPACING_ST,
-  ROUNDS,
   START_GAP,
   TIERS,
-  bestKey,
   centsBetween,
   centsToFrequency,
   dragDelta,
-  drawSeries,
+  drawRound,
   feedbackFor,
   formatHz,
   formatScore,
   formatSignedCents,
   hzToPitch,
-  isBetter,
   nearestNote,
   pitchToHz,
   scoreFor,
   scoreRound,
-  seriesScore,
   tierFor,
   wavelengthFor,
   windowOf,
@@ -53,37 +49,39 @@ describe('hauteurs et fréquences', () => {
   });
 });
 
-describe('tirage de la série', () => {
-  it('5 sons continus dans la plage du niveau, espacés, départ éloigné et dans la fenêtre réglable', () => {
+describe('tirage de la manche', () => {
+  it('son continu dans la plage du niveau, départ éloigné et dans la fenêtre réglable, loin du son précédent', () => {
     for (const level of levels) {
       const { low, high } = LEVELS[level];
       const win = windowOf(level);
       const rng = seeded(level * 31);
-      for (let s = 0; s < 300; s++) {
-        const series = drawSeries(level, rng);
-        expect(series).toHaveLength(ROUNDS);
-        series.forEach((r, i) => {
-          expect(r.target).toBeGreaterThanOrEqual(low);
-          expect(r.target).toBeLessThanOrEqual(high);
-          expect(r.start).toBeGreaterThanOrEqual(win.min);
-          expect(r.start).toBeLessThanOrEqual(win.max);
-          expect(Math.abs(r.start - r.target)).toBeGreaterThanOrEqual(START_GAP[0] - 1e-9);
-          expect(Math.abs(r.start - r.target)).toBeLessThanOrEqual(START_GAP[1] + 1e-9);
-          for (let j = 0; j < i; j++) expect(Math.abs(series[j]!.target - r.target)).toBeGreaterThanOrEqual(MIN_SPACING_ST);
-        });
+      let prev: number | undefined;
+      for (let i = 0; i < 1000; i++) {
+        const r = drawRound(level, rng, prev);
+        expect(r.target).toBeGreaterThanOrEqual(low);
+        expect(r.target).toBeLessThanOrEqual(high);
+        expect(r.start).toBeGreaterThanOrEqual(win.min);
+        expect(r.start).toBeLessThanOrEqual(win.max);
+        expect(Math.abs(r.start - r.target)).toBeGreaterThanOrEqual(START_GAP[0] - 1e-9);
+        expect(Math.abs(r.start - r.target)).toBeLessThanOrEqual(START_GAP[1] + 1e-9);
+        if (prev !== undefined) expect(Math.abs(r.target - prev)).toBeGreaterThanOrEqual(MIN_SPACING_ST);
+        prev = r.target;
       }
     }
   });
   it('les sons ne tombent pas toujours sur des notes entières', () => {
     const rng = seeded(5);
-    const fractions = drawSeries(2, rng).map((r) => Math.abs(r.target - Math.round(r.target)));
+    const fractions = Array.from({ length: 10 }, () => drawRound(2, rng)).map((r) => Math.abs(r.target - Math.round(r.target)));
     expect(fractions.some((f) => f > 0.05)).toBe(true);
   });
   it('est déterministe avec un RNG injecté, et les deux sens de départ existent', () => {
-    expect(drawSeries(2, seeded(42))).toEqual(drawSeries(2, seeded(42)));
+    expect(drawRound(2, seeded(42))).toEqual(drawRound(2, seeded(42)));
     const signs = new Set<number>();
     const rng = seeded(11);
-    for (let i = 0; i < 50; i++) for (const r of drawSeries(2, rng)) signs.add(Math.sign(r.start - r.target));
+    for (let i = 0; i < 100; i++) {
+      const r = drawRound(2, rng);
+      signs.add(Math.sign(r.start - r.target));
+    }
     expect(signs).toEqual(new Set([-1, 1]));
   });
   it('la plage réglable déborde de la plage des sons', () => {
@@ -128,10 +126,6 @@ describe('notation', () => {
     expect(Object.is(zero.signed, -0)).toBe(false);
     expect(zero.score).toBe(100);
   });
-  it('moyenne de série ; vide = 0', () => {
-    expect(seriesScore([])).toBe(0);
-    expect(seriesScore([100, 50, 0, 80, 70])).toBe(60);
-  });
   it('paliers : tous atteignables, monotones', () => {
     expect(tierFor(100)).toBe('perfect');
     expect(tierFor(0)).toBe('lost');
@@ -150,12 +144,6 @@ describe('notation', () => {
     expect(feedbackFor(90)).toBe('ok');
     expect(feedbackFor(50)).toBe('mid');
     expect(feedbackFor(5)).toBe('ko');
-  });
-  it('record : plus grand = meilleur ; une clé par niveau', () => {
-    expect(isBetter(50, undefined)).toBe(true);
-    expect(isBetter(51, 50)).toBe(true);
-    expect(isBetter(50, 50)).toBe(false);
-    expect(bestKey(1)).not.toBe(bestKey(2));
   });
 });
 

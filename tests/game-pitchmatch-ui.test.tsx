@@ -4,7 +4,7 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { PreferencesProvider } from '@/app/preferences';
 import { PitchMatchGame } from '@/modules/home/games/PitchMatchGame';
 import { startTone, stopTone, setToneFrequency } from '@/audio/engine';
-import { LISTEN_MS, GAP_MS, ROUNDS } from '@/modules/home/games/pitchMatchLogic';
+import { LISTEN_MS, GAP_MS } from '@/modules/home/games/pitchMatchLogic';
 
 vi.mock('@/audio/engine', () => ({
   startTone: vi.fn(),
@@ -39,28 +39,26 @@ afterEach(() => {
 const show = () => render(<PitchMatchGame />, { wrapper: PreferencesProvider });
 const pad = () => document.querySelector('.g-pitch-pad') as HTMLElement;
 
-describe('Retrouver la hauteur : déroulé', () => {
-  it('écoute les cinq sons dans l’ordre, puis passe au réglage, sans son avant le premier geste', () => {
-    show();
+describe('Retrouver la hauteur : manches sans fin', () => {
+  const toAdjust = () => {
     fireEvent.click(screen.getByRole('button', { name: 'Commencer' }));
-    for (let i = 1; i <= ROUNDS; i++) {
-      expect(screen.getByText(`Son ${i} sur ${ROUNDS}`)).toBeTruthy();
-      expect(startTone).toHaveBeenCalledTimes(i);
-      act(() => void vi.advanceTimersByTime(LISTEN_MS + GAP_MS));
-    }
-    expect(screen.getByText(`1 / ${ROUNDS}`)).toBeTruthy();
+    expect(startTone).toHaveBeenCalledTimes(1); // le son à retenir
+    act(() => void vi.advanceTimersByTime(LISTEN_MS + GAP_MS));
+  };
+
+  it('écoute un son, puis passe au réglage, sans son avant le premier geste', () => {
+    show();
+    toAdjust();
     expect(screen.getByText('Fais glisser vers le haut ou le bas')).toBeTruthy();
-    expect(startTone).toHaveBeenCalledTimes(ROUNDS); // rien de plus tant qu'on n'a pas touché
+    expect(startTone).toHaveBeenCalledTimes(1);
   });
 
   it('un geste lance le son continu, glisser change la fréquence, valider donne un score et la cible', () => {
     show();
-    fireEvent.click(screen.getByRole('button', { name: 'Commencer' }));
-    act(() => void vi.advanceTimersByTime((LISTEN_MS + GAP_MS) * ROUNDS));
+    toAdjust();
     pad().setPointerCapture = vi.fn();
-    const before = vi.mocked(startTone).mock.calls.length;
     fireEvent.pointerDown(pad(), { pointerId: 1, clientY: 400 });
-    expect(startTone).toHaveBeenCalledTimes(before + 1);
+    expect(startTone).toHaveBeenCalledTimes(2);
     fireEvent.pointerMove(pad(), { pointerId: 1, clientY: 360 });
     expect(setToneFrequency).toHaveBeenCalled();
     fireEvent.pointerUp(pad(), { pointerId: 1 });
@@ -68,28 +66,23 @@ describe('Retrouver la hauteur : déroulé', () => {
     expect(stopTone).toHaveBeenCalled();
     expect(document.querySelector('.g-pitch-score-num')?.textContent).toMatch(/^\d{1,3},\d$/);
     expect(document.querySelector('.g-pitch-target')?.getAttribute('data-shown')).toBe('true');
-    expect(screen.getByRole('button', { name: 'Écouter la cible' })).toBeTruthy();
   });
 
-  it('cinq manches puis le score final, sauvegardé comme record', () => {
+  it('on enchaîne les manches : « Son suivant » rejoue un nouveau son', () => {
     show();
-    fireEvent.click(screen.getByRole('button', { name: 'Commencer' }));
-    act(() => void vi.advanceTimersByTime((LISTEN_MS + GAP_MS) * ROUNDS));
-    for (let i = 0; i < ROUNDS; i++) {
+    toAdjust();
+    for (let i = 0; i < 3; i++) {
       fireEvent.click(screen.getByRole('button', { name: 'Valider' }));
-      fireEvent.click(screen.getByRole('button', { name: i + 1 < ROUNDS ? 'Manche suivante' : 'Voir le résultat' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Son suivant' }));
+      expect(document.querySelector('.g-pitch-progress')).toBeTruthy();
+      act(() => void vi.advanceTimersByTime(LISTEN_MS + GAP_MS));
     }
-    expect(screen.getByText('Ton score')).toBeTruthy();
-    expect(document.querySelectorAll('.g-pitch-rounds li')).toHaveLength(ROUNDS);
-    expect([...memory.keys()].some((k) => k.startsWith('diapason.game.pitch.best.'))).toBe(true);
-    fireEvent.click(screen.getByRole('button', { name: 'Rejouer' }));
-    expect(screen.getByText(`Son 1 sur ${ROUNDS}`)).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Valider' })).toBeTruthy();
   });
 
   it('les flèches du clavier règlent la hauteur, Entrée valide', () => {
     show();
-    fireEvent.click(screen.getByRole('button', { name: 'Commencer' }));
-    act(() => void vi.advanceTimersByTime((LISTEN_MS + GAP_MS) * ROUNDS));
+    toAdjust();
     const hz = () => document.querySelectorAll('.g-pitch-hz')[1]!.textContent;
     const start = hz();
     fireEvent.keyDown(pad(), { key: 'ArrowUp', shiftKey: true });
