@@ -81,3 +81,47 @@ describe('thème sombre : jetons', () => {
     }
   });
 });
+
+describe('contrastes (WCAG AA) : thèmes clair ET sombre, scènes sombres des jeux', () => {
+  const themes = [
+    ['clair', light],
+    ['sombre', dark],
+  ] as const;
+  it('texte courant et secondaire sur papier, surface, surfaces creusées et fond d’état', () => {
+    for (const [name, css] of themes)
+      for (const bg of ['--paper', '--paper-2', '--surface'])
+        for (const fg of ['--ink', '--ink-2', '--ink-3'])
+          expect(contrast(token(css, fg)!, token(css, bg)!), `${name} : ${fg} sur ${bg}`).toBeGreaterThanOrEqual(4.5);
+  });
+  it('le vermillon « texte » (--accent-deep) reste lisible sur papier et sur cartes', () => {
+    for (const [name, css] of themes)
+      for (const bg of ['--paper', '--surface'])
+        expect(contrast(token(css, '--accent-deep')!, token(css, bg)!), `${name} : accent-deep sur ${bg}`).toBeGreaterThanOrEqual(4.5);
+  });
+  it('« juste » et « faux » écrits en texte sont lisibles sur papier et sur cartes', () => {
+    for (const [name, css] of themes)
+      for (const bg of ['--paper', '--surface'])
+        for (const fg of ['--ok', '--ko'])
+          expect(contrast(token(css, fg)!, token(css, bg)!), `${name} : ${fg} sur ${bg}`).toBeGreaterThanOrEqual(4.5);
+  });
+  it('le texte de scène sombre (--stage-ink) est lisible sur le fond et sur les éléments en relief', () => {
+    for (const [name, css] of themes)
+      for (const bg of ['--stage', '--stage-raised'])
+        expect(contrast(token(css, '--stage-ink')!, token(css, bg)!), `${name} : stage-ink sur ${bg}`).toBeGreaterThanOrEqual(7);
+  });
+  it('les graphismes essentiels (vermillon, cordes du manche) se détachent à 3:1 au moins', () => {
+    for (const [name, css] of themes) {
+      expect(contrast(token(css, '--accent')!, token(css, '--paper')!), `${name} : accent sur papier`).toBeGreaterThanOrEqual(3);
+      expect(contrast(token(css, '--accent')!, token(css, '--stage')!), `${name} : accent sur scène`).toBeGreaterThanOrEqual(3);
+    }
+    expect(contrast(token(light, '--fb-string')!, token(light, '--fb-board')!), 'cordes sur touche').toBeGreaterThanOrEqual(3);
+  });
+});
+
+describe('contrastes : cas connus', () => {
+  it('le vermillon sur sa pastille douce ne suffit pas (4,1:1) : le libellé d’onglet actif utilise l’encre', () => {
+    expect(contrast(token(light, '--accent-deep')!, token(light, '--accent-soft')!)).toBeLessThan(4.5);
+    expect(contrast(token(light, '--ink')!, token(light, '--accent-soft')!)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(token(dark, '--ink')!, token(dark, '--accent-soft')!)).toBeGreaterThanOrEqual(4.5);
+  });
+});

@@ -261,9 +261,9 @@ export function ExerciseLibrary({ initial }: { initial?: string }) {
         {list.map((it, i) => (
           <div key={it.id}>
             {!active && it.level !== list[i - 1]?.level && (
-              <h3 className="ex-level-title">
+              <h2 className="ex-level-title">
                 <LevelBadge level={it.level} named />
-              </h3>
+              </h2>
             )}
             {it.card(openId === it.id, () => setOpenId(openId === it.id ? null : it.id))}
           </div>

@@ -1,0 +1,106 @@
+<!doctype html>
+<!-- Source de l'image d'aperçu de partage (public/og-image.png, 1200×630). Régénérer : node scripts/make-og-image.mjs
+     Couleurs = jetons de src/styles/tokens.css (thème clair) ; polices = celles de l'app (@fontsource-variable, licence OFL). -->
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <title>Diapason — image de partage</title>
+    <style>
+      @font-face {
+        font-family: 'Fraunces';
+        src: url('../node_modules/@fontsource-variable/fraunces/files/fraunces-latin-opsz-normal.woff2') format('woff2');
+        font-weight: 100 900;
+      }
+      @font-face {
+        font-family: 'Inter';
+        src: url('../node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2') format('woff2');
+        font-weight: 100 900;
+      }
+      :root {
+        --paper: #f5f2ec;
+        --ink: #16150f;
+        --ink-2: #5e594c;
+        --accent: #e4472b;
+        --fb-board: #e4d9c1;
+        --fb-string: #5f5849;
+        --fb-fret: #a89f88;
+        --fb-inlay: #c4b898;
+      }
+      html,
+      body {
+        margin: 0;
+        width: 1200px;
+        height: 630px;
+        background: var(--paper);
+        overflow: hidden;
+      }
+      svg {
+        display: block;
+      }
+      .title {
+        font: 600 168px/1 'Fraunces', serif;
+        font-variation-settings: 'opsz' 144;
+        letter-spacing: -4px;
+        fill: var(--ink);
+      }
+      .sub {
+        font: 500 40px/1 'Inter', sans-serif;
+        letter-spacing: 1px;
+        fill: var(--ink-2);
+      }
+    </style>
+  </head>
+  <body>
+    <svg viewBox="0 0 1200 630" width="1200" height="630" xmlns="http://www.w3.org/2000/svg">
+      <rect width="1200" height="630" fill="var(--paper)" />
+
+      <!-- Diapason (même dessin que public/icon.svg) -->
+      <g transform="translate(-14 2) scale(0.6)" fill="none" stroke="var(--accent)" stroke-width="30" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M186 96v150a70 70 0 0 0 140 0V96" />
+        <path d="M256 316v100" />
+      </g>
+      <circle cx="140" cy="265" r="12" fill="var(--accent)" />
+
+      <text class="title" x="260" y="212">Diapason<tspan fill="var(--accent)">.</tspan></text>
+      <text class="sub" x="268" y="290">Guitare · Guitar</text>
+
+      <!-- Manche : accord de Sol ouvert -->
+      <rect x="0" y="400" width="1200" height="230" fill="var(--fb-board)" />
+      <rect x="86" y="400" width="10" height="230" fill="var(--ink)" />
+      <g stroke="var(--fb-fret)" stroke-width="4">
+        <line x1="244" y1="400" x2="244" y2="630" />
+        <line x1="390" y1="400" x2="390" y2="630" />
+        <line x1="528" y1="400" x2="528" y2="630" />
+        <line x1="658" y1="400" x2="658" y2="630" />
+        <line x1="781" y1="400" x2="781" y2="630" />
+        <line x1="897" y1="400" x2="897" y2="630" />
+        <line x1="1007" y1="400" x2="1007" y2="630" />
+        <line x1="1111" y1="400" x2="1111" y2="630" />
+      </g>
+      <g fill="var(--fb-inlay)">
+        <circle cx="459" cy="515" r="14" />
+        <circle cx="719" cy="515" r="14" />
+        <circle cx="952" cy="515" r="14" />
+      </g>
+      <g stroke="var(--fb-string)" stroke-linecap="round">
+        <line x1="96" y1="430" x2="1200" y2="430" stroke-width="2" />
+        <line x1="96" y1="465" x2="1200" y2="465" stroke-width="2.6" />
+        <line x1="96" y1="500" x2="1200" y2="500" stroke-width="3.4" />
+        <line x1="96" y1="535" x2="1200" y2="535" stroke-width="4.4" />
+        <line x1="96" y1="570" x2="1200" y2="570" stroke-width="5.6" />
+        <line x1="96" y1="605" x2="1200" y2="605" stroke-width="7" />
+      </g>
+      <!-- cordes à vide : Ré (4), Sol… repères ○ ; notes pincées : cordes 6, 5 et 1 -->
+      <g fill="none" stroke="var(--ink)" stroke-width="4">
+        <circle cx="60" cy="465" r="11" />
+        <circle cx="60" cy="500" r="11" />
+        <circle cx="60" cy="535" r="11" />
+      </g>
+      <g fill="var(--accent)">
+        <circle cx="317" cy="570" r="21" />
+        <circle cx="459" cy="605" r="21" />
+        <circle cx="459" cy="430" r="21" />
+      </g>
+    </svg>
+  </body>
+</html>

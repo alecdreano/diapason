@@ -35,8 +35,9 @@ export function ChordCard({
         className="ccard-btn"
         disabled={!position}
         onClick={() => position && play(() => playChord(voicingMidi(position.voicing)))}
-        aria-label={t('shared.card.play', { name })}
       >
+        {/* Pas d'aria-label : le nom accessible vient du contenu visible, précédé de « Jouer » pour les lecteurs d'écran. */}
+        <span className="sr-only">{t('shared.card.play', { name: '' })}</span>
         <span className="ccard-name">{name}</span>
         {caption && <span className="ccard-cap">{caption}</span>}
         {position && view ? (
