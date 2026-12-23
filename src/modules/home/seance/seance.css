@@ -706,3 +706,10 @@
     display: none;
   }
 }
+
+/* « Suivant » sur la scène d'Alex's mode : la scène reste sombre même en thème clair, le bouton doit rester lisible (crème, texte sombre) */
+.sn[data-step='alex'] .sn-foot .btn.primary {
+  background: var(--scene-ink);
+  border-color: transparent;
+  color: hsl(250 30% 8%);
+}
