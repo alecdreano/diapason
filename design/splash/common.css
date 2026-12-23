@@ -1,0 +1,39 @@
+:root{--paper:#f5f2ec;--paper-2:#ece7dc;--ink:#1d1a14;--ink-2:#6b655a;--accent:#e4472b;--line:#d9d2c3;--display:'Fraunces',Georgia,serif;--ui:'Inter',system-ui,sans-serif}
+[data-theme=dark]{--paper:#17150f;--paper-2:#2a261d;--ink:#f3eee3;--ink-2:#a8a190;--accent:#ff6a4d;--line:#3a352a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper-2);font-family:var(--ui);color:var(--ink);min-height:100vh}
+#stage{position:relative;overflow:hidden;width:100vw;height:100vh;background:var(--paper)}
+#stage.phone{width:390px;height:min(844px,calc(100vh - 88px));margin:16px auto 0;border-radius:36px;border:1px solid var(--line);box-shadow:0 20px 60px #0002}
+#host{position:absolute;inset:0;z-index:5;pointer-events:none}
+#host>*{pointer-events:auto}
+.app{position:absolute;inset:0;padding:22px 20px;overflow:hidden}
+.app header{display:flex;align-items:center;gap:10px;margin-bottom:28px}
+.app header svg{width:30px;height:30px}
+.app header b{font:600 22px var(--display)}
+.app h2{font:500 30px/1.1 var(--display);margin:0 0 20px;max-width:12em}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.card{background:var(--paper-2);border:1px solid var(--line);border-radius:16px;padding:16px;min-height:104px;font-size:14px;color:var(--ink-2);display:flex;flex-direction:column;justify-content:flex-end}
+.card b{color:var(--ink);font:500 18px var(--display)}
+.playing:not(.go) .rv{opacity:0;transform:translateY(14px)}
+.go.playing .rv{opacity:1;transform:none;transition:opacity .6s ease,transform .7s cubic-bezier(.2,.7,.2,1);transition-delay:calc(var(--i,0)*70ms)}
+.hold-logo #hdrLogo{opacity:0}
+#bar{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);display:flex;gap:6px;background:var(--paper);border:1px solid var(--line);padding:6px;border-radius:999px;z-index:20;box-shadow:0 6px 24px #0002}
+#bar button,#bar a{font:500 13px var(--ui);border:0;background:transparent;color:var(--ink);padding:8px 13px;border-radius:999px;cursor:pointer;text-decoration:none}
+#bar button:hover,#bar a:hover{background:var(--paper-2)}
+#bar .main{background:var(--accent);color:#fff}
+.splash{position:absolute;inset:0;background:var(--paper);display:grid;place-items:center;overflow:hidden}
+.name{font:500 46px/1 var(--display);letter-spacing:.01em;color:var(--ink);margin:0;white-space:nowrap}
+.fk{overflow:visible;display:block}
+.fk path{fill:none;stroke:var(--accent);stroke-width:30;stroke-linecap:round;stroke-linejoin:round}
+.fk circle.dot{fill:var(--accent)}
+.fk.draw path{stroke-dasharray:1 2;opacity:0}
+.run .fk.draw .p1{animation:draw .15s var(--t0,0s) both ease-out}
+.run .fk.draw .p2{animation:draw .2s calc(var(--t0,0s) + .15s) both ease-in-out}
+.run .fk.draw .p3{animation:draw .15s calc(var(--t0,0s) + .35s) both ease-in}
+.run .fk.draw .p4{animation:draw .12s calc(var(--t0,0s) + .5s) both ease-out}
+.fk.draw .dot{transform-origin:256px 438px;transform:scale(0)}
+.run .fk.draw .dot{animation:pop .22s calc(var(--t0,0s) + .62s) both cubic-bezier(.3,1.6,.5,1)}
+@keyframes draw{0%{opacity:0;stroke-dashoffset:1}1%{opacity:1}100%{opacity:1;stroke-dashoffset:0}}
+@keyframes pop{to{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){.splash *{animation-duration:.01s!important}}
+#bar button,#bar a{white-space:nowrap}

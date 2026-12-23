@@ -20,6 +20,9 @@
         } catch (e) {}
         var dark = t === 'dark' || (t !== 'light' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
         if (dark) document.documentElement.setAttribute('data-theme', 'dark');
+        // Écran d'ouverture (voir #splash plus bas) : seulement si les animations sont permises.
+        if (!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches))
+          document.documentElement.classList.add('splash-on');
         // Langue de la page posée avant le premier affichage (lecteurs d'écran, césure) ; règle : src/app/preferences.tsx.
         try {
           if (JSON.parse(localStorage.getItem('diapason.locale')) === 'en') document.documentElement.lang = 'en';
@@ -27,33 +30,332 @@
       })();
     </script>
     <meta name="robots" content="noindex, nofollow" />
-    <meta name="description" content="Un atelier de poche pour guitaristes : accorde, apprends, écoute, joue. Gratuit, sans compte, même hors connexion." />
+    <meta
+      name="description"
+      content="Un atelier de poche pour guitaristes : accorde, apprends, écoute, joue. Gratuit, sans compte, même hors connexion."
+    />
 
     <!-- Aperçu de partage (messageries, réseaux) : un seul aperçu pour tout le site (application à une page, adresses en « # »).
          Les URL doivent être absolues ; l'image est public/og-image.jpg (source : design/og-image.html). -->
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Diapason" />
     <meta property="og:title" content="Diapason, la guitare à portée de main" />
-    <meta property="og:description" content="Un atelier de poche pour guitaristes : accorde, apprends, écoute, joue. Gratuit, sans compte, même hors connexion." />
+    <meta
+      property="og:description"
+      content="Un atelier de poche pour guitaristes : accorde, apprends, écoute, joue. Gratuit, sans compte, même hors connexion."
+    />
     <meta property="og:url" content="https://alecdreano.github.io/diapason/" />
     <meta property="og:image" content="https://alecdreano.github.io/diapason/og-image.jpg" />
     <meta property="og:image:type" content="image/jpeg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Diapason : un diapason vermillon, le nom de l’application et un manche de guitare avec un accord de Sol." />
+    <meta
+      property="og:image:alt"
+      content="Diapason : un diapason vermillon, le nom de l’application et un manche de guitare avec un accord de Sol."
+    />
     <meta property="og:locale" content="fr_FR" />
     <meta property="og:locale:alternate" content="en_US" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Diapason, la guitare à portée de main" />
-    <meta name="twitter:description" content="Un atelier de poche pour guitaristes : accorde, apprends, écoute, joue. Gratuit, sans compte, même hors connexion." />
+    <meta
+      name="twitter:description"
+      content="Un atelier de poche pour guitaristes : accorde, apprends, écoute, joue. Gratuit, sans compte, même hors connexion."
+    />
     <meta name="twitter:image" content="https://alecdreano.github.io/diapason/og-image.jpg" />
-    <meta name="twitter:image:alt" content="Diapason : un diapason vermillon, le nom de l’application et un manche de guitare avec un accord de Sol." />
+    <meta
+      name="twitter:image:alt"
+      content="Diapason : un diapason vermillon, le nom de l’application et un manche de guitare avec un accord de Sol."
+    />
     <link rel="manifest" href="./manifest.webmanifest" />
     <link rel="icon" href="./icon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+    <style>
+      /* Écran d'ouverture. Couleurs en dur : tokens.css n'est pas encore chargé à ce stade (même exception que les meta theme-color).
+         Valeurs = --paper / --ink / --accent de src/styles/tokens.css, thèmes clair et sombre. */
+      #splash {
+        display: none;
+        --sp-paper: #f5f2ec;
+        --sp-ink: #16150f;
+        --sp-accent: #e4472b;
+      }
+      :root[data-theme='dark'] #splash {
+        --sp-paper: #17150f;
+        --sp-ink: #f1ede4;
+        --sp-accent: #ff6a4d;
+      }
+      html.splash-on #splash {
+        position: fixed;
+        inset: 0;
+        z-index: 1000;
+        display: grid;
+        place-items: center;
+        overflow: hidden;
+      }
+      html.splash-on .hdr .logo {
+        opacity: 0;
+      }
+      #splash .sp-bg {
+        position: absolute;
+        inset: 0;
+        background: var(--sp-paper);
+      }
+      #splash .sp-stack {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 24px;
+      }
+      #splash .sp-mark {
+        width: 120px;
+        height: 120px;
+        display: block;
+        overflow: visible;
+      }
+      #splash .sp-mark path {
+        fill: none;
+        stroke: var(--sp-accent);
+        stroke-width: 32;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        stroke-dasharray: 1 2;
+        opacity: 0;
+      }
+      #splash .sp-mark circle {
+        fill: var(--sp-accent);
+        transform-origin: 256px 438px;
+        transform: scale(0);
+      }
+      #splash .sp-name {
+        margin: 0;
+        font:
+          500 46px/1 'Fraunces Variable',
+          Fraunces,
+          'Iowan Old Style',
+          Georgia,
+          serif;
+        letter-spacing: -0.02em;
+        color: var(--sp-ink);
+        white-space: nowrap;
+      }
+      #splash .sp-name span {
+        display: inline-block;
+        opacity: 0;
+        transform: translateY(10px);
+        filter: blur(4px);
+      }
+      #splash .sp-name i {
+        display: inline-block;
+        font-style: normal;
+        color: var(--sp-accent);
+        opacity: 0;
+        transform: scale(0.4);
+        transform-origin: 50% 80%;
+      }
+      /* Le diapason se dessine (0,1 s → 0,85 s), vibre à peine, puis le nom apparaît lettre à lettre et le point en dernier. */
+      #splash.run .sp-mark path {
+        animation: sp-draw 0.15s both ease-out;
+        animation-delay: 0.1s;
+      }
+      #splash.run .sp-mark .p2 {
+        animation-duration: 0.2s;
+        animation-delay: 0.25s;
+        animation-timing-function: ease-in-out;
+      }
+      #splash.run .sp-mark .p3 {
+        animation-delay: 0.45s;
+        animation-timing-function: ease-in;
+      }
+      #splash.run .sp-mark .p4 {
+        animation-duration: 0.12s;
+        animation-delay: 0.6s;
+      }
+      #splash.run .sp-mark .p1 {
+        animation:
+          sp-draw 0.15s 0.1s both ease-out,
+          sp-vib-l 0.75s 0.8s both ease-out;
+      }
+      #splash.run .sp-mark .p3 {
+        animation:
+          sp-draw 0.15s 0.45s both ease-in,
+          sp-vib-r 0.75s 0.8s both ease-out;
+      }
+      #splash.run .sp-mark circle {
+        animation: sp-pop 0.22s 0.72s both cubic-bezier(0.3, 1.6, 0.5, 1);
+      }
+      #splash.run .sp-name span {
+        animation: sp-in 0.5s both cubic-bezier(0.2, 0.7, 0.2, 1);
+        animation-delay: calc(0.55s + var(--i) * 0.05s);
+      }
+      #splash.run .sp-name i {
+        animation: sp-dot 0.35s 1s both cubic-bezier(0.3, 1.6, 0.5, 1);
+      }
+      @keyframes sp-draw {
+        0% {
+          opacity: 0;
+          stroke-dashoffset: 1;
+        }
+        1% {
+          opacity: 1;
+        }
+        100% {
+          opacity: 1;
+          stroke-dashoffset: 0;
+        }
+      }
+      @keyframes sp-pop {
+        to {
+          transform: scale(1);
+        }
+      }
+      @keyframes sp-in {
+        to {
+          opacity: 1;
+          transform: none;
+          filter: none;
+        }
+      }
+      @keyframes sp-dot {
+        to {
+          opacity: 1;
+          transform: none;
+        }
+      }
+      @keyframes sp-vib-l {
+        0% {
+          transform: translateX(0);
+        }
+        15% {
+          transform: translateX(-6px);
+        }
+        30% {
+          transform: translateX(5px);
+        }
+        45% {
+          transform: translateX(-3.5px);
+        }
+        60% {
+          transform: translateX(2.5px);
+        }
+        80% {
+          transform: translateX(-1px);
+        }
+        100% {
+          transform: none;
+        }
+      }
+      @keyframes sp-vib-r {
+        0% {
+          transform: translateX(0);
+        }
+        15% {
+          transform: translateX(6px);
+        }
+        30% {
+          transform: translateX(-5px);
+        }
+        45% {
+          transform: translateX(3.5px);
+        }
+        60% {
+          transform: translateX(-2.5px);
+        }
+        80% {
+          transform: translateX(1px);
+        }
+        100% {
+          transform: none;
+        }
+      }
+    </style>
     <title>Diapason, la guitare à portée de main</title>
   </head>
   <body>
+    <div id="splash" aria-hidden="true">
+      <div class="sp-bg"></div>
+      <div class="sp-stack">
+        <svg class="sp-mark" viewBox="0 0 512 512" focusable="false">
+          <path class="p1" pathLength="1" d="M186 96v150" />
+          <path class="p2" pathLength="1" d="M186 246a70 70 0 0 0 140 0" />
+          <path class="p3" pathLength="1" d="M326 246V96" />
+          <path class="p4" pathLength="1" d="M256 316v100" />
+          <circle cx="256" cy="438" r="20" />
+        </svg>
+        <h1 class="sp-name">
+          <span style="--i: 0">D</span><span style="--i: 1">i</span><span style="--i: 2">a</span><span style="--i: 3">p</span
+          ><span style="--i: 4">a</span><span style="--i: 5">s</span><span style="--i: 6">o</span><span style="--i: 7">n</span><i>.</i>
+        </h1>
+      </div>
+    </div>
+    <script>
+      // Écran d'ouverture : le diapason et le nom (2,65 s) puis ils glissent jusqu'à leur place dans l'en-tête (.logo-mark / .logo-name,
+      // src/app/App.tsx) pendant que le papier se fond sur l'accueil. Un appui passe l'animation. L'app est notifiée à la fin
+      // (évènement « diapason:splash-end ») : la fenêtre d'accueil de la première visite l'attend (src/app/splash.ts).
+      (function () {
+        var root = document.documentElement,
+          sp = document.getElementById('splash');
+        if (!sp) return;
+        if (!root.classList.contains('splash-on')) return sp.remove();
+        var done = false;
+        function end() {
+          if (done) return;
+          done = true;
+          sp.remove();
+          root.classList.remove('splash-on');
+          window.dispatchEvent(new Event('diapason:splash-end'));
+        }
+        function fade() {
+          sp.style.transition = 'opacity .25s';
+          sp.style.opacity = '0';
+          setTimeout(end, 260);
+        }
+        setTimeout(end, 8000); // filet de sécurité
+        sp.addEventListener('click', fade);
+        function move(el, target) {
+          var a = el.getBoundingClientRect(),
+            b = target.getBoundingClientRect();
+          el.animate(
+            [
+              { transform: 'none' },
+              {
+                transform:
+                  'translate(' +
+                  (b.left + b.width / 2 - a.left - a.width / 2) +
+                  'px,' +
+                  (b.top + b.height / 2 - a.top - a.height / 2) +
+                  'px) scale(' +
+                  b.width / a.width +
+                  ')',
+              },
+            ],
+            { duration: 700, easing: 'cubic-bezier(.65,0,.25,1)', fill: 'forwards' },
+          );
+        }
+        function fly() {
+          var t0 = Date.now();
+          (function wait() {
+            if (done) return;
+            var m = document.querySelector('.hdr .logo-mark'),
+              n = document.querySelector('.hdr .logo-name');
+            if (!m || !n) return Date.now() - t0 > 4000 ? fade() : setTimeout(wait, 50);
+            move(sp.querySelector('.sp-mark'), m);
+            move(sp.querySelector('.sp-name'), n);
+            sp.querySelector('.sp-bg').animate([{ opacity: 1 }, { opacity: 0 }], { duration: 500, delay: 100, fill: 'forwards' });
+            setTimeout(end, 720);
+          })();
+        }
+        // On attend la police du titre (sinon elle « sauterait » en cours d'animation), au plus 1 s.
+        function go() {
+          if (done || sp.classList.contains('run')) return;
+          sp.classList.add('run');
+          setTimeout(fly, 1900);
+        }
+        if (document.fonts && document.fonts.load) {
+          document.fonts.load('500 46px "Fraunces Variable"').then(go, go);
+          setTimeout(go, 1000);
+        } else go();
+      })();
+    </script>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

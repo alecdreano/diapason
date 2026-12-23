@@ -31,7 +31,13 @@ function Header({ path, onTour }: { path: string; onTour: () => void }) {
   return (
     <header className="hdr">
       <a className="logo" href={href('/')}>
-        Diapason<i>.</i>
+        <svg className="logo-mark" viewBox="0 0 512 512" aria-hidden="true" focusable="false">
+          <path d="M186 96v150a70 70 0 0 0 140 0V96M256 316v100" />
+          <circle cx="256" cy="438" r="20" />
+        </svg>
+        <span className="logo-name">
+          Diapason<i>.</i>
+        </span>
       </a>
       <nav ref={nav} aria-label={t('app.nav.label')}>
         {MODULES.map((m) =>
