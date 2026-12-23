@@ -217,11 +217,11 @@ export function Home({ initialOpen = null, sub }: { initialOpen?: string | null;
             blurbKey="home.play-technique-blurb"
             icon={svg(
               <>
-                <path d="M6 5 H22 C22 17 17 25 14 28 C11 25 6 17 6 5 Z" />
-                <path d="M14 11 V18" />
-                <path d="M28 9 H44" />
-                <path d="M28 16 C32 12 36 20 40 16 C42 14 43 15 44 16" />
-                <path d="M28 23 H44" />
+                {/* Trophée : l'entraînement, l'effort, la compétition avec soi-même */}
+                <path d="M16 3 H32 V12 C32 18 28 21 24 21 C20 21 16 18 16 12 Z" />
+                <path d="M16 6 H10 C10 12 12 14 16 14" />
+                <path d="M32 6 H38 C38 12 36 14 32 14" />
+                <path d="M24 21 V25 M19 29 H29 M21 25 H27" />
               </>,
             )}
           />

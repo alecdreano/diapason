@@ -299,8 +299,10 @@
 
 /* ---- Entonnoir : deux grandes cases à chaque étape ---- */
 .g-tempo-funnel {
+  align-items: stretch; /* comme Reconnaître : le titre et les cartes prennent toute la largeur */
   gap: var(--s-5);
   padding: var(--s-3) 0;
+  margin-bottom: auto; /* en haut de la fenêtre (le centrage vertical ne vaut que pour les manches) */
 }
 .g-tempo-fq {
   margin: 0;
