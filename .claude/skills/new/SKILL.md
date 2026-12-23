@@ -10,5 +10,5 @@ Tour d'horizon **sans rien modifier**, résumé en moins de 12 lignes :
 2. `git fetch --prune`, `git status --short`, `git log --oneline -10`, `git branch -vv`. Signale : modifications non commitées, branche en retard sur
    `origin/main`, branches ou worktrees oubliés.
 3. `gh pr list --state open` et `gh run list --limit 3` : un déploiement en échec est la première chose à dire.
-4. Si `node_modules` manque : `npm install --legacy-peer-deps`. Sinon `npm run check` (le timeout isolé « Les bases… » se relance seul).
+4. Si `node_modules` manque : `npm install --legacy-peer-deps`. Sinon `npm run check`.
 5. Termine par : **en cours**, **laissé en plan**, **2 ou 3 prochaines étapes** ; demande laquelle prendre.

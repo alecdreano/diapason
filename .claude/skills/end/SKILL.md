@@ -9,7 +9,7 @@ Lancer `/end` autorise explicitement : commit, push de branche, PR, **fusion dan
 1. **Branche** : `git fetch --prune`. Si on est sur `main`, créer une branche courte depuis `origin/main` (`git switch -c <nom>`, les modifications suivent).
    Sinon `git merge origin/main` et résoudre les conflits.
 2. **Périmètre** : `git status` + `git diff --stat` ; seuls les fichiers voulus changent (jamais de reformatage sans rapport, jamais `prettier --write .`).
-3. **Vérifier** : `npm run check` (le timeout isolé « Les bases… » se relance seul ; tout autre échec bloque), puis `npm run build`.
+3. **Vérifier** : `npm run check` (tout échec bloque ; un test lent se relance seul pour comprendre), puis `npm run build`.
    Si l'interface ou l'audio a changé : `npm run dev`, navigateur intégré en 390×844 (taille réglée **avant** d'ouvrir une fenêtre), puis ordinateur ;
    parcourir le geste complet, surveiller la console. Gros diff : demander une relecture à l'agent `relecteur`.
 4. **Mémoire** : mettre à jour la ligne du module dans `docs/STATUS.md` si un comportement a changé.

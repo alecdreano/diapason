@@ -16,8 +16,7 @@ npm run build      # typecheck + build de production (dist/)
 npm run format     # Prettier — voir « Pièges » avant de l'utiliser sur tout le dépôt
 ```
 
-Node 22 (voir `.nvmrc`). Un seul test échoue parfois sous charge : « Les bases : l'accueil liste tous les cours… » (timeout de 5 s,
-sans lien avec la modification) ; le relancer seul avant de conclure à une régression.
+Node 22 (voir `.nvmrc`). Les tests ont un délai de 20 s (`vite.config.ts`) : un échec en cascade dans `components.test.tsx` signale un test trop lent, à relancer seul.
 
 ## Méthode de travail (décidée avec l'utilisateur)
 
