@@ -86,9 +86,28 @@ export function onStopAll(cb: () => void): () => void {
 /** Durée restante (ms) des sons déjà programmés. */
 export const remainingMs = (): number => (ctx ? Math.max(0, (soundEnd - ctx.currentTime) * 1000) : 0);
 
-installUnlock(() => ctx);
+/** Abandonne un contexte audio bloqué (iOS : reste « suspended » / « interrupted » après un passage dans une autre app) : le prochain son en recrée un. */
+function discardContext(): void {
+  const old = ctx;
+  ctx = null;
+  master = null;
+  tone = null;
+  try {
+    void old?.close().catch(() => undefined);
+  } catch {
+    /* déjà fermé */
+  }
+}
+
+installUnlock(
+  () => ctx,
+  () => {
+    if (ctx && ctx.state !== 'running') discardContext();
+  },
+);
 
 function ensureContext(): { ctx: AudioContext; master: GainNode } {
+  if (ctx && ctx.state === 'closed') discardContext();
   if (!ctx || !master) {
     const Ctor = window.AudioContext ?? (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
     ctx = new Ctor();
