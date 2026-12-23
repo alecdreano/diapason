@@ -109,6 +109,7 @@ const Feedback = lazy(() => import('./Feedback').then((m) => ({ default: m.Feedb
 const LearnModule = lazy(() => import('@/modules/learn/LearnModule').then((m) => ({ default: m.LearnModule })));
 const SongsModule = lazy(() => import('@/modules/songs/SongsModule').then((m) => ({ default: m.SongsModule })));
 const TechniqueModule = lazy(() => import('@/modules/technique/TechniqueModule').then((m) => ({ default: m.TechniqueModule })));
+const Seance = lazy(() => import('@/modules/home/seance/Seance').then((m) => ({ default: m.Seance })));
 const Diagnostic = lazy(() => import('./Diagnostic').then((m) => ({ default: m.Diagnostic })));
 
 function Page({ path }: { path: string }) {
@@ -129,6 +130,7 @@ function Page({ path }: { path: string }) {
   if (path === '/rythme') return <Redirect to="/technique/strumming" />; // l'ancien module Rythme est devenu la technique « Strumming »
   if (path === '/intervalles') return <IntervalsModule />;
   if (path === '/oreille' || path.startsWith('/oreille/')) return <Redirect to="/intervalles" />; // ancien module Oreille
+  if (path === '/seance') return <Seance />;
   if (path === '/diagnostic') return <Diagnostic />;
   if (path === '/retours') return <Feedback />;
   return <NotFound path={path} />;

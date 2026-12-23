@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { loadJson, saveJson } from '@/app/storage';
+import { useEmbed } from './embed';
 
 export interface ScoreState {
   asked: number;
@@ -28,7 +29,14 @@ export function useScore(id: string) {
     const v = loadJson<unknown>(key, 0);
     return typeof v === 'number' && Number.isFinite(v) ? v : 0;
   });
-  const record = useCallback((right: boolean) => setScore((prev) => applyOutcome(prev, right)), []);
+  const embed = useEmbed();
+  const record = useCallback(
+    (right: boolean) => {
+      setScore((prev) => applyOutcome(prev, right));
+      embed?.report(right); // séance guidée : compte la manche
+    },
+    [embed],
+  );
   useEffect(() => {
     if (score.streak > best) {
       setBest(score.streak);

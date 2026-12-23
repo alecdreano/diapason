@@ -1,3 +1,4 @@
+import { useEmbed } from './kit/embed';
 import { type KeyboardEvent, type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import './recognize.css';
 import { GameActions } from './GameActions';
@@ -209,6 +210,7 @@ const FAMILIES: readonly Family[] = ['intervals', 'scales', 'chords', 'progressi
 
 /** `sub` : famille à ouvrir directement (raccourci de l'accueil, adresse #/jouer/recognize/<famille>) ; sans lui, l'écran de choix. */
 export function RecognizeGame({ focus, sub }: { focus?: Family; sub?: string } = {}) {
+  const embed = useEmbed();
   const i18n = useI18n();
   const { t } = i18n;
   const settingsKey = settingsKeyFor(focus);
@@ -394,6 +396,7 @@ export function RecognizeGame({ focus, sub }: { focus?: Family; sub?: string } =
     setStats(nextStats);
     saveJson(STATS_KEY, nextStats);
     const updated = applyResult(score, right);
+    embed?.report(right); // séance guidée : compte la manche
     setScores((m) => ({ ...m, [fam]: updated }));
     if (updated.best > (bests[fam] ?? 0)) {
       const b = { ...bests, [fam]: updated.best };
