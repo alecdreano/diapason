@@ -54,7 +54,7 @@ cd diapason
 claude
 ```
 
-Premier message conseillé : **`/reprise`** (état du dépôt, PR en cours, santé du code, propositions de suite). Tout le contexte du projet est dans le dépôt :
+Premier message conseillé : **`/new`** (état du dépôt, PR en cours, santé du code, propositions de suite). Tout le contexte du projet est dans le dépôt :
 `CLAUDE.md`, `.claude/` (règles, compétences, agent, réglages) et `docs/STATUS.md`. Rien à recopier d'une machine à l'autre.
 
 Ce qui reste **local** à chaque machine (jamais versionné) : `.claude/settings.local.json` (permissions personnelles), `.claude/worktrees/`, `node_modules/`, `dist/`,

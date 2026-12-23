@@ -20,6 +20,6 @@ Tous les jeux ont la **même structure**, faite des briques de `src/modules/home
 5. Pas de bâtons d'historique rouge/vert, pas de consignes écrites inutiles. Positions fixes d'une phase à l'autre.
 6. Réponses en **roue** (`IntervalWheel`) quand les choix sont peu nombreux et ordonnés (intervalles, gammes, accords, degrés).
 7. Textes dans `game-kit.*` (communs) et dans la zone du jeu, en FR et EN. Logique pure dans un `*Logic.ts` testé ; CSS préfixé par jeu.
-8. Un nouveau jeu : tuile dans `games.tsx` (ou `play.tsx`), titre/blurb dans `home.ts`, test de la logique, ligne dans `docs/STATUS.md`. Voir `/nouveau-jeu`.
+8. Un nouveau jeu : tuile dans `games.tsx` (ou `play.tsx`), titre/blurb dans `home.ts`, test de la logique, ligne dans `docs/STATUS.md`.
 
 **Ne pas modifier « Retrouver la hauteur »** (`PitchMatchGame.tsx`) ni Reconnaître sans demande explicite : leur design est validé.

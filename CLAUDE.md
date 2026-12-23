@@ -4,7 +4,7 @@ Application web statique d'outils pour guitaristes (débutant à intermédiaire,
 données**, interface en **français** (+ anglais). Projet personnel entre amis. React 19 + Vite + TypeScript strict + Vitest.
 
 > **Reprendre le travail ?** Lis `docs/STATUS.md` (état module par module, décisions, points jamais vérifiés), puis
-> `git log --oneline -15` et `git status`. Le skill `/reprise` fait ce tour d'horizon en une commande.
+> `git log --oneline -15` et `git status`. Le skill `/new` fait ce tour d'horizon en une commande.
 
 ## Commandes
 
@@ -27,7 +27,7 @@ sans lien avec la modification) ; le relancer seul avant de conclure à une rég
 - Vérifier à l'écran (mobile 390×844 d'abord, puis ordinateur), pas seulement par les tests ; dire clairement ce qui n'a **pas** été vérifié
   (sons à l'oreille, micro, vrai téléphone).
 - **Déploiement** : chaque push sur `main` déclenche `.github/workflows/deploy.yml` (check + build + GitHub Pages). `main` = production :
-  tout passe par une branche + PR (`/livrer`), jamais de push direct.
+  tout passe par une branche + PR (`/end`), jamais de push direct.
 
 ## Architecture
 
@@ -95,8 +95,8 @@ Règles d'architecture :
 - Les tests de composants utilisent `// @vitest-environment jsdom` en tête de fichier et un `localStorage` en mémoire ; `scrollIntoView` n'existe pas dans jsdom.
 - Un `Modal` (`<dialog>`) se ferme quand la fenêtre est redimensionnée : tester en mobile en réglant la taille **avant** d'ouvrir.
 
-## Compétences, agents et automatismes du projet
+## Cycle d'une session
 
-`.claude/skills/` : `/reprise` (reprendre le travail), `/verifier` (check complet + vérification à l'écran), `/nouveau-jeu`, `/ajouter-texte`, `/livrer`
-(branche → PR → fusion). `.claude/agents/` : `relecteur` (relit un diff au regard des conventions). `.claude/settings.json` : permissions
-courantes et hook de formatage. Voir `docs/CLAUDE_CODE.md`.
+- **Début** : `/new` (état du dépôt, PR, CI, santé du code, suite proposée).
+- **Fin** : `/end` (vérifier, commiter, PR, fusion, contrôle du déploiement). En fin de session, tout est testé et en production.
+- Autres automatismes : agent `relecteur` (relit un diff), hook de formatage (`.claude/settings.json`), règles par zone (`.claude/rules/`).
