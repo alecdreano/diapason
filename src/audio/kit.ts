@@ -1,10 +1,11 @@
 import { decodeBytes } from './engine';
 
 /**
- * Batterie acoustique enregistrée (Virtuosity Drums, CC0 ; fichiers `public/sounds/drums/<coup>-<couche>-<a|b>.mp3`).
- * Chaque coup existe en plusieurs nuances (couches) et en deux prises (a/b) qu'on alterne, pour éviter l'effet « mitraillette ».
+ * Batterie acoustique enregistrée (Virtuosity Drums, CC0 ; fichiers `public/sounds/drums/<coup>-<couche>-<a|b|c|d>.mp3`) et petites
+ * percussions : claquement de mains (body_percussion, CC0) et shaker (Dim Cabasa, CC BY 4.0).
+ * Chaque coup existe en plusieurs nuances (couches) et en plusieurs prises (a, b…) qu'on alterne, pour éviter l'effet « mitraillette ».
  */
-export type Hit = 'kick' | 'snare' | 'rim' | 'hat' | 'ride';
+export type Hit = 'kick' | 'snare' | 'rim' | 'hat' | 'ride' | 'clap' | 'shaker';
 
 /** Nombre de couches de nuance et de prises par coup, et niveau relatif dans le mixage. */
 const KIT: Record<Hit, { layers: number; takes: number; level: number }> = {
@@ -13,21 +14,26 @@ const KIT: Record<Hit, { layers: number; takes: number; level: number }> = {
   rim: { layers: 3, takes: 1, level: 0.7 },
   hat: { layers: 4, takes: 2, level: 0.9 },
   ride: { layers: 3, takes: 2, level: 0.85 },
+  clap: { layers: 2, takes: 2, level: 0.55 },
+  // une seule couche enregistrée : l'intensité règle le volume
+  shaker: { layers: 1, takes: 4, level: 0.5 },
 };
+
+/** Fichiers de chaque coup (relatifs à `public/sounds/drums/`, sans l'extension) : pour les tests et le chargement. */
+export const KIT_FILES: readonly string[] = (Object.entries(KIT) as [Hit, (typeof KIT)[Hit]][]).flatMap(([hit, d]) =>
+  Array.from({ length: d.layers * d.takes }, (_, i) => `${hit}-${Math.floor(i / d.takes) + 1}-${'abcd'[i % d.takes]}`),
+);
 
 const buffers = new Map<string, AudioBuffer>();
 let loading: Promise<boolean> | null = null;
 
-const fileName = (hit: Hit, layer: number, take: number): string => `${hit}-${layer + 1}-${'ab'[take]}`;
+const fileName = (hit: Hit, layer: number, take: number): string => `${hit}-${layer + 1}-${'abcd'[take]}`;
 
 /** Télécharge et décode la batterie (une seule fois). Renvoie faux si rien n'a pu être chargé. */
 export function loadKit(): Promise<boolean> {
   if (loading) return loading;
-  const names: string[] = [];
-  for (const [hit, d] of Object.entries(KIT) as [Hit, (typeof KIT)[Hit]][])
-    for (let l = 0; l < d.layers; l++) for (let t = 0; t < d.takes; t++) names.push(fileName(hit, l, t));
   loading = Promise.all(
-    names.map(async (name) => {
+    KIT_FILES.map(async (name) => {
       try {
         const res = await fetch(`sounds/drums/${name}.mp3`);
         if (!res.ok) return;
@@ -59,7 +65,7 @@ export function playHit(ctx: AudioContext, out: AudioNode, hit: Hit, vel: number
   const src = ctx.createBufferSource();
   src.buffer = buffer;
   const g = ctx.createGain();
-  g.gain.value = d.level;
+  g.gain.value = d.level * (d.layers === 1 ? 0.35 + 0.65 * v : 1);
   src.connect(g).connect(out);
   src.start(t);
 }

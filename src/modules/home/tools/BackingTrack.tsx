@@ -17,6 +17,7 @@ import {
   resolveGrid,
   slotRoot,
 } from '@/data/backing';
+import { instrumentsOf } from '@/data/backingSounds';
 import { useI18n } from '@/i18n';
 import { scaleName } from '@/i18n/names';
 import { AlexMode } from './AlexMode';
@@ -83,7 +84,7 @@ export function BackingTrack() {
   stepRef.current = step;
 
   useEffect(() => saveJson(KEY, cfg), [cfg]);
-  useEffect(() => preloadBacking(), []); // sons enregistrés : téléchargés dès l'ouverture, prêts au « Jouer »
+  useEffect(() => preloadBacking(cfg.style), [cfg.style]); // sons du style : téléchargés dès le choix, prêts au « Jouer »
   useEffect(() => {
     const p = createBackingPlayer({
       getPlan: () => plan.current,
@@ -250,6 +251,7 @@ export function BackingTrack() {
 
         {step === 'ready' && (
           <Ready
+            style={cfg.style}
             summary={`${t(`backing.style-${cfg.style}`)} · ${fmt(root)} ${t(`backing.mode-${mode}`)} · ${t(`backing.grid-${cfg.grid}`)}`}
             grid={cfg.grid}
             root={root}
@@ -269,6 +271,7 @@ export function BackingTrack() {
 }
 
 function Ready(props: {
+  style: StyleId;
   summary: string;
   grid: GridId;
   root: Note;
@@ -349,6 +352,14 @@ function Ready(props: {
           </div>
         </div>
       </div>
+      <p className="bk-sounds">
+        {t('backing.sounds', {
+          list: instrumentsOf(props.style)
+            .map((id) => t(`backing.inst-${id}`))
+            .join(', '),
+        })}
+        <small>{t('backing.credits')}</small>
+      </p>
       <button type="button" className="btn primary bk-cta bk-go" onClick={props.go}>
         {t('backing.go')}
       </button>

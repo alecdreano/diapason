@@ -1,5 +1,5 @@
 import { allowSoundInSilentMode, installUnlock, wake } from './unlock';
-import { getVoice, type Voice } from './voice';
+import { getVoice, sampleNotes, type Voice } from './voice';
 
 /**
  * Moteur audio : une seule interface (`playNote`, `playChord`, `playSequence`) pour tous les modules.
@@ -11,9 +11,6 @@ let ctx: AudioContext | null = null;
 let master: GainNode | null = null;
 /** Notes enregistrées par son (MIDI → tampon) et gain qui ramène chaque note à un niveau comparable. */
 const banks = new Map<Voice, Map<number, { buffer: AudioBuffer; gain: number }>>();
-const SAMPLE_RANGE = { lo: 40, hi: 88 } as const;
-/** Tessiture enregistrée de chaque son (Mi2 à Mi6 par défaut ; les basses descendent à Mi1). */
-const rangeOf = (voice: Voice): { lo: number; hi: number } => (voice === 'upright' || voice === 'ebass' ? { lo: 28, hi: 52 } : SAMPLE_RANGE);
 const loading = new Map<Voice, Promise<boolean>>();
 
 /** Sources audio programmées ou en cours : de quoi tout couper d'un coup. */
@@ -45,7 +42,7 @@ export function setBusy(owner: object, on: boolean): void {
   notifyActivity();
 }
 
-function track(node: AudioScheduledSourceNode, endTime: number): void {
+export function track(node: AudioScheduledSourceNode, endTime: number): void {
   active.add(node);
   soundEnd = Math.max(soundEnd, endTime);
   node.addEventListener('ended', () => {
@@ -129,9 +126,9 @@ function fetchBytes(voice: Voice): Promise<(ArrayBuffer | null)[]> {
   let job = raw.get(voice);
   if (!job) {
     job = Promise.all(
-      Array.from({ length: rangeOf(voice).hi - rangeOf(voice).lo + 1 }, async (_, i) => {
+      sampleNotes(voice).map(async (midi) => {
         try {
-          const res = await fetch(`sounds/${voice}/${rangeOf(voice).lo + i}.mp3`);
+          const res = await fetch(`sounds/${voice}/${midi}.mp3`);
           return res.ok ? await res.arrayBuffer() : null;
         } catch {
           return null;
@@ -166,7 +163,10 @@ let decoder: BaseAudioContext | null = null;
 function getDecoder(fallback: () => BaseAudioContext): BaseAudioContext {
   if (!decoder) {
     try {
-      const W = window as unknown as { OfflineAudioContext?: typeof OfflineAudioContext; webkitOfflineAudioContext?: typeof OfflineAudioContext };
+      const W = window as unknown as {
+        OfflineAudioContext?: typeof OfflineAudioContext;
+        webkitOfflineAudioContext?: typeof OfflineAudioContext;
+      };
       const Ctor = W.OfflineAudioContext ?? W.webkitOfflineAudioContext;
       decoder = Ctor ? new Ctor(1, 1, 44100) : fallback();
     } catch {
@@ -177,6 +177,7 @@ function getDecoder(fallback: () => BaseAudioContext): BaseAudioContext {
 }
 
 function loadBank(c: AudioContext | null, voice: Voice): Promise<boolean> {
+  const notes = sampleNotes(voice);
   const known = loading.get(voice);
   if (known) return known;
   const bank = new Map<number, { buffer: AudioBuffer; gain: number }>();
@@ -191,7 +192,7 @@ function loadBank(c: AudioContext | null, voice: Voice): Promise<boolean> {
             let peak = 0;
             for (let ch = 0; ch < buffer.numberOfChannels; ch++)
               for (const v of buffer.getChannelData(ch)) peak = Math.max(peak, Math.abs(v));
-            bank.set(rangeOf(voice).lo + i, { buffer, gain: peak > 0 ? 0.9 / peak : 1 });
+            bank.set(notes[i]!, { buffer, gain: peak > 0 ? 0.9 / peak : 1 });
           } catch {
             /* note illisible : la voisine la remplacera */
           }

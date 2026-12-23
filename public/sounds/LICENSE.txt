@@ -13,8 +13,17 @@ salon : Headroom Piano (Yamaha C3, micros rapprochés, 3e couche de vélocité) 
   https://creativecommons.org/licenses/by/4.0/ , version SFZ de kinwie : https://github.com/sfzinstruments/BengtNilsson.HeadroomPiano
 Notes rééchantillonnées (décalage d'au plus un demi-ton et demi), raccourcies et estompées : une note par fichier (numéro MIDI).
 
-Sons du backing track (Improvise), tous sous licence CC0 (domaine public) :
-  drums : Virtuosity Drums (sfzinstruments/virtuosity_drums), micro « mid » : https://github.com/sfzinstruments/virtuosity_drums
-  upright : contrebasse en pizzicato, dsmolken.double-bass : https://github.com/sfzinstruments/dsmolken.double-bass
-  ebass : Sneaky Bass de Karoryfer Samples, jeu au doigt : https://github.com/sfzinstruments/karoryfer.sneakybass
-Fichiers reconstruits (mono, mp3, raccourcis, notes intermédiaires décalées) par scripts/build-backing-samples.py.
+Sons du backing track (Improvise) : échantillons enregistrés, libres (licences vérifiées dans chaque dépôt) :
+  drums : Virtuosity Drums (sfzinstruments/virtuosity_drums), micro « mid », CC0 : https://github.com/sfzinstruments/virtuosity_drums
+          + clap : body_percussion (sfzinstruments/body_percussion), CC0 : https://github.com/sfzinstruments/body_percussion
+          + shaker : Dim Cabasa de kinwie (joué par Dimas Syah), CC BY 4.0 : https://github.com/sfzinstruments/kinwie.dim-cabasa
+  upright : contrebasse en pizzicato, dsmolken.double-bass, CC0 : https://github.com/sfzinstruments/dsmolken.double-bass
+  ebass : Sneaky Bass de Karoryfer Samples, jeu au doigt, CC0 : https://github.com/sfzinstruments/karoryfer.sneakybass
+  bassround, bassmute : Black And Blue Basses de Karoryfer Samples (basse « Dark Black » : jeu normal et staccato), CC0 :
+          https://github.com/sfzinstruments/karoryfer.black-and-blue-basses
+  rhodes : jRhodes3d, Rhodes Mark I Stage 73 de Jeffrey Learman, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/) :
+          https://github.com/sfzinstruments/jlearman.jRhodes3d
+  wurli, pianet : Wurlitzer EP200 et Hohner Pianet T de Greg Sullivan (mis en SFZ par kinwie), CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/) :
+          https://github.com/sfzinstruments/GregSullivan.E-Pianos
+Fichiers reconstruits (mono, mp3, raccourcis, notes intermédiaires décalées par changement de vitesse) par scripts/build-backing-samples.py.
+L'orgue et la nappe du backing track ne sont pas des échantillons : ils sont synthétisés par src/audio/synth.ts.

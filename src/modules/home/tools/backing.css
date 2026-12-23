@@ -523,3 +523,17 @@
 .bk-alex-card b {
   color: var(--accent-deep);
 }
+
+.bk-sounds {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: 14px;
+  line-height: 1.4;
+  text-align: center;
+}
+.bk-sounds small {
+  display: block;
+  margin-top: var(--s-2);
+  color: var(--ink-3);
+  font-size: 12px;
+}
