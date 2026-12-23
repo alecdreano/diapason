@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "Diapason — outils pour guitaristes",
+  "name": "Diapason, la guitare à portée de main",
   "short_name": "Diapason",
-  "description": "Manche, accords, gammes, oreille, métronome et accordeur pour guitaristes.",
+  "description": "Un atelier de poche pour guitaristes : accorde, apprends, écoute, joue. Gratuit, sans compte, même hors connexion.",
   "lang": "fr",
   "dir": "ltr",
   "start_url": "./",

@@ -38,11 +38,14 @@ describe('aperçu de partage (Open Graph, cartes Twitter)', () => {
     const file = 'public/' + meta('og:image')!.slice(SITE.length);
     expect(existsSync(file)).toBe(true);
     expect(statSync(file).size).toBeLessThan(300 * 1024);
-    const png = readFileSync(file);
-    expect(png.subarray(1, 4).toString()).toBe('PNG');
-    expect(png.readUInt32BE(16)).toBe(Number(meta('og:image:width')));
-    expect(png.readUInt32BE(20)).toBe(Number(meta('og:image:height')));
-    expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([1200, 630]);
+    const img = readFileSync(file);
+    expect([img[0], img[1]]).toEqual([0xff, 0xd8]); // JPEG
+    // Dimensions : premier segment « Start Of Frame » (SOF0/SOF2).
+    let i = 2;
+    while (i < img.length && ![0xc0, 0xc2].includes(img[i + 1]!)) i += 2 + img.readUInt16BE(i + 2);
+    const size = [img.readUInt16BE(i + 7), img.readUInt16BE(i + 5)]; // [largeur, hauteur]
+    expect(size).toEqual([Number(meta('og:image:width')), Number(meta('og:image:height'))]);
+    expect(size).toEqual([1200, 630]);
   });
   it('déclare les couleurs de la barre du navigateur et la langue de la page', () => {
     expect(html).toContain('name="theme-color"');

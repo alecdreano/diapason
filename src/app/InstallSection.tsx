@@ -10,7 +10,26 @@ export const InstallSection = forwardRef<HTMLDetailsElement>(function InstallSec
   const steps = Array.from({ length: HOW_STEPS[platform] }, (_v, i) => i + 1);
   return (
     <details className="install-section" ref={ref} id="install-section">
-      <summary className="eyebrow">{t('shell.install.title')}</summary>
+      <summary className="st-link">
+        <svg
+          className="st-icon"
+          viewBox="0 0 24 24"
+          width="18"
+          height="18"
+          aria-hidden="true"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.7"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <path d="M12 4v11M8 11l4 4 4-4M5 19h14" />
+        </svg>
+        <span>{t('shell.install.title')}</span>
+        <span className="st-chev" aria-hidden="true">
+          ▾
+        </span>
+      </summary>
       {standalone || installed ? (
         <p className="install-state" role="status">
           ✓ {standalone ? t('shell.install.runningInstalled') : t('shell.install.alreadyInstalled')}
