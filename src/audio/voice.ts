@@ -1,7 +1,7 @@
 import { loadJson, saveJson } from '@/app/storage';
 
 /** Sons (guitares et piano) : des notes enregistrées (dossier `public/sounds/<id>/`, une par demi-ton). Le choix est mémorisé et vaut pour tous les modules. */
-export type Voice = 'steel' | 'nylon' | 'jazz' | 'concert' | 'salon';
+export type Voice = 'steel' | 'nylon' | 'jazz' | 'concert' | 'salon' | 'upright' | 'ebass';
 
 export const VOICES: readonly { id: Voice; name: string; hint: string }[] = [
   { id: 'steel', name: 'Feu de camp', hint: 'Folk' },
@@ -10,8 +10,8 @@ export const VOICES: readonly { id: Voice; name: string; hint: string }[] = [
   { id: 'concert', name: 'Piano', hint: 'Piano' },
 ];
 
-/** Son réservé à Alex's mode : absent du choix des Réglages. */
-export const HIDDEN_VOICES: readonly Voice[] = ['salon'];
+/** Sons réservés (Alex's mode, basses du backing track) : absent du choix des Réglages. */
+export const HIDDEN_VOICES: readonly Voice[] = ['salon', 'upright', 'ebass'];
 
 export const DEFAULT_VOICE: Voice = 'concert';
 

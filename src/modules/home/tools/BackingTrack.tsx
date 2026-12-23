@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import './backing.css';
 import { usePreferences } from '@/app/preferences';
 import { loadJson, saveJson } from '@/app/storage';
-import { type BackingPlan, type BackingPlayer, createBackingPlayer } from '@/audio/backing';
+import { type BackingPlan, type BackingPlayer, createBackingPlayer, preloadBacking } from '@/audio/backing';
 import {
   BACKING_BPM_MAX,
   BACKING_BPM_MIN,
@@ -83,6 +83,7 @@ export function BackingTrack() {
   stepRef.current = step;
 
   useEffect(() => saveJson(KEY, cfg), [cfg]);
+  useEffect(() => preloadBacking(), []); // sons enregistrés : téléchargés dès l'ouverture, prêts au « Jouer »
   useEffect(() => {
     const p = createBackingPlayer({
       getPlan: () => plan.current,

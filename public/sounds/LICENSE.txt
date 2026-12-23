@@ -12,3 +12,9 @@ concert : Salamander Grand Piano (Yamaha C5) par Alexander Holm, CC BY 3.0
 salon : Headroom Piano (Yamaha C3, micros rapprochés, 3e couche de vélocité) par Bengt Nilsson, CC BY 4.0
   https://creativecommons.org/licenses/by/4.0/ , version SFZ de kinwie : https://github.com/sfzinstruments/BengtNilsson.HeadroomPiano
 Notes rééchantillonnées (décalage d'au plus un demi-ton et demi), raccourcies et estompées : une note par fichier (numéro MIDI).
+
+Sons du backing track (Improvise), tous sous licence CC0 (domaine public) :
+  drums : Virtuosity Drums (sfzinstruments/virtuosity_drums), micro « mid » : https://github.com/sfzinstruments/virtuosity_drums
+  upright : contrebasse en pizzicato, dsmolken.double-bass : https://github.com/sfzinstruments/dsmolken.double-bass
+  ebass : Sneaky Bass de Karoryfer Samples, jeu au doigt : https://github.com/sfzinstruments/karoryfer.sneakybass
+Fichiers reconstruits (mono, mp3, raccourcis, notes intermédiaires décalées) par scripts/build-backing-samples.py.

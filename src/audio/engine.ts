@@ -12,6 +12,8 @@ let master: GainNode | null = null;
 /** Notes enregistrées par son (MIDI → tampon) et gain qui ramène chaque note à un niveau comparable. */
 const banks = new Map<Voice, Map<number, { buffer: AudioBuffer; gain: number }>>();
 const SAMPLE_RANGE = { lo: 40, hi: 88 } as const;
+/** Tessiture enregistrée de chaque son (Mi2 à Mi6 par défaut ; les basses descendent à Mi1). */
+const rangeOf = (voice: Voice): { lo: number; hi: number } => (voice === 'upright' || voice === 'ebass' ? { lo: 28, hi: 52 } : SAMPLE_RANGE);
 const loading = new Map<Voice, Promise<boolean>>();
 
 /** Sources audio programmées ou en cours : de quoi tout couper d'un coup. */
@@ -108,9 +110,9 @@ function fetchBytes(voice: Voice): Promise<(ArrayBuffer | null)[]> {
   let job = raw.get(voice);
   if (!job) {
     job = Promise.all(
-      Array.from({ length: SAMPLE_RANGE.hi - SAMPLE_RANGE.lo + 1 }, async (_, i) => {
+      Array.from({ length: rangeOf(voice).hi - rangeOf(voice).lo + 1 }, async (_, i) => {
         try {
-          const res = await fetch(`sounds/${voice}/${SAMPLE_RANGE.lo + i}.mp3`);
+          const res = await fetch(`sounds/${voice}/${rangeOf(voice).lo + i}.mp3`);
           return res.ok ? await res.arrayBuffer() : null;
         } catch {
           return null;
@@ -142,14 +144,14 @@ export function prefetchVoice(voice: Voice = getVoice()): void {
  * tampons se jouent dans n'importe quel contexte.
  */
 let decoder: BaseAudioContext | null = null;
-function getDecoder(fallback: BaseAudioContext): BaseAudioContext {
+function getDecoder(fallback: () => BaseAudioContext): BaseAudioContext {
   if (!decoder) {
     try {
       const W = window as unknown as { OfflineAudioContext?: typeof OfflineAudioContext; webkitOfflineAudioContext?: typeof OfflineAudioContext };
       const Ctor = W.OfflineAudioContext ?? W.webkitOfflineAudioContext;
-      decoder = Ctor ? new Ctor(1, 1, 44100) : fallback;
+      decoder = Ctor ? new Ctor(1, 1, 44100) : fallback();
     } catch {
-      decoder = fallback;
+      decoder = fallback();
     }
   }
   return decoder;
@@ -170,7 +172,7 @@ function loadBank(c: AudioContext | null, voice: Voice): Promise<boolean> {
             let peak = 0;
             for (let ch = 0; ch < buffer.numberOfChannels; ch++)
               for (const v of buffer.getChannelData(ch)) peak = Math.max(peak, Math.abs(v));
-            bank.set(SAMPLE_RANGE.lo + i, { buffer, gain: peak > 0 ? 0.9 / peak : 1 });
+            bank.set(rangeOf(voice).lo + i, { buffer, gain: peak > 0 ? 0.9 / peak : 1 });
           } catch {
             /* note illisible : la voisine la remplacera */
           }
@@ -187,16 +189,13 @@ function loadBank(c: AudioContext | null, voice: Voice): Promise<boolean> {
   return job;
 }
 
-function decodeBytes(c: AudioContext | null, bytes: ArrayBuffer): Promise<AudioBuffer> {
-  const d = c ? getDecoder(c) : getDecoderOnly();
+export function decodeBytes(c: AudioContext | null, bytes: ArrayBuffer): Promise<AudioBuffer> {
+  const d = getDecoder(() => c ?? ensureContext().ctx);
   // Forme à rappels : les vieux Safari n'ont pas la version à promesse.
   return new Promise((resolve, reject) => {
     const r = d.decodeAudioData(bytes, resolve, reject) as Promise<AudioBuffer> | undefined;
     if (r && typeof r.then === 'function') r.then(resolve, reject);
   });
-}
-function getDecoderOnly(): BaseAudioContext {
-  return getDecoder(ensureContext().ctx);
 }
 
 /** Nombre de notes décodées d'un son (diagnostic). */
