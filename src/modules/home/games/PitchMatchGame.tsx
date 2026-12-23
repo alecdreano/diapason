@@ -378,11 +378,15 @@ export function PitchMatchGame() {
         data-live={phase === 'adjust'}
         role={phase === 'adjust' ? 'slider' : undefined}
         tabIndex={phase === 'adjust' ? 0 : -1}
-        aria-label={t('home-pitch.slider')}
-        aria-valuemin={Math.round(win.min * 100)}
-        aria-valuemax={Math.round(win.max * 100)}
-        aria-valuenow={Math.round(value * 100)}
-        aria-valuetext={`${hz(value)} ${t('home-pitch.hz')}`}
+        {...(phase === 'adjust'
+          ? {
+              'aria-label': t('home-pitch.slider'),
+              'aria-valuemin': Math.round(win.min * 100),
+              'aria-valuemax': Math.round(win.max * 100),
+              'aria-valuenow': Math.round(value * 100),
+              'aria-valuetext': `${hz(value)} ${t('home-pitch.hz')}`,
+            }
+          : { 'aria-hidden': true })}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={endDrag}

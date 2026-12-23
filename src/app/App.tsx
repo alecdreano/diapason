@@ -134,11 +134,31 @@ function Page({ path }: { path: string }) {
   return <NotFound path={path} />;
 }
 
-function DocumentTitle() {
+/** Clé du titre de page (hors accueil) selon l'adresse ; les adresses inconnues gardent le titre général. */
+const TITLE_KEYS: [string, string][] = [
+  ['/bases', 'app.nav.learn.title'],
+  ['/accords', 'app.nav.chords.title'],
+  ['/tonalites', 'app.nav.chords.title'],
+  ['/gammes', 'app.nav.scales.title'],
+  ['/intervalles', 'app.nav.intervals.title'],
+  ['/technique', 'app.nav.technique.title'],
+  ['/morceaux', 'app.nav.songs.title'],
+  ['/dictionnaires', 'app.tab.dictionaries'],
+  ['/lecons', 'app.tab.lessons'],
+];
+
+/** L'accueil n'a pas de titre visible : un titre de niveau 1 réservé aux lecteurs d'écran donne son repère à la page. */
+function HomeHeading({ path }: { path: string }) {
+  const { t } = useI18n();
+  return path === '/' ? <h1 className="sr-only">{t('app.doc.title')}</h1> : null;
+}
+
+function DocumentTitle({ path }: { path: string }) {
   const { t } = useI18n();
   useEffect(() => {
-    document.title = t('app.doc.title');
-  }, [t]);
+    const hit = TITLE_KEYS.find(([p]) => path === p || path.startsWith(p + '/'));
+    document.title = hit ? `${t(hit[1])} — Diapason` : t('app.doc.title');
+  }, [t, path]);
   return null;
 }
 
@@ -149,10 +169,11 @@ export function App() {
   return (
     <PreferencesProvider>
       <InstallProvider>
-        <DocumentTitle />
+        <DocumentTitle path={path} />
         <div className="wrap">
           <Header path={path} onTour={() => setTour(true)} />
-          <main>
+          <main id="main">
+            <HomeHeading path={path} />
             <Suspense fallback={null}>
               <Page path={path} />
             </Suspense>
