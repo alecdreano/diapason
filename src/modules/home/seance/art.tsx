@@ -115,8 +115,12 @@ export function Notes() {
       >
         <path className="stem" d="M44 78 V26 M92 70 V18" />
         <path className="beam" d="M44 26 L92 18 V32 L44 40 Z" fill="currentColor" />
-        <ellipse className="head" cx="34" cy="80" rx="12" ry="8.5" transform="rotate(-20 34 80)" fill="currentColor" />
-        <ellipse className="head h2" cx="82" cy="72" rx="12" ry="8.5" transform="rotate(-20 82 72)" fill="currentColor" />
+        <g className="head">
+          <ellipse cx="34" cy="80" rx="12" ry="8.5" transform="rotate(-20 34 80)" fill="currentColor" />
+        </g>
+        <g className="head h2">
+          <ellipse cx="82" cy="72" rx="12" ry="8.5" transform="rotate(-20 82 72)" fill="currentColor" />
+        </g>
       </svg>
     </div>
   );
