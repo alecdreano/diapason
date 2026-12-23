@@ -1,16 +1,35 @@
 # Diapason
 
-Outils gratuits pour guitaristes débutants et intermédiaires : manche, accords, gammes, oreille, rythme, technique, morceaux.
-Application web statique en français, sans compte ni backend.
+Outils gratuits pour guitaristes débutants et intermédiaires : manche, accords, gammes, intervalles, technique, morceaux, accordeur, métronome et jeux d'oreille.
+Application web statique (React + Vite + TypeScript), en français et en anglais, sans compte ni backend. Installable (PWA) et utilisable hors-ligne.
+
+## Démarrer
 
 ```bash
-npm install --legacy-peer-deps
-npm run dev      # serveur de développement
-npm run check    # lint + typecheck + tests
-npm run build    # build de production (dist/)
+npm install --legacy-peer-deps   # le drapeau est obligatoire
+npm run dev                      # serveur de développement
+npm run check                    # lint + typecheck + tests
+npm run build                    # build de production (dist/)
 ```
 
-Voir `CLAUDE.md` pour l'architecture et les conventions.
+Node 22 (`.nvmrc`). Chaque push sur `main` déclenche le déploiement GitHub Pages (`.github/workflows/deploy.yml`) : on travaille par branches et pull requests.
+
+## S'y retrouver
+
+| Dossier                  | Contenu                                                                        |
+| ------------------------ | ------------------------------------------------------------------------------ |
+| `src/theory/`            | cœur musical en TypeScript pur (notes, intervalles, gammes, accords, doigtés)  |
+| `src/data/`              | contenus pédagogiques typés (accords, exercices, cours, morceaux)              |
+| `src/audio/`             | moteur sonore, métronome, détection de hauteur                                 |
+| `src/modules/`           | un dossier par module + l'accueil (outils et jeux)                             |
+| `src/ui/`, `src/styles/` | composants partagés et design system « Papier »                                |
+| `docs/`                  | état du projet (`STATUS.md`), reprise sur une autre machine, guide Claude Code |
+
+## Reprendre le projet (autre machine, nouvelle discussion avec une IA)
+
+1. `docs/NEW_MACHINE.md` : installer les outils, cloner, se connecter à GitHub.
+2. Ouvrir [Claude Code](https://docs.claude.com/en/docs/claude-code) dans le dossier et taper **`/reprise`**. Le contexte (conventions, règles, compétences, état des modules) est dans le dépôt :
+   `CLAUDE.md`, `.claude/`, `docs/STATUS.md`. Voir `docs/CLAUDE_CODE.md`.
 
 ## Crédits sonores
 
