@@ -164,15 +164,12 @@ function shuffle<T>(list: readonly T[], rng: Rng): T[] {
   return a;
 }
 
-/** Accords d'un échauffement : les types courants (pas de sus, add9 ni power chord). */
-const WARMUP_TYPES: readonly ChordTypeId[] = ['major', 'minor', 'dominant7', 'major7', 'minor7'];
-
 /**
- * Accords présentés un par un : types courants du niveau, sur des notes naturelles (les dièses et bémols seulement au niveau avancé) ;
+ * Accords présentés un par un : types du niveau (débutant : majeur et mineur seulement ; le 7, maj7, m7, sus… arrivent à l'intermédiaire), sur des notes naturelles (les dièses et bémols seulement au niveau avancé) ;
  * au niveau débutant, seulement des accords ouverts (pas de barré).
  */
 export function drawIntroChords(level: Level, count: number, rng: Rng): IntroChord[] {
-  const all = allChords().filter((c) => WARMUP_TYPES.includes(c.type) && (level === 3 || c.root.accidental === 0));
+  const all = allChords().filter((c) => c.type !== 'power' && (level === 3 || c.root.accidental === 0));
   const pool = forLevel(all, (c) => CHORD_LEVEL[c.type], level)
     .map((c) => ({ ...c, positions: positionsFor(c.root, c.type) }))
     .filter((c) => (level === 1 ? c.positions.some((p) => p.kind === 'open') : c.positions.length > 0));
@@ -198,8 +195,9 @@ export function drawIntroScales(level: Level, count: number, rng: Rng): IntroSca
   return out;
 }
 
-/** Styles de la séance par niveau : les plus lisibles d'abord, tous au niveau avancé. */
+/** Styles de l'impro par niveau (à partir de l'intermédiaire) : les plus lisibles d'abord, tous au niveau avancé. */
 const IMPROV_STYLES: Record<Level, readonly StyleId[]> = {
+  // Pas d'impro au niveau débutant (elle n'est jamais tirée) ; la liste n'existe que pour le mode test.
   1: ['blues', 'rock', 'country', 'reggae', 'ballad', 'lofi'],
   2: ['blues', 'rock', 'country', 'reggae', 'ballad', 'lofi', 'funk', 'soul'],
   3: STYLE_ORDER,
@@ -286,21 +284,23 @@ const EAR_FAMILIES: readonly EarFamily[] = ['intervals', 'chords', 'scales', 'pr
  * l'un d'eux qui revient plus tard avec un autre tirage (autre grille, autres gammes, autre genre…). Mode test : tout, dans l'ordre fixe.
  */
 export function practiceSteps({ level, tune = false, test = false, repeat, rng = Math.random }: Omit<BuildOptions, 'kind'>): StepSpec[] {
-  const make = {
+  type Key = 'chord-grid' | 'scales' | 'fret-quiz' | 'improv';
+  const make: Record<Key, () => StepSpec> = {
     'chord-grid': (): StepSpec => ({ id: 'chord-grid' }),
     scales: (): StepSpec => ({ id: 'scales', items: drawIntroScales(level, 2, rng) }),
     'fret-quiz': (): StepSpec => ({ id: 'fret-quiz' }),
     improv: (): StepSpec => ({ id: 'improv', preset: drawImprov(level, rng) }),
   };
-  type Key = keyof typeof make;
-  const keys = Object.keys(make) as Key[];
+  // Pas d'impro pour un débutant (sauf en mode test, qui montre tout).
+  const available = (k: Key) => test || level >= 2 || k !== 'improv';
+  const keys = (Object.keys(make) as Key[]).filter(available);
   const intro: StepSpec = { id: 'chord-intro', chords: drawIntroChords(level, test ? 5 : level === 1 ? 3 : 4, rng) };
   const head: StepSpec[] = [...(tune || test ? ([{ id: 'tuner' }] as StepSpec[]) : []), intro];
   let middle: StepSpec[];
   if (test) {
     middle = keys.map((k) => make[k]());
   } else {
-    const picked = shuffle(keys, rng).slice(0, rng() < 0.5 ? 3 : 4);
+    const picked = shuffle(keys, rng).slice(0, Math.min(keys.length, rng() < 0.5 ? 3 : 4));
     middle = picked.map((k) => make[k]());
     if (repeat ?? rng() < 0.5) {
       const again = pick(picked, rng);
@@ -312,15 +312,21 @@ export function practiceSteps({ level, tune = false, test = false, repeat, rng =
 }
 
 /**
- * L'oreille : 6 exercices distincts parmi les neuf possibles (intervalles, accords, gammes, degrés, trois façons de travailler le tempo,
- * retrouver la hauteur, rejouer la mélodie), dans un ordre tiré. Mode test : les neuf, dans l'ordre fixe.
+ * L'oreille : 6 exercices distincts au plus, tirés dans un ordre aléatoire parmi ceux du niveau.
+ * Débutant : intervalles, accords, gammes, retrouver la hauteur. Intermédiaire : + degrés et les trois exercices de tempo.
+ * Avancé : + rejouer la mélodie. Mode test : les neuf, dans l'ordre fixe.
  */
-export function earSteps({ test = false, rng = Math.random }: Omit<BuildOptions, 'kind' | 'level'>): StepSpec[] {
+export function earSteps({
+  level = 2,
+  test = false,
+  rng = Math.random,
+}: Omit<BuildOptions, 'kind' | 'level'> & { level?: Level }): StepSpec[] {
+  const families: readonly EarFamily[] = level >= 2 || test ? EAR_FAMILIES : EAR_FAMILIES.filter((f) => f !== 'progressions');
   const all: StepSpec[] = [
-    ...EAR_FAMILIES.map((family): StepSpec => ({ id: 'recognize', family })),
-    ...TEMPO_MODES.map((mode): StepSpec => ({ id: 'tempo', mode })),
+    ...families.map((family): StepSpec => ({ id: 'recognize', family })),
+    ...(level >= 2 || test ? TEMPO_MODES.map((mode): StepSpec => ({ id: 'tempo', mode })) : []),
     { id: 'pitch' },
-    { id: 'melody' },
+    ...(level >= 3 || test ? ([{ id: 'melody' }] as StepSpec[]) : []),
   ];
   if (test) return all;
   return shuffle(all, rng).slice(0, 6);

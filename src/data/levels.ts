@@ -22,8 +22,8 @@ export function parseLevel(raw: unknown): Level {
 export const SCALE_LEVEL: Record<ScaleId, Level> = {
   pentatonicMinor: 1,
   pentatonicMajor: 1,
-  major: 1,
-  naturalMinor: 1,
+  major: 2,
+  naturalMinor: 2,
   blues: 2,
   dorian: 3,
   phrygian: 3,
@@ -36,7 +36,7 @@ export const SCALE_LEVEL: Record<ScaleId, Level> = {
 export const CHORD_LEVEL: Record<ChordTypeId, Level> = {
   major: 1,
   minor: 1,
-  dominant7: 1,
+  dominant7: 2,
   power: 1,
   major7: 2,
   minor7: 2,

@@ -54,7 +54,7 @@ describe("fiches d'intervalles", () => {
   });
   it('les préréglages ne référencent que des intervalles existants', () => {
     for (const p of PRESETS) for (const id of p.intervals) expect(() => lessonById(id)).not.toThrow();
-    expect(PRESETS.find((p) => p.id === 'beginner')!.intervals).toEqual(['m3', 'M3', 'P4', 'P5', 'P8']);
+    expect(PRESETS.find((p) => p.id === 'beginner')!.intervals).toEqual(['m3', 'M3', 'P5', 'P8']);
   });
   it('les retournements annoncés sont justes (3M + 6m = octave, 3m + 6M = octave)', () => {
     expect(INTERVALS.M3.semitones + INTERVALS.m6.semitones).toBe(12);
@@ -175,6 +175,7 @@ describe("écoute des exemples d'intervalles", () => {
     expect(withPhrase.length).toBeGreaterThanOrEqual(8);
     for (const e of withPhrase) expect(e.phrase!.length).toBeLessThanOrEqual(60);
     // mélodies complètes : plus que le seul intervalle
-    for (const e of withPhrase.filter((x) => x.title !== 'Symphonie n° 5 de Beethoven')) expect(e.phrase!.length).toBeGreaterThanOrEqual(15);
+    for (const e of withPhrase.filter((x) => x.title !== 'Symphonie n° 5 de Beethoven'))
+      expect(e.phrase!.length).toBeGreaterThanOrEqual(15);
   });
 });

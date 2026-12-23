@@ -329,7 +329,7 @@ describe('application : routes', () => {
       'Power chord',
     ]);
     setLevelTo('Débutant');
-    expect(typeLabels()).toEqual(['Majeur', 'Mineur', 'Septième', 'Power chord']);
+    expect(typeLabels()).toEqual(['Majeur', 'Mineur', 'Power chord']);
     setLevelTo('Avancé');
     expect(typeLabels().length).toBe(15);
     expect(within(typeGroup()).getByRole('button', { name: 'Neuvième' })).toBeTruthy();

@@ -93,23 +93,23 @@ const mk = (
 };
 
 export const REC_PROGRESSIONS: readonly RecProgression[] = [
-  mk('three', 'major', [0, 3, 4, 0], 1),
-  mk('pop', 'major', [0, 4, 5, 3], 1),
-  mk('fifties', 'major', [0, 5, 3, 4], 1),
-  mk('four-one-six-five', 'major', [0, 3, 5, 4], 1),
-  mk('iivi', 'major', [1, 4, 0], 2),
-  mk('vi-iv-i-v', 'major', [5, 3, 0, 4], 2),
-  mk('one-five-four-one', 'major', [0, 4, 3, 0], 2),
-  mk('one-six-two-five', 'major', [0, 5, 1, 4], 2),
+  mk('three', 'major', [0, 3, 4, 0], 2),
+  mk('pop', 'major', [0, 4, 5, 3], 2),
+  mk('fifties', 'major', [0, 5, 3, 4], 2),
+  mk('four-one-six-five', 'major', [0, 3, 5, 4], 2),
+  mk('iivi', 'major', [1, 4, 0], 3),
+  mk('vi-iv-i-v', 'major', [5, 3, 0, 4], 3),
+  mk('one-five-four-one', 'major', [0, 4, 3, 0], 3),
+  mk('one-six-two-five', 'major', [0, 5, 1, 4], 3),
   mk('one-three-four-five', 'major', [0, 2, 3, 4], 3),
   mk('iivi-vi', 'major', [1, 4, 0, 5], 3),
   mk('one-four-two-five', 'major', [0, 3, 1, 4], 3),
   mk('iii-vi-ii-v-i', 'major', [2, 5, 1, 4, 0], 3),
-  mk('minor-three', 'minor', [0, 3, 4, 0], 1),
-  mk('minor-pop', 'minor', [0, 5, 2, 6], 1),
-  mk('andalusian', 'minor', [0, 6, 5, 4], 2, { 4: 'major' }),
-  mk('minor-seven-six-seven', 'minor', [0, 6, 5, 6], 2),
-  mk('minor-four-seven-three', 'minor', [0, 3, 6, 2], 2),
+  mk('minor-three', 'minor', [0, 3, 4, 0], 2),
+  mk('minor-pop', 'minor', [0, 5, 2, 6], 2),
+  mk('andalusian', 'minor', [0, 6, 5, 4], 3, { 4: 'major' }),
+  mk('minor-seven-six-seven', 'minor', [0, 6, 5, 6], 3),
+  mk('minor-four-seven-three', 'minor', [0, 3, 6, 2], 3),
   mk('minor-six-four-five', 'minor', [0, 5, 3, 4], 3, { 4: 'major' }),
   mk('minor-three-seven', 'minor', [0, 2, 6, 3], 3),
 ];
@@ -157,7 +157,7 @@ export function allowedIds(family: Family, level: Level): string[] {
     case 'chords':
       return forLevel(CHORD_TYPE_ORDER, (id) => CHORD_LEVEL[id], level);
     case 'progressions':
-      return REC_PROGRESSIONS.filter((p) => p.level <= level).map((p) => p.id);
+      return REC_PROGRESSIONS.filter((p) => p.level <= Math.max(level, 2)).map((p) => p.id);
   }
 }
 
@@ -170,7 +170,7 @@ export const DEFAULT_SETTINGS: RecognizeSettings = {
   intervals: ['m3', 'M3', 'P4', 'P5', 'P8'],
   scales: ['major', 'naturalMinor'],
   chordTypes: ['major', 'minor', 'dominant7', 'major7', 'minor7'],
-  progressions: REC_PROGRESSIONS.filter((p) => p.level === 1).map((p) => p.id),
+  progressions: REC_PROGRESSIONS.filter((p) => p.level <= 2).map((p) => p.id),
   rootMode: 'random',
   fixedPc: 9,
   replay: true,
@@ -289,8 +289,8 @@ export function presetsFor(family: Family): RecPreset[] {
       ];
     case 'progressions':
       return [
-        { id: 'beginner', ids: REC_PROGRESSIONS.filter((p) => p.level === 1).map((p) => p.id) },
-        { id: 'intermediate', ids: REC_PROGRESSIONS.filter((p) => p.level <= 2).map((p) => p.id) },
+        { id: 'beginner', ids: REC_PROGRESSIONS.filter((p) => p.level <= 2).map((p) => p.id) },
+        { id: 'intermediate', ids: REC_PROGRESSIONS.filter((p) => p.level <= 3).map((p) => p.id) },
         { id: 'all', ids: all },
       ];
   }

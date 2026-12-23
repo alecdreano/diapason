@@ -33,10 +33,10 @@ describe('choix de la fondamentale', () => {
 });
 
 describe("niveaux : types d'accords disponibles", () => {
-  it('débutant : majeur, mineur, septième, power chord', () => {
-    expect(availableTypes(1)).toEqual(['major', 'minor', 'dominant7', 'power']);
+  it('débutant : majeur, mineur, power chord (le septième arrive à l’intermédiaire)', () => {
+    expect(availableTypes(1)).toEqual(['major', 'minor', 'power']);
   });
-  it('intermédiaire : + maj7, m7, sus2, sus4, add9', () => {
+  it('intermédiaire : + 7, maj7, m7, sus2, sus4, add9', () => {
     expect(availableTypes(2)).toEqual(['major', 'minor', 'dominant7', 'major7', 'minor7', 'sus2', 'sus4', 'add9', 'power']);
   });
   it('avancé : tout', () => {

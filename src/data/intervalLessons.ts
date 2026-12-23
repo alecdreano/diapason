@@ -627,7 +627,7 @@ export const lessonById = (id: string): IntervalLesson => {
 
 /** Parcours de difficulté conseillés pour l'entraînement. */
 export const PRESETS: readonly { id: string; label: string; en: string; intervals: readonly string[] }[] = [
-  { id: 'beginner', label: 'Débutant', en: 'Beginner', intervals: ['m3', 'M3', 'P4', 'P5', 'P8'] },
+  { id: 'beginner', label: 'Débutant', en: 'Beginner', intervals: ['m3', 'M3', 'P5', 'P8'] },
   { id: 'intermediate', label: 'Intermédiaire', en: 'Intermediate', intervals: ['m2', 'M2', 'm3', 'M3', 'P4', 'P5', 'M6', 'm7', 'P8'] },
   { id: 'all', label: 'Tous', en: 'All', intervals: INTERVAL_LESSONS.filter((l) => l.id !== 'P1').map((l) => l.id) },
 ];

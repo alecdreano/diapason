@@ -84,7 +84,7 @@ describe('réglages', () => {
     expect(s.chordTypes).toEqual(allowedIds('chords', 2));
   });
   it('intervalles : peu pour un débutant, plus ensuite, tous pour un joueur avancé (sans l’unisson)', () => {
-    expect(allowedIds('intervals', 1)).toEqual(['m3', 'M3', 'P4', 'P5', 'P8']);
+    expect(allowedIds('intervals', 1)).toEqual(['m3', 'M3', 'P5', 'P8']); // la quarte juste arrive à l’intermédiaire
     expect(allowedIds('intervals', 2)).toHaveLength(9);
     expect(allowedIds('intervals', 3)).toHaveLength(12);
     expect(allowedIds('intervals', 3)).not.toContain('P1');
