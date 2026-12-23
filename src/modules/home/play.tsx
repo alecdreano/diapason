@@ -10,7 +10,7 @@ export interface PlayDef {
   titleKey: string;
   blurbKey: string;
   icon: ReactNode;
-  Component: ComponentType<{ sub?: string }>;
+  Component: ComponentType<{ sub?: string; onClose?: () => void }>;
   size?: 'md' | 'lg';
 }
 

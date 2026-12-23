@@ -9,6 +9,8 @@ interface Props {
   size?: 'sm' | 'md' | 'lg';
   /** Hauteur constante : la fenêtre ne change pas de taille quand son contenu change. */
   fixed?: boolean;
+  /** Fenêtre « scène » : fond sombre plein cadre, sans cadre ni poignée visibles (jeux, Alex's mode). */
+  scene?: boolean;
   children: ReactNode;
 }
 
@@ -22,7 +24,7 @@ const CLOSE_VELOCITY = 0.6; // px/ms
  * Fenêtre modale basée sur l'élément natif <dialog> : focus piégé, Échap, fond inerte et retour du focus sont gérés par le navigateur.
  * Se ferme par la croix, Échap, un clic sur le fond ; sur téléphone (feuille), aussi en tirant la poignée vers le bas.
  */
-export function Modal({ open, onClose, title, size = 'md', fixed = false, children }: Props) {
+export function Modal({ open, onClose, title, size = 'md', fixed = false, scene = false, children }: Props) {
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   const panelRef = useRef<HTMLDivElement>(null);
@@ -72,8 +74,10 @@ export function Modal({ open, onClose, title, size = 'md', fixed = false, childr
       if (typeof d.close === 'function') d.close();
       else d.removeAttribute('open');
     }
-    if (!open) document.documentElement.classList.remove('modal-open');
-    return () => document.documentElement.classList.remove('modal-open');
+    if (!open && !document.querySelector('dialog[open]')) document.documentElement.classList.remove('modal-open');
+    return () => {
+      if (!document.querySelector('dialog[open]')) document.documentElement.classList.remove('modal-open');
+    };
   }, [open]);
 
   return (
@@ -83,6 +87,7 @@ export function Modal({ open, onClose, title, size = 'md', fixed = false, childr
       tabIndex={-1}
       data-size={size}
       data-fixed={fixed || undefined}
+      data-scene={scene || undefined}
       aria-labelledby={titleId}
       onScroll={(e) => {
         // Filet de sécurité (Safari ancien sans « overflow: clip ») : le cadre ne doit jamais défiler.

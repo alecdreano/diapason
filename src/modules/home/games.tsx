@@ -4,9 +4,9 @@ import { useI18n } from '@/i18n';
 const MelodyGame = lazy(() => import('@/modules/ear/MelodyGame').then((m) => ({ default: m.MelodyGame })));
 
 // Les jeux sont chargés à la demande (un fichier par jeu).
-const files = import.meta.glob<Record<string, ComponentType>>('./games/*Game.tsx');
+const files = import.meta.glob<Record<string, ComponentType<{ sub?: string; onClose?: () => void }>>>('./games/*Game.tsx');
 const game = (file: string, name: string) =>
-  lazy<ComponentType>(async () => {
+  lazy<ComponentType<{ sub?: string; onClose?: () => void }>>(async () => {
     const load = files[`./games/${file}.tsx`];
     if (!load)
       return {
@@ -24,7 +24,7 @@ export interface GameDef {
   titleKey: string;
   blurbKey: string;
   icon: ReactNode;
-  Component: ComponentType;
+  Component: ComponentType<{ sub?: string; onClose?: () => void }>;
 }
 
 export const GAMES: readonly GameDef[] = [

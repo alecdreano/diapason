@@ -513,3 +513,13 @@
 .bk-back {
   white-space: nowrap;
 }
+
+/* Alex's mode : une carte à part dans le choix du style, puis un écran très calme (deux accords, rien d'autre) */
+.bk-alex-card {
+  grid-column: 1 / -1;
+  min-height: 0;
+  border-color: var(--accent-deep);
+}
+.bk-alex-card b {
+  color: var(--accent-deep);
+}

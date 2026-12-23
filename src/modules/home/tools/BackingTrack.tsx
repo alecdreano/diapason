@@ -19,6 +19,7 @@ import {
 } from '@/data/backing';
 import { useI18n } from '@/i18n';
 import { scaleName } from '@/i18n/names';
+import { AlexMode } from './AlexMode';
 import { RootPicker } from '@/modules/shared/RootPicker';
 import { ChipGroup, Segmented } from '@/ui/Controls';
 import { DegreeLegend } from '@/ui/DegreeLegend';
@@ -67,6 +68,7 @@ export function BackingTrack() {
   const [cfg, setCfg] = useState<Saved>(load);
   const [step, setStep] = useState<Step>('style');
   const [pos, setPos] = useState<Pos | null>(null);
+  const [alex, setAlex] = useState(false); // Alex's mode : piano calme et grille infinie, sans aucun réglage
   const [tipIdx, setTipIdx] = useState(-1);
   const root: Note = COMMON_ROOTS[cfg.root]!;
   const style = STYLES[cfg.style];
@@ -145,6 +147,7 @@ export function BackingTrack() {
 
   return (
     <div className={'bk bk-' + step}>
+      {alex && <AlexMode onExit={() => setAlex(false)} />}
       <header className="bk-top">
         {idx > 0 ? (
           <button type="button" className="btn ghost bk-back" onClick={back}>
@@ -189,6 +192,10 @@ export function BackingTrack() {
                 <span>{t(`backing.style-desc-${id}`)}</span>
               </button>
             ))}
+            <button type="button" className="bk-card bk-alex-card" onClick={() => setAlex(true)}>
+              <b>{t('backing.alex-title')}</b>
+              <span>{t('backing.alex-desc')}</span>
+            </button>
           </div>
         )}
 

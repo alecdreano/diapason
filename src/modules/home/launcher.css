@@ -5,7 +5,8 @@
   margin-top: var(--s-6);
 }
 .hl-content[data-id='chords'],
-.hl-content[data-id='scales'] {
+.hl-content[data-id='scales'],
+.hl-content[data-id='alex'] {
   height: 100%;
 }
 .hl-section .hm-section-title {
@@ -22,6 +23,7 @@
   grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
 }
 .hl-tile {
+  text-decoration: none;
   position: relative;
   overflow: hidden;
   display: flex;

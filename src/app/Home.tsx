@@ -7,6 +7,8 @@ import { GAMES } from '@/modules/home/games';
 import { PLAY } from '@/modules/home/play';
 import { MiniMetronome } from '@/modules/home/MiniMetronome';
 import { MiniTuner } from '@/modules/home/MiniTuner';
+import { Shortcuts } from '@/modules/home/Shortcuts';
+import { AlexScene } from '@/modules/home/tools/AlexMode';
 import { ChordDictionary } from '@/modules/home/tools/ChordDictionary';
 import { ScaleDictionary } from '@/modules/home/tools/ScaleDictionary';
 import { FretboardTool } from '@/modules/manche/FretboardTool';
@@ -19,9 +21,11 @@ interface Entry {
   titleKey: string;
   blurbKey: string;
   icon: ReactNode;
-  Component: ComponentType<{ sub?: string }>;
+  Component: ComponentType<{ sub?: string; onClose?: () => void }>;
   size?: 'sm' | 'md' | 'lg';
   fixed?: boolean;
+  /** Fenêtre « scène » : fond sombre plein cadre (Alex's mode). */
+  scene?: boolean;
 }
 
 const svg = (children: ReactNode) => (
@@ -116,6 +120,21 @@ const EAR: Entry[] = GAMES.map((g) =>
 );
 const PLAYING: Entry[] = PLAY.map((p) => ({ ...p }));
 
+/** Alex's mode : pas de tuile (on y accède par Improvise ou par un raccourci), mais sa propre fenêtre « scène ». */
+function AlexWindow({ onClose }: { sub?: string; onClose?: () => void }) {
+  return <AlexScene onExit={() => onClose?.()} />;
+}
+const ALEX: Entry = {
+  id: 'alex',
+  titleKey: 'backing.alex-title',
+  blurbKey: 'backing.alex-desc',
+  icon: null,
+  Component: AlexWindow,
+  size: 'lg',
+  fixed: true,
+  scene: true,
+};
+
 /** `bare` : sans description (les outils parlent d'eux-mêmes). */
 function Tile({ e, onOpen, bare = false }: { e: Entry; onOpen: () => void; bare?: boolean }) {
   const { t } = useI18n();
@@ -146,8 +165,14 @@ export function Home({ initialOpen = null, sub }: { initialOpen?: string | null;
   const { level } = usePreferences();
   const tools = TOOLS;
   const playing = PLAYING.filter((e) => e.id !== 'improvise' || level >= 3); // Improvise : niveau avancé
-  const all = [...tools, ...EAR, ...playing];
+  const all = [...tools, ...EAR, ...PLAYING, ALEX]; // Improvise reste ouvrable par un raccourci (Alex's mode) quel que soit le niveau
   const current = all.find((e) => e.id === openId) ?? null;
+  const [curSub, setCurSub] = useState(sub);
+  const open = (id: string, s?: string) => {
+    setCurSub(s);
+    setOpenId(id);
+  };
+  const icons = Object.fromEntries(all.map((e) => [e.id, e.icon]));
   const close = () => {
     stopAll();
     setOpenId(null);
@@ -155,13 +180,14 @@ export function Home({ initialOpen = null, sub }: { initialOpen?: string | null;
   };
   return (
     <div className="hm-page">
+      <Shortcuts icons={icons} onOpen={open} />
       <section className="hl-section" aria-labelledby="hl-tools">
         <h2 id="hl-tools" className="hm-section-title">
           {t('home.tools')}
         </h2>
         <div className="hl-grid hl-tools">
           {tools.map((e) => (
-            <Tile key={e.id} e={e} bare onOpen={() => setOpenId(e.id)} />
+            <Tile key={e.id} e={e} bare onOpen={() => open(e.id)} />
           ))}
         </div>
       </section>
@@ -172,7 +198,7 @@ export function Home({ initialOpen = null, sub }: { initialOpen?: string | null;
         </h2>
         <div className="hl-grid hl-games">
           {EAR.map((e) => (
-            <Tile key={e.id} e={e} onOpen={() => setOpenId(e.id)} />
+            <Tile key={e.id} e={e} onOpen={() => open(e.id)} />
           ))}
         </div>
       </section>
@@ -183,7 +209,7 @@ export function Home({ initialOpen = null, sub }: { initialOpen?: string | null;
         </h2>
         <div className="hl-grid hl-games">
           {playing.map((e) => (
-            <Tile key={e.id} e={e} onOpen={() => setOpenId(e.id)} />
+            <Tile key={e.id} e={e} onOpen={() => open(e.id)} />
           ))}
           <TileLink
             to="/technique"
@@ -191,7 +217,11 @@ export function Home({ initialOpen = null, sub }: { initialOpen?: string | null;
             blurbKey="home.play-technique-blurb"
             icon={svg(
               <>
-                <path d="M24 4 C36 4 42 12 40 18 C38 26 30 30 24 30 C18 30 10 26 8 18 C6 12 12 4 24 4 Z" />
+                <path d="M6 5 H22 C22 17 17 25 14 28 C11 25 6 17 6 5 Z" />
+                <path d="M14 11 V18" />
+                <path d="M28 9 H44" />
+                <path d="M28 16 C32 12 36 20 40 16 C42 14 43 15 44 16" />
+                <path d="M28 23 H44" />
               </>,
             )}
           />
@@ -204,11 +234,12 @@ export function Home({ initialOpen = null, sub }: { initialOpen?: string | null;
         title={current ? t(current.titleKey) : ''}
         size={current?.size ?? 'md'}
         fixed={current?.fixed}
+        scene={current?.scene}
       >
         {current && (
           <div className="hl-content" data-id={current.id}>
             <Suspense fallback={<p className="muted">{t('home.loading')}</p>}>
-              <current.Component sub={sub} />
+              <current.Component sub={curSub} onClose={close} />
             </Suspense>
           </div>
         )}

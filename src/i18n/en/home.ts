@@ -141,4 +141,12 @@ export default {
   tap: 'Tap tempo',
   'sound-all': 'Stop all sounds',
   'sound-cut': 'Stop the sound',
+  'sc-title': 'Shortcuts',
+  'sc-edit': 'Edit',
+  'sc-done': 'Done',
+  'sc-add': 'Add',
+  'sc-pick': 'Pick a shortcut',
+  'sc-used': 'Already added',
+  'sc-change': 'Replace the “{name}” shortcut',
+  'sc-remove': 'Remove “{name}”',
 } as Record<string, string>;

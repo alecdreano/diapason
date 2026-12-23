@@ -6,3 +6,4 @@ export * from './scales';
 export * from './chords';
 export * from './keys';
 export * from './voicings';
+export * from './jazz';

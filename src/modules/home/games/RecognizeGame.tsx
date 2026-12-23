@@ -205,14 +205,26 @@ function FunnelCard({ title, blurb, icon, onClick }: { title: string; blurb: str
   );
 }
 
-export function RecognizeGame({ focus }: { focus?: Family } = {}) {
+const FAMILIES: readonly Family[] = ['intervals', 'scales', 'chords', 'progressions'];
+
+/** `sub` : famille à ouvrir directement (raccourci de l'accueil, adresse #/jouer/recognize/<famille>) ; sans lui, l'écran de choix. */
+export function RecognizeGame({ focus, sub }: { focus?: Family; sub?: string } = {}) {
   const i18n = useI18n();
   const { t } = i18n;
   const settingsKey = settingsKeyFor(focus);
   const { fmt, notation, level } = usePreferences();
-  const [settings, setSettings] = useState<RecognizeSettings>(() =>
-    focus ? focusSettings(loadJson<unknown>(settingsKey, null), focus, level) : sanitizeSettings(loadJson(settingsKey, {}), level),
-  );
+  const start = !focus && FAMILIES.includes(sub as Family) ? (sub as Family) : undefined;
+  const [settings, setSettings] = useState<RecognizeSettings>(() => {
+    const base = focus
+      ? focusSettings(loadJson<unknown>(settingsKey, null), focus, level)
+      : sanitizeSettings(loadJson(settingsKey, {}), level);
+    if (!start) return base;
+    const pick =
+      start === 'intervals' || start === 'scales'
+        ? { section: 'notes' as const, noteFamily: start }
+        : { section: 'chords' as const, chordFamily: start };
+    return sanitizeSettings({ ...base, ...pick }, level);
+  });
   const [stats, setStats] = useState<Stats>(() => sanitizeStats(loadJson(STATS_KEY, {})));
   const [bests, setBests] = useState<Record<string, number>>(() => {
     const raw = loadJson<unknown>(BEST_KEY, {});
@@ -234,8 +246,8 @@ export function RecognizeGame({ focus }: { focus?: Family } = {}) {
   const [step, setStep] = useState(-1);
   const [announce, setAnnounce] = useState('');
   // Entrée directe : un seul écran de choix (Intervalles, Gammes, Accords, Degrés), puis le jeu.
-  const [funnel, setFunnel] = useState<'pick' | 'play'>(focus ? 'play' : 'pick');
-  const autoStart = useRef(false);
+  const [funnel, setFunnel] = useState<'pick' | 'play'>(focus || start ? 'play' : 'pick');
+  const autoStart = useRef(!!start); // ouvert par un raccourci : la première question démarre tout de suite
 
   const family = familyOf(settings);
   const playable = isPlayable(settings);

@@ -1,0 +1,339 @@
+/* Alex's mode : une scène sombre où la lumière suit les accords. Rien que des transformations et des fondus (légers pour le processeur).
+   Les couleurs viennent de --h / --s / --l (accord en cours) et --nh / --ns / --nl (accord suivant), posées par le composant. */
+@property --h {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 220;
+}
+@property --nh {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 260;
+}
+
+.ax-scene {
+  position: relative;
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(12px, 2.5vh, 28px);
+  overflow: hidden;
+  isolation: isolate;
+  padding-bottom: 76px;
+  text-align: center;
+  --cur: hsl(var(--h) var(--s) var(--l));
+  --nxt: hsl(var(--nh) var(--ns) var(--nl));
+  --speed: 1;
+  transition:
+    --h 2.8s ease,
+    --nh 2.8s ease;
+}
+.ax-scene[data-q='maj'] {
+  --speed: 1;
+}
+.ax-scene[data-q='min'] {
+  --speed: 1.5;
+}
+.ax-scene[data-q='dom'] {
+  --speed: 0.7;
+}
+.ax-scene[data-q='alt'] {
+  --speed: 0.85;
+}
+
+/* ───── fond : trois halos qui dérivent, une poussière d'étoiles ───── */
+.ax-bg {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  background: radial-gradient(120% 90% at 50% 110%, hsl(var(--h) 45% 14% / 0.9), transparent 70%), #0a0912;
+}
+.ax-orb {
+  position: absolute;
+  border-radius: 50%;
+  will-change: transform;
+  transition: opacity 2.8s ease;
+}
+.ax-orb.a {
+  width: 90%;
+  aspect-ratio: 1;
+  left: 5%;
+  top: 8%;
+  background: radial-gradient(closest-side, hsl(var(--h) var(--s) var(--l) / 0.5), transparent);
+  animation: ax-drift-a calc(26s * var(--speed)) ease-in-out infinite alternate;
+}
+.ax-orb.b {
+  width: 70%;
+  aspect-ratio: 1;
+  right: -18%;
+  bottom: -22%;
+  background: radial-gradient(closest-side, hsl(var(--nh) var(--ns) var(--nl) / 0.42), transparent);
+  animation: ax-drift-b calc(32s * var(--speed)) ease-in-out infinite alternate;
+}
+.ax-orb.c {
+  width: 55%;
+  aspect-ratio: 1;
+  left: -12%;
+  bottom: 4%;
+  background: radial-gradient(closest-side, hsl(calc(var(--h) + 40) var(--s) var(--l) / 0.26), transparent);
+  animation: ax-drift-c calc(21s * var(--speed)) ease-in-out infinite alternate;
+}
+.ax-scene[data-q='min'] .ax-orb.a {
+  top: 22%;
+}
+.ax-scene[data-q='maj'] .ax-orb.a {
+  top: -2%;
+}
+.ax-dust {
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(1.5px 1.5px at 12% 22%, #fff9, transparent), radial-gradient(1px 1px at 28% 68%, #fff8, transparent),
+    radial-gradient(1.5px 1.5px at 44% 14%, #fff7, transparent), radial-gradient(1px 1px at 63% 36%, #fff9, transparent),
+    radial-gradient(1.5px 1.5px at 78% 74%, #fff7, transparent), radial-gradient(1px 1px at 88% 18%, #fff8, transparent),
+    radial-gradient(1px 1px at 8% 84%, #fff6, transparent), radial-gradient(1.5px 1.5px at 54% 88%, #fff7, transparent),
+    radial-gradient(1px 1px at 36% 42%, #fff5, transparent), radial-gradient(1px 1px at 94% 52%, #fff6, transparent);
+  animation: ax-twinkle 7s ease-in-out infinite alternate;
+}
+
+/* ───── centre : l'accord et son anneau de temps ───── */
+.ax-kicker {
+  position: absolute;
+  top: var(--s-5);
+  left: 0;
+  right: 0;
+  margin: 0;
+  font-size: 11px;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: hsl(var(--h) 25% 82% / 0.5);
+}
+.ax-center {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: min(58vmin, 420px);
+  aspect-ratio: 1;
+}
+.ax-dial {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+  overflow: visible;
+}
+.ax-dial circle {
+  fill: none;
+  stroke-width: 0.5;
+}
+.ax-track {
+  stroke: hsl(var(--h) 30% 80% / 0.14);
+}
+.ax-prog {
+  stroke: var(--cur);
+  stroke-width: 0.9;
+  stroke-linecap: round;
+  animation: ax-fill var(--secs) linear both;
+}
+.ax-now {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0.06em;
+  font-family: var(--font-display);
+  font-weight: 300;
+  font-size: clamp(84px, 21vmin, 168px);
+  line-height: 1;
+  letter-spacing: -0.04em;
+  color: hsl(var(--h) 55% 95%);
+  animation: ax-in 1.4s cubic-bezier(0.16, 0.8, 0.3, 1) both;
+}
+.ax-sfx {
+  font-size: 0.4em;
+  letter-spacing: -0.01em;
+  color: hsl(var(--h) var(--s) calc(var(--l) + 14%));
+}
+.ax-msg {
+  margin: 0;
+  max-width: 24ch;
+  font-size: 15px;
+  color: hsl(var(--h) 25% 82% / 0.75);
+  animation: ax-pulse 2.4s ease-in-out infinite alternate;
+}
+.ax-next {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s-2);
+  font-size: 11px;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: hsl(var(--nh) 25% 85% / 0.6);
+  animation: ax-next-in 1.6s ease both;
+}
+.ax-next b {
+  display: flex;
+  align-items: baseline;
+  gap: 0.06em;
+  padding-bottom: 6px;
+  border-bottom: 1px solid hsl(var(--nh) var(--ns) var(--nl) / 0.45);
+  font: 300 clamp(48px, 12vmin, 96px) / 1 var(--font-display);
+  letter-spacing: -0.03em;
+  text-transform: none;
+  color: hsl(var(--nh) 55% 94%);
+}
+.ax-next b .ax-sfx {
+  font-size: 0.45em;
+  color: hsl(var(--nh) var(--ns) calc(var(--nl) + 14%));
+}
+
+@keyframes ax-drift-a {
+  from {
+    transform: translate3d(-8%, -6%, 0) scale(0.95);
+  }
+  to {
+    transform: translate3d(10%, 8%, 0) scale(1.12);
+  }
+}
+@keyframes ax-drift-b {
+  from {
+    transform: translate3d(8%, 6%, 0) scale(1);
+  }
+  to {
+    transform: translate3d(-14%, -10%, 0) scale(1.15);
+  }
+}
+@keyframes ax-drift-c {
+  from {
+    transform: translate3d(0, 6%, 0) scale(0.9);
+  }
+  to {
+    transform: translate3d(16%, -12%, 0) scale(1.1);
+  }
+}
+@keyframes ax-twinkle {
+  from {
+    opacity: 0.35;
+  }
+  to {
+    opacity: 0.85;
+  }
+}
+@keyframes ax-fill {
+  from {
+    stroke-dashoffset: 289;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes ax-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.96);
+    filter: blur(10px);
+  }
+}
+@keyframes ax-next-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+@keyframes ax-pulse {
+  from {
+    opacity: 0.45;
+  }
+}
+
+@media (max-width: 640px), (max-height: 520px) {
+  .ax-center {
+    width: min(74vw, 330px);
+  }
+  .ax-orb.a {
+    width: 130%;
+    left: -15%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ax-scene,
+  .ax-orb,
+  .ax-dust,
+  .ax-now,
+  .ax-next,
+  .ax-msg {
+    animation: none;
+    transition: none;
+  }
+}
+
+/* Jauge du rythme des changements d'accord : discrète, en bas de la scène */
+.ax-pace {
+  position: absolute;
+  left: 50%;
+  bottom: var(--s-4);
+  transform: translateX(-50%);
+  width: min(300px, 76%);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: hsl(var(--h) 25% 82% / 0.5);
+}
+.ax-pace small {
+  display: flex;
+  justify-content: space-between;
+  font-size: 10px;
+}
+.ax-pace i {
+  font-style: normal;
+}
+.ax-pace input {
+  width: 100%;
+  height: 28px;
+  margin: 0;
+  background: transparent;
+  appearance: none;
+  -webkit-appearance: none;
+  cursor: pointer;
+  font-size: 16px;
+}
+.ax-pace input::-webkit-slider-runnable-track {
+  height: 2px;
+  border-radius: 1px;
+  background: hsl(var(--h) 30% 80% / 0.25);
+}
+.ax-pace input::-moz-range-track {
+  height: 2px;
+  border-radius: 1px;
+  background: hsl(var(--h) 30% 80% / 0.25);
+}
+.ax-pace input::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 16px;
+  height: 16px;
+  margin-top: -7px;
+  border-radius: 50%;
+  border: 0;
+  background: var(--cur);
+}
+.ax-pace input::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 0;
+  background: var(--cur);
+}
+.ax-pace input:focus-visible {
+  outline: 1px solid var(--cur);
+  outline-offset: 6px;
+  border-radius: 4px;
+}

@@ -129,10 +129,33 @@ function fetchBytes(voice: Voice): Promise<(ArrayBuffer | null)[]> {
 /** Téléchargement anticipé du son courant, sans contexte audio (appelé au démarrage de l'app). */
 export function prefetchVoice(voice: Voice = getVoice()): void {
   void fetchBytes(voice);
+  // Décodage dès maintenant (contexte hors-ligne) : à l'arrivée du premier geste, le son est déjà prêt.
+  void loadBank(null, voice).then((ok) => {
+    if (ok) loadedDone.add(voice);
+  });
 }
 
 /** Charge (une seule fois par son) les notes enregistrées. Renvoie faux si aucune note n'a pu être chargée (hors-ligne). */
-function loadBank(c: AudioContext, voice: Voice): Promise<boolean> {
+/**
+ * Décodeur indépendant du contexte de lecture : sur Safari, `decodeAudioData` d'un contexte « suspended » (pas encore débloqué par
+ * un geste) n'avance pas, donc rien ne se chargeait avant le premier clic. Un contexte hors-ligne décode tout de suite, et ses
+ * tampons se jouent dans n'importe quel contexte.
+ */
+let decoder: BaseAudioContext | null = null;
+function getDecoder(fallback: BaseAudioContext): BaseAudioContext {
+  if (!decoder) {
+    try {
+      const W = window as unknown as { OfflineAudioContext?: typeof OfflineAudioContext; webkitOfflineAudioContext?: typeof OfflineAudioContext };
+      const Ctor = W.OfflineAudioContext ?? W.webkitOfflineAudioContext;
+      decoder = Ctor ? new Ctor(1, 1, 44100) : fallback;
+    } catch {
+      decoder = fallback;
+    }
+  }
+  return decoder;
+}
+
+function loadBank(c: AudioContext | null, voice: Voice): Promise<boolean> {
   const known = loading.get(voice);
   if (known) return known;
   const bank = new Map<number, { buffer: AudioBuffer; gain: number }>();
@@ -143,7 +166,7 @@ function loadBank(c: AudioContext, voice: Voice): Promise<boolean> {
         all.map(async (bytes, i) => {
           if (!bytes) return;
           try {
-            const buffer = await c.decodeAudioData(bytes.slice(0));
+            const buffer = await decodeBytes(c, bytes.slice(0));
             let peak = 0;
             for (let ch = 0; ch < buffer.numberOfChannels; ch++)
               for (const v of buffer.getChannelData(ch)) peak = Math.max(peak, Math.abs(v));
@@ -164,6 +187,18 @@ function loadBank(c: AudioContext, voice: Voice): Promise<boolean> {
   return job;
 }
 
+function decodeBytes(c: AudioContext | null, bytes: ArrayBuffer): Promise<AudioBuffer> {
+  const d = c ? getDecoder(c) : getDecoderOnly();
+  // Forme à rappels : les vieux Safari n'ont pas la version à promesse.
+  return new Promise((resolve, reject) => {
+    const r = d.decodeAudioData(bytes, resolve, reject) as Promise<AudioBuffer> | undefined;
+    if (r && typeof r.then === 'function') r.then(resolve, reject);
+  });
+}
+function getDecoderOnly(): BaseAudioContext {
+  return getDecoder(ensureContext().ctx);
+}
+
 /** Nombre de notes décodées d'un son (diagnostic). */
 export const bankSize = (voice: Voice): number => banks.get(voice)?.size ?? 0;
 
@@ -173,7 +208,7 @@ const loadedDone = new Set<Voice>();
 
 /** Charge un son (et le garde) ; la promesse se résout quand il est prêt, avec faux si le chargement a échoué. */
 export async function loadVoice(voice: Voice): Promise<boolean> {
-  const ok = await loadBank(ensureContext().ctx, voice);
+  const ok = await loadBank(null, voice);
   if (ok) loadedDone.add(voice);
   return ok;
 }
@@ -202,6 +237,10 @@ export interface PlayOptions {
   cutMs?: number;
   /** Courbe de hauteur (glissé, tiré, vibrato) : interpolée linéairement entre les points. */
   curve?: readonly PitchPoint[];
+  /** Son à utiliser à la place du son choisi dans les Réglages (ex. le piano d'Alex's mode ; il doit déjà être chargé). */
+  voice?: Voice;
+  /** Destination (ex. un bus avec réverbération) au lieu de la sortie générale. */
+  out?: AudioNode;
 }
 
 /** Incrémenté à chaque coupure générale : les notes qui attendaient un chargement ne doivent plus jouer. */
@@ -210,7 +249,7 @@ let generation = 0;
 /** Joue une note (numéro MIDI). Si le son choisi n'est pas encore chargé, la note attend qu'il le soit. */
 export function playNote(midi: number, opts: PlayOptions = {}): void {
   const { ctx: c } = ensureContext();
-  const voice = getVoice();
+  const voice = opts.voice ?? getVoice();
   if (loadedDone.has(voice)) {
     startNote(c, midi, opts);
     return;
@@ -218,15 +257,15 @@ export function playNote(midi: number, opts: PlayOptions = {}): void {
   const gen = generation;
   const asked = c.currentTime;
   void loadVoice(voice).then((ok) => {
-    if (!ok || gen !== generation || getVoice() !== voice) return;
+    if (!ok || gen !== generation || (opts.voice ?? getVoice()) !== voice) return;
     // On garde le décalage voulu par rapport à l'instant où la note a été demandée (moins le temps déjà passé).
     startNote(c, midi, { ...opts, delay: Math.max(0, (opts.delay ?? 0) - (c.currentTime - asked)) });
   });
 }
 
-function startNote(c: AudioContext, midi: number, { delay = 0, gain = 1, cutMs, curve }: PlayOptions): void {
-  const out = ensureContext().master;
-  const sample = sampleFor(getVoice(), midi);
+function startNote(c: AudioContext, midi: number, { delay = 0, gain = 1, cutMs, curve, voice, out: dest }: PlayOptions): void {
+  const out = dest ?? ensureContext().master;
+  const sample = sampleFor(voice ?? getVoice(), midi);
   if (!sample) return;
   const src = c.createBufferSource();
   src.buffer = sample.buffer;

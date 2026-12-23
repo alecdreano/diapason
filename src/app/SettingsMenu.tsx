@@ -255,7 +255,6 @@ export function SettingsMenu() {
                 )}
               </div>
             </div>
-            <p className="st-hint">{t(`app.voice.${voice}.hint`)}</p>
             <InstallSection ref={installRef} />
             <a className="st-hint" href="#/diagnostic" onClick={() => setOpen(false)}>
               Diagnostic du son

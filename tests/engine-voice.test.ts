@@ -85,7 +85,7 @@ describe('moteur audio : sons enregistrés', () => {
 
   it('un son déjà chargé joue immédiatement, et une note hors de la banque est transposée depuis la plus proche', async () => {
     const engine = await import('@/audio/engine');
-    const ready = engine.loadVoice('steel');
+    const ready = engine.loadVoice('concert');
     await flush();
     openGate();
     expect(await ready).toBe(true);

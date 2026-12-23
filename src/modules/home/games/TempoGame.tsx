@@ -169,11 +169,13 @@ function loadSettings(): TempoSettings {
   };
 }
 
-export function TempoGame() {
+/** `sub` : exercice à lancer directement (raccourci de l'accueil, adresse #/jouer/tempo/<exercice>) ; sans lui, l'écran de choix. */
+export function TempoGame({ sub }: { sub?: string } = {}) {
   const { t, tr, locale } = useI18n();
-  const [mode, setMode] = useState<Mode>('guess');
+  const start = MODES.some((m) => m.id === sub) ? (sub as Mode) : undefined;
+  const [mode, setMode] = useState<Mode>(start ?? 'guess');
   const [phase, setPhase] = useState<Phase>('idle');
-  const [chosen, setChosen] = useState(false);
+  const [chosen, setChosen] = useState(!!start);
   const [target, setTarget] = useState(100);
   const [result, setResult] = useState<Result | null>(null);
   const [text, setText] = useState('');
@@ -250,6 +252,12 @@ export function TempoGame() {
     },
     [startClicks, stopClicks, settings.range],
   );
+
+  // Ouvert par un raccourci : la première manche démarre tout de suite (le clic sur le raccourci débloque le son).
+  useEffect(() => {
+    if (start) beginRound(start);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const leave = () => {
     stop();
