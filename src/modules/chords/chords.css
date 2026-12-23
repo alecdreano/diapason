@@ -215,3 +215,29 @@
   margin: 0;
   text-align: center;
 }
+
+/* Téléphone : espaces resserrés pour que la grille, l'aide et les boutons tiennent sans défiler */
+@media (max-width: 640px) {
+  .cp-body {
+    gap: var(--s-3);
+  }
+}
+@media (max-width: 640px) and (max-height: 700px) {
+  .cp .pcard-name {
+    font-size: 32px;
+  }
+  .cp .pcard-main {
+    padding: var(--s-2) var(--s-3);
+  }
+}
+@media (max-width: 640px) and (max-height: 700px) {
+  .cp .g-actions {
+    flex-wrap: nowrap;
+  }
+  .cp .g-actions > .btn,
+  .cp .g-actions-primary {
+    flex: 1 1 0;
+    min-width: 0;
+    padding-inline: var(--s-3);
+  }
+}

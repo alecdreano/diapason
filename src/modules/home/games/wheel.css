@@ -418,3 +418,16 @@
     padding: 0 var(--s-2) var(--s-2);
   }
 }
+
+/* Ordinateur : la roue rétrécit avec la hauteur de la fenêtre pour que le résultat et « Continuer » restent visibles sans défiler */
+@media (min-width: 641px) {
+  .rw {
+    width: min(100%, 460px, max(260px, calc(100dvh - 400px)));
+  }
+}
+@media (min-width: 641px) {
+  /* Degrés : la rangée de quatre cases prend de la place au-dessus de la roue */
+  .g-rec-slots + .rw {
+    width: min(100%, 460px, max(230px, calc(100dvh - 500px)));
+  }
+}

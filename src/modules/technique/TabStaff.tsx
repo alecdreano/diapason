@@ -92,9 +92,9 @@ export function TabStaff({
                 <rect x={x - COL / 2 + 4} y={TOP - 10} width={COL - 8} height={GAP * 5 + 20} className="tab-active" rx={4} />
               )}
               {col.map(
-                (n) =>
+                (n, j) =>
                   n.fret !== null && (
-                    <g key={n.string}>
+                    <g key={`${n.string}-${j}`}>
                       <rect
                         x={x - Math.max(9, String(n.label ?? n.fret).length * 4.2 + 3)}
                         y={y(n.string) - 8}

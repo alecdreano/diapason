@@ -64,6 +64,8 @@ export function Modal({ open, onClose, title, size = 'md', fixed = false, childr
     if (open && !d.open) {
       if (typeof d.showModal === 'function') d.showModal();
       else d.setAttribute('open', '');
+      // Le focus initial va à la fenêtre elle-même (pas à la croix, qui afficherait un anneau parasite) ; Tab atteint ensuite les commandes.
+      d.focus({ preventScroll: true });
       document.documentElement.classList.add('modal-open');
     }
     if (!open && d.open) {
@@ -78,6 +80,7 @@ export function Modal({ open, onClose, title, size = 'md', fixed = false, childr
     <dialog
       ref={ref}
       className="modal"
+      tabIndex={-1}
       data-size={size}
       data-fixed={fixed || undefined}
       aria-labelledby={titleId}

@@ -213,9 +213,19 @@ describe("exercice d'écoute", () => {
 describe('application : routes', () => {
   const route = async (hash: string) => {
     window.location.hash = hash;
+    // les modules lourds sont chargés à la demande (React.lazy) : on les précharge
+    await Promise.all([
+      import('@/modules/learn/LearnModule'),
+      import('@/modules/songs/SongsModule'),
+      import('@/modules/technique/TechniqueModule'),
+      import('@/app/Diagnostic'),
+    ]);
     const { App } = await import('@/app/App');
     await act(async () => {
       render(<App />);
+    });
+    await act(async () => {
+      await new Promise((r) => setTimeout(r, 30));
     });
   };
 

@@ -38,6 +38,15 @@
     return out;
   }
 
+  /** Modules chargés à la demande (import("./Nom-hash.js")) cités par un script : à pré-charger aussi pour le hors-ligne. */
+  function extractChunkUrls(js) {
+    var out = [];
+    var re = /"\.\/([A-Za-z0-9_.-]+\.(?:js|css))"/g;
+    var m;
+    while ((m = re.exec(js))) if (out.indexOf(m[1]) < 0) out.push(m[1]);
+    return out;
+  }
+
   /** Une réponse vaut d'être gardée : complète (200) et de même origine, pas une erreur ni une réponse partielle. */
   function cacheable(res) {
     return !!res && res.status === 200 && (res.type === 'basic' || res.type === 'default');
@@ -53,6 +62,7 @@
     routeFor: routeFor,
     staleCaches: staleCaches,
     extractAssetUrls: extractAssetUrls,
+    extractChunkUrls: extractChunkUrls,
     cacheable: cacheable,
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

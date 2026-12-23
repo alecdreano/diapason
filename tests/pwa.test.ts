@@ -12,6 +12,7 @@ const sw = load() as {
   routeFor: (r: { method: string; url: string; mode?: string; headers?: { get: (k: string) => string | null } }, origin: string) => string;
   staleCaches: (names: string[]) => string[];
   extractAssetUrls: (html: string) => string[];
+  extractChunkUrls: (js: string) => string[];
   cacheable: (r: { status: number; type: string } | null) => boolean;
   SHELL_CACHE: string;
   ASSET_CACHE: string;
@@ -39,6 +40,11 @@ describe('service worker : logique pure', () => {
     const html =
       '<script type="module" src="./assets/index-1.js"></script><link href="./assets/a.css"><link href="./icon.svg"><script src="./assets/index-1.js">';
     expect(sw.extractAssetUrls(html)).toEqual(['./assets/index-1.js', './assets/a.css']);
+  });
+
+  it('repère les modules chargés à la demande dans un script', () => {
+    const js = 'x=()=>import("./LearnModule-SXMuCAdb.js");y=import("./A-1.css");import("https://e.com/z.js")';
+    expect(sw.extractChunkUrls(js)).toEqual(['LearnModule-SXMuCAdb.js', 'A-1.css']);
   });
   it('ne garde que les réponses complètes', () => {
     expect(sw.cacheable({ status: 200, type: 'basic' })).toBe(true);

@@ -508,3 +508,8 @@
   margin-inline: auto;
   width: 100%;
 }
+
+/* Le bouton de retour ne passe jamais sur deux lignes */
+.bk-back {
+  white-space: nowrap;
+}

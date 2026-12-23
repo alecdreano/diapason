@@ -272,3 +272,20 @@
   font-size: 0.7em;
   opacity: 0.75;
 }
+
+/* Outil « Manche » (fenêtre de l'accueil) : pas de conseils sous le manche, et sur téléphone le manche tient en entier à l'écran */
+.hl-content[data-id='fretboard'] .facts {
+  display: none;
+}
+@media (max-width: 640px) {
+  .hl-content[data-id='fretboard'] .fretboard.vertical {
+    max-width: none;
+    margin: 0 auto;
+  }
+  .hl-content[data-id='fretboard'] .fretboard.vertical svg {
+    width: auto;
+    height: clamp(300px, calc(100dvh - 290px), 640px);
+    max-width: 100%;
+    margin-inline: auto;
+  }
+}

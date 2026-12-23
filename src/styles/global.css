@@ -778,6 +778,15 @@ footer.foot {
     gap: var(--s-1) var(--s-4);
     padding: var(--s-3) 0 0;
   }
+  .logo {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  .channel-name {
+    display: inline-block;
+    padding-block: 10px;
+  }
   .hdr {
     flex-wrap: nowrap;
     justify-content: space-between;

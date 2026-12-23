@@ -212,3 +212,7 @@ html.modal-open {
 .modal-body::-webkit-scrollbar {
   display: none;
 }
+
+.modal:focus {
+  outline: none;
+}

@@ -1,10 +1,7 @@
-import { useEffect, useRef } from 'react';
-import { LearnModule } from '@/modules/learn/LearnModule';
+import { lazy, Suspense, useEffect, useRef } from 'react';
 import { ChordsModule } from '@/modules/chords/ChordsModule';
 import { IntervalsModule } from '@/modules/ear/IntervalsModule';
 import { ScalesModule } from '@/modules/scales/ScalesModule';
-import { SongsModule } from '@/modules/songs/SongsModule';
-import { TechniqueModule } from '@/modules/technique/TechniqueModule';
 import { MODULES } from '@/modules/registry';
 import { useI18n } from '@/i18n';
 import { Home } from './Home';
@@ -15,7 +12,6 @@ import { Onboarding } from './Onboarding';
 import { UpdateToast } from './UpdateToast';
 import { InstallInvite } from './InstallInvite';
 import { InstallProvider } from './install';
-import { Diagnostic } from './Diagnostic';
 import { Hub, TabBar } from './Hubs';
 import { href, useRoute } from './router';
 
@@ -87,6 +83,12 @@ function Redirect({ to }: { to: string }) {
   return null;
 }
 
+// Modules lourds chargés à la demande : l'accueil démarre plus vite.
+const LearnModule = lazy(() => import('@/modules/learn/LearnModule').then((m) => ({ default: m.LearnModule })));
+const SongsModule = lazy(() => import('@/modules/songs/SongsModule').then((m) => ({ default: m.SongsModule })));
+const TechniqueModule = lazy(() => import('@/modules/technique/TechniqueModule').then((m) => ({ default: m.TechniqueModule })));
+const Diagnostic = lazy(() => import('./Diagnostic').then((m) => ({ default: m.Diagnostic })));
+
 function Page({ path }: { path: string }) {
   if (path === '/') return <Home />;
   if (path.startsWith('/jouer/')) return <Home key={path} initialOpen={path.split('/')[2]} sub={path.split('/')[3]} />;
@@ -125,7 +127,9 @@ export function App() {
         <div className="wrap">
           <Header path={path} />
           <main>
-            <Page path={path} />
+            <Suspense fallback={null}>
+              <Page path={path} />
+            </Suspense>
           </main>
         </div>
         <TabBar path={path} />

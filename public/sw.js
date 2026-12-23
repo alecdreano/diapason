@@ -18,6 +18,16 @@ self.addEventListener('install', (event) => {
         const urls = L.extractAssetUrls(await res.clone().text()).map((u) => new URL(u, self.registration.scope).href);
         const assets = await caches.open(L.ASSET_CACHE);
         await Promise.all(urls.map((u) => assets.add(u).catch(() => undefined)));
+        // Modules chargés à la demande (Les bases, Technique…) : cités dans les scripts de la page.
+        for (const u of urls.filter((x) => x.endsWith('.js'))) {
+          try {
+            const js = await (await fetch(u)).text();
+            const base = new URL('./', u).href;
+            await Promise.all(L.extractChunkUrls(js).map((c) => assets.add(new URL(c, base).href).catch(() => undefined)));
+          } catch {
+            /* au mieux */
+          }
+        }
       } catch {
         /* hors-ligne pendant l'installation : la coque de base suffit */
       }
