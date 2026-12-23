@@ -46,6 +46,9 @@ export interface StyleDef {
   hat: readonly number[];
   ride?: readonly number[];
   rim?: readonly number[];
+  /** Petites percussions : claquement de mains et shaker (même format que les autres motifs). */
+  clap?: readonly number[];
+  shaker?: readonly number[];
   bass: readonly BassHit[];
   keys: readonly KeyHit[];
   timbre: KeysTimbre;
@@ -95,6 +98,7 @@ export const STYLES: Record<StyleId, StyleDef> = {
     snare: z(16, {}),
     hat: z(16, { 0: 0.3, 2: 0.2, 4: 0.3, 6: 0.2, 8: 0.3, 10: 0.2, 12: 0.3, 14: 0.2 }),
     rim: z(16, { 0: 0.5, 3: 0.45, 6: 0.5, 10: 0.45, 12: 0.5 }),
+    shaker: Array.from({ length: 16 }, (_, i) => (i % 4 === 0 ? 0.45 : i % 2 === 0 ? 0.3 : 0.2)),
     bass: [
       { step: 0, kind: 'root', len: 6, vel: 0.85 },
       { step: 6, kind: 'fifth', len: 2, vel: 0.65 },
@@ -140,7 +144,25 @@ export const STYLES: Record<StyleId, StyleDef> = {
     bpmRange: [70, 130],
     kick: z(16, { 0: 0.9, 7: 0.6, 10: 0.7 }),
     snare: z(16, { 4: 0.8, 12: 0.8, 15: 0.25 }),
-    hat: z(16, { 0: 0.5, 1: 0.2, 2: 0.4, 3: 0.2, 4: 0.5, 5: 0.2, 6: 0.4, 7: 0.2, 8: 0.5, 9: 0.2, 10: 0.4, 11: 0.2, 12: 0.5, 13: 0.2, 14: 0.4, 15: 0.2 }),
+    shaker: Array.from({ length: 16 }, (_, i) => (i % 2 === 0 ? 0.3 : 0.2)),
+    hat: z(16, {
+      0: 0.5,
+      1: 0.2,
+      2: 0.4,
+      3: 0.2,
+      4: 0.5,
+      5: 0.2,
+      6: 0.4,
+      7: 0.2,
+      8: 0.5,
+      9: 0.2,
+      10: 0.4,
+      11: 0.2,
+      12: 0.5,
+      13: 0.2,
+      14: 0.4,
+      15: 0.2,
+    }),
     bass: [
       { step: 0, kind: 'root', len: 2, vel: 0.9 },
       { step: 3, kind: 'root', len: 1, vel: 0.6 },
@@ -204,6 +226,7 @@ export const STYLES: Record<StyleId, StyleDef> = {
     snare: z(16, {}),
     hat: z(16, { 0: 0.3, 2: 0.2, 4: 0.3, 6: 0.2, 8: 0.3, 10: 0.2, 12: 0.3, 14: 0.2 }),
     rim: z(16, { 8: 0.55 }),
+    shaker: Array.from({ length: 16 }, (_, i) => (i % 4 === 2 ? 0.5 : i % 2 === 0 ? 0.3 : 0)),
     bass: [
       { step: 0, kind: 'root', len: 5, vel: 0.85 },
       { step: 6, kind: 'root', len: 2, vel: 0.6 },
@@ -221,6 +244,7 @@ export const STYLES: Record<StyleId, StyleDef> = {
     bpmRange: [50, 84],
     kick: z(12, { 0: 0.7, 6: 0.55 }),
     snare: z(12, { 3: 0.55, 9: 0.55 }),
+    clap: z(12, { 3: 0.4, 9: 0.4 }),
     hat: z(12, { 0: 0.3, 1: 0.12, 2: 0.12, 3: 0.3, 4: 0.12, 5: 0.12, 6: 0.3, 7: 0.12, 8: 0.12, 9: 0.3, 10: 0.12, 11: 0.12 }),
     bass: [
       { step: 0, kind: 'root', len: 5, vel: 0.85 },
@@ -237,7 +261,8 @@ export const STYLES: Record<StyleId, StyleDef> = {
     bpm: 75,
     bpmRange: [60, 95],
     kick: z(16, { 0: 0.75, 7: 0.45, 10: 0.6 }),
-    snare: z(16, { 4: 0.5, 12: 0.5 }),
+    snare: z(16, { 4: 0.35, 12: 0.35 }),
+    clap: z(16, { 4: 0.5, 12: 0.5 }),
     hat: z(16, { 0: 0.25, 2: 0.18, 4: 0.25, 6: 0.18, 8: 0.25, 10: 0.18, 12: 0.25, 14: 0.18 }),
     bass: [
       { step: 0, kind: 'root', len: 6, vel: 0.8 },
@@ -265,7 +290,19 @@ export const STYLES: Record<StyleId, StyleDef> = {
   },
 };
 
-export const STYLE_ORDER: readonly StyleId[] = ['blues', 'rock', 'country', 'reggae', 'funk', 'soul', 'bossa', 'jazz', 'lofi', 'ballad', 'drone'];
+export const STYLE_ORDER: readonly StyleId[] = [
+  'blues',
+  'rock',
+  'country',
+  'reggae',
+  'funk',
+  'soul',
+  'bossa',
+  'jazz',
+  'lofi',
+  'ballad',
+  'drone',
+];
 
 export interface ChordSlot {
   /** Demi-tons au-dessus de la tonalité (0 = tonique). */
@@ -316,61 +353,158 @@ const one = (semis: number, type: ChordTypeId): Bar => [c(semis, type)];
 export const GRIDS: Record<GridId, GridDef> = {
   blues12: {
     id: 'blues12',
-    mode: 'major', styles: ['blues', 'rock', 'country', 'soul', 'funk'],
+    mode: 'major',
+    styles: ['blues', 'rock', 'country', 'soul', 'funk'],
     bars: [
-      one(0, 'dominant7'), one(5, 'dominant7'), one(0, 'dominant7'), one(0, 'dominant7'),
-      one(5, 'dominant7'), one(5, 'dominant7'), one(0, 'dominant7'), one(0, 'dominant7'),
-      one(7, 'dominant7'), one(5, 'dominant7'), one(0, 'dominant7'), [c(0, 'dominant7'), c(7, 'dominant7')],
+      one(0, 'dominant7'),
+      one(5, 'dominant7'),
+      one(0, 'dominant7'),
+      one(0, 'dominant7'),
+      one(5, 'dominant7'),
+      one(5, 'dominant7'),
+      one(0, 'dominant7'),
+      one(0, 'dominant7'),
+      one(7, 'dominant7'),
+      one(5, 'dominant7'),
+      one(0, 'dominant7'),
+      [c(0, 'dominant7'), c(7, 'dominant7')],
     ],
   },
   minorBlues: {
     id: 'minorBlues',
-    mode: 'minor', styles: ['blues', 'rock', 'soul', 'funk', 'jazz', 'ballad'],
+    mode: 'minor',
+    styles: ['blues', 'rock', 'soul', 'funk', 'jazz', 'ballad'],
     bars: [
-      one(0, 'minor7'), one(0, 'minor7'), one(0, 'minor7'), one(0, 'minor7'),
-      one(5, 'minor7'), one(5, 'minor7'), one(0, 'minor7'), one(0, 'minor7'),
-      one(8, 'dominant7'), one(7, 'dominant7'), one(0, 'minor7'), [c(0, 'minor7'), c(7, 'dominant7')],
+      one(0, 'minor7'),
+      one(0, 'minor7'),
+      one(0, 'minor7'),
+      one(0, 'minor7'),
+      one(5, 'minor7'),
+      one(5, 'minor7'),
+      one(0, 'minor7'),
+      one(0, 'minor7'),
+      one(8, 'dominant7'),
+      one(7, 'dominant7'),
+      one(0, 'minor7'),
+      [c(0, 'minor7'), c(7, 'dominant7')],
     ],
   },
-  iiVI: { id: 'iiVI', mode: 'major', styles: ['jazz', 'bossa', 'lofi', 'ballad'], bars: [one(2, 'minor7'), one(7, 'dominant7'), one(0, 'major7'), one(0, 'major7')] },
+  iiVI: {
+    id: 'iiVI',
+    mode: 'major',
+    styles: ['jazz', 'bossa', 'lofi', 'ballad'],
+    bars: [one(2, 'minor7'), one(7, 'dominant7'), one(0, 'major7'), one(0, 'major7')],
+  },
   turnaround: {
     id: 'turnaround',
-    mode: 'major', styles: ['jazz', 'bossa', 'lofi', 'soul', 'ballad'],
-    bars: [[c(0, 'major7'), c(9, 'minor7')], [c(2, 'minor7'), c(7, 'dominant7')], [c(0, 'major7'), c(9, 'minor7')], [c(2, 'minor7'), c(7, 'dominant7')]],
+    mode: 'major',
+    styles: ['jazz', 'bossa', 'lofi', 'soul', 'ballad'],
+    bars: [
+      [c(0, 'major7'), c(9, 'minor7')],
+      [c(2, 'minor7'), c(7, 'dominant7')],
+      [c(0, 'major7'), c(9, 'minor7')],
+      [c(2, 'minor7'), c(7, 'dominant7')],
+    ],
   },
-  minorIiVI: { id: 'minorIiVI', mode: 'minor', styles: ['jazz', 'bossa', 'lofi'], bars: [one(2, 'halfDiminished'), one(7, 'dominant7'), one(0, 'minor7'), one(0, 'minor7')] },
-  andalusian: { id: 'andalusian', mode: 'minor', styles: ['rock', 'ballad', 'bossa', 'lofi', 'country', 'reggae'], bars: [one(0, 'minor'), one(10, 'major'), one(8, 'major'), one(7, 'major')] },
-  dorianVamp: { id: 'dorianVamp', mode: 'minor', styles: ['funk', 'rock', 'soul', 'jazz', 'lofi'], bars: [one(0, 'minor7'), one(0, 'minor7'), one(5, 'dominant7'), one(0, 'minor7')] },
-  mixoVamp: { id: 'mixoVamp', mode: 'major', styles: ['rock', 'country', 'reggae', 'blues'], bars: [one(0, 'major'), one(10, 'major'), one(5, 'major'), one(0, 'major')] },
-  pop: { id: 'pop', mode: 'major', styles: ['rock', 'country', 'reggae', 'ballad'], bars: [one(0, 'major'), one(7, 'major'), one(9, 'minor'), one(5, 'major')] },
-  minorRock: { id: 'minorRock', mode: 'minor', styles: ['rock', 'ballad', 'lofi'], bars: [one(0, 'minor'), one(8, 'major'), one(3, 'major'), one(10, 'major')] },
+  minorIiVI: {
+    id: 'minorIiVI',
+    mode: 'minor',
+    styles: ['jazz', 'bossa', 'lofi'],
+    bars: [one(2, 'halfDiminished'), one(7, 'dominant7'), one(0, 'minor7'), one(0, 'minor7')],
+  },
+  andalusian: {
+    id: 'andalusian',
+    mode: 'minor',
+    styles: ['rock', 'ballad', 'bossa', 'lofi', 'country', 'reggae'],
+    bars: [one(0, 'minor'), one(10, 'major'), one(8, 'major'), one(7, 'major')],
+  },
+  dorianVamp: {
+    id: 'dorianVamp',
+    mode: 'minor',
+    styles: ['funk', 'rock', 'soul', 'jazz', 'lofi'],
+    bars: [one(0, 'minor7'), one(0, 'minor7'), one(5, 'dominant7'), one(0, 'minor7')],
+  },
+  mixoVamp: {
+    id: 'mixoVamp',
+    mode: 'major',
+    styles: ['rock', 'country', 'reggae', 'blues'],
+    bars: [one(0, 'major'), one(10, 'major'), one(5, 'major'), one(0, 'major')],
+  },
+  pop: {
+    id: 'pop',
+    mode: 'major',
+    styles: ['rock', 'country', 'reggae', 'ballad'],
+    bars: [one(0, 'major'), one(7, 'major'), one(9, 'minor'), one(5, 'major')],
+  },
+  minorRock: {
+    id: 'minorRock',
+    mode: 'minor',
+    styles: ['rock', 'ballad', 'lofi'],
+    bars: [one(0, 'minor'), one(8, 'major'), one(3, 'major'), one(10, 'major')],
+  },
   blues8: {
     id: 'blues8',
     mode: 'major',
     styles: ['blues', 'country', 'soul'],
-    bars: [one(0, 'dominant7'), one(7, 'dominant7'), one(5, 'dominant7'), one(5, 'dominant7'), one(0, 'dominant7'), one(7, 'dominant7'), one(0, 'dominant7'), one(7, 'dominant7')],
+    bars: [
+      one(0, 'dominant7'),
+      one(7, 'dominant7'),
+      one(5, 'dominant7'),
+      one(5, 'dominant7'),
+      one(0, 'dominant7'),
+      one(7, 'dominant7'),
+      one(0, 'dominant7'),
+      one(7, 'dominant7'),
+    ],
   },
   jazzBlues: {
     id: 'jazzBlues',
     mode: 'major',
     styles: ['jazz', 'blues'],
     bars: [
-      one(0, 'dominant7'), one(5, 'dominant7'), one(0, 'dominant7'), one(0, 'dominant7'),
-      one(5, 'dominant7'), one(5, 'dominant7'), one(0, 'dominant7'), [c(4, 'minor7'), c(9, 'dominant7')],
-      one(2, 'minor7'), one(7, 'dominant7'), [c(0, 'dominant7'), c(9, 'dominant7')], [c(2, 'minor7'), c(7, 'dominant7')],
+      one(0, 'dominant7'),
+      one(5, 'dominant7'),
+      one(0, 'dominant7'),
+      one(0, 'dominant7'),
+      one(5, 'dominant7'),
+      one(5, 'dominant7'),
+      one(0, 'dominant7'),
+      [c(4, 'minor7'), c(9, 'dominant7')],
+      one(2, 'minor7'),
+      one(7, 'dominant7'),
+      [c(0, 'dominant7'), c(9, 'dominant7')],
+      [c(2, 'minor7'), c(7, 'dominant7')],
     ],
   },
   circle: {
     id: 'circle',
     mode: 'major',
     styles: ['jazz', 'bossa'],
-    bars: [one(2, 'minor7'), one(7, 'dominant7'), one(0, 'major7'), one(5, 'major7'), one(11, 'halfDiminished'), one(4, 'dominant7'), one(9, 'minor7'), one(9, 'minor7')],
+    bars: [
+      one(2, 'minor7'),
+      one(7, 'dominant7'),
+      one(0, 'major7'),
+      one(5, 'major7'),
+      one(11, 'halfDiminished'),
+      one(4, 'dominant7'),
+      one(9, 'minor7'),
+      one(9, 'minor7'),
+    ],
   },
   minorCircle: {
     id: 'minorCircle',
     mode: 'minor',
     styles: ['jazz', 'bossa'],
-    bars: [one(0, 'minor7'), one(5, 'minor7'), one(10, 'dominant7'), one(3, 'major7'), one(8, 'major7'), one(2, 'halfDiminished'), one(7, 'dominant7'), one(0, 'minor7')],
+    bars: [
+      one(0, 'minor7'),
+      one(5, 'minor7'),
+      one(10, 'dominant7'),
+      one(3, 'major7'),
+      one(8, 'major7'),
+      one(2, 'halfDiminished'),
+      one(7, 'dominant7'),
+      one(0, 'minor7'),
+    ],
   },
   oneFourFive: {
     id: 'oneFourFive',
@@ -425,8 +559,30 @@ export const GRIDS: Record<GridId, GridDef> = {
 };
 
 export const GRID_ORDER: readonly GridId[] = [
-  'blues12', 'blues8', 'jazzBlues', 'minorBlues', 'oneFourFive', 'fifties', 'pop', 'mixoVamp', 'reggaeSkank', 'reggaeMinor', 'funkDom', 'dorianVamp',
-  'iiVI', 'turnaround', 'circle', 'minorIiVI', 'minorCircle', 'lofi', 'lofiMinor', 'andalusian', 'aeolianVamp', 'minorRock', 'droneMinor', 'droneMajor',
+  'blues12',
+  'blues8',
+  'jazzBlues',
+  'minorBlues',
+  'oneFourFive',
+  'fifties',
+  'pop',
+  'mixoVamp',
+  'reggaeSkank',
+  'reggaeMinor',
+  'funkDom',
+  'dorianVamp',
+  'iiVI',
+  'turnaround',
+  'circle',
+  'minorIiVI',
+  'minorCircle',
+  'lofi',
+  'lofiMinor',
+  'andalusian',
+  'aeolianVamp',
+  'minorRock',
+  'droneMinor',
+  'droneMajor',
 ];
 
 /** Grilles proposées pour un style et un mode (de la plus emblématique à la plus rare), la grille habituelle du style d'abord. */
@@ -477,8 +633,18 @@ export const clampBackingBpm = (bpm: number): number => Math.min(BACKING_BPM_MAX
 // ───────────────────────────── Accords concrets ─────────────────────────────
 
 const SEMIS_TO_INTERVAL: readonly Interval[] = [
-  INTERVALS.P1, INTERVALS.m2, INTERVALS.M2, INTERVALS.m3, INTERVALS.M3, INTERVALS.P4,
-  INTERVALS.d5, INTERVALS.P5, INTERVALS.m6, INTERVALS.M6, INTERVALS.m7, INTERVALS.M7,
+  INTERVALS.P1,
+  INTERVALS.m2,
+  INTERVALS.M2,
+  INTERVALS.m3,
+  INTERVALS.M3,
+  INTERVALS.P4,
+  INTERVALS.d5,
+  INTERVALS.P5,
+  INTERVALS.m6,
+  INTERVALS.M6,
+  INTERVALS.m7,
+  INTERVALS.M7,
 ];
 
 /** Fondamentale d'un accord de la grille dans la tonalité donnée, orthographiée (Fa♯ pas Sol♭ si la tonalité est Si, etc.). */
