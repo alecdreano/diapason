@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { splashActive, whenSplashDone } from './splash';
 import './onboarding.css';
 import { loadVoice, playChord } from '@/audio/engine';
 import { VOICES, getVoice, setVoice, type Voice } from '@/audio/voice';
@@ -20,6 +21,8 @@ export function Onboarding({ onTour }: { onTour: () => void }) {
   const { t } = useI18n();
   const { locale, setLocale, theme, setTheme, level, setLevel } = usePreferences();
   const [open, setOpen] = useState(readNeedsOnboarding);
+  // Une fenêtre modale passe au-dessus de tout : elle attend la fin de l'écran d'ouverture.
+  const [ready, setReady] = useState(() => !splashActive());
   const [step, setStep] = useState<Step>('language');
   const [voice, setVoiceState] = useState<Voice>(getVoice());
   const [loading, setLoading] = useState<Voice | null>(null);
@@ -29,7 +32,9 @@ export function Onboarding({ onTour }: { onTour: () => void }) {
     if (open) saveJson(PENDING_KEY, true);
   }, [open]);
 
-  if (!open) return null;
+  useEffect(() => (ready ? undefined : whenSplashDone(() => setReady(true))), [ready]);
+
+  if (!open || !ready) return null;
 
   const finish = (tour = false) => {
     saveJson(ONBOARDED_KEY, true);
