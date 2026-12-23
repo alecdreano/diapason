@@ -1,0 +1,708 @@
+/* Séance guidée : l'entrée de l'accueil, les écrans propres à la séance (choix, pause, fin) et le cadre des étapes. */
+.sn-row {
+  display: flex;
+  align-items: stretch;
+  gap: var(--s-3);
+  margin-top: var(--s-4);
+}
+.sn-row > .sc {
+  flex: 1;
+  min-width: 0;
+  margin-top: 0;
+}
+.sn-launch {
+  text-decoration: none;
+  flex: none;
+  width: 84px;
+  min-height: 84px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: var(--s-2);
+  border: 0;
+  border-radius: var(--r-sm);
+  background: var(--accent-deep);
+  color: var(--on-color);
+  text-align: center;
+  transition: transform var(--t-base) var(--ease);
+}
+.sn-launch:hover {
+  transform: translateY(-2px);
+}
+.sn-launch:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+.sn-launch b {
+  font-family: var(--font-display);
+  font-size: var(--fs-body);
+  font-weight: 600;
+  line-height: 1.1;
+}
+.sn-launch small {
+  font-size: var(--fs-small);
+  opacity: 0.85;
+  line-height: 1.1;
+}
+
+@property --sn-h {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 14;
+}
+/* ---------- Page de la séance : plein écran, au-dessus de l'en-tête et de la barre du bas ---------- */
+.sn-page {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: flex;
+  flex-direction: column;
+  background: var(--paper);
+  color: var(--ink);
+  transition: --sn-h 1600ms ease;
+  padding: var(--safe-top) var(--safe-right) var(--safe-bottom) var(--safe-left);
+  overflow: hidden;
+}
+.sn-corner {
+  position: absolute;
+  top: calc(var(--safe-top) + var(--s-3));
+  right: calc(var(--safe-right) + var(--s-4));
+  z-index: 2;
+}
+.sn-close {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ink-2);
+}
+.sn-close:hover {
+  background: var(--ink);
+  color: var(--paper);
+}
+.sn {
+  flex: 1;
+  min-height: 0;
+  width: min(100%, 880px);
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  padding: var(--s-3) var(--s-4) 0;
+}
+.sn-top {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+}
+.sn-prev {
+  flex: none;
+  width: 44px;
+  min-height: 44px;
+  padding: 0;
+}
+.sn-prev:disabled {
+  opacity: 0.35;
+}
+.sn-skip {
+  flex: none;
+  min-height: 44px;
+  padding-inline: var(--s-4);
+}
+.sn-bar {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  gap: 3px;
+}
+.sn-bar span {
+  flex: 1;
+  height: 4px;
+  border-radius: var(--r-pill);
+  background: var(--line);
+  transition: background var(--t-base);
+}
+.sn-bar span.done {
+  background: var(--accent-deep);
+}
+.sn-bar span.cur {
+  background: var(--ink);
+}
+.sn-title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--s-1) var(--s-3);
+}
+.sn-phase {
+  flex-basis: 100%;
+  font-size: var(--fs-label);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+.sn-step {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--fs-h3);
+  font-weight: 600;
+}
+.sn-rounds {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-2);
+}
+.sn-hint {
+  margin: 0;
+  font-size: var(--fs-small);
+  color: var(--ink-2);
+}
+.sn-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  padding: var(--s-3) 0 var(--s-6);
+  animation: sn-in var(--t-slow) var(--ease);
+}
+
+.sn-alex {
+  height: 100%;
+  min-height: 0;
+}
+@keyframes sn-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+/* Dans la séance, les jeux n'ont ni scores, ni réglages, ni retour au choix du mode : place au jeu */
+.sn-embed .gk-scorebar,
+.sn-embed .g-rec-scorebar,
+.sn-embed .gk-settings-btn,
+.sn-embed .g-rec-settings-btn,
+.sn-embed .gk-crumb,
+.sn-embed .g-rec-crumb,
+.sn-embed .g-rec-verdict-streak {
+  display: none;
+}
+
+/* ---------- Écrans de la séance : choix, accordage, pause, fin ---------- */
+.sn-panel {
+  flex: 1;
+  width: min(100%, 760px);
+  margin: 0 auto;
+  padding: var(--s-7) var(--s-4) var(--s-6);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: var(--s-5);
+  text-align: center;
+  overflow-y: auto;
+}
+.sn-hero {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--fs-h1);
+  font-weight: 500;
+  line-height: 1.05;
+}
+.sn-hero:focus {
+  outline: none;
+}
+.sn-streakline {
+  margin: 0;
+  font-size: var(--fs-small);
+  color: var(--ink-2);
+}
+.sn-streakline b {
+  color: var(--ink);
+}
+.sn-new {
+  color: var(--accent-deep);
+  font-weight: 600;
+}
+.sn-test {
+  margin: 0;
+  padding: var(--s-2) var(--s-3);
+  border: 1px dashed var(--accent-deep);
+  border-radius: var(--r-sm);
+  font-size: var(--fs-small);
+  color: var(--accent-deep);
+}
+.sn-kinds {
+  align-self: stretch;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s-4);
+}
+.sn-kinds.two .sn-kind {
+  aspect-ratio: 1 / 1;
+}
+.sn-kind {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-3);
+  padding: var(--s-5) var(--s-3) var(--s-4);
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: radial-gradient(120% 90% at 50% 0%, var(--accent-soft), transparent 70%), var(--surface);
+  color: var(--accent-deep);
+  transition:
+    transform var(--t-base) var(--ease),
+    border-color var(--t-fast);
+  animation: sn-in var(--t-slow) var(--ease) backwards;
+}
+.sn-kind:nth-child(2) {
+  animation-delay: 80ms;
+}
+.sn-kind:nth-child(3) {
+  animation-delay: 160ms;
+}
+.sn-kind::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 3px;
+  width: 0;
+  background: var(--accent);
+  transition: width var(--t-slow) var(--ease);
+}
+.sn-kind:hover {
+  transform: translateY(-3px);
+  border-color: var(--ink);
+}
+.sn-kind:hover::after {
+  width: 100%;
+}
+.sn-kind:focus-visible {
+  outline: 2px solid var(--accent-deep);
+  outline-offset: 3px;
+}
+.sn-kind.wide {
+  grid-column: 1 / -1;
+  flex-direction: row;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.sn-kind.wide b {
+  flex-basis: 100%;
+}
+.sn-kind b {
+  font-family: var(--font-display);
+  font-size: var(--fs-h3);
+  font-weight: 500;
+  color: var(--ink);
+}
+.sn-kind-art {
+  display: flex;
+  justify-content: center;
+  gap: var(--s-5);
+}
+.sn-art {
+  width: clamp(72px, 22vw, 120px);
+  height: auto;
+}
+.sn-kind.wide .sn-art {
+  width: clamp(56px, 14vw, 88px);
+}
+.sn-choices {
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+}
+.sn-choice-btn {
+  min-height: 48px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+}
+.sn-staff {
+  width: min(100%, 340px);
+  height: auto;
+  color: var(--ink-2);
+}
+.sn-line {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.2;
+  stroke-dasharray: 300;
+  animation: sn-draw 700ms var(--ease) backwards;
+}
+.sn-note ellipse {
+  fill: var(--c);
+}
+.sn-chord ellipse {
+  fill: var(--c);
+}
+.sn-stem {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+}
+.sn-note,
+.sn-chord {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: sn-pop 520ms var(--ease) backwards;
+}
+@keyframes sn-draw {
+  from {
+    stroke-dashoffset: 300;
+  }
+}
+@keyframes sn-pop {
+  0% {
+    opacity: 0;
+    transform: translateY(14px) scale(0.5);
+  }
+  60% {
+    opacity: 1;
+    transform: translateY(-4px) scale(1.12);
+  }
+  100% {
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sn-body,
+  .sn-kind,
+  .sn-line,
+  .sn-note,
+  .sn-chord {
+    animation: none;
+  }
+}
+
+/* ---------- Étapes de présentation (accords, gammes) ---------- */
+.sn-intro {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-4);
+  align-items: center;
+}
+.sn-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s-3);
+  text-align: center;
+  align-self: stretch;
+  min-width: 0;
+}
+.sn-name {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--fs-h3);
+}
+.sn-pos {
+  margin: 0;
+  color: var(--ink-2);
+}
+.sn-diagram {
+  width: min(220px, 60%);
+}
+.sn-board {
+  align-self: stretch;
+  min-width: 0;
+}
+
+@media (min-width: 761px) {
+  .sn-kinds {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .sn-kind.wide {
+    grid-column: auto;
+    flex-direction: column;
+    flex-wrap: nowrap;
+  }
+  .sn-choices {
+    flex-direction: row;
+  }
+  .sn-choices > * {
+    flex: 1;
+  }
+}
+@media (max-width: 640px) {
+  .sn-row {
+    gap: var(--s-2);
+  }
+}
+
+.bk-dots[hidden] {
+  display: none;
+}
+
+/* Ambiance : deux halos qui dérivent lentement ; leur teinte suit l'étape (--sn-h) et change en fondu */
+.sn-sky {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.sn-page > :not(.sn-sky) {
+  position: relative;
+  z-index: 1;
+}
+.sn-page > .sn-corner {
+  position: absolute;
+  z-index: 5; /* au-dessus de l'écran de choix, qui occupe toute la page */
+}
+.sn-blob {
+  position: absolute;
+  width: 90vmax;
+  height: 90vmax;
+  border-radius: 50%;
+  filter: blur(40px);
+}
+.sn-blob.a {
+  left: -45vmax;
+  top: -55vmax;
+  background: radial-gradient(closest-side, hsl(var(--sn-h) 75% 58% / 0.24), transparent);
+  animation: sn-drift-a 38s ease-in-out infinite alternate;
+}
+.sn-blob.b {
+  right: -50vmax;
+  bottom: -60vmax;
+  background: radial-gradient(closest-side, hsl(calc(var(--sn-h) + 55) 70% 55% / 0.2), transparent);
+  animation: sn-drift-b 46s ease-in-out infinite alternate;
+}
+@keyframes sn-drift-a {
+  to {
+    transform: translate(18vmax, 12vmax) scale(1.15);
+  }
+}
+@keyframes sn-drift-b {
+  to {
+    transform: translate(-16vmax, -10vmax) scale(1.1);
+  }
+}
+.sn-lead {
+  margin: 0;
+  max-width: 32em;
+  color: var(--ink-2);
+}
+.sn-yesno {
+  display: flex;
+  justify-content: center;
+  gap: var(--s-4);
+}
+.sn-yesno .btn {
+  min-width: 128px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sn-blob {
+    animation: none;
+  }
+  .sn-page {
+    transition: none;
+  }
+}
+
+.sn-foot {
+  flex: none;
+  display: flex;
+  justify-content: center;
+  gap: var(--s-3);
+  min-height: 44px;
+  padding: var(--s-3) 0 var(--s-4);
+}
+/* « Suivant » (et « Précédent » à côté) : jamais plus larges que l'écran, avec de l'air sur les côtés */
+.sn-foot {
+  padding-inline: var(--s-2);
+}
+.sn-next {
+  min-height: 48px;
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: 280px;
+}
+.sn-prev-step {
+  flex: 0 0 auto;
+}
+
+.sn-prev-step {
+  min-height: 48px;
+}
+/* Improvisation en séance : « C'est parti » centré comme le reste */
+.sn .bk-ready .bk-go {
+  align-self: center;
+  width: min(100%, 280px);
+  margin-inline: auto;
+}
+
+.sn-panel {
+  justify-content: safe center;
+}
+
+/* Bouton de l'accueil : un bouton play bien carré et bien visible (un peu plus grand que les raccourcis) */
+.sn-launch {
+  width: 68px;
+  height: 68px;
+  min-height: 0;
+  align-self: center;
+  border-radius: 22px;
+  gap: 0;
+}
+.sn-launch svg {
+  width: 32px;
+  height: 32px;
+}
+@media (min-width: 641px) {
+  .sn-launch {
+    width: 104px;
+    height: 104px;
+    border-radius: 24px;
+  }
+  .sn-launch svg {
+    width: 44px;
+    height: 44px;
+  }
+}
+.sn-chips {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--s-2);
+}
+.sn-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: var(--s-2) var(--s-4);
+  border: 1px solid var(--line);
+  border-radius: var(--r-pill);
+  font-size: var(--fs-small);
+  color: var(--ink-2);
+}
+.sn-chip b {
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: var(--fs-body);
+}
+.sn-chip[data-hot] {
+  border-color: var(--accent-deep);
+  color: var(--accent-deep);
+}
+.sn-chip[data-hot] b {
+  color: var(--accent-deep);
+}
+
+/* Manches jouées : plus de « Continuer » / « Son suivant » du jeu, le « Suivant » de la séance prend le relais */
+.sn-body[data-done] .g-actions-primary,
+.sn-body[data-done] .g-pitch-go,
+.sn-body[data-done] .mq-continue {
+  display: none;
+}
+
+/* Étape « Place à ta créativité » : la scène d'Alex's mode devient le fond de toute la page (pas de cadre devant un autre fond) */
+.sn[data-step='alex'] .sn-body {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  padding: 0;
+}
+.sn[data-step='alex'] .sn-alex,
+.sn[data-step='alex'] .ax-scene {
+  height: 100%;
+  border-radius: 0;
+}
+.sn-page:has(.sn[data-step='alex']) .sn-sky {
+  display: none;
+}
+/* texte et boutons par-dessus la scène sombre : jetons clairs, quel que soit le thème */
+.sn[data-step='alex'] .sn-top,
+.sn[data-step='alex'] .sn-title-row,
+.sn[data-step='alex'] .sn-hint,
+.sn[data-step='alex'] .sn-foot {
+  position: relative;
+  z-index: 2;
+  --scene-ink: hsl(40 30% 93%); /* comme la scène : crème sur fond sombre dans les deux thèmes */
+  --ink: var(--scene-ink);
+  --ink-2: color-mix(in srgb, var(--scene-ink) 72%, transparent);
+  --line: color-mix(in srgb, var(--scene-ink) 28%, transparent);
+  --paper: transparent;
+  color: var(--scene-ink);
+}
+.sn[data-step='alex'] .sn-foot {
+  margin-top: auto;
+}
+
+/* Fête de l'oreille : deux croches liées et des notes qui s'envolent */
+.sn-notes {
+  position: relative;
+  width: min(100%, 300px);
+  height: 150px;
+  display: grid;
+  place-items: center;
+  color: var(--accent-deep);
+}
+.sn-pair {
+  width: 120px;
+  height: auto;
+  overflow: visible;
+}
+.sn-pair .stem {
+  stroke-dasharray: 80;
+  animation: sn-draw 700ms var(--ease) 100ms backwards;
+}
+.sn-pair .beam,
+.sn-pair .head {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: sn-pop 600ms var(--ease) 500ms backwards;
+}
+.sn-pair .h2 {
+  animation-delay: 650ms;
+}
+.sn-float {
+  position: absolute;
+  bottom: 18px;
+  opacity: 0;
+  animation: sn-float 2400ms var(--ease) backwards;
+  animation-fill-mode: both;
+}
+@keyframes sn-float {
+  0% {
+    opacity: 0;
+    transform: translate(0, 24px) rotate(-8deg);
+  }
+  20% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--dx), -120px) rotate(10deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sn-pair .stem,
+  .sn-pair .beam,
+  .sn-pair .head {
+    animation: none;
+  }
+  .sn-float {
+    display: none;
+  }
+}

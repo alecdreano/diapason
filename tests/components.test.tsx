@@ -436,7 +436,7 @@ describe("parcours d'accueil", () => {
     expect(screen.getByText(/Des mini-jeux/)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Retour' }));
     expect(screen.getByText(/Accordeur, métronome, accords/)).toBeTruthy();
-    for (let k = 0; k < 9; k++) fireEvent.click(screen.getByRole('button', { name: 'Continuer' }));
+    for (let k = 0; k < 10; k++) fireEvent.click(screen.getByRole('button', { name: 'Continuer' }));
     expect(screen.getByText(/Joue un peu chaque jour/)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'C’est parti' }));
     expect(window.localStorage.getItem('diapason.tutorial')).toBe('"done"');

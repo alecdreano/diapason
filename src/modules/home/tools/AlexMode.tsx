@@ -68,12 +68,14 @@ const DEFAULT_PACE = 0.4;
  * deux accords, celui qui sonne et celui d'après. La scène (halos, ondes, anneau de temps) change de couleur et de mouvement
  * à chaque accord : lumineuse pour les accords majeurs, profonde pour les mineurs, vive pour les dominantes, irisée pour les accords tendus.
  */
-export function AlexScene({ onExit }: { onExit: () => void }) {
+/** `fixedPace` (séance guidée) : vitesse imposée (0 à 1), sans jauge ni mémorisation. */
+export function AlexScene({ onExit, fixedPace }: { onExit: () => void; fixedPace?: number }) {
   const { t } = useI18n();
   const { notation } = usePreferences();
   const [now, setNow] = useState<Now | null>(null);
   const [error, setError] = useState(false);
   const [pace, setPace] = useState(() => {
+    if (fixedPace !== undefined) return fixedPace;
     const v = loadJson<number>(PACE_KEY, DEFAULT_PACE);
     return typeof v === 'number' && v >= 0 && v <= 1 ? v : DEFAULT_PACE;
   });
@@ -165,23 +167,25 @@ export function AlexScene({ onExit }: { onExit: () => void }) {
           </div>
         )}
       </div>
-      <label className="ax-pace">
-        <span>{t('backing.alex-pace')}</span>
-        <input
-          type="range"
-          min={0}
-          max={1}
-          step={0.01}
-          value={pace}
-          onChange={(e) => changePace(Number(e.target.value))}
-          aria-label={t('backing.alex-pace')}
-          aria-valuetext={t(pace < 0.34 ? 'backing.alex-slow' : pace > 0.66 ? 'backing.alex-fast' : 'backing.alex-mid')}
-        />
-        <small>
-          <i>{t('backing.alex-slow')}</i>
-          <i>{t('backing.alex-fast')}</i>
-        </small>
-      </label>
+      {fixedPace === undefined && (
+        <label className="ax-pace">
+          <span>{t('backing.alex-pace')}</span>
+          <input
+            type="range"
+            min={0}
+            max={1}
+            step={0.01}
+            value={pace}
+            onChange={(e) => changePace(Number(e.target.value))}
+            aria-label={t('backing.alex-pace')}
+            aria-valuetext={t(pace < 0.34 ? 'backing.alex-slow' : pace > 0.66 ? 'backing.alex-fast' : 'backing.alex-mid')}
+          />
+          <small>
+            <i>{t('backing.alex-slow')}</i>
+            <i>{t('backing.alex-fast')}</i>
+          </small>
+        </label>
+      )}
       {now && (
         <p className="ax-next" key={`next-${now.n}`}>
           <span>{t('backing.next-chord')}</span>

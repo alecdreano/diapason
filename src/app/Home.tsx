@@ -8,6 +8,7 @@ import { PLAY } from '@/modules/home/play';
 import { MiniMetronome } from '@/modules/home/MiniMetronome';
 import { MiniTuner } from '@/modules/home/MiniTuner';
 import { Shortcuts } from '@/modules/home/Shortcuts';
+import { SeanceLauncher } from '@/modules/home/seance/SeanceLauncher';
 import { AlexScene } from '@/modules/home/tools/AlexMode';
 import { ChordDictionary } from '@/modules/home/tools/ChordDictionary';
 import { ScaleDictionary } from '@/modules/home/tools/ScaleDictionary';
@@ -180,7 +181,10 @@ export function Home({ initialOpen = null, sub }: { initialOpen?: string | null;
   };
   return (
     <div className="hm-page">
-      <Shortcuts icons={icons} onOpen={open} />
+      <div className="sn-row">
+        <SeanceLauncher />
+        <Shortcuts icons={icons} onOpen={open} />
+      </div>
       <section className="hl-section" aria-labelledby="hl-tools">
         <h2 id="hl-tools" className="hm-section-title">
           {t('home.tools')}

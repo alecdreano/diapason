@@ -21,6 +21,7 @@ import {
   type RoundScore,
   type RoundSpec,
 } from './pitchMatchLogic';
+import { useEmbed } from './kit/embed';
 import './pitchMatch.css';
 
 type Phase = 'idle' | 'listen' | 'adjust' | 'result';
@@ -41,6 +42,7 @@ interface Viz {
 }
 
 export function PitchMatchGame() {
+  const embed = useEmbed();
   const { fmt, level } = usePreferences();
   const { t, locale } = useI18n();
   const win = windowOf(level);
@@ -155,6 +157,7 @@ export function PitchMatchGame() {
     viz.current.energy = 1;
     phaseRef.current = 'result';
     setPhase('result');
+    embed?.report(true); // séance guidée : compte la manche (jeu inchangé hors séance)
   };
 
   const next = (): void => startRound(specRef.current?.target);
