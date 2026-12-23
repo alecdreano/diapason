@@ -22,7 +22,7 @@ describe('backing — données', () => {
   it('chaque style a des motifs de la bonne longueur et une grille connue', () => {
     for (const id of STYLE_ORDER) {
       const s = STYLES[id];
-      for (const p of [s.kick, s.snare, s.hat, s.ride, s.rim]) if (p) expect(p).toHaveLength(s.steps);
+      for (const p of [s.kick, s.snare, s.hat, s.ride, s.rim, s.clap, s.shaker]) if (p) expect(p).toHaveLength(s.steps);
       for (const h of [...s.bass, ...s.keys]) {
         expect(h.step).toBeGreaterThanOrEqual(0);
         expect(h.step).toBeLessThan(s.steps);

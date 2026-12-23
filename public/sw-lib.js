@@ -18,7 +18,7 @@
     if (req.mode === 'navigate') return 'navigate';
     // Les requêtes partielles (Range) ne se mettent pas en cache telles quelles.
     if (req.headers && typeof req.headers.get === 'function' && req.headers.get('range')) return 'ignore';
-    if (/\/sounds\/[^/]+\/\d+\.mp3$/.test(url.pathname)) return 'sound';
+    if (/\/sounds\/[^/]+\/[\w-]+\.mp3$/.test(url.pathname)) return 'sound';
     return 'asset';
   }
 
