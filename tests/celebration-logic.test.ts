@@ -1,12 +1,28 @@
 import { describe, expect, it } from 'vitest';
-import { CELEBRATION_CHORD, CELEBRATION_MS, PLUCK_GAP_MS, sparkAlpha, spawnSparks, stringOffset } from '@/app/celebrationLogic';
+import {
+  CELEBRATION_CHORD,
+  CELEBRATION_MS,
+  pluckSchedule,
+  sparkAlpha,
+  spawnSparks,
+  stringOffset,
+  WAVES,
+  waveNotes,
+} from '@/app/celebrationLogic';
 
 describe('célébration : logique', () => {
-  it('reste courte et pince les six cordes avant la fin', () => {
-    expect(CELEBRATION_MS).toBeGreaterThanOrEqual(2000);
-    expect(CELEBRATION_MS).toBeLessThanOrEqual(3000);
+  it('dure de 4 à 6 s et termine ses pincements avant le fondu', () => {
+    expect(CELEBRATION_MS).toBeGreaterThanOrEqual(4000);
+    expect(CELEBRATION_MS).toBeLessThanOrEqual(6000);
     expect(CELEBRATION_CHORD).toHaveLength(6);
-    expect(5 * PLUCK_GAP_MS).toBeLessThan(CELEBRATION_MS / 2);
+    const plucks = pluckSchedule();
+    expect(plucks).toHaveLength(6 * WAVES.length);
+    expect(plucks.at(-1)!.at).toBeLessThan(CELEBRATION_MS - 1500);
+    for (const w of WAVES) expect(new Set(plucks.filter((p) => p.at >= w.at && p.at < w.at + 6 * w.gap).map((p) => p.string)).size).toBe(6);
+  });
+  it('un seul arpège, de la corde grave à la corde aiguë', () => {
+    expect(WAVES).toHaveLength(1);
+    expect(waveNotes(WAVES[0]!)).toEqual([...CELEBRATION_CHORD]);
   });
   it('une corde vibre puis s’éteint ; ses extrémités restent fixes', () => {
     expect(stringOffset(-10, 0.5)).toBe(0);
