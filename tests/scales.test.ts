@@ -128,6 +128,36 @@ describe('positions de gammes (schémas partant du Mi grave)', () => {
         });
       }
   });
+  it('Sol majeur, position 1 : 3-5-7 / 3-5-7 / 4-5-7 / 4-5-7 / 5-7-8 / 5-7-8 (trois notes par corde)', () => {
+    const p1 = scalePositions(parseNote('G'), SCALES.major)[0]!;
+    const frets = (s: number) =>
+      p1.positions
+        .filter((p) => p.string === s && p.fret <= 12)
+        .map((p) => p.fret)
+        .sort((a, b) => a - b);
+    expect([6, 5, 4, 3, 2, 1].map(frets)).toEqual([
+      [3, 5, 7],
+      [3, 5, 7],
+      [4, 5, 7],
+      [4, 5, 7],
+      [5, 7, 8],
+      [5, 7, 8],
+    ]);
+  });
+  it('gammes à 7 notes : exactement 3 notes consécutives de la gamme par corde, dans chaque position', () => {
+    for (const id of scaleIds)
+      if (SCALES[id].intervals.length === 7)
+        for (const r of COMMON_ROOTS)
+          scalePositions(r, SCALES[id]).forEach((pos) => {
+            const shift = pos.to > 24 ? 12 : 0;
+            const primary = pos.positions.filter((p) => p.fret >= pos.from - shift && p.fret <= pos.to - shift);
+            for (let s = 1; s <= 6; s++)
+              expect(
+                primary.filter((p) => p.string === s),
+                `${id} ${formatNote(r, 'en')} ${pos.number}`,
+              ).toHaveLength(3);
+          });
+  });
   it('La pentatonique mineure : position 1 = frettes 5–8, position 2 = frettes 7–10', () => {
     const ps = scalePositions(parseNote('A'), SCALES.pentatonicMinor);
     expect([ps[0]!.from, ps[0]!.to]).toEqual([5, 8]);

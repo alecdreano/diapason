@@ -112,8 +112,30 @@ export function scalePositions(root: Note, scale: ScaleDefinition, neckFrets: nu
   const rootFret = mod(pitchClass(root) - 4, 12); // fret de la fondamentale sur le Mi grave (0 à 11)
   const baseWidth = scale.intervals.length >= 7 ? 5 : 4;
   const out: ScalePosition[] = [];
+  const n = scale.intervals.length;
   scale.intervals.forEach((iv, degreeIndex) => {
     const start = rootFret + iv.semitones; // frette du degré sur le Mi grave
+    if (n === 7) {
+      // Gammes à 7 notes : les 7 positions classiques « 3 notes par corde ». Du degré de départ sur le Mi grave, on monte la
+      // gamme note après note, trois par corde (la corde suivante reprend à la note qui suit). Ex. Sol majeur, position 1 :
+      // 3-5-7 / 3-5-7 / 4-5-7 / 4-5-7 / 5-7-8 / 5-7-8.
+      const frets: FretPosition[] = [];
+      for (let i = 0; i < 18; i++) {
+        const d = degreeIndex + i;
+        const midi = midiAt(6, rootFret) + Math.floor(d / n) * 12 + scale.intervals[d % n]!.semitones;
+        const string = ([6, 5, 4, 3, 2, 1] as const)[Math.floor(i / 3)]!;
+        frets.push({ string, fret: midi - midiAt(string, 0) });
+      }
+      const lo = Math.min(...frets.map((p) => p.fret));
+      const hi = Math.max(...frets.map((p) => p.fret));
+      const all: FretPosition[] = [];
+      for (let shift = -24; shift <= 24; shift += 12) {
+        if (lo + shift < 0 || hi + shift > neckFrets) continue;
+        for (const p of frets) all.push({ string: p.string, fret: p.fret + shift });
+      }
+      out.push({ number: degreeIndex + 1, degreeIndex, from: lo, to: hi, positions: all });
+      return;
+    }
     let found: { from: number; to: number } | null = null;
     for (const width of [baseWidth, baseWidth + 1]) {
       for (let from = start - (width - 1); from <= start && !found; from++) {
