@@ -2,9 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { clampStep, layoutTour, swipeDirection, tourSeen, tourStepsFor, TOUR_STEPS } from '@/app/tourLogic';
 
 describe('tutoriel : logique', () => {
-  it('reste court : 4 à 9 étapes, une idée chacune', () => {
+  it('reste court : 4 à 10 étapes, une idée chacune', () => {
     expect(TOUR_STEPS.length).toBeGreaterThanOrEqual(4);
-    expect(TOUR_STEPS.length).toBeLessThanOrEqual(9);
+    expect(TOUR_STEPS.length).toBeLessThanOrEqual(10);
     expect(new Set(TOUR_STEPS.map((s) => s.id)).size).toBe(TOUR_STEPS.length);
     for (const s of TOUR_STEPS) expect(s.route.startsWith('/')).toBe(true);
   });

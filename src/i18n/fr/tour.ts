@@ -15,7 +15,9 @@ export default {
   'lessons.text': 'Trois parcours : les bases pour démarrer, la technique pour progresser, des morceaux pour t’amuser.',
   'bases.text':
     'Lire un accord ou une tablature, le rythme, tes premiers accords, accorder, choisir et entretenir ta guitare… « Par où commencer ? » te guide.',
-  'settings.text': 'Niveau, langue, thème, notation (Do Ré Mi ou C D E) et son de guitare. Le « ? » relance cette visite.',
+  'level.text':
+    'Débutant, intermédiaire ou avancé : l’app te montre l’essentiel au début, et l’expérience complète au niveau avancé (modes, jazz, improvisation). Change-le quand tu veux dans Réglages.',
+  'settings.text': 'Langue, thème, notation (Do Ré Mi ou C D E) et son de guitare. Le « ? » relance cette visite.',
   'mantra.text':
     'Joue un peu chaque jour : la régularité compte plus que la durée. Et ne néglige pas ton oreille : elle compte autant que tes doigts.',
 } as Record<string, string>;

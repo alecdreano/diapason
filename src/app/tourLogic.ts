@@ -6,7 +6,7 @@ export const TOUR_KEY = 'tutorial';
 export type TourStatus = 'done' | 'skipped';
 
 export interface TourStep {
-  id: 'shortcuts' | 'tools' | 'ear' | 'play' | 'dictionaries' | 'lessons' | 'bases' | 'settings' | 'mantra';
+  id: 'shortcuts' | 'tools' | 'ear' | 'play' | 'dictionaries' | 'lessons' | 'bases' | 'level' | 'settings' | 'mantra';
   /** Page (route « # ») où se déroule l'étape. */
   route: string;
   /** Sélecteur CSS de la zone mise en lumière ; null = pas de halo (mot de la fin). */
@@ -67,6 +67,13 @@ export const TOUR_STEPS: readonly TourStep[] = [
     icon: 'M5 4h12a2 2 0 012 2v14H7a2 2 0 01-2-2V4zM9 8h6M9 12h6',
   },
   {
+    id: 'level',
+    route: '/',
+    target: '.hdr-actions',
+    where: ['tour.header'],
+    icon: 'M5 20v-4M10 20v-8M15 20V8M20 20V4',
+  },
+  {
     id: 'settings',
     route: '/',
     target: '.hdr-actions',
@@ -93,6 +100,7 @@ const WEB_ORDER: readonly TourStep['id'][] = [
   'dictionaries',
   'bases',
   'lessons',
+  'level',
   'settings',
   'mantra',
 ];

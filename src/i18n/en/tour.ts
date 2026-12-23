@@ -15,6 +15,8 @@ export default {
   'lessons.text': 'Three paths: basics to get started, technique to improve, songs to have fun.',
   'bases.text':
     'Reading chords and tabs, rhythm, your first chords, tuning, choosing and caring for your guitar… “Where to start?” guides you.',
-  'settings.text': 'Level, language, theme, notation (Do Ré Mi or C D E) and guitar sound. The “?” restarts this tour.',
+  'level.text':
+    'Beginner, intermediate or advanced: the app shows the essentials at first, and the full experience at advanced level (modes, jazz, improvisation). Change it any time in Settings.',
+  'settings.text': 'Language, theme, notation (Do Ré Mi or C D E) and guitar sound. The “?” restarts this tour.',
   'mantra.text': 'Play a little every day: consistency beats length. And don’t neglect your ear: it matters as much as your fingers.',
 } as Record<string, string>;
