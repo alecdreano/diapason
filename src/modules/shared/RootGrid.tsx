@@ -9,7 +9,7 @@ const SHARPS: readonly Letter[] = [0, 1, 3, 4, 5];
 const FLATS: readonly Letter[] = [1, 2, 4, 5, 6];
 
 /**
- * Choix direct d'une fondamentale en trois blocs : les 7 notes naturelles, puis les 5 dièses, puis les 5 bémols.
+ * Choix direct d'une fondamentale en trois blocs, comme les touches d'un piano : les 5 bémols en haut, les 7 notes naturelles au centre, les 5 dièses en bas.
  * Certaines notes apparaissent deux fois (Do♯ et Ré♭ sont la même touche) : c'est voulu, on choisit la graphie qu'on cherche.
  * Cases larges, assez pour « Sol♯ » ou « Ré♭ ». Un seul appui, pas de menu.
  */
@@ -44,11 +44,11 @@ export function RootGrid({ onPick, value = null, label }: { onPick: (n: Note) =>
   );
   return (
     <div className="rg" role="group" aria-label={label}>
+      {group(FLATS, -1, 'flat', 3)}
+      {separator('♮')}
       {group(NATURALS, 0, 'natural', 4)}
       {separator('♯')}
       {group(SHARPS, 1, 'sharp', 3)}
-      {separator('♭')}
-      {group(FLATS, -1, 'flat', 3)}
     </div>
   );
 }

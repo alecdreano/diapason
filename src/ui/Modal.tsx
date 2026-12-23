@@ -81,6 +81,10 @@ export function Modal({ open, onClose, title, size = 'md', fixed = false, childr
       data-size={size}
       data-fixed={fixed || undefined}
       aria-labelledby={titleId}
+      onScroll={(e) => {
+        // Filet de sécurité (Safari ancien sans « overflow: clip ») : le cadre ne doit jamais défiler.
+        if (e.currentTarget.scrollTop) e.currentTarget.scrollTop = 0;
+      }}
       onCancel={(e) => {
         e.preventDefault();
         onClose();

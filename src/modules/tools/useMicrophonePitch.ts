@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { getAudioContext } from '@/audio/engine';
+import { beginCapture, endCapture } from '@/audio/unlock';
 import { type PitchResult, detectPitch } from '@/audio/pitch';
 
 export type MicStatus = 'idle' | 'starting' | 'listening' | 'denied' | 'unavailable' | 'error';
@@ -11,6 +12,7 @@ const MEDIAN = 3; // lissage : médiane des dernières mesures
 /** Écoute le micro et fournit la hauteur détectée en continu (pour l'accordeur). */
 export function useMicrophonePitch() {
   const [status, setStatus] = useState<MicStatus>('idle');
+  const [detail, setDetail] = useState('');
   const [reading, setReading] = useState<PitchResult | null>(null);
   const cleanup = useRef<(() => void) | null>(null);
   const unmounted = useRef(false);
@@ -29,6 +31,11 @@ export function useMicrophonePitch() {
       return;
     }
     setStatus('starting');
+    setDetail('');
+    // Tout ce qui exige un geste de l'utilisateur se fait AVANT l'attente de l'autorisation (sinon iPhone le refuse) :
+    // session audio en « enregistrement » et contexte audio créé / réveillé.
+    beginCapture();
+    const ctx = getAudioContext();
     try {
       // Pas de traitements automatiques : ils déforment la hauteur mesurée.
       const stream = await navigator.mediaDevices.getUserMedia({
@@ -37,9 +44,10 @@ export function useMicrophonePitch() {
       if (unmounted.current) {
         // Fenêtre fermée pendant la demande d'autorisation : on libère le micro tout de suite.
         stream.getTracks().forEach((t) => t.stop());
+        endCapture();
         return;
       }
-      const ctx = getAudioContext();
+      if (ctx.state !== 'running') await ctx.resume().catch(() => undefined);
       const source = ctx.createMediaStreamSource(stream);
       const analyser = ctx.createAnalyser();
       analyser.fftSize = 4096;
@@ -75,10 +83,13 @@ export function useMicrophonePitch() {
         cancelAnimationFrame(raf);
         source.disconnect();
         stream.getTracks().forEach((t) => t.stop());
+        endCapture();
       };
       setStatus('listening');
     } catch (e) {
-      const name = e instanceof DOMException ? e.name : '';
+      endCapture();
+      const name = e instanceof DOMException || e instanceof Error ? e.name : '';
+      setDetail(name);
       setStatus(name === 'NotAllowedError' || name === 'SecurityError' ? 'denied' : name === 'NotFoundError' ? 'unavailable' : 'error');
     }
   }, []);
@@ -90,5 +101,5 @@ export function useMicrophonePitch() {
       cleanup.current?.();
     };
   }, []);
-  return { status, reading, start, stop };
+  return { status, detail, reading, start, stop };
 }

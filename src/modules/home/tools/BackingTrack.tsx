@@ -231,7 +231,8 @@ export function BackingTrack() {
                 <span className="bk-preview">
                   {resolveGrid(root, GRIDS[id].bars, notation)
                     .slice(0, 4)
-                    .map((b) => b.map((s) => s.symbol).join(' ')).join(' · ')}
+                    .map((b) => b.map((s) => s.symbol).join(' '))
+                    .join(' · ')}
                   {GRIDS[id].bars.length > 4 ? ' …' : ''}
                 </span>
               </button>
@@ -309,7 +310,11 @@ function Ready(props: {
         />
         {i >= 0 && (
           <>
-            <Fretboard marks={marks} maxFret={12} ariaLabel={t('backing.board', { name: scaleName(locale, tip.scale), root: fmt(scaleRoot) })} />
+            <Fretboard
+              marks={marks}
+              maxFret={12}
+              ariaLabel={t('backing.board', { name: scaleName(locale, tip.scale), root: fmt(scaleRoot) })}
+            />
             <DegreeLegend degrees={tones.map((tn) => simpleDegree(tn.interval))} />
           </>
         )}
@@ -323,7 +328,13 @@ function Ready(props: {
           <span className="bk-label">{t('backing.mix')}</span>
           <div className="chips" role="group" aria-label={t('backing.mix')}>
             {(['drums', 'bass', 'keys'] as const).map((k) => (
-              <button key={k} type="button" className="chip" aria-pressed={props.mix[k]} onClick={() => props.setMix({ ...props.mix, [k]: !props.mix[k] })}>
+              <button
+                key={k}
+                type="button"
+                className="chip"
+                aria-pressed={props.mix[k]}
+                onClick={() => props.setMix({ ...props.mix, [k]: !props.mix[k] })}
+              >
                 {t(`backing.mix-${k}`)}
               </button>
             ))}
@@ -337,13 +348,7 @@ function Ready(props: {
   );
 }
 
-function Playing(props: {
-  bars: ReturnType<typeof resolveGrid>;
-  pos: Pos | null;
-  bpm: number;
-  tempo: React.ReactNode;
-  stop: () => void;
-}) {
+function Playing(props: { bars: ReturnType<typeof resolveGrid>; pos: Pos | null; bpm: number; tempo: React.ReactNode; stop: () => void }) {
   const { t } = useI18n();
   const { bars, pos } = props;
   const barSecs = 240 / props.bpm;

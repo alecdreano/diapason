@@ -34,17 +34,34 @@
 
 /* ---- Score ---- */
 .g-rec-scorebar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  gap: var(--s-5);
+  /* Trois colonnes égales : Série à gauche, Meilleure au centre, Réussite à droite (alignées sur la flèche et « Réglages ») */
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: end;
+  gap: var(--s-3);
   padding-bottom: var(--s-3);
   border-bottom: 1px solid var(--line);
 }
 .g-rec-stat {
   display: flex;
   flex-direction: column;
+  align-items: center;
   gap: 2px;
+  text-align: center;
+}
+.g-rec-stat:first-child {
+  align-items: flex-start;
+  text-align: left;
+}
+.g-rec-stat:last-child {
+  align-items: flex-end;
+  text-align: right;
+}
+/* Les trois valeurs reposent sur la même ligne de base */
+.g-rec-stat > b {
+  display: flex;
+  align-items: flex-end;
+  height: 44px;
 }
 .g-rec-statlabel {
   font: 500 var(--fs-label) var(--font-ui);
@@ -1103,6 +1120,9 @@
 .g-rec-big {
   font-size: 36px;
 }
+.g-rec-stat > b {
+  height: 36px;
+}
 .g-rec-start {
   padding: var(--s-6) var(--s-4);
 }
@@ -1342,4 +1362,32 @@
 .g-rec-reset {
   align-self: center;
   margin-top: var(--s-4);
+}
+
+/* Degrés : cases plus compactes, accord sous chaque case une fois la réponse donnée */
+.g-rec-slotch {
+  font: 400 14px/1 var(--font-display);
+  color: var(--ink-3);
+}
+@media (max-width: 640px) {
+  .g-rec {
+    gap: var(--s-3);
+  }
+  .g-rec-slot {
+    min-height: 100px; /* même hauteur avant et après la réponse (le degré juste et l'accord s'ajoutent dessous) : rien ne bouge */
+    padding: var(--s-2);
+    justify-content: center;
+  }
+  .g-rec-slotv {
+    font-size: 24px;
+  }
+  /* Le bouton principal (Valider, puis Continuer) reste toujours atteignable, au même endroit, sans défiler */
+  .g-rec .g-actions {
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+    margin-top: 0;
+    padding-block: var(--s-2) 0;
+    background: var(--paper);
+  }
 }

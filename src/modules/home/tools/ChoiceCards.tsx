@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { type CSSProperties, useState } from 'react';
 
 export interface Choice<T extends string> {
   id: T;
@@ -33,6 +33,7 @@ export function ChoiceCards<T extends string>({
   // Si le choix actuel est un choix rare, on déplie d'emblée pour qu'on le voie.
   const [more, setMore] = useState(() => current !== null && others.some((o) => o.id === current));
 
+  const shown = common.length + (more ? others.length : 0);
   const card = (c: Choice<T>) => (
     <button
       key={c.id}
@@ -49,7 +50,13 @@ export function ChoiceCards<T extends string>({
 
   return (
     <div className="ck-choices">
-      <div className="ck-types" role="group" aria-label={groupLabel}>
+      <div
+        className="ck-types"
+        role="group"
+        aria-label={groupLabel}
+        // Nombre de lignes (2 colonnes sur téléphone) : la feuille s'en sert pour réduire les cartes et tout garder à l'écran.
+        style={{ '--rows': Math.ceil(shown / 2) } as CSSProperties}
+      >
         {common.map(card)}
         {more && others.map(card)}
       </div>

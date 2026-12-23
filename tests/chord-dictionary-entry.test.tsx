@@ -122,14 +122,14 @@ describe("dictionnaire d'accords : entrée en deux étapes", () => {
     expect(document.querySelector('.dict-name')?.textContent).toBe('Mim');
   });
 
-  it('trois blocs : naturelles, puis dièses, puis bémols (les doublons sont voulus)', () => {
+  it('trois blocs : bémols, naturelles, dièses (comme un piano) (les doublons sont voulus)', () => {
     show();
     const labels = (cls: string) => [...document.querySelectorAll(`.rg-key.${cls}`)].map((b) => b.textContent);
     expect(labels('natural')).toEqual(['Do', 'Ré', 'Mi', 'Fa', 'Sol', 'La', 'Si']);
     expect(labels('sharp')).toEqual(['Do♯', 'Ré♯', 'Fa♯', 'Sol♯', 'La♯']);
     expect(labels('flat')).toEqual(['Ré♭', 'Mi♭', 'Sol♭', 'La♭', 'Si♭']);
     const order = [...document.querySelectorAll('.rg-group')].map((g) => g.className.replace('rg-group ', ''));
-    expect(order).toEqual(['natural', 'sharp', 'flat']);
+    expect(order).toEqual(['flat', 'natural', 'sharp']);
   });
 
   it('un dièse et son équivalent en bémol sont deux choix distincts, avec leur graphie', () => {

@@ -11,6 +11,9 @@ html.modal-open {
   width: 100%;
   height: 100%;
   overflow: hidden;
+  /* « clip » : le cadre n'est pas défilable, donc le focus d'un champ ne peut pas le décaler
+     pendant que la feuille monte (sinon elle apparaît à mi-hauteur puis glisse à sa place). */
+  overflow: clip;
 }
 .modal:not([open]) {
   display: none;

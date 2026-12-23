@@ -8,7 +8,8 @@
 type AudioSessionNav = Navigator & { audioSession?: { type: string } };
 
 const isApple = (): boolean =>
-  typeof navigator !== 'undefined' && (/iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1));
+  typeof navigator !== 'undefined' &&
+  (/iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1));
 
 /** Petit fichier WAV de silence (0,25 s, 8 kHz, 8 bits) sous forme d'URL. */
 function silentWavUrl(): string {
@@ -33,10 +34,12 @@ function silentWavUrl(): string {
 }
 
 let silent: HTMLAudioElement | null = null;
+/** Vrai pendant l'écoute du micro : la session audio doit alors accepter l'enregistrement (voir `beginCapture`). */
+let capturing = false;
 
 /** Met la session audio en « lecture » pour que le son passe même en mode silencieux. À appeler dans un geste. */
 export function allowSoundInSilentMode(): void {
-  if (typeof navigator === 'undefined') return;
+  if (typeof navigator === 'undefined' || capturing) return; // micro actif : on ne repasse pas en « lecture seule »
   const nav = navigator as AudioSessionNav;
   try {
     if (nav.audioSession) {
@@ -59,10 +62,53 @@ export function allowSoundInSilentMode(): void {
   }
 }
 
+/**
+ * À appeler dans le geste qui démarre le micro. Sur iPhone, la catégorie « lecture » (posée pour que le son passe malgré le mode
+ * silencieux) coupe la capture : le micro reste muet ou refusé. On passe donc en « lecture + enregistrement » et on arrête
+ * le lecteur muet de secours (iOS < 17), qui bloquerait aussi la capture.
+ */
+export function beginCapture(): void {
+  capturing = true;
+  try {
+    const nav = navigator as AudioSessionNav;
+    if (nav.audioSession) nav.audioSession.type = 'play-and-record';
+    if (silent) {
+      silent.pause();
+      silent = null;
+    }
+  } catch {
+    /* non pris en charge */
+  }
+}
+
+/** Fin de l'écoute : on repasse en « lecture » dès le prochain geste (voir `installUnlock`). */
+export function endCapture(): void {
+  capturing = false;
+  try {
+    const nav = navigator as AudioSessionNav;
+    if (nav.audioSession) nav.audioSession.type = 'playback';
+  } catch {
+    /* non pris en charge */
+  }
+}
+
 /** Relance un contexte suspendu ou interrompu (doit être appelé dans un geste de l'utilisateur pour réussir). */
 export function wake(ctx: AudioContext): void {
   if (ctx.state !== 'running') void ctx.resume().catch(() => undefined);
+  // Astuce iOS (surtout en app installée) : jouer une image de silence dans le geste « déverrouille » vraiment la sortie audio.
+  if (!primed.has(ctx)) {
+    try {
+      const src = ctx.createBufferSource();
+      src.buffer = ctx.createBuffer(1, 1, 22050);
+      src.connect(ctx.destination);
+      src.start(0);
+      primed.add(ctx);
+    } catch {
+      /* contexte pas prêt : on réessaiera au prochain geste */
+    }
+  }
 }
+const primed = new WeakSet<AudioContext>();
 
 /** Écouteurs globaux : au premier contact, puis à chaque retour dans l'app, on réveille la session audio. */
 export function installUnlock(getCtx: () => AudioContext | null): void {
@@ -72,7 +118,8 @@ export function installUnlock(getCtx: () => AudioContext | null): void {
     const c = getCtx();
     if (c) wake(c);
   };
-  for (const ev of ['touchend', 'pointerup', 'click', 'keydown'] as const) document.addEventListener(ev, go, { passive: true, capture: true });
+  for (const ev of ['touchend', 'pointerup', 'click', 'keydown'] as const)
+    document.addEventListener(ev, go, { passive: true, capture: true });
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible') {
       const c = getCtx();

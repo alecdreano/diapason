@@ -570,7 +570,7 @@ export function RecognizeGame({ focus }: { focus?: Family } = {}) {
     question?.kind === 'interval'
       ? {
           main: intervalNameL(i18n.locale, lessonById(question.lessonId).interval),
-          sub: i18n.tp('home-recognize.semitones', lessonById(question.lessonId).interval.semitones),
+          sub: '', // le nombre de demi-tons n'est pas affiché : le nom suffit
         }
       : question?.kind === 'scale'
         ? { main: scaleName(i18n.locale, question.scaleId), sub: `${t('home-recognize.rev-in')} ${fmt(question.root)}` }
@@ -682,12 +682,9 @@ export function RecognizeGame({ focus }: { focus?: Family } = {}) {
         </div>
       ) : question && plan && question.kind !== 'progression' ? (
         <>
-          <div className="g-rec-wheelhead">
-            <p className="g-rec-prompt">{t(`home-recognize.prompt-${qFamily}`)}</p>
-            {tag && <span className="g-rec-tag">{tag}</span>}
-          </div>
+          {/* Plus de question écrite : la roue et son bouton d'écoute suffisent (la consigne reste lue par les lecteurs d'écran) */}
           <IntervalWheel
-            label={t('home-recognize.answers')}
+            label={t(`home-recognize.prompt-${qFamily}`)}
             items={choices.map((id) => {
               const nm = answerName(i18n, qFamily, id);
               return { id, short: wheelShort(qFamily, id, nm), name: nm.main };
@@ -702,7 +699,7 @@ export function RecognizeGame({ focus }: { focus?: Family } = {}) {
                     {lastRight ? '✓' : '✕'}
                   </span>
                   <b className="rw-answer">{result.main}</b>
-                  <span className="rw-answer-sub">{result.sub}</span>
+                  {result.sub && <span className="rw-answer-sub">{result.sub}</span>}
                 </>
               ) : (
                 <>
@@ -718,10 +715,15 @@ export function RecognizeGame({ focus }: { focus?: Family } = {}) {
                   >
                     <span aria-hidden="true">{listening ? '■' : '▶'}</span>
                   </button>
-                  <p className="rw-caption">
-                    {t(
-                      listening ? 'home-recognize.listening' : replayAllowed ? 'home-recognize.replay-r' : 'home-recognize.replay-off-long',
-                    )}
+                  <p className={tag ? 'rw-caption rw-dir' : 'rw-caption'}>
+                    {tag ??
+                      t(
+                        listening
+                          ? 'home-recognize.listening'
+                          : replayAllowed
+                            ? 'home-recognize.replay-r'
+                            : 'home-recognize.replay-off-long',
+                      )}
                   </p>
                 </>
               )
@@ -741,13 +743,7 @@ export function RecognizeGame({ focus }: { focus?: Family } = {}) {
         </>
       ) : question && plan && question.kind === 'progression' && slotMode ? (
         <>
-          <div className="g-rec-wheelhead">
-            <p className="g-rec-prompt">{t('home-recognize.prompt-progressions')}</p>
-            <span className="g-rec-key">
-              {t('home-recognize.key-label')} <b>{fmt(question.keyRoot)}</b> {modeWord(i18n, question.keyMode)}
-            </span>
-          </div>
-          <div className="g-rec-slots" role="group" aria-label={t('home-recognize.degrees')}>
+          <div className="g-rec-slots" role="group" aria-label={t('home-recognize.prompt-progressions')}>
             {question.romans.map((r, i) => {
               const state = phase === 'answered' ? (slotResult[i] ? 'ok' : 'ko') : i === activeSlot ? 'active' : undefined;
               const lit = listening && plan.events[step]?.slot === i;
@@ -767,6 +763,11 @@ export function RecognizeGame({ focus }: { focus?: Family } = {}) {
                   <span className="g-rec-slotn">{i + 1}</span>
                   <span className="g-rec-slotv">{slots[i] ?? '?'}</span>
                   {phase === 'answered' && !slotResult[i] && <span className="g-rec-slotfix">{r}</span>}
+                  {phase === 'answered' && question.chords[i] && (
+                    <span className="g-rec-slotch">
+                      {chordSymbol(question.chords[i]!.root, CHORD_TYPES[question.chords[i]!.type], notation)}
+                    </span>
+                  )}
                 </button>
               );
             })}
@@ -784,7 +785,10 @@ export function RecognizeGame({ focus }: { focus?: Family } = {}) {
                     {lastRight ? '✓' : '✕'}
                   </span>
                   <b className="rw-answer">{result.main}</b>
-                  <span className="rw-answer-sub">{result.sub}</span>
+                  {result.sub && <span className="rw-answer-sub">{result.sub}</span>}
+                  <button type="button" className="rw-replay" onClick={onPlayClick}>
+                    {listening ? t('home-recognize.rev-stop') : t('home-recognize.rev-replay')}
+                  </button>
                 </>
               ) : (
                 <>
@@ -800,29 +804,20 @@ export function RecognizeGame({ focus }: { focus?: Family } = {}) {
                   >
                     <span aria-hidden="true">{listening ? '■' : '▶'}</span>
                   </button>
-                  <p className="rw-caption">
-                    {t(
-                      listening ? 'home-recognize.listening' : replayAllowed ? 'home-recognize.replay-r' : 'home-recognize.replay-off-long',
-                    )}
+                  <p className="rw-caption rw-dir">
+                    {fmt(question.keyRoot)} {modeWord(i18n, question.keyMode)}
                   </p>
                 </>
               )
             }
           />
-          {phase === 'answered' && detail && <p className="rw-notes">{detail}</p>}
           <GameActions
             primary={
               phase === 'answered'
                 ? { label: t('home-recognize.next'), onClick: next, ref: nextRef }
                 : { label: t('home-recognize.validate'), onClick: validate, disabled: slots.some((x) => x === null) }
             }
-          >
-            {phase === 'answered' && (
-              <button type="button" className="btn ghost" onClick={onPlayClick}>
-                {listening ? t('home-recognize.rev-stop') : t('home-recognize.rev-replay')}
-              </button>
-            )}
-          </GameActions>
+          />
           <p className="g-rec-status" role="status" aria-live="polite">
             {announce}
           </p>

@@ -28,7 +28,8 @@ export default {
   'game-melody-title': 'Play the melody back',
   'game-melody-blurb': 'A melody and a starting note: play it back on the fretboard.',
   'game-tempo-blurb': 'Guess, tap or reproduce a tempo.',
-  'mic-denied': 'The microphone is blocked. Allow it in your browser settings (padlock icon next to the address), then try again.',
+  'mic-denied':
+    'The microphone is blocked. Allow it in your browser settings (padlock icon next to the address). On iPhone: Settings > Safari > Microphone (or close and reopen the app), then try again.',
   'mic-unavailable': 'No microphone available on this device or browser.',
   'mic-error': 'Could not start the microphone. Try again, or use the reference notes.',
   tuner: 'Tuner',

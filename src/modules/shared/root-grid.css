@@ -100,6 +100,57 @@
   }
   .ck > .rg .rg-key {
     flex: 0 0 calc((100% - 6 * var(--s-3)) / 7);
-    min-height: 88px;
+    /* Tient dans la hauteur de la fenêtre : de 88 px (grand écran) à 40 px (écran bas) */
+    min-height: clamp(40px, calc((100dvh - 330px) / 3), 88px);
+  }
+}
+
+/* Téléphone (portrait) : les trois blocs se partagent TOUTE la hauteur disponible de la feuille, donc aucune fondamentale
+   n'est cachée sous le bord, même sur un petit écran. Chaque bloc est une grille (4 + 3 ou 3 + 2, dernière ligne centrée). */
+@media (max-width: 640px) {
+  .ck {
+    height: 100%;
+    min-height: 0;
+    gap: var(--s-4); /* de l'air entre le titre et les cases */
+    padding-top: var(--s-3);
+    padding-bottom: 0;
+  }
+  .ck > .rg {
+    flex: 1;
+    min-height: 0;
+    margin-top: var(--s-4); /* de l'air sous le titre */
+    display: grid;
+    grid-template-rows: minmax(0, 2fr) auto minmax(0, 2fr) auto minmax(0, 2fr);
+    gap: var(--s-2);
+  }
+  .ck > .rg .rg-group {
+    display: grid;
+    grid-auto-rows: minmax(0, 1fr);
+    gap: var(--s-2);
+    min-height: 0;
+  }
+  /* Mêmes cases partout (4 par ligne sur 8 colonnes) : bémols et dièses, 3 puis 2, sont centrés avec la taille des naturelles */
+  .ck > .rg .rg-group {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+  }
+  .ck > .rg .rg-break {
+    display: none;
+  }
+  .ck > .rg .rg-key {
+    grid-column: span 2;
+    min-height: 0;
+    font-size: clamp(20px, 3.7dvh, 26px);
+  }
+  .ck > .rg .rg-group.natural .rg-key:nth-of-type(5),
+  .ck > .rg .rg-group.sharp .rg-key:nth-of-type(1),
+  .ck > .rg .rg-group.flat .rg-key:nth-of-type(1) {
+    grid-column: 2 / span 2; /* première case décalée d'une demi-case : ligne centrée */
+  }
+  .ck > .rg .rg-group.sharp .rg-key:nth-of-type(4),
+  .ck > .rg .rg-group.flat .rg-key:nth-of-type(4) {
+    grid-column: 3 / span 2;
+  }
+  .ck > .rg .rg-sep {
+    margin-block: 0;
   }
 }

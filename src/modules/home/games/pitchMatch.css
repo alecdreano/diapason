@@ -32,8 +32,7 @@
   inset: 0;
   z-index: 1;
   pointer-events: none;
-  background:
-    linear-gradient(to top, var(--paper) 0, transparent 38%);
+  background: linear-gradient(to top, var(--paper) 0, transparent 38%);
   opacity: 0.92;
 }
 .g-pitch-canvas {

@@ -92,7 +92,7 @@ export function ScaleDictionary() {
       <aside className="dict2-side">
         <FunnelBack onClick={() => setId(null)} label={t('home-tools.scale-change')} />
         <div className="dict2-block">
-          <ParamPill label={t('home-tools.root')} value={fmt(root)}>
+          <ParamPill hideLabel label={t('home-tools.root')} value={fmt(root)}>
             {(close) => (
               <div className="ck-pop">
                 <RootGrid
@@ -109,7 +109,7 @@ export function ScaleDictionary() {
           </ParamPill>
         </div>
         <div className="dict2-block">
-          <ParamPill label={t('home-tools.scale')} value={scaleName(locale, id)}>
+          <ParamPill hideLabel label={t('home-tools.scale')} value={scaleName(locale, id)}>
             {(close) => (
               <div className="ck-pop">
                 <ScaleCards

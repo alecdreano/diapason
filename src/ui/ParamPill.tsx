@@ -10,9 +10,12 @@ import './param-pill.css';
 export function ParamPill({
   label,
   value,
+  hideLabel = false,
   children,
 }: {
   label: string;
+  /** Ne montre que la valeur sur la pastille (gain de place) ; l'étiquette reste lue par les lecteurs d'écran et en tête du choix. */
+  hideLabel?: boolean;
   value: ReactNode;
   children: (close: () => void) => ReactNode;
 }) {
@@ -51,8 +54,9 @@ export function ParamPill({
         aria-expanded={open}
         aria-controls={open ? id : undefined}
         onClick={() => setOpen((o) => !o)}
+        aria-label={hideLabel ? label : undefined}
       >
-        <span className="pp-label">{label}</span>
+        {!hideLabel && <span className="pp-label">{label}</span>}
         <span className="pp-value">{value}</span>
         <span className="pp-caret" aria-hidden="true">
           ▾
@@ -60,7 +64,8 @@ export function ParamPill({
       </button>
       {open && (
         <>
-          <div className="pp-backdrop" aria-hidden="true" />
+          {/* Sur téléphone le fond est dans la pastille : un appui dessus (hors de la feuille) referme sans rien changer */}
+          <div className="pp-backdrop" aria-hidden="true" onClick={() => setOpen(false)} />
           <div className="pp-pop" id={id} role="dialog" aria-label={label}>
             <div className="pp-head">
               <span className="eyebrow">{label}</span>

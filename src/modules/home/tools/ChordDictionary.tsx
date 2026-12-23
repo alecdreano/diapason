@@ -50,7 +50,7 @@ export function ChordDictionary() {
         <FunnelBack onClick={() => setType(null)} label={t('home-tools.chord-change-type')} />
         <div className="dict2-block">
           {/* Mêmes choix en un appui que l'entrée : pas de note puis d'altération à régler séparément */}
-          <ParamPill label={t('home-tools.root')} value={fmt(root)}>
+          <ParamPill hideLabel label={t('home-tools.root')} value={fmt(root)}>
             {(close) => (
               <div className="ck-pop">
                 <RootGrid
@@ -66,7 +66,7 @@ export function ChordDictionary() {
           </ParamPill>
         </div>
         <div className="dict2-block">
-          <ParamPill label={t('home-tools.chord-type')} value={typeLabel(type, locale)}>
+          <ParamPill hideLabel label={t('home-tools.chord-type')} value={typeLabel(type, locale)}>
             {(close) => (
               <div className="ck-pop">
                 <ChordTypeCards

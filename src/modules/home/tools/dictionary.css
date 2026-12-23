@@ -146,14 +146,31 @@
 .dict2-side {
   /* Paramètres repliés en pastilles, sur une ligne au-dessus du résultat (aucun défilement : les fenêtres flottantes ne sont pas rognées) */
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap; /* flèche de retour et pastilles (valeurs seules) sur une seule ligne */
   align-items: center;
-  gap: var(--s-3);
+  gap: var(--s-2);
 }
 .dict2-block {
   display: flex;
   align-items: center;
   gap: var(--s-3);
+  min-width: 0;
+}
+.dict2-block:nth-child(2) {
+  flex: none; /* la fondamentale ne se tronque jamais */
+}
+.dict2-block:last-child {
+  flex: 0 1 auto; /* le nom du type/de la gamme se tronque en dernier recours */
+}
+.dict2-side .ck-back {
+  flex: none;
+}
+.dict2-side .pp {
+  min-width: 0;
+}
+.dict2-side .pp-btn {
+  max-width: 100%;
+  padding-inline: 12px;
 }
 .dict2-main {
   min-width: 0;
@@ -573,5 +590,79 @@
   /* Choix du type / de la gamme : 3 colonnes, pour que même la liste dépliée tienne sans défiler */
   .ck-step2 .ck-types {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* Ordinateur à fenêtre basse : cartes plus compactes pour que la liste dépliée tienne sans défiler */
+@media (min-width: 641px) and (max-height: 700px) {
+  .ck-step2 .ck-type {
+    min-height: 0;
+    padding-block: 6px;
+    gap: 2px;
+  }
+  .ck-step2 .ck-type b {
+    font-size: 19px;
+  }
+  .ck-step2 .ck-type span {
+    font-size: 15px;
+  }
+}
+
+@media (min-width: 641px) and (max-height: 580px) {
+  .ck-step2 .ck-type {
+    padding-block: 3px;
+  }
+  .ck-step2 .ck-type b {
+    font-size: 17px;
+  }
+  .ck-step2 .ck-type span {
+    font-size: 13px;
+  }
+}
+
+/* Téléphone (portrait) et écrans bas : le deuxième écran (type d'accord, gamme) tient dans la hauteur de la feuille,
+   même déplié. Les cartes rétrécissent (hauteur et texte) avec le nombre de lignes (--rows) et la hauteur disponible. */
+@media (max-width: 640px), (max-height: 520px) {
+  .ck-step2 {
+    height: 100%;
+    min-height: 0;
+    gap: var(--s-3);
+    padding-bottom: 0;
+  }
+  .ck-step2 .ck-choices {
+    flex: 1;
+    min-height: 0;
+    gap: var(--s-3);
+  }
+  .ck-step2 .ck-types {
+    flex: 0 1 calc(var(--rows, 3) * 84px + (var(--rows, 3) - 1) * var(--s-2));
+    min-height: 0;
+    grid-auto-rows: minmax(0, 1fr);
+    gap: var(--s-2);
+  }
+  .ck-step2 .ck-type {
+    min-height: 0;
+    padding: 0 var(--s-3);
+    gap: 2px;
+  }
+  .ck-step2 .ck-type b {
+    font-size: clamp(14px, 2.5dvh, 19px);
+    line-height: 1.1;
+    max-width: 100%;
+    white-space: nowrap; /* « Mineur septième » reste sur une ligne */
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .ck-step2 .ck-type b:only-child {
+    white-space: normal; /* gammes : pas de symbole dessous, le nom peut passer sur deux lignes */
+    overflow: visible;
+  }
+  .ck-step2 .ck-type span {
+    font-size: clamp(12px, 2.1dvh, 16px);
+    line-height: 1.1;
+  }
+  .ck-step2 .ck-more {
+    flex: none;
+    min-height: 40px;
   }
 }

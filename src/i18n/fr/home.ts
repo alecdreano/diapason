@@ -28,7 +28,8 @@ export default {
   'game-melody-title': 'Rejoue la mélodie',
   'game-melody-blurb': 'Une mélodie, une note de départ : rejoue-la sur le manche.',
   'game-tempo-blurb': 'Devine, tape ou reproduis un tempo.',
-  'mic-denied': 'Le micro est refusé. Autorise-le dans les réglages du navigateur (icône de cadenas, près de l’adresse), puis réessaie.',
+  'mic-denied':
+    'Le micro est refusé. Autorise-le dans les réglages du navigateur (icône de cadenas, près de l’adresse). Sur iPhone : Réglages > Safari > Micro (ou ferme l’app et rouvre-la), puis réessaie.',
   'mic-unavailable': 'Aucun micro disponible sur cet appareil ou ce navigateur.',
   'mic-error': 'Impossible de démarrer le micro. Réessaie, ou utilise les notes de référence.',
   tuner: 'Accordeur',

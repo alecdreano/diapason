@@ -309,6 +309,7 @@ export function MiniTuner() {
           {MIC_MESSAGES[mic.status] && (
             <p className="tuner-error" role="alert">
               {t(MIC_MESSAGES[mic.status]!)}
+              {mic.status === 'error' && mic.detail ? ` (${mic.detail})` : ''}
             </p>
           )}
         </div>

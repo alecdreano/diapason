@@ -1,17 +1,20 @@
 /* ---------- Roue de réponses des intervalles : un appui sur le bon intervalle envoie la réponse ---------- */
 .rw {
   position: relative;
-  width: min(100%, 380px);
+  width: min(100%, 460px);
   margin-inline: auto;
+  margin-top: var(--s-5); /* de l'air entre la ligne de score et le cercle */
   aspect-ratio: 1;
   container-type: inline-size;
 }
-/* Anneau fin qui relie les cases : il donne sa forme de cercle à l'ensemble */
-.rw-ring {
+/* Disque doux au centre : un peu de chaleur derrière le bouton d'écoute, sans ombre */
+.rw::before {
+  content: '';
   position: absolute;
-  inset: 10%;
-  border: 1px dashed var(--line);
+  inset: 20%;
   border-radius: 50%;
+  background: radial-gradient(circle, var(--accent-soft) 0%, transparent 68%);
+  opacity: 0.7;
   pointer-events: none;
 }
 .rw-item {
@@ -35,18 +38,33 @@
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
   transition:
+    transform var(--t-fast) var(--ease),
     background var(--t-base),
     border-color var(--t-base),
     color var(--t-base),
     opacity var(--t-base);
 }
+.rw-item b i {
+  font-style: normal;
+  font-size: 0.62em;
+  margin-left: 1px;
+  letter-spacing: 0.02em;
+  color: var(--accent-deep);
+  vertical-align: 0.28em;
+}
+.rw-item[data-state='ok'] b i,
+.rw-item[data-state='ko'] b i,
+.rw-item[data-state='sel'] b i,
+.rw-item:active:not(:disabled) b i {
+  color: inherit;
+}
 .rw-item b {
   white-space: nowrap;
-  font: 400 clamp(15px, 6cqw, 24px) / 1 var(--font-display);
+  font: 400 clamp(17px, 7.4cqw, 30px) / 1 var(--font-display);
   letter-spacing: -0.01em;
 }
 .rw-item[data-long='true'] b {
-  font-size: clamp(12px, 4.4cqw, 17px);
+  font-size: clamp(13px, 5.2cqw, 21px);
 }
 .rw-item small {
   max-width: 88%;
@@ -55,7 +73,8 @@
   text-align: center;
 }
 .rw-item:hover:not(:disabled) {
-  border-color: var(--ink);
+  border-color: var(--accent);
+  transform: translate(-50%, -50%) scale(1.05);
 }
 .rw-item:active:not(:disabled) {
   background: var(--ink);
@@ -66,15 +85,28 @@
   color: var(--paper);
 }
 /* Correction : la bonne réponse en vert, la mauvaise en rouge, le reste s'efface */
+.rw-item[data-state='ok'],
+.rw-item[data-state='ko'] {
+  /* Même animation, même durée : le vert et le rouge s'allument exactement en même temps */
+  animation: rw-ok var(--t-slow) var(--ease);
+}
 .rw-item[data-state='ok'] {
   background: var(--ok);
   border-color: var(--ok);
-  color: var(--paper);
+  color: var(--on-color);
 }
 .rw-item[data-state='ko'] {
   background: var(--ko);
   border-color: var(--ko);
-  color: var(--paper);
+  color: var(--on-color);
+}
+.rw-item[data-state='ok'],
+.rw-item[data-state='ko'] {
+  opacity: 1; /* les cases sont désactivées après la réponse : on annule le voile « bouton désactivé » */
+}
+.rw-item[data-state='ok'] b,
+.rw-item[data-state='ko'] b {
+  font-weight: 600;
 }
 .rw-item[data-state='ok'] small,
 .rw-item[data-state='ko'] small {
@@ -113,8 +145,9 @@
   place-items: center;
   border: 0;
   border-radius: 50%;
-  background: var(--ink);
-  color: var(--paper);
+  position: relative;
+  background: var(--accent-deep);
+  color: var(--on-color);
   font-size: clamp(20px, 7cqw, 30px);
   touch-action: manipulation;
   transition:
@@ -123,6 +156,31 @@
 }
 .rw-play:active:not(:disabled) {
   transform: scale(0.94);
+}
+/* Pendant l'écoute : un anneau fin qui s'élargit et s'efface, à la cadence d'un souffle */
+.rw-play[data-playing='true']::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 2px solid var(--accent);
+  border-radius: 50%;
+  animation: rw-listen 1.4s var(--ease) infinite;
+  pointer-events: none;
+}
+@keyframes rw-listen {
+  from {
+    transform: scale(1);
+    opacity: 0.7;
+  }
+  to {
+    transform: scale(1.55);
+    opacity: 0;
+  }
+}
+@keyframes rw-ok {
+  40% {
+    transform: translate(-50%, -50%) scale(1.14);
+  }
 }
 .rw-play:disabled {
   opacity: 0.35;
@@ -133,6 +191,13 @@
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--ink-3);
+}
+/* Sous le bouton d'écoute : le sens (montant, descendant, harmonique…) est une info clé, bien lisible */
+.rw-caption.rw-dir {
+  font: 400 clamp(18px, 6cqw, 24px) / 1.1 var(--font-display);
+  letter-spacing: -0.005em;
+  text-transform: none;
+  color: var(--ink);
 }
 .rw-mark {
   font: 400 clamp(36px, 14cqw, 56px) / 1 var(--font-display);
@@ -154,6 +219,10 @@
   .rw-play,
   .rw-item {
     transition: none;
+    animation: none !important;
+  }
+  .rw-play::after {
+    animation: none !important;
   }
 }
 
@@ -220,6 +289,26 @@
 
 /* Degrés : les cases à remplir au-dessus, une roue un peu plus compacte pour que « Continuer » reste visible */
 .g-rec-slots + .rw {
-  width: min(100%, 320px);
-  margin-top: var(--s-3);
+  /* La roue s'adapte à la hauteur disponible : tout (cases, roue, bouton) tient sans défiler */
+  width: min(100%, 320px, max(190px, calc(100dvh - 412px)));
+  margin-top: var(--s-2);
+}
+/* Réécoute, dans le centre de la roue une fois la réponse donnée (le bouton principal garde sa place) */
+.rw-replay {
+  margin-top: 2px;
+  padding: 4px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-pill);
+  background: none;
+  color: var(--ink-2);
+  font: 500 12px var(--font-ui);
+}
+.rw-replay:hover {
+  border-color: var(--ink);
+}
+
+/* Degrés : la tonalité sous le bouton d'écoute, un peu plus petite pour ne pas toucher les cases voisines */
+.g-rec-slots + .rw .rw-caption.rw-dir {
+  font-size: clamp(14px, 5.2cqw, 19px);
+  white-space: nowrap;
 }

@@ -35,17 +35,34 @@
 .gk-scorebar {
   align-self: stretch;
   width: 100%;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  gap: var(--s-5);
+  /* Trois colonnes égales : Série calée à gauche, Meilleure au centre, Réussite à droite, comme la flèche et « Réglages » au-dessus */
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: end;
+  gap: var(--s-3);
   padding-bottom: var(--s-3);
   border-bottom: 1px solid var(--line);
 }
 .gk-stat {
   display: flex;
   flex-direction: column;
+  align-items: center;
   gap: 2px;
+  text-align: center;
+}
+.gk-stat:first-child {
+  align-items: flex-start;
+  text-align: left;
+}
+.gk-stat:last-child {
+  align-items: flex-end;
+  text-align: right;
+}
+/* Les trois valeurs reposent sur la même ligne de base, quelle que soit leur taille */
+.gk-stat > b {
+  display: flex;
+  align-items: flex-end;
+  height: 44px;
 }
 .gk-statlabel {
   font: 500 var(--fs-label) var(--font-ui);
@@ -85,6 +102,9 @@
   }
   .gk-big {
     font-size: 36px;
+  }
+  .gk-stat > b {
+    height: 36px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
