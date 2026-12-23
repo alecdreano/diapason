@@ -17,6 +17,7 @@ import {
   resolveGrid,
   slotRoot,
 } from '@/data/backing';
+import type { ImprovPreset } from '@/app/seanceLogic';
 import { instrumentsOf } from '@/data/backingSounds';
 import { useI18n } from '@/i18n';
 import { scaleName } from '@/i18n/names';
@@ -63,11 +64,15 @@ interface Pos {
 }
 
 /** Backing track en entonnoir : on choisit le style, la tonalité, la grille, on découvre quoi jouer, puis la grille défile seule. */
-export function BackingTrack() {
+export function BackingTrack({
+  preset,
+  onStart,
+}: { preset?: ImprovPreset; onStart?: () => void; sub?: string; onClose?: () => void } = {}) {
   const { t } = useI18n();
   const { fmt, notation } = usePreferences();
-  const [cfg, setCfg] = useState<Saved>(load);
-  const [step, setStep] = useState<Step>('style');
+  // `preset` (séance guidée) : genre, tonalité, grille et tempo déjà tirés ; on arrive directement à « Prêt ? », sans toucher aux réglages enregistrés.
+  const [cfg, setCfg] = useState<Saved>(() => (preset ? { ...load(), ...preset } : load()));
+  const [step, setStep] = useState<Step>(preset ? 'ready' : 'style');
   const [pos, setPos] = useState<Pos | null>(null);
   const [alex, setAlex] = useState(false); // Alex's mode : piano calme et grille infinie, sans aucun réglage
   const [tipIdx, setTipIdx] = useState(-1);
@@ -83,7 +88,9 @@ export function BackingTrack() {
   const stepRef = useRef(step);
   stepRef.current = step;
 
-  useEffect(() => saveJson(KEY, cfg), [cfg]);
+  useEffect(() => {
+    if (!preset) saveJson(KEY, cfg);
+  }, [cfg, preset]);
   useEffect(() => preloadBacking(cfg.style), [cfg.style]); // sons du style : téléchargés dès le choix, prêts au « Jouer »
   useEffect(() => {
     const p = createBackingPlayer({
@@ -102,7 +109,10 @@ export function BackingTrack() {
   const go = (s: Step) => {
     if (s !== 'play') player.current?.stop();
     setStep(s);
-    if (s === 'play') player.current!.start();
+    if (s === 'play') {
+      player.current!.start();
+      onStart?.(); // séance guidée : l'impro est lancée
+    }
   };
   const idx = STEPS.indexOf(step);
   const back = () => go(STEPS[Math.max(0, idx - 1)]!);
@@ -151,14 +161,14 @@ export function BackingTrack() {
     <div className={'bk bk-' + step}>
       {alex && <AlexMode onExit={() => setAlex(false)} />}
       <header className="bk-top">
-        {idx > 0 ? (
+        {idx > 0 && !(preset && step === 'ready') ? (
           <button type="button" className="btn ghost bk-back" onClick={back}>
             ← {t(step === 'play' ? 'backing.stop' : 'backing.back')}
           </button>
         ) : (
           <span />
         )}
-        <ol className="bk-dots" aria-label={t('backing.progress')}>
+        <ol className="bk-dots" aria-label={t('backing.progress')} hidden={!!preset}>
           {STEPS.map((s, i) => (
             <li key={s}>
               <button
@@ -257,6 +267,7 @@ export function BackingTrack() {
             root={root}
             tipIdx={tipIdx}
             setTipIdx={setTipIdx}
+            lean={!!preset}
             tempo={tempoControls}
             mix={cfg.mix}
             setMix={(mix) => patch({ mix })}
@@ -264,13 +275,15 @@ export function BackingTrack() {
           />
         )}
 
-        {step === 'play' && <Playing bars={bars} pos={pos} bpm={cfg.bpm} tempo={tempoControls} stop={() => go('ready')} />}
+        {step === 'play' && <Playing bars={bars} pos={pos} bpm={cfg.bpm} tempo={preset ? null : tempoControls} stop={() => go('ready')} />}
       </div>
     </div>
   );
 }
 
 function Ready(props: {
+  /** Séance guidée : tempo et instruments sont déjà choisis, on ne propose que les gammes et « Jouer ». */
+  lean?: boolean;
   style: StyleId;
   summary: string;
   grid: GridId;
@@ -330,36 +343,40 @@ function Ready(props: {
           </>
         )}
       </section>
-      <div className="bk-opts">
-        <div className="bk-field">
-          <span className="bk-label">{t('backing.tempo')}</span>
-          {props.tempo}
-        </div>
-        <div className="bk-field">
-          <span className="bk-label">{t('backing.mix')}</span>
-          <div className="chips" role="group" aria-label={t('backing.mix')}>
-            {(['drums', 'bass', 'keys'] as const).map((k) => (
-              <button
-                key={k}
-                type="button"
-                className="chip"
-                aria-pressed={props.mix[k]}
-                onClick={() => props.setMix({ ...props.mix, [k]: !props.mix[k] })}
-              >
-                {t(`backing.mix-${k}`)}
-              </button>
-            ))}
+      {!props.lean && (
+        <div className="bk-opts">
+          <div className="bk-field">
+            <span className="bk-label">{t('backing.tempo')}</span>
+            {props.tempo}
+          </div>
+          <div className="bk-field">
+            <span className="bk-label">{t('backing.mix')}</span>
+            <div className="chips" role="group" aria-label={t('backing.mix')}>
+              {(['drums', 'bass', 'keys'] as const).map((k) => (
+                <button
+                  key={k}
+                  type="button"
+                  className="chip"
+                  aria-pressed={props.mix[k]}
+                  onClick={() => props.setMix({ ...props.mix, [k]: !props.mix[k] })}
+                >
+                  {t(`backing.mix-${k}`)}
+                </button>
+              ))}
+            </div>
           </div>
         </div>
-      </div>
-      <p className="bk-sounds">
-        {t('backing.sounds', {
-          list: instrumentsOf(props.style)
-            .map((id) => t(`backing.inst-${id}`))
-            .join(', '),
-        })}
-        <small>{t('backing.credits')}</small>
-      </p>
+      )}
+      {!props.lean && (
+        <p className="bk-sounds">
+          {t('backing.sounds', {
+            list: instrumentsOf(props.style)
+              .map((id) => t(`backing.inst-${id}`))
+              .join(', '),
+          })}
+          <small>{t('backing.credits')}</small>
+        </p>
+      )}
       <button type="button" className="btn primary bk-cta bk-go" onClick={props.go}>
         {t('backing.go')}
       </button>

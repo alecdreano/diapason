@@ -7,6 +7,8 @@ export default {
   menu: 'Menu du haut',
   'lessons.text-web': 'Dans le menu : la Technique pour progresser, des Morceaux pour t’amuser.',
   header: 'En-tête',
+  'session.text':
+    'Une séance guidée qui enchaîne pratique et oreille, différente à chaque fois. Va jusqu’au bout pour garder ta série de jours.',
   'shortcuts.text': 'Épingle jusqu’à 4 outils ou jeux : un appui et tu y es. « Modifier » pour choisir les tiens.',
   'tools.text': 'Accordeur, métronome, accords, gammes, manche : des outils rapides à consulter pendant que tu joues.',
   'ear.text': 'Des mini-jeux pour reconnaître intervalles et accords : tu joueras mieux à l’oreille.',

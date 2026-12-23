@@ -17,7 +17,8 @@ import { useGridPlayer } from './useGridPlayer';
 import { positionLabel } from './view';
 import './chords.css';
 
-export function ChordPractice() {
+/** `single` (séance guidée) : une seule grille, sans réglages ni « Nouvelle grille ». */
+export function ChordPractice({ single = false }: { single?: boolean; sub?: string; onClose?: () => void } = {}) {
   const { fmt, notation, level } = usePreferences();
   const { t, locale } = useI18n();
   const [style, setStyleState] = useState<PracticeStyle>(() => {
@@ -145,31 +146,33 @@ export function ChordPractice() {
 
   return (
     <div className="cp">
-      <GameTop onSettings={() => setSettingsOpen(true)} />
+      <GameTop onSettings={single ? undefined : () => setSettingsOpen(true)} />
       <div className="cp-body">
         {!grid ? (
           <p className="muted">{t('chords.practice.none')}</p>
         ) : (
           <>
-            <div className="pgrid-head">
-              <div className="field">
-                <span className="eyebrow">{t('chords.practice.key')}</span>
-                <p className="pgrid-key">
-                  <b>
-                    {fmt(grid.keyRoot)} {grid.progression.mode === 'major' ? t('chords.major') : t('chords.minor')}
-                  </b>
-                  <span>{progressionNameL(locale, grid.progression)}</span>
-                </p>
+            {!single && (
+              <div className="pgrid-head">
+                <div className="field">
+                  <span className="eyebrow">{t('chords.practice.key')}</span>
+                  <p className="pgrid-key">
+                    <b>
+                      {fmt(grid.keyRoot)} {grid.progression.mode === 'major' ? t('chords.major') : t('chords.minor')}
+                    </b>
+                    <span>{progressionNameL(locale, grid.progression)}</span>
+                  </p>
+                </div>
+                <div className="row">
+                  <button type="button" className="btn" onClick={player.toggle} aria-pressed={player.playing}>
+                    {player.playing ? t('ui.stopBtn') : t('chords.practice.listen')}
+                  </button>
+                  <button type="button" className="chip" aria-pressed={loop} onClick={() => setLoop((v) => !v)}>
+                    {t('chords.practice.loop')}
+                  </button>
+                </div>
               </div>
-              <div className="row">
-                <button type="button" className="btn" onClick={player.toggle} aria-pressed={player.playing}>
-                  {player.playing ? t('ui.stopBtn') : t('chords.practice.listen')}
-                </button>
-                <button type="button" className="chip" aria-pressed={loop} onClick={() => setLoop((v) => !v)}>
-                  {t('chords.practice.loop')}
-                </button>
-              </div>
-            </div>
+            )}
             <ol className="pgrid">
               {chords.map((c, i) => {
                 const type = CHORD_TYPES[c.type];
@@ -200,8 +203,13 @@ export function ChordPractice() {
                 );
               })}
             </ol>
-            <p className="muted cp-help">{t('chords.practice.help')}</p>
-            <GameActions primary={{ label: t('chords.practice.new'), onClick: draw }}>
+            {!single && <p className="muted cp-help">{t('chords.practice.help')}</p>}
+            <GameActions primary={single ? undefined : { label: t('chords.practice.new'), onClick: draw }}>
+              {single && (
+                <button type="button" className="btn" onClick={player.toggle} aria-pressed={player.playing}>
+                  {player.playing ? t('ui.stopBtn') : t('chords.practice.listen')}
+                </button>
+              )}
               <button
                 type="button"
                 className="btn ghost"

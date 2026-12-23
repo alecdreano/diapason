@@ -7,6 +7,7 @@ export default {
   menu: 'Top menu',
   'lessons.text-web': 'In the menu: Technique to improve, Songs to have fun.',
   header: 'Header',
+  'session.text': 'A guided session chaining practice and ear training, different every time. Finish it to keep your daily streak.',
   'shortcuts.text': 'Pin up to 4 tools or games: one tap and you’re there. “Edit” to pick yours.',
   'tools.text': 'Tuner, metronome, chords, scales, neck: quick tools to check while you play.',
   'ear.text': 'Mini-games to recognise intervals and chords: you’ll play better by ear.',

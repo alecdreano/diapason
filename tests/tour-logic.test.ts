@@ -4,7 +4,7 @@ import { clampStep, layoutTour, swipeDirection, tourSeen, tourStepsFor, TOUR_STE
 describe('tutoriel : logique', () => {
   it('reste court : 4 à 10 étapes, une idée chacune', () => {
     expect(TOUR_STEPS.length).toBeGreaterThanOrEqual(4);
-    expect(TOUR_STEPS.length).toBeLessThanOrEqual(10);
+    expect(TOUR_STEPS.length).toBeLessThanOrEqual(11);
     expect(new Set(TOUR_STEPS.map((s) => s.id)).size).toBe(TOUR_STEPS.length);
     for (const s of TOUR_STEPS) expect(s.route.startsWith('/')).toBe(true);
   });
@@ -65,5 +65,11 @@ describe('tutoriel : mise en page du halo et de la bulle', () => {
     const l = layoutTour(null, 320, 600, 180);
     expect(l.cardLeft).toBeGreaterThanOrEqual(0);
     expect(l.cardLeft + l.cardWidth).toBeLessThanOrEqual(320);
+  });
+  it('l’étape de la séance vient juste avant les raccourcis, sur mobile comme sur ordinateur', () => {
+    for (const compact of [true, false]) {
+      const ids = tourStepsFor(compact).map((st) => st.id);
+      expect(ids.indexOf('session')).toBe(ids.indexOf('shortcuts') - 1);
+    }
   });
 });

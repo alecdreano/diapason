@@ -321,6 +321,19 @@
 .bk-c.now b {
   color: var(--accent-deep);
 }
+/* Mesure à deux accords : la moitié (gauche ou droite) qui sonne a sa propre bordure orange, pas seulement la mesure entière */
+.bk-chords.n2 .bk-c {
+  border: 1.5px solid transparent;
+  border-radius: var(--r-sm);
+  padding: var(--s-1) var(--s-1) 8px;
+  transition:
+    border-color var(--t-fast),
+    background var(--t-fast);
+}
+.bk-chords.n2 .bk-c.now {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
 .bk-c i {
   position: absolute;
   left: 0;
