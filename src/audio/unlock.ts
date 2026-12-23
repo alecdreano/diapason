@@ -111,19 +111,33 @@ export function wake(ctx: AudioContext): void {
 const primed = new WeakSet<AudioContext>();
 
 /** Écouteurs globaux : au premier contact, puis à chaque retour dans l'app, on réveille la session audio. */
-export function installUnlock(getCtx: () => AudioContext | null): void {
+export function installUnlock(getCtx: () => AudioContext | null, onStuck?: () => void): void {
   if (typeof document === 'undefined') return;
   const go = () => {
     allowSoundInSilentMode();
     const c = getCtx();
-    if (c) wake(c);
+    if (c) {
+      wake(c);
+      checkStuck(c);
+    }
+  };
+  /** Après un passage dans une autre app, iOS laisse parfois le contexte bloqué pour de bon : on l'abandonne s'il ne repart pas. */
+  const checkStuck = (c: AudioContext) => {
+    if (c.state === 'running' || !onStuck) return;
+    setTimeout(() => {
+      if (getCtx() === c && c.state !== 'running') onStuck();
+    }, 400);
   };
   for (const ev of ['touchend', 'pointerup', 'click', 'keydown'] as const)
     document.addEventListener(ev, go, { passive: true, capture: true });
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible') {
+      if (silent?.paused) void silent.play().catch(() => undefined); // l'interruption a mis le lecteur muet en pause
       const c = getCtx();
-      if (c) wake(c); // peut échouer hors geste : le prochain contact le refera
+      if (c) {
+        wake(c); // peut échouer hors geste : le prochain contact le refera
+        checkStuck(c);
+      }
     }
   });
 }
