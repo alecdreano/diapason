@@ -63,8 +63,11 @@ export const PLAY: readonly PlayDef[] = [
     size: 'lg',
     icon: svg(
       <>
-        <path d="M4 24 H44" />
-        <path d="M8 24 V14 M16 24 V8 M24 24 V16 M32 24 V6 M40 24 V12" />
+        {/* Baguette et étoiles : la magie de l'improvisation */}
+        <path d="M5 28 L24 14" />
+        <path d="M34 3 C34.8 8 36 9.2 41 10 C36 10.8 34.8 12 34 17 C33.2 12 32 10.8 27 10 C32 9.2 33.2 8 34 3 Z" />
+        <path d="M42 22 V28 M39 25 H45" />
+        <path d="M13 5 V11 M10 8 H16" />
       </>,
     ),
   },

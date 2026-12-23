@@ -101,23 +101,13 @@
 }
 
 /* ───── centre : l'accord et son anneau de temps ───── */
-.ax-kicker {
-  position: absolute;
-  top: var(--s-5);
-  left: 0;
-  right: 0;
-  margin: 0;
-  font-size: 11px;
-  letter-spacing: 0.28em;
-  text-transform: uppercase;
-  color: hsl(var(--h) 25% 82% / 0.5);
-}
 .ax-center {
   position: relative;
   display: grid;
   place-items: center;
   width: min(58vmin, 420px);
   aspect-ratio: 1;
+  container-type: inline-size;
 }
 .ax-dial {
   position: absolute;
@@ -147,7 +137,9 @@
   gap: 0.06em;
   font-family: var(--font-display);
   font-weight: 300;
-  font-size: clamp(84px, 21vmin, 168px);
+  /* l'accord doit tenir dans l'anneau : la taille diminue avec la longueur du suffixe (--n) */
+  font-size: min(clamp(84px, 21vmin, 168px), calc(66cqw / (0.8 + 0.26 * var(--n, 0))));
+  max-width: 100%;
   line-height: 1;
   letter-spacing: -0.04em;
   color: hsl(var(--h) 55% 95%);

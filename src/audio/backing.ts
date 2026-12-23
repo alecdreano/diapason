@@ -1,10 +1,14 @@
-import { type ResolvedBar, type StyleDef, bassFor, slotAt, stepSeconds } from '@/data/backing';
+import { type ResolvedBar, type StyleDef, type StyleId, bassFor, slotAt, stepSeconds } from '@/data/backing';
+import { BASS_GAIN, KEYS_GAIN, KEYS_VOICE, PAD_LAYER_GAIN, STYLE_SOUNDS } from '@/data/backingSounds';
 import { getAudioContext, isVoiceReady, loadVoice, onStopAll, playNote, setBusy } from './engine';
 import { isKitReady, loadKit, playHit } from './kit';
+import { playOrganChord, playPadChord, stopSynth } from './synth';
 import type { Voice } from './voice';
 
 /**
- * Lecteur de backing track : batterie acoustique, contrebasse ou basse électrique et piano, tous **enregistrés** (échantillons libres).
+ * Lecteur de backing track : batterie acoustique et petites percussions, basse (contrebasse ou électriques) et claviers (piano, Rhodes,
+ * Wurlitzer, Pianet) **enregistrés** (échantillons libres), plus un orgue et une nappe synthétisés. Le choix des instruments dépend du
+ * style (`data/backingSounds.ts`).
  * Ordonnancement par anticipation (comme le métronome) : toutes les 25 ms on programme les pas des 150 ms à venir
  * sur l'horloge audio. Le plan (tempo, grille, style, mixage) est relu à chaque tick, donc tout se change en direct.
  */
@@ -24,15 +28,18 @@ export interface BackingPlayer {
 const LOOKAHEAD = 0.15;
 const TICK_MS = 25;
 
-/** Basse de chaque style : contrebasse pour les styles acoustiques, basse électrique au doigt pour les autres. */
-const UPRIGHT_STYLES = new Set(['jazz', 'bossa', 'blues', 'country', 'ballad', 'lofi']);
-const bassVoiceFor = (styleId: string): Voice => (UPRIGHT_STYLES.has(styleId) ? 'upright' : 'ebass');
-const PIANO: Voice = 'concert';
+/** Banques de notes enregistrées dont un style a besoin (basse et, s'il n'est pas synthétisé, clavier). */
+export function voicesFor(styleId: StyleId): Voice[] {
+  const s = STYLE_SOUNDS[styleId];
+  const keys = KEYS_VOICE[s.keys];
+  const layer = s.pad ? KEYS_VOICE.piano : null;
+  return [s.bass, ...(keys ? [keys] : []), ...(layer && layer !== keys ? [layer] : [])];
+}
 
-/** Lance (sans attendre) le chargement de tous les sons du backing, pour que la lecture démarre sans trou. */
-export function preloadBacking(): void {
+/** Lance (sans attendre) le chargement des sons d'un style, pour que la lecture démarre sans trou. */
+export function preloadBacking(styleId: StyleId): void {
   void loadKit();
-  for (const v of [PIANO, 'upright', 'ebass'] as const) void loadVoice(v);
+  for (const v of voicesFor(styleId)) void loadVoice(v);
 }
 
 /**
@@ -48,6 +55,7 @@ export function createBackingPlayer(opts: {
   let running = false;
   let timer: number | undefined;
   let bus: GainNode | null = null;
+  let drumTone: BiquadFilterNode | null = null;
   const uiTimers = new Set<number>();
   let off: (() => void) | null = null;
   let bar = 0;
@@ -69,36 +77,60 @@ export function createBackingPlayer(opts: {
     if (si !== lastSlot) {
       lastSlot = si;
       const b = bar;
-      const id = window.setTimeout(() => {
-        uiTimers.delete(id);
-        if (running) opts.onPosition(b, si);
-      }, Math.max(0, (t - ctx.currentTime) * 1000));
+      const id = window.setTimeout(
+        () => {
+          uiTimers.delete(id);
+          if (running) opts.onPosition(b, si);
+        },
+        Math.max(0, (t - ctx.currentTime) * 1000),
+      );
       uiTimers.add(id);
     }
 
+    const sound = STYLE_SOUNDS[style.id];
     if (mix.drums && isKitReady()) {
-      if (style.kick[step]) playHit(ctx, out, 'kick', style.kick[step]!, t);
-      if (style.snare[step]) playHit(ctx, out, 'snare', style.snare[step]!, t);
-      if (style.hat[step]) playHit(ctx, out, 'hat', style.hat[step]!, t);
-      if (style.rim?.[step]) playHit(ctx, out, 'rim', style.rim[step]!, t);
-      if (style.ride?.[step]) playHit(ctx, out, 'ride', style.ride[step]!, t);
+      const drums = drumTone ?? out; // batterie feutrée (passe-bas) pour les styles doux
+      const hits = [
+        ['kick', style.kick],
+        ['snare', style.snare],
+        ['hat', style.hat],
+        ['rim', style.rim],
+        ['ride', style.ride],
+        ['clap', style.clap],
+        ['shaker', style.shaker],
+      ] as const;
+      for (const [hit, pattern] of hits) if (pattern?.[step]) playHit(ctx, drums, hit, pattern[step]!, t);
     }
     if (mix.bass) {
-      const voice = bassVoiceFor(style.id);
       for (const h of style.bass) {
         if (h.step !== step) continue;
         // « approach » vise l'accord suivant : déjà calculé dans le plan (resolveGrid)
-        playNote(bassFor(slot, h.kind), { voice, out, delay: t - ctx.currentTime, gain: 0.75 * h.vel, cutMs: h.len * secs * 950 });
+        playNote(bassFor(slot, h.kind), {
+          voice: sound.bass,
+          out,
+          delay: t - ctx.currentTime,
+          gain: BASS_GAIN[sound.bass] * h.vel,
+          cutMs: h.len * secs * 950,
+        });
       }
     }
     if (mix.keys) {
       const soft = style.timbre === 'pad';
+      const level = KEYS_GAIN[sound.keys];
       for (const h of style.keys) {
         if (h.step !== step) continue;
-        const ring = h.len * secs + (soft ? 0.9 : 0.25); // le piano prolonge un peu la note, comme la pédale
-        slot.keys.forEach((m, i) =>
-          playNote(m, { voice: PIANO, out, delay: t - ctx.currentTime + i * 0.006, gain: (soft ? 0.2 : 0.28) * h.vel, cutMs: ring * 1000 }),
-        );
+        const hold = h.len * secs;
+        const delay = t - ctx.currentTime;
+        const voice = KEYS_VOICE[sound.keys];
+        if (voice) {
+          const ring = hold + (soft ? 0.9 : 0.25); // le clavier prolonge un peu la note, comme la pédale
+          slot.keys.forEach((m, i) =>
+            playNote(m, { voice, out, delay: delay + i * 0.006, gain: (soft ? level.soft : level.hit) * h.vel, cutMs: ring * 1000 }),
+          );
+        } else if (sound.keys === 'organ')
+          playOrganChord(ctx, out, slot.keys, t, hold, (soft ? level.soft : level.hit) * h.vel, sound.drive);
+        else playPadChord(ctx, out, slot.keys, t, hold, level.soft * h.vel);
+        if (sound.pad && soft) playPadChord(ctx, out, slot.keys, t, hold, PAD_LAYER_GAIN * h.vel);
       }
     }
   }
@@ -108,13 +140,16 @@ export function createBackingPlayer(opts: {
     if (!bus) return;
     const plan = opts.getPlan();
     // Les sons enregistrés doivent être prêts : on attend (en reportant le premier temps), on ne joue jamais un autre timbre.
-    const needed = [PIANO, bassVoiceFor(plan.style.id)] as const;
+    const needed = voicesFor(plan.style.id);
     for (const v of needed) if (!isVoiceReady(v)) void loadVoice(v);
     if (!isKitReady()) void loadKit();
     if (!isKitReady() || !needed.every(isVoiceReady)) {
       nextTime = ctx.currentTime + 0.08;
       return;
     }
+    // Ton de la batterie : suit le style en direct.
+    const cutoff = STYLE_SOUNDS[plan.style.id].drumLowpass ?? 20000;
+    drumTone?.frequency.setTargetAtTime(cutoff, ctx.currentTime, 0.05);
     while (nextTime < ctx.currentTime + LOOKAHEAD) {
       if (nextTime < ctx.currentTime) nextTime = ctx.currentTime + 0.02; // onglet endormi : on ne rattrape pas
       scheduleStep(ctx, bus, plan, nextTime);
@@ -138,12 +173,14 @@ export function createBackingPlayer(opts: {
     off = null;
     const b = bus;
     bus = null;
+    drumTone = null;
     if (b) {
       const ctx = getAudioContext();
       b.gain.cancelScheduledValues(ctx.currentTime);
       b.gain.setTargetAtTime(0, ctx.currentTime, 0.03);
       window.setTimeout(() => b.disconnect(), 250);
     }
+    stopSynth(); // orgue et nappes tenus : on ne les laisse pas s'éteindre seuls
     setBusy(owner, false);
     opts.onStop();
   }
@@ -163,6 +200,11 @@ export function createBackingPlayer(opts: {
       bus = ctx.createGain();
       bus.gain.value = 0.8;
       bus.connect(comp);
+      drumTone = ctx.createBiquadFilter();
+      drumTone.type = 'lowpass';
+      drumTone.frequency.value = 20000;
+      drumTone.Q.value = 0.5;
+      drumTone.connect(bus);
       running = true;
       bar = 0;
       step = 0;

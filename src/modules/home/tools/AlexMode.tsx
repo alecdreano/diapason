@@ -142,7 +142,6 @@ export function AlexScene({ onExit }: { onExit: () => void }) {
         <i className="ax-orb c" />
         <i className="ax-dust" />
       </div>
-      <p className="ax-kicker">{t('backing.alex-title')}</p>
       <div className="ax-center">
         <svg className="ax-dial" viewBox="0 0 100 100" aria-hidden="true">
           <circle className="ax-track" cx="50" cy="50" r="46" />
@@ -157,6 +156,7 @@ export function AlexScene({ onExit }: { onExit: () => void }) {
         ) : (
           <div
             className="ax-now"
+            style={{ '--n': now.cur.chord.kind.suffix.length } as CSSProperties}
             key={now.n}
             aria-live="polite"
             aria-label={`${t('backing.alex-now')} ${jazzSymbol(now.cur.chord, notation)}`}
