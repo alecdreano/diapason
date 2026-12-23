@@ -7,7 +7,7 @@
   --surface: #ffffff; /* cartes et zones d'outil */
   --ink: #16150f; /* texte, traits, éléments actifs */
   --ink-2: #5e594c; /* texte secondaire (6,25:1 sur papier) */
-  --ink-3: #6f6a5c; /* légendes, libellés (4,83:1) */
+  --ink-3: #6b6658; /* légendes, libellés (5,1:1 sur papier, 4,6:1 sur surfaces creusées) */
   --line: #d9d3c4; /* filets décoratifs */
   --line-strong: #16150f; /* filets structurants */
   --accent: #e4472b; /* vermillon : grands titres, éléments graphiques (3,6:1) */

@@ -729,6 +729,10 @@ footer.foot {
   .tabbar a[aria-current='page'] {
     color: var(--accent-deep);
   }
+  /* Libellé en encre : le vermillon sur la pastille douce ne fait que 4,1:1 */
+  .tabbar a[aria-current='page'] span {
+    color: var(--ink);
+  }
   /* La pastille glisse d'un onglet à l'autre avec un petit rebond ; l'icône de l'onglet choisi « pop » */
   .tabbar-pill {
     position: absolute;
@@ -1756,7 +1760,7 @@ footer.foot {
   border-color: var(--ink);
 }
 .capo-opt[data-easy='false'] {
-  opacity: 0.7;
+  background: var(--paper-2); /* forme moins simple : fond creusé (pas d'opacité, qui ferait chuter le contraste du texte) */
 }
 .capo-n {
   font-weight: 600;
@@ -3315,4 +3319,14 @@ footer.foot {
   max-width: 320px;
   max-height: 440px;
   object-position: center 20%;
+}
+
+/* Texte réservé aux lecteurs d'écran (titre de niveau 1 de l'accueil, par exemple) */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }

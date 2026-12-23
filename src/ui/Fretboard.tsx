@@ -209,7 +209,7 @@ export function Fretboard({ marks, maxFret = MAX_FRET, minFret = 0, onPan, onPos
       data-start={edges.start}
       data-end={edges.end}
     >
-      <svg viewBox={vertical ? `0 0 ${VW} ${vHeight}` : `0 0 ${W} ${H}`} role="img" aria-label={ariaLabel}>
+      <svg viewBox={vertical ? `0 0 ${VW} ${vHeight}` : `0 0 ${W} ${H}`} role={onPositionClick ? 'group' : 'img'} aria-label={ariaLabel}>
         {vertical ? (
           <>
             <rect className="fb-board" x={V_LEFT - 22} y={vNut} width={boardW} height={vFretY(maxFret) - vNut} rx={3} />

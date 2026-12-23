@@ -20,9 +20,34 @@
         } catch (e) {}
         var dark = t === 'dark' || (t !== 'light' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
         if (dark) document.documentElement.setAttribute('data-theme', 'dark');
+        // Langue de la page posée avant le premier affichage (lecteurs d'écran, césure) ; règle : src/app/preferences.tsx.
+        try {
+          if (JSON.parse(localStorage.getItem('diapason.locale')) === 'en') document.documentElement.lang = 'en';
+        } catch (e) {}
       })();
     </script>
     <meta name="robots" content="noindex, nofollow" />
+    <meta name="description" content="Manche, accords, gammes, oreille, métronome et accordeur : les outils d’un guitariste, dans une seule application gratuite." />
+
+    <!-- Aperçu de partage (messageries, réseaux) : un seul aperçu pour tout le site (application à une page, adresses en « # »).
+         Les URL doivent être absolues ; l'image est public/og-image.png (source : design/og-image.html). -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Diapason" />
+    <meta property="og:title" content="Diapason — outils pour guitaristes" />
+    <meta property="og:description" content="Manche, accords, gammes, oreille, métronome et accordeur : les outils d’un guitariste, dans une seule application gratuite." />
+    <meta property="og:url" content="https://alecdreano.github.io/diapason/" />
+    <meta property="og:image" content="https://alecdreano.github.io/diapason/og-image.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Diapason : un diapason vermillon, le nom de l’application et un manche de guitare avec un accord de Sol." />
+    <meta property="og:locale" content="fr_FR" />
+    <meta property="og:locale:alternate" content="en_US" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Diapason — outils pour guitaristes" />
+    <meta name="twitter:description" content="Manche, accords, gammes, oreille, métronome et accordeur : les outils d’un guitariste, dans une seule application gratuite." />
+    <meta name="twitter:image" content="https://alecdreano.github.io/diapason/og-image.png" />
+    <meta name="twitter:image:alt" content="Diapason : un diapason vermillon, le nom de l’application et un manche de guitare avec un accord de Sol." />
     <link rel="manifest" href="./manifest.webmanifest" />
     <link rel="icon" href="./icon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
