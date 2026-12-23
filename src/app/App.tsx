@@ -1,7 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { LearnModule } from '@/modules/learn/LearnModule';
 import { ChordsModule } from '@/modules/chords/ChordsModule';
-import { MancheModule } from '@/modules/manche/MancheModule';
 import { IntervalsModule } from '@/modules/ear/IntervalsModule';
 import { ScalesModule } from '@/modules/scales/ScalesModule';
 import { SongsModule } from '@/modules/songs/SongsModule';
@@ -17,6 +16,7 @@ import { UpdateToast } from './UpdateToast';
 import { InstallInvite } from './InstallInvite';
 import { InstallProvider } from './install';
 import { Diagnostic } from './Diagnostic';
+import { Hub, TabBar } from './Hubs';
 import { href, useRoute } from './router';
 
 function Header({ path }: { path: string }) {
@@ -94,7 +94,9 @@ function Page({ path }: { path: string }) {
   if (path === '/accords') return <ChordsModule />;
   if (path === '/accords/changements') return <ChordsModule initialMode="changes" />;
   if (path === '/technique/changes') return <Redirect to="/accords/changements" />; // le travail des changements d'accords est une section d'Accords
-  if (path === '/manche') return <MancheModule />;
+  if (path === '/manche') return <Redirect to="/jouer/fretboard" />; // Le manche est un outil de l'accueil
+  if (path === '/dictionnaires') return <Hub id="dictionaries" />;
+  if (path === '/lecons') return <Hub id="lessons" />;
   if (path === '/gammes') return <ScalesModule />;
   if (path === '/tonalites') return <ChordsModule initialMode="keys" />;
   if (path === '/morceaux' || path.startsWith('/morceaux/')) return <SongsModule songId={path.split('/')[2]} />;
@@ -126,6 +128,7 @@ export function App() {
             <Page path={path} />
           </main>
         </div>
+        <TabBar path={path} />
         <div className="toast-stack">
           <UpdateToast />
           <InstallInvite />

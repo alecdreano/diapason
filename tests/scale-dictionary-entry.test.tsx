@@ -70,7 +70,8 @@ describe('dictionnaire de gammes : même entrée que les accords', () => {
     pickRoot('La');
     pickScale('Pentatonique mineure');
     expect(document.querySelector('.dict-name')?.textContent).toMatch(/La\s+pentatonique mineure/);
-    expect(document.querySelectorAll('.pp-btn')).toHaveLength(3); // fondamentale, gamme, et l'affichage (notes / degrés)
+    expect(document.querySelectorAll('.pp-btn')).toHaveLength(2); // fondamentale et gamme ; l'affichage (notes / degrés) est une icône à droite
+    expect(screen.getByRole('button', { name: /Étiquettes/ })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Changer de gamme' })).toBeTruthy();
   });
 

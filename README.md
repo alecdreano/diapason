@@ -15,3 +15,5 @@ Voir `CLAUDE.md` pour l'architecture et les conventions.
 ## Crédits sonores
 
 Les sons de guitare (Feu de camp, Sérénade, Cristal, Velours) utilisent des notes de la banque FluidR3_GM (Frank Wen), licence [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/), récupérées via [midi-js-soundfonts](https://github.com/gleitz/midi-js-soundfonts) et découpées en une note par fichier dans `public/sounds/<son>/` (Mi2 à Mi6).
+
+Les pianos **Grand concert** (Salamander Grand Piano, Yamaha C5, par Alexander Holm, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/), via [tonejs/audio](https://github.com/tonejs/audio)) et **Salon** (Headroom Piano, Yamaha C3, par Bengt Nilsson, micros rapprochés, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), mis en SFZ par kinwie, [sfzinstruments](https://github.com/sfzinstruments/BengtNilsson.HeadroomPiano)) sont rééchantillonnés en une note par fichier (Mi2 à Mi6) dans `public/sounds/concert/` et `public/sounds/salon/`.

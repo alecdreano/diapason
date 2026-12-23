@@ -8,7 +8,7 @@ import { GameTop } from '@/modules/home/games/kit/GameTop';
 import { ScoreBar } from '@/modules/home/games/kit/ScoreBar';
 import { useScore } from '@/modules/home/games/kit/useScore';
 import { useI18n } from '@/i18n';
-import { Fretboard, type FretMark } from '@/ui/Fretboard';
+import { Fretboard, useNarrow, type FretMark } from '@/ui/Fretboard';
 import { type FretPosition, type StringNumber, STRING_NUMBERS, enharmonicNames, midiAt } from '@/theory';
 import { type PositionStats, answerChoices, candidatePositions, pickNext, pitchClassAt, recordAnswer } from './quizLogic';
 
@@ -31,7 +31,19 @@ function loadSettings(): QuizSettings {
 }
 type Status = 'asking' | 'right' | 'wrong';
 
-export function Quiz({ maxFret, minFret = 0, onPan }: { maxFret: number; minFret?: number; onPan?: (start: number) => void }) {
+/** Zone interrogée : du sillet à la frette 12 (une octave complète). */
+const ZONE_MAX = 12;
+/** Sur téléphone, on n'affiche qu'une fenêtre de 5 frettes autour de la question : le manche reste grand et lisible, sans défilement. */
+const SPAN = 4;
+const windowFor = (fret: number): { minFret: number; maxFret: number } => {
+  if (fret <= SPAN - 1) return { minFret: 0, maxFret: SPAN };
+  const minFret = Math.min(fret - 1, ZONE_MAX - SPAN);
+  return { minFret, maxFret: minFret + SPAN };
+};
+
+export function Quiz({ maxFret = ZONE_MAX }: { maxFret?: number }) {
+  const narrow = useNarrow();
+  const minFret = 0;
   const { fmt, tuning } = usePreferences();
   const { t, tr } = useI18n();
   const STATS_KEY = statsKeyFor(tuning.id);
@@ -174,25 +186,43 @@ export function Quiz({ maxFret, minFret = 0, onPan }: { maxFret: number; minFret
     <div className="mq">
       <GameTop onSettings={() => setSettingsOpen(true)} />
       <ScoreBar score={score} best={best} />
-      <div className="mq-body">
+      <div className="mq-body" data-many={accidentals ? 'true' : undefined}>
         {target ? (
           <>
-            <Fretboard marks={marks} onPan={onPan} minFret={minFret} maxFret={maxFret} ariaLabel={t('fretboard.quiz.aria')} />
-            <div className="mq-answers" role="group" aria-label={t('fretboard.quiz.question')}>
-              {choices.map((pc) => (
-                <button
-                  key={pc}
-                  type="button"
-                  className="mq-answer"
-                  data-state={status !== 'asking' && pc === targetPc ? 'ok' : status === 'wrong' && pc === chosen ? 'ko' : undefined}
-                  disabled={status !== 'asking' && pc !== targetPc && pc !== chosen}
-                  onClick={() => answer(pc)}
-                >
-                  {names(pc)}
-                </button>
-              ))}
+            <div className="mq-neck">
+              <Fretboard
+                marks={marks}
+                {...(narrow
+                  ? { ...windowFor(target.fret), vLen: 60 * (windowFor(target.fret).maxFret - windowFor(target.fret).minFret + 1) }
+                  : { minFret, maxFret })}
+                ariaLabel={t('fretboard.quiz.aria')}
+              />
             </div>
-            <div className="mq-feedback" role="status" aria-live="polite">
+            <div className="mq-dock">
+              <div className="mq-answers" role="group" aria-label={t('fretboard.quiz.question')}>
+                {choices.map((pc) => (
+                  <button
+                    key={pc}
+                    type="button"
+                    className="mq-answer"
+                    data-state={status !== 'asking' && pc === targetPc ? 'ok' : status === 'wrong' && pc === chosen ? 'ko' : undefined}
+                    disabled={status !== 'asking' && pc !== targetPc && pc !== chosen}
+                    onClick={() => answer(pc)}
+                  >
+                    {enharmonicNames(pc).map((n, i) => (
+                      <span key={i} className="mq-n">
+                        {fmt(n)}
+                      </span>
+                    ))}
+                  </button>
+                ))}
+              </div>
+              {/* Place réservée : « Continuer » apparaît toujours au même endroit, juste sous les réponses (jamais de défilement). */}
+              <div className="mq-continue" data-hidden={status === 'asking' ? 'true' : undefined} aria-hidden={status === 'asking'}>
+                <GameActions primary={{ label: t('fretboard.quiz.continue'), onClick: next, ref: nextRef }} />
+              </div>
+            </div>
+            <div className="mq-sr" role="status" aria-live="polite">
               {status === 'right' && tr('fretboard.quiz.right', { note: names(targetPc!) })}
               {status === 'wrong' &&
                 tr('fretboard.quiz.wrong', {
@@ -203,7 +233,6 @@ export function Quiz({ maxFret, minFret = 0, onPan }: { maxFret: number; minFret
                   }),
                 })}
             </div>
-            {status !== 'asking' && <GameActions primary={{ label: t('fretboard.quiz.continue'), onClick: next, ref: nextRef }} />}
           </>
         ) : (
           <p className="mq-empty">{t('fretboard.quiz.empty')}</p>

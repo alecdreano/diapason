@@ -9,6 +9,7 @@ import { MiniMetronome } from '@/modules/home/MiniMetronome';
 import { MiniTuner } from '@/modules/home/MiniTuner';
 import { ChordDictionary } from '@/modules/home/tools/ChordDictionary';
 import { ScaleDictionary } from '@/modules/home/tools/ScaleDictionary';
+import { FretboardTool } from '@/modules/manche/FretboardTool';
 import { Modal } from '@/ui/Modal';
 import '@/modules/home/home.css';
 import '@/modules/home/launcher.css';
@@ -89,10 +90,29 @@ const TOOLS: Entry[] = [
       </>,
     ),
   },
+  {
+    id: 'fretboard',
+    titleKey: 'home.tool-fretboard-title',
+    blurbKey: 'home.tool-fretboard-blurb',
+    Component: FretboardTool,
+    size: 'lg',
+    icon: svg(
+      <>
+        <path d="M4 6 H44 M4 13 H44 M4 20 H44 M4 27 H44" />
+        <path d="M14 4 V29 M26 4 V29 M38 4 V29" />
+        <circle cx="20" cy="13" r="2.6" />
+        <circle cx="32" cy="20" r="2.6" />
+      </>,
+    ),
+  },
 ];
 
 const EAR: Entry[] = GAMES.map((g) =>
-  g.id === 'pitch' ? { ...g, size: 'sm' as const, fixed: true } : { ...g, size: 'lg' as const },
+  g.id === 'pitch'
+    ? { ...g, size: 'sm' as const, fixed: true }
+    : g.id === 'tempo'
+      ? { ...g, size: 'lg' as const, fixed: true }
+      : { ...g, size: 'lg' as const },
 );
 const PLAYING: Entry[] = PLAY.map((p) => ({ ...p }));
 
@@ -104,10 +124,19 @@ function Tile({ e, onOpen, bare = false }: { e: Entry; onOpen: () => void; bare?
       <span className="hl-icon">{e.icon}</span>
       <b>{t(e.titleKey)}</b>
       {!bare && <span className="hl-blurb">{t(e.blurbKey)}</span>}
-      <span className="hl-go" aria-hidden="true">
-        →
-      </span>
     </button>
+  );
+}
+
+/** Tuile qui ouvre une page (et non une fenêtre). */
+function TileLink({ to, titleKey, blurbKey, icon }: { to: string; titleKey: string; blurbKey: string; icon: ReactNode }) {
+  const { t } = useI18n();
+  return (
+    <a className="hl-tile" href={href(to)}>
+      <span className="hl-icon">{icon}</span>
+      <b>{t(titleKey)}</b>
+      <span className="hl-blurb">{t(blurbKey)}</span>
+    </a>
   );
 }
 
@@ -156,6 +185,16 @@ export function Home({ initialOpen = null, sub }: { initialOpen?: string | null;
           {playing.map((e) => (
             <Tile key={e.id} e={e} onOpen={() => setOpenId(e.id)} />
           ))}
+          <TileLink
+            to="/technique"
+            titleKey="home.play-technique-title"
+            blurbKey="home.play-technique-blurb"
+            icon={svg(
+              <>
+                <path d="M24 4 C36 4 42 12 40 18 C38 26 30 30 24 30 C18 30 10 26 8 18 C6 12 12 4 24 4 Z" />
+              </>,
+            )}
+          />
         </div>
       </section>
 

@@ -161,6 +161,50 @@ h3 {
   cursor: default;
 }
 
+/* Pages intermédiaires (Dictionnaires, Leçons) */
+.hub-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--s-3);
+}
+.hub-list a {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--s-5);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  color: inherit;
+  text-decoration: none;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: border-color var(--t-fast);
+}
+.hub-list a:hover {
+  border-color: var(--ink);
+}
+.hub-list a:active {
+  background: var(--accent-soft);
+}
+.hub-list b {
+  font: 400 26px / 1.1 var(--font-display);
+  letter-spacing: -0.015em;
+}
+.hub-list span {
+  color: var(--ink-2);
+  font-size: var(--fs-small);
+  padding-right: var(--s-6);
+}
+
+/* Barre du bas (téléphone) : l'accueil et les deux familles de pages, toujours à un appui */
+.tabbar {
+  display: none;
+}
+
 /* Contrôles */
 .btn {
   border: 1px solid var(--ink);
@@ -404,7 +448,9 @@ h3 {
   user-select: none;
 }
 .fb-board {
-  fill: var(--paper-2);
+  fill: var(--fb-board);
+  stroke: var(--fb-fret);
+  stroke-width: 1;
 }
 .fb-string {
   stroke: var(--fb-string);
@@ -634,46 +680,126 @@ footer.foot {
 }
 
 @media (max-width: 860px) {
+  :root {
+    --tabbar-h: 76px;
+  }
+  /* Barre flottante « verre dépoli » : pastille translucide qui floute la page derrière elle */
+  .tabbar {
+    position: fixed;
+    z-index: 40;
+    left: 50%;
+    bottom: calc(var(--safe-bottom) + 10px);
+    transform: translateX(-50%);
+    width: min(calc(100% - 24px), 420px);
+    display: flex;
+    gap: 4px;
+    padding: 6px;
+    border-radius: 30px;
+    background: color-mix(in srgb, var(--paper) 94%, transparent);
+    border: 1px solid color-mix(in srgb, var(--ink) 12%, transparent);
+  }
+  @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+    .tabbar {
+      background: color-mix(in srgb, var(--paper) 58%, transparent);
+      -webkit-backdrop-filter: blur(22px) saturate(1.7);
+      backdrop-filter: blur(22px) saturate(1.7);
+    }
+  }
+  .tabbar a {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    min-height: 54px;
+    border-radius: 24px;
+    color: var(--ink-3);
+    text-decoration: none;
+    font: 500 11px var(--font-ui);
+    -webkit-tap-highlight-color: transparent;
+    transition:
+      background var(--t-base) var(--ease),
+      color var(--t-base) var(--ease);
+  }
+  .tabbar a {
+    position: relative;
+    z-index: 1;
+  }
+  .tabbar a[aria-current='page'] {
+    color: var(--accent-deep);
+  }
+  /* La pastille glisse d'un onglet à l'autre avec un petit rebond ; l'icône de l'onglet choisi « pop » */
+  .tabbar-pill {
+    position: absolute;
+    top: 6px;
+    bottom: 6px;
+    left: 6px;
+    width: calc((100% - 12px - 8px) / 3);
+    border-radius: 24px;
+    background: var(--accent-soft);
+    transform: translateX(calc(var(--i, 0) * (100% + 4px)));
+    transition: transform 460ms cubic-bezier(0.34, 1.35, 0.64, 1);
+  }
+  .tabbar a[aria-current='page'] svg {
+    animation: tab-pop 420ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  @keyframes tab-pop {
+    0% {
+      transform: scale(0.8) translateY(3px);
+    }
+    100% {
+      transform: none;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .tabbar-pill {
+      transition: none;
+    }
+    .tabbar a[aria-current='page'] svg {
+      animation: none;
+    }
+  }
+  .tabbar svg {
+    width: 24px;
+    height: 24px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .wrap {
+    padding-bottom: calc(72px + var(--safe-bottom));
+  }
   /* En-tête : logo + Réglages sur une ligne, puis une barre d'onglets qui défile (l'onglet courant est centré par App.tsx). */
   .hdr {
     flex-wrap: wrap;
     gap: var(--s-1) var(--s-4);
     padding: var(--s-3) 0 0;
   }
-  .hdr nav {
-    order: 3;
-    flex: 1 0 100%;
-    gap: var(--s-1);
-    margin: 0 calc(-1 * var(--gutter));
-    padding: 0 var(--gutter);
-    overflow-x: auto;
-    overscroll-behavior-x: contain;
-    scroll-snap-type: x proximity;
-    scrollbar-width: none;
-    border-bottom: 1px solid var(--line);
-    /* bords fondus : indice qu'on peut faire défiler */
-    -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 var(--gutter), #000 calc(100% - 28px), transparent);
-    mask-image: linear-gradient(90deg, transparent 0, #000 var(--gutter), #000 calc(100% - 28px), transparent);
+  .hdr {
+    flex-wrap: nowrap;
+    justify-content: space-between;
+    padding: var(--s-3) 0;
   }
-  .hdr nav::-webkit-scrollbar {
+  .settings-label {
     display: none;
   }
-  .hdr nav a,
-  .hdr nav span {
+  .settings-btn svg {
+    width: 26px;
+    height: 26px;
+    stroke-width: 1.6;
     flex: none;
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
-    padding: 0 var(--s-3);
-    border-bottom: 2px solid transparent;
-    scroll-snap-align: center;
   }
-  .hdr nav a:active {
-    color: var(--ink);
-    background: var(--accent-soft);
+  .settings-btn {
+    width: 44px;
+    height: 44px;
+    justify-content: center;
+    padding: 0;
   }
-  .hdr nav a[aria-current='page'] {
-    border-color: var(--accent-deep);
+  .hdr nav {
+    display: none;
   }
   .page-title {
     padding: var(--s-5) 0 var(--s-4);
@@ -2742,7 +2868,7 @@ footer.foot {
 .sound-pill {
   position: fixed;
   right: 20px;
-  bottom: 20px;
+  bottom: calc(var(--tabbar-h) + 20px);
   z-index: 50;
   display: flex;
   align-items: center;
@@ -2813,11 +2939,11 @@ footer.foot {
 @media (max-width: 640px) {
   .sound-pill {
     right: max(12px, var(--safe-right));
-    bottom: max(12px, var(--safe-bottom));
+    bottom: calc(var(--tabbar-h) + var(--safe-bottom) + 10px); /* au-dessus de la barre du bas */
   }
   /* de la place sous le contenu pour que la pastille ne cache jamais le bas de page */
   .wrap {
-    padding-bottom: calc(72px + var(--safe-bottom));
+    padding-bottom: calc(72px + var(--tabbar-h) + var(--safe-bottom));
   }
 }
 @media (hover: none) {
@@ -2837,7 +2963,7 @@ footer.foot {
   position: fixed;
   z-index: 55;
   left: max(20px, var(--safe-left));
-  bottom: max(20px, var(--safe-bottom));
+  bottom: calc(var(--tabbar-h) + max(20px, var(--safe-bottom)));
   width: min(380px, calc(100% - 40px));
   display: flex;
   flex-direction: column;
@@ -2869,7 +2995,7 @@ footer.foot {
 @media (max-width: 640px) {
   .toast-stack {
     left: max(12px, var(--safe-left));
-    bottom: max(12px, var(--safe-bottom));
+    bottom: calc(var(--tabbar-h) + var(--safe-bottom) + 10px);
     /* laisse la place à la pastille de son (≈ 50 px) à droite */
     width: auto;
     right: calc(max(12px, var(--safe-right)) + 62px);

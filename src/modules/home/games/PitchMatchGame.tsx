@@ -250,9 +250,7 @@ export function PitchMatchGame() {
       for (let x = 0; x <= w; x += 3) {
         const u = x / w;
         const env = Math.pow(Math.sin(Math.PI * u), 0.9);
-        const y =
-          cy +
-          amp * env * swing * (Math.sin(2 * Math.PI * c * u) + harmonic * Math.sin(4 * Math.PI * c * u + 1.1 * swing));
+        const y = cy + amp * env * swing * (Math.sin(2 * Math.PI * c * u) + harmonic * Math.sin(4 * Math.PI * c * u + 1.1 * swing));
         if (x === 0) ctx.moveTo(x, y);
         else ctx.lineTo(x, y);
       }
@@ -442,13 +440,7 @@ export function PitchMatchGame() {
                   <Arrow />
                 </button>
               ) : (
-                <button
-                  type="button"
-                  className="g-pitch-go"
-                  aria-label={t('home-pitch.next')}
-                  onClick={next}
-                  autoFocus
-                >
+                <button type="button" className="g-pitch-go" aria-label={t('home-pitch.next')} onClick={next} autoFocus>
                   <Arrow />
                 </button>
               )}

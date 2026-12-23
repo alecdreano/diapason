@@ -411,6 +411,24 @@
   }
 }
 
+/* Fenêtres très basses (ordinateur portable, navigateur avec barres) : le cadran rétrécit avec la hauteur pour que tout reste visible */
+@media (min-width: 641px) and (max-height: 680px) {
+  .tn-listen .hm-dial {
+    max-width: min(360px, calc(15dvh * 1.82));
+  }
+  .tn-note {
+    height: 50px;
+  }
+  .tn-note b {
+    height: 46px;
+    font-size: 46px;
+  }
+  .tn-slot,
+  .tn-mic {
+    min-height: 46px;
+  }
+}
+
 /* ---------- Jauge animée ---------- */
 .tg {
   display: block;

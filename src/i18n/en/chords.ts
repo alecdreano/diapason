@@ -42,8 +42,8 @@ export default {
   'explorer.neckAria': 'Fretboard: notes of {name}',
   // Practise
   'practice.style': 'Style',
-  'practice.typesAria': "Chord types",
-  'practice.typesBasic': "Major · minor",
+  'practice.typesAria': 'Chord types',
+  'practice.typesBasic': 'Major · minor',
   'practice.styleAria': 'Progression style',
   'practice.all': 'All',
   'practice.blues': 'Blues',

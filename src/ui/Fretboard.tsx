@@ -30,6 +30,8 @@ interface Props {
   /** Si fourni, on peut faire glisser le manche (clic maintenu + déplacement) : reçoit la nouvelle première frette. */
   onPan?: (minFret: number) => void;
   ariaLabel: string;
+  /** Longueur du manche vertical (défaut 700) : une fenêtre courte se dessine moins haute. */
+  vLen?: number;
   /** `auto` (défaut) : vertical sur téléphone (≤ 640 px), horizontal sinon. */
   orientation?: 'auto' | 'horizontal' | 'vertical';
 }
@@ -74,7 +76,7 @@ const VW = 360,
   V_OPEN = 30,
   VR = 17;
 
-export function Fretboard({ marks, maxFret = MAX_FRET, minFret = 0, onPan, onPositionClick, ariaLabel, orientation = 'auto' }: Props) {
+export function Fretboard({ marks, maxFret = MAX_FRET, minFret = 0, onPan, onPositionClick, ariaLabel, orientation = 'auto', vLen = V_LEN }: Props) {
   const { t } = useI18n();
   const narrow = useNarrow();
   const vertical = orientation === 'vertical' || (orientation === 'auto' && narrow);
@@ -93,14 +95,15 @@ export function Fretboard({ marks, maxFret = MAX_FRET, minFret = 0, onPan, onPos
   // Vertical : les frettes gardent des proportions réelles, adoucies (moitié réel, moitié régulier) pour que chaque case reste facile à toucher.
   // Hors du sillet il n'y a pas de cordes à vide à dessiner : on ne garde qu'une petite marge au-dessus de la première frette.
   const vNut = atNut ? V_NUT : 12;
-  const vFretY = (n: number) => vNut + V_LEN * (0.5 * ((F(n) - F(left)) / norm) + 0.5 * ((n - left) / (maxFret - left)));
+  const vFretY = (n: number) => vNut + vLen * (0.5 * ((F(n) - F(left)) / norm) + 0.5 * ((n - left) / (maxFret - left)));
   const vMidY = (n: number) => (n === 0 && atNut ? V_OPEN : (vFretY(n - 1) + vFretY(n)) / 2);
   const colX = (s: StringNumber) => V_LEFT + (6 - s) * V_GAP;
   const cx = (s: StringNumber, f: number) => (vertical ? colX(s) : midX(f));
   const cy = (s: StringNumber, f: number) => (vertical ? vMidY(f) : rowY(s));
   const r = vertical ? VR : R;
   const boardW = V_GAP * 5 + 44;
-  const vHeight = vFretY(maxFret) + 34;
+  // Marge sous la dernière frette = marge au-dessus de la première quand la fenêtre est décalée (12 u.) : les flèches du manche sont ainsi à égale distance des deux bords.
+  const vHeight = vFretY(maxFret) + 12;
   const frets = Array.from({ length: maxFret - minFret + 1 }, (_, i) => minFret + i);
   const markAt = new Map(marks.map((m) => [`${m.string}:${m.fret}`, m] as const));
   const isSingleInlay = (f: number) => SINGLE_INLAYS.includes(f % 12);

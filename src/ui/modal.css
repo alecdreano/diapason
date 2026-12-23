@@ -204,3 +204,11 @@ html.modal-open {
     transform: none;
   }
 }
+
+/* Barre de défilement masquée dans les fenêtres (le contenu défile toujours au doigt, à la molette ou au clavier) */
+.modal-body {
+  scrollbar-width: none;
+}
+.modal-body::-webkit-scrollbar {
+  display: none;
+}

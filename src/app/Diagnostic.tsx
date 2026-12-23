@@ -74,9 +74,15 @@ export function Diagnostic() {
     <section style={{ padding: 'var(--s-4)', display: 'grid', gap: 'var(--s-3)' }}>
       <h1>Diagnostic du son</h1>
       <div style={{ display: 'flex', gap: 'var(--s-2)', flexWrap: 'wrap' }}>
-        <button className="btn" onClick={beep}>Bip (oscillateur)</button>
-        <button className="btn" onClick={() => void note()}>Note de guitare</button>
-        <button className="btn" onClick={() => refresh()}>Actualiser</button>
+        <button className="btn" onClick={beep}>
+          Bip (oscillateur)
+        </button>
+        <button className="btn" onClick={() => void note()}>
+          Note de guitare
+        </button>
+        <button className="btn" onClick={() => refresh()}>
+          Actualiser
+        </button>
       </div>
       <dl style={{ display: 'grid', gridTemplateColumns: 'auto 1fr', gap: 'var(--s-1) var(--s-3)', margin: 0 }}>
         {Object.entries(snap).map(([k, v]) => (

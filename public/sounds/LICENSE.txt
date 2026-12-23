@@ -4,3 +4,11 @@ Notes extraites de la banque FluidR3_GM (Frank Wen), licence Creative Commons At
 https://creativecommons.org/licenses/by/3.0/
 Récupérées via le projet midi-js-soundfonts : https://github.com/gleitz/midi-js-soundfonts
 Chaque fichier correspond à une note (numéro MIDI) découpée dans la banque d'origine.
+
+Sons de piano
+
+concert : Salamander Grand Piano (Yamaha C5) par Alexander Holm, CC BY 3.0
+  https://creativecommons.org/licenses/by/3.0/ , récupéré via https://github.com/tonejs/audio
+salon : Headroom Piano (Yamaha C3, micros rapprochés, 3e couche de vélocité) par Bengt Nilsson, CC BY 4.0
+  https://creativecommons.org/licenses/by/4.0/ , version SFZ de kinwie : https://github.com/sfzinstruments/BengtNilsson.HeadroomPiano
+Notes rééchantillonnées (décalage d'au plus un demi-ton et demi), raccourcies et estompées : une note par fichier (numéro MIDI).

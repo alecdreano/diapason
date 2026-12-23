@@ -20,9 +20,10 @@
   --ko: #b3261e; /* mauvaise réponse */
   --on-color: #ffffff; /* texte posé sur une couleur pleine (ok, ko, accent) */
   --ok-soft: #cfe6d7; /* fond « juste » (accordeur) */
-  --fb-string: #8a8476; /* manche : cordes, frettes, repères, notes grisées */
-  --fb-fret: #bdb6a4;
-  --fb-inlay: #d4cdba;
+  --fb-board: #e4d9c1; /* manche : touche (bois clair, plus marquée que le papier) */
+  --fb-string: #5f5849; /* manche : cordes, frettes, repères, notes grisées */
+  --fb-fret: #a89f88;
+  --fb-inlay: #c4b898;
   --dim: #d9d4c6;
   color-scheme: light;
 
@@ -71,6 +72,7 @@
   /* Mise en page */
   --wrap: 1180px;
   --gutter: clamp(16px, 4.5vw - 6px, 40px); /* 16 px à 360 px, 40 px dès 1024 px */
+  --tabbar-h: 0px; /* hauteur de la barre du bas (téléphone) */
   --safe-top: env(safe-area-inset-top, 0px); /* encoche, barre d'accueil iOS */
   --safe-right: env(safe-area-inset-right, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
@@ -98,6 +100,7 @@
   --ko: #ff7f76;
   --on-color: #14130e;
   --ok-soft: #1f3a2a;
+  --fb-board: var(--paper-2);
   --fb-string: #6d675a;
   --fb-fret: #4a4538;
   --fb-inlay: #3a352a;

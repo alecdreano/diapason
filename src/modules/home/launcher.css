@@ -91,20 +91,6 @@
   color: var(--ink-2);
   font-size: var(--fs-small);
 }
-.hl-go {
-  position: absolute;
-  right: var(--s-5);
-  top: var(--s-5);
-  font-size: 20px;
-  color: var(--ink-3);
-  transition:
-    transform var(--t-base) var(--ease),
-    color var(--t-fast);
-}
-.hl-tile:hover .hl-go {
-  transform: translateX(4px);
-  color: var(--accent-deep);
-}
 /* Contenu des fenêtres : l'accordeur et le métronome perdent leur cadre de carte. */
 .hl-content .hm-card {
   min-height: 0;
@@ -120,9 +106,6 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .hl-tile:hover {
-    transform: none;
-  }
-  .hl-tile:hover .hl-go {
     transform: none;
   }
 }
@@ -143,10 +126,6 @@
   }
   .hl-tile:hover::after {
     width: 0;
-  }
-  .hl-tile:hover .hl-go {
-    transform: none;
-    color: var(--ink-3);
   }
   .hl-tile:active {
     border-color: var(--ink);
@@ -177,10 +156,6 @@
   }
   .hl-tile b {
     font-size: 21px;
-  }
-  .hl-go {
-    right: var(--s-4);
-    top: var(--s-4);
   }
 }
 @media (max-width: 340px) {

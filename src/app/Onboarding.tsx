@@ -106,7 +106,13 @@ export function Onboarding() {
               <h3 className="ob-title">{t('onboarding.theme')}</h3>
               <div className="ob-cards ob-row">
                 {THEMES.map((th) => (
-                  <button key={th} type="button" className={'ob-card ob-theme ' + th + (theme === th ? ' sel' : '')} aria-pressed={theme === th} onClick={() => setTheme(th)}>
+                  <button
+                    key={th}
+                    type="button"
+                    className={'ob-card ob-theme ' + th + (theme === th ? ' sel' : '')}
+                    aria-pressed={theme === th}
+                    onClick={() => setTheme(th)}
+                  >
                     <span className="ob-swatch" aria-hidden="true" />
                     <b>{t(`app.settings.theme.${th}`)}</b>
                   </button>
@@ -150,7 +156,13 @@ export function Onboarding() {
               <p className="ob-sub">{t('onboarding.levelHint')}</p>
               <div className="ob-cards ob-grid ob-levels">
                 {LEVELS.map((l) => (
-                  <button key={l} type="button" className={'ob-card' + (level === l ? ' sel' : '')} aria-pressed={level === l} onClick={() => setLevel(l)}>
+                  <button
+                    key={l}
+                    type="button"
+                    className={'ob-card' + (level === l ? ' sel' : '')}
+                    aria-pressed={level === l}
+                    onClick={() => setLevel(l)}
+                  >
                     <b>{t(`app.level.${l}`)}</b>
                     <span>{t(`onboarding.level-${l}`)}</span>
                   </button>

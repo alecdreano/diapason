@@ -1,13 +1,15 @@
 import { loadJson, saveJson } from '@/app/storage';
 
-/** Sons de guitare : des notes enregistrées (dossier `public/sounds/<id>/`, une par demi-ton). Le choix est mémorisé et vaut pour tous les modules. */
-export type Voice = 'steel' | 'nylon' | 'clean' | 'jazz';
+/** Sons (guitares et pianos) : des notes enregistrées (dossier `public/sounds/<id>/`, une par demi-ton). Le choix est mémorisé et vaut pour tous les modules. */
+export type Voice = 'steel' | 'nylon' | 'clean' | 'jazz' | 'concert' | 'salon';
 
 export const VOICES: readonly { id: Voice; name: string; hint: string }[] = [
   { id: 'steel', name: 'Feu de camp', hint: 'Folk' },
   { id: 'nylon', name: 'Sérénade', hint: 'Classique' },
   { id: 'clean', name: 'Cristal', hint: 'Électrique' },
   { id: 'jazz', name: 'Velours', hint: 'Jazz' },
+  { id: 'concert', name: 'Grand concert', hint: 'Piano' },
+  { id: 'salon', name: 'Salon', hint: 'Piano' },
 ];
 
 export const DEFAULT_VOICE: Voice = 'steel';

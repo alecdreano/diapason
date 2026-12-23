@@ -159,7 +159,7 @@
 .dict2-block:nth-child(2) {
   flex: none; /* la fondamentale ne se tronque jamais */
 }
-.dict2-block:last-child {
+.dict2-block:nth-child(3) {
   flex: 0 1 auto; /* le nom du type/de la gamme se tronque en dernier recours */
 }
 .dict2-side .ck-back {
@@ -664,5 +664,136 @@
   .ck-step2 .ck-more {
     flex: none;
     min-height: 40px;
+  }
+}
+
+.dict-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Positions → manche : moins d'air entre le sélecteur et le haut du manche (la flèche invisible garde sa place, mais plus basse) */
+.pos + .neck-nav.v {
+  margin-top: calc(var(--s-3) - var(--s-5)); /* barre de positions → flèche : 12 px */
+}
+.neck-nav.v .neck-arrow {
+  height: 24px;
+}
+.neck-nav.v {
+  gap: 0;
+}
+
+/* Étiquettes du manche (notes ↔ degrés) : une icône à droite des paramètres */
+.dict2-labels {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  margin-left: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--r-pill);
+  background: var(--surface);
+  color: var(--ink-2);
+  touch-action: manipulation;
+  transition:
+    background var(--t-fast),
+    color var(--t-fast),
+    border-color var(--t-fast);
+}
+.dict2-labels:hover {
+  border-color: var(--ink);
+}
+.dict2-labels[aria-pressed='true'] {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--paper);
+}
+.dict2-labels:focus-visible {
+  outline: 2px solid var(--accent-deep);
+  outline-offset: 2px;
+}
+
+/* Flèches du manche : tout près de la touche, avec exactement la même distance en haut et en bas */
+.neck-nav.v .dict-board svg {
+  margin-block: -4px;
+}
+
+/* Légende des couleurs et notes de l'accord / de la gamme : centrées */
+.dict2-main .deg-legend {
+  justify-content: center;
+}
+.dict2-main .dict-notes {
+  margin-inline: auto;
+}
+
+/* Pas de barre de défilement visible dans les dictionnaires (le défilement reste possible) */
+.dict2-main,
+.dict2-side,
+.dict-board,
+.dict-board .fretboard {
+  scrollbar-width: none;
+}
+.dict2-main::-webkit-scrollbar,
+.dict2-side::-webkit-scrollbar,
+.dict-board::-webkit-scrollbar,
+.dict-board .fretboard::-webkit-scrollbar {
+  display: none;
+}
+
+/* Doigté en grand : on touche les cordes une à une pour entendre chaque note */
+.cz-pos {
+  font: 500 var(--fs-small) var(--font-ui);
+  color: var(--ink-3);
+}
+.cz-body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s-3);
+}
+.cz-body .chord-diagram {
+  width: min(100%, 440px, calc((100dvh - 262px) * 0.88));
+  min-width: 220px;
+  height: auto;
+}
+.cz-body .cd-hit {
+  cursor: pointer;
+}
+.cz-hint {
+  margin: 0;
+  color: var(--ink-3);
+  font-size: var(--fs-small);
+  text-align: center;
+}
+
+.cz-side {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s-3);
+}
+/* Ordinateur : le schéma à gauche, la légende et l'écoute à droite → tout tient dans la fenêtre, sans défilement */
+@media (min-width: 641px) {
+  .cz-body {
+    flex-direction: row;
+    justify-content: center;
+    gap: var(--s-7, 48px);
+  }
+  .cz-body .chord-diagram {
+    width: min(60%, 480px, calc((100dvh - 215px) * 0.88));
+  }
+  .cz-side {
+    align-items: flex-start;
+    gap: var(--s-5);
+  }
+  .cz-side .deg-legend {
+    flex-direction: column;
+    margin: 0;
   }
 }

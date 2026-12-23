@@ -224,7 +224,6 @@ describe('application : routes', () => {
       '/bases': 'Les bases',
       '/accords': 'Les accords',
       '/gammes': 'Les gammes',
-      '/manche': 'Le manche',
       '/rythme': 'Le rythme',
       '/intervalles': 'Les intervalles',
       '/technique': 'La technique',
@@ -406,7 +405,7 @@ describe("parcours d'accueil", () => {
     fireEvent.click(screen.getByRole('button', { name: 'Dark' }));
     expect(window.localStorage.getItem('diapason.theme')).toBe('"dark"');
     fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
-    expect(screen.getByText('Which guitar sound?')).toBeTruthy();
+    expect(screen.getByText('Which sound?')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
     fireEvent.click(screen.getByRole('button', { name: /Advanced/ }));
     expect(window.localStorage.getItem('diapason.level')).toBe('3');

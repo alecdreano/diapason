@@ -3,19 +3,20 @@ import './dictionary.css';
 import { usePreferences } from '@/app/preferences';
 import { useI18n } from '@/i18n';
 import { chordFullNameL } from '@/i18n/names';
-import { playChord } from '@/audio/engine';
+import { playChord, playNote } from '@/audio/engine';
 import { positionsFor } from '@/data/chordPositions';
 import { typeLabel } from '@/modules/chords/selection';
 import { positionLabel } from '@/modules/chords/view';
 import { RootGrid } from '@/modules/shared/RootGrid';
 import { ChordDiagram } from '@/ui/ChordDiagram';
 import { ParamPill } from '@/ui/ParamPill';
+import { PlayButton } from '@/ui/PlayButton';
 import { ChordTypeCards } from './ChordTypeCards';
 import { NoteChips } from './NoteChips';
 import { ChoiceStep, FunnelBack, RootStep } from './Funnel';
 import { DegreeLegend } from '@/ui/DegreeLegend';
 import { voicingDegrees } from '@/modules/chords/view';
-import { CHORD_TYPES, type ChordTypeId, type Note, chordNotes, chordSymbol, simpleDegree, voicingMidi } from '@/theory';
+import { CHORD_TYPES, type ChordTypeId, type Note, analyzeVoicing, chordNotes, chordSymbol, simpleDegree, voicingMidi } from '@/theory';
 
 /**
  * Dictionnaire d'accords en trois écrans, chacun léger :
@@ -29,7 +30,8 @@ export function ChordDictionary() {
   const { t, locale } = useI18n();
   const [root, setRoot] = useState<Note | null>(null);
   const [type, setType] = useState<ChordTypeId | null>(null);
-  const [playing, setPlaying] = useState<string | null>(null);
+  /** Doigté affiché en grand (null = liste des doigtés). */
+  const [zoomId, setZoomId] = useState<string | null>(null);
   const def = type ? CHORD_TYPES[type] : null;
   const positions = useMemo(() => (root && type ? positionsFor(root, type) : []), [root, type]);
 
@@ -40,6 +42,40 @@ export function ChordDictionary() {
       <ChoiceStep title={t('home-tools.chord-title-type')} backLabel={t('home-tools.chord-change-root')} onBack={() => setRoot(null)}>
         <ChordTypeCards root={root} current={null} onPick={setType} />
       </ChoiceStep>
+    );
+  }
+
+  const zoomed = zoomId ? positions.find((p) => p.id === zoomId) : undefined;
+  if (zoomed) {
+    const analysis = analyzeVoicing(zoomed.voicing, root, def);
+    const name = chordSymbol(root, def, notation);
+    return (
+      <div className="ck cz">
+        <header className="ck-head">
+          <FunnelBack onClick={() => setZoomId(null)} label={t('home-tools.zoom-back')} />
+          <h3 className="ck-title">
+            {name} <span className="cz-pos">{positionLabel(zoomed, fmt, true, locale)}</span>
+          </h3>
+        </header>
+        <div className="cz-body">
+          <ChordDiagram
+            frets={zoomed.voicing.frets}
+            fingers={zoomed.voicing.fingers}
+            barre={zoomed.voicing.barre}
+            degrees={voicingDegrees(zoomed.voicing, root, def)}
+            labels={analysis.map((a) => (a ? { text: fmt(a.note), emphasis: simpleDegree(a.interval) === 1 } : null))}
+            onStringClick={(string) => {
+              const a = analysis.find((x) => x?.string === string);
+              if (a) playNote(a.midi);
+            }}
+            ariaLabel={t('home-tools.diagram', { name: chordFullNameL(locale, root, def, notation) })}
+          />
+          <div className="cz-side">
+            <DegreeLegend degrees={def.intervals.map((iv) => simpleDegree(iv))} />
+            <PlayButton start={() => playChord(voicingMidi(zoomed.voicing))}>{t('home-tools.zoom-play')}</PlayButton>
+          </div>
+        </div>
+      </div>
     );
   }
 
@@ -86,17 +122,7 @@ export function ChordDictionary() {
       <section className="dict2-main" aria-live="polite">
         {
           <>
-            <header className="dict2-hero">
-              <h3 className="dict-name">{chordSymbol(root, def, notation)}</h3>
-              <div className="dict-sub">
-                <span>{chordFullNameL(locale, root, def, notation)}</span>
-                <NoteChips
-                  root={root}
-                  notes={chordNotes(root, def).map((n, i) => ({ note: n, interval: def.intervals[i]! }))}
-                  label={t('home-tools.chord-notes')}
-                />
-              </div>
-            </header>
+            <h3 className="dict-name dict-sr">{chordSymbol(root, def, notation)}</h3>
             {positions.length === 0 ? (
               <p className="muted">{t('home-tools.no-voicing')}</p>
             ) : (
@@ -106,13 +132,8 @@ export function ChordDictionary() {
                     key={p.id}
                     type="button"
                     className="dict-card"
-                    data-on={playing === p.id}
-                    onClick={() => {
-                      setPlaying(p.id);
-                      playChord(voicingMidi(p.voicing));
-                      window.setTimeout(() => setPlaying((c) => (c === p.id ? null : c)), 1200);
-                    }}
-                    aria-label={t('home-tools.listen', {
+                    onClick={() => setZoomId(p.id)}
+                    aria-label={t('home-tools.zoom-open', {
                       name: chordSymbol(root, def, notation),
                       position: positionLabel(p, fmt, false, locale),
                     })}
@@ -130,6 +151,11 @@ export function ChordDictionary() {
               </div>
             )}
             <DegreeLegend degrees={def.intervals.map((iv) => simpleDegree(iv))} />
+            <NoteChips
+              root={root}
+              notes={chordNotes(root, def).map((n, i) => ({ note: n, interval: def.intervals[i]! }))}
+              label={t('home-tools.chord-notes')}
+            />
           </>
         }
       </section>

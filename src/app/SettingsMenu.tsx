@@ -111,6 +111,7 @@ export function SettingsMenu() {
         className="settings-btn"
         aria-haspopup="dialog"
         aria-expanded={open}
+        aria-label={t('app.settings.button')}
         onClick={() => setOpen((v) => !v)}
       >
         <svg
@@ -127,7 +128,7 @@ export function SettingsMenu() {
           <circle cx="16" cy="7" r="2" />
           <circle cx="8" cy="17" r="2" />
         </svg>
-        {t('app.settings.button')}
+        <span className="settings-label">{t('app.settings.button')}</span>
       </button>
       {open && (
         <>

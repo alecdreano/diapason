@@ -3,13 +3,11 @@ import './dictionary.css';
 import { usePreferences } from '@/app/preferences';
 import { useI18n } from '@/i18n';
 import { scaleName } from '@/i18n/names';
-import { playNote, playSequence } from '@/audio/engine';
+import { playNote } from '@/audio/engine';
 import { RootGrid } from '@/modules/shared/RootGrid';
-import { Segmented } from '@/ui/Controls';
 import { ParamPill } from '@/ui/ParamPill';
 import { type FretMark, Fretboard, useNarrow } from '@/ui/Fretboard';
 import { MAX_PAN, panWindow } from '@/ui/neckWindow';
-import { PlayButton } from '@/ui/PlayButton';
 import {
   type FretPosition,
   type Note,
@@ -20,7 +18,6 @@ import {
   mod,
   pitchClass,
   scalePositions,
-  scaleRunMidi,
   scaleTones,
   simpleDegree,
 } from '@/theory';
@@ -124,17 +121,37 @@ export function ScaleDictionary() {
             )}
           </ParamPill>
         </div>
+        <button
+          type="button"
+          className="dict2-labels"
+          aria-pressed={labels === 'degrees'}
+          aria-label={`${t('home-tools.labels')} : ${t(labels === 'notes' ? 'home-tools.notes' : 'home-tools.degrees')}`}
+          title={`${t('home-tools.labels')} : ${t(labels === 'notes' ? 'home-tools.notes' : 'home-tools.degrees')}`}
+          onClick={() => setLabels((l) => (l === 'notes' ? 'degrees' : 'notes'))}
+        >
+          <svg
+            viewBox="0 0 24 24"
+            width="20"
+            height="20"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M3 12.5V4h8.5L21 13.5 13.5 21z" />
+            <circle cx="7.5" cy="8.5" r="1.2" fill="currentColor" stroke="none" />
+          </svg>
+        </button>
       </aside>
 
       <section className="dict2-main" aria-live="polite">
         {
           <>
-            <header className="dict2-hero">
-              <h3 className="dict-name">
-                {fmt(root)} <span>{scaleName(locale, id).toLowerCase()}</span>
-              </h3>
-              <NoteChips root={root} notes={tones} label={t('home-tools.scale-notes')} />
-            </header>
+            <h3 className="dict-name dict-sr">
+              {fmt(root)} <span>{scaleName(locale, id).toLowerCase()}</span>
+            </h3>
             <div className="pos">
               <span className="pos-label">{t('scales.position')}</span>
               <div
@@ -210,21 +227,7 @@ export function ScaleDictionary() {
               </button>
             </div>
             <DegreeLegend degrees={tones.map((tn) => simpleDegree(tn.interval))} />
-            <div className="dict-actions">
-              <PlayButton start={() => playSequence(scaleRunMidi(48 + pitchClass(root), scale), 330)}>
-                {t('home-tools.listen-scale')}
-              </PlayButton>
-              <Segmented
-                pill
-                label={t('home-tools.labels')}
-                value={labels}
-                onChange={setLabels}
-                options={[
-                  { value: 'notes', label: t('home-tools.notes') },
-                  { value: 'degrees', label: t('home-tools.degrees') },
-                ]}
-              />
-            </div>
+            <NoteChips root={root} notes={tones} label={t('home-tools.scale-notes')} />
           </>
         }
       </section>

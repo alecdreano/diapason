@@ -308,93 +308,6 @@
   letter-spacing: -0.02em;
   text-align: center;
 }
-.g-tempo-choices {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: var(--s-4);
-}
-.g-tempo-choice {
-  position: relative;
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--s-2);
-  padding: var(--s-6) var(--s-4) var(--s-5);
-  min-height: 260px;
-  border: 1px solid var(--ink);
-  border-radius: 14px;
-  background: var(--ink);
-  color: var(--paper);
-  text-align: center;
-  transition:
-    transform var(--t-base) var(--ease),
-    background var(--t-base),
-    border-color var(--t-base);
-  animation: g-tempo-rise var(--t-slow) var(--ease) both;
-}
-.g-tempo-choice:nth-child(2) {
-  animation-delay: 80ms;
-}
-.g-tempo-choice:nth-child(3) {
-  animation-delay: 160ms;
-}
-.g-tempo-choice::before {
-  content: '';
-  position: absolute;
-  inset: -30% -10% auto;
-  height: 70%;
-  background: radial-gradient(closest-side, color-mix(in srgb, var(--accent) 45%, transparent), transparent);
-  opacity: 0.55;
-  transition: opacity var(--t-base);
-  pointer-events: none;
-}
-.g-tempo-choice:hover {
-  transform: translateY(-4px);
-  background: var(--accent-deep);
-  border-color: var(--accent-deep);
-}
-.g-tempo-choice:hover::before {
-  opacity: 0.9;
-}
-.g-tempo-choice:focus-visible {
-  outline: 2px solid var(--accent-deep);
-  outline-offset: 3px;
-}
-.g-tempo-choice-icon {
-  position: relative;
-  margin-bottom: auto;
-}
-.g-tempo-choice-icon svg {
-  width: 130px;
-  height: 88px;
-  fill: currentColor;
-  stroke: currentColor;
-  stroke-width: 2.5;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  overflow: visible;
-}
-.g-tempo-choice-icon svg .s {
-  fill: none;
-  opacity: 0.7;
-}
-.g-tempo-choice-icon svg .f {
-  opacity: 0.35;
-}
-.g-tempo-choice-icon svg path:not(.s) {
-  fill: none;
-}
-.g-tempo-choice b {
-  position: relative;
-  font: 400 30px / 1.1 var(--font-display);
-  letter-spacing: -0.02em;
-}
-.g-tempo-choice > span:last-child {
-  position: relative;
-  font-size: var(--fs-small);
-  opacity: 0.75;
-}
 .g-tempo-crumb {
   display: inline-flex;
   align-items: center;
@@ -420,11 +333,6 @@
   from {
     opacity: 0;
     transform: translateY(12px);
-  }
-}
-@media (max-width: 760px) {
-  .g-tempo-choices {
-    grid-template-columns: minmax(0, 1fr);
   }
 }
 
@@ -475,18 +383,6 @@
   min-height: 44px;
 }
 @media (hover: none) {
-  .g-tempo-choice:hover {
-    transform: none;
-    background: var(--ink);
-    border-color: var(--ink);
-  }
-  .g-tempo-choice:hover::before {
-    opacity: 0.55;
-  }
-  .g-tempo-choice:active {
-    background: var(--accent-deep);
-    border-color: var(--accent-deep);
-  }
   .g-tempo-crumb:hover {
     background: none;
     color: inherit;
@@ -501,33 +397,6 @@
   .g-tempo-input input {
     font-size: 44px; /* ≥ 16 px : pas de zoom iOS */
     min-height: 48px;
-  }
-}
-@media (max-width: 760px) {
-  .g-tempo-choice {
-    flex-direction: row;
-    justify-content: flex-start;
-    min-height: 96px;
-    padding: var(--s-4);
-    gap: var(--s-4);
-    text-align: left;
-  }
-  .g-tempo-choice-icon {
-    margin-bottom: 0;
-    flex: none;
-  }
-  .g-tempo-choice-icon svg {
-    width: 84px;
-    height: 56px;
-  }
-  .g-tempo-choice b {
-    font-size: 24px;
-  }
-  .g-tempo-choice > span:last-child {
-    flex: 1;
-  }
-  .g-tempo-choices {
-    gap: var(--s-3);
   }
 }
 @media (max-width: 480px) {
@@ -569,7 +438,231 @@
   .g-tempo-q {
     font-size: 56px;
   }
-  .g-tempo-choice {
-    min-height: 84px;
+}
+
+/* ---- Entrée « Quel exercice ? » : mêmes cartes que Reconnaître (vignette teintée, titre en Fraunces, flèche) ---- */
+.g-tempo-opts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--s-4);
+}
+.g-tempo-opt {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--s-4);
+  padding: var(--s-3);
+  text-align: left;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  color: inherit;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    border-color var(--t-fast),
+    transform var(--t-base) var(--ease);
+}
+.g-tempo-opt::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 3px;
+  width: 0;
+  background: var(--accent);
+  transition: width var(--t-slow) var(--ease);
+}
+.g-tempo-opt:hover {
+  border-color: var(--ink);
+  transform: translateY(-3px);
+}
+.g-tempo-opt:hover::after {
+  width: 100%;
+}
+.g-tempo-opt:active {
+  transform: scale(0.98);
+}
+.g-tempo-opt:focus-visible {
+  outline: 2px solid var(--accent-deep);
+  outline-offset: 3px;
+}
+.g-tempo-opt-icon {
+  align-self: stretch;
+  display: grid;
+  place-items: center;
+  height: 124px;
+  background: var(--accent-soft);
+  border-radius: var(--r-sm);
+  color: var(--accent);
+}
+.g-tempo-opt-icon svg {
+  width: 136px;
+  height: 92px;
+  fill: currentColor;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  overflow: visible;
+}
+.g-tempo-opt-icon svg .s {
+  fill: none;
+  opacity: 0.6;
+}
+.g-tempo-opt-icon svg .f {
+  opacity: 0.35;
+}
+.g-tempo-opt-icon svg path:not(.s) {
+  fill: none;
+}
+.g-tempo-opt-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding: 0 var(--s-2) var(--s-2);
+}
+.g-tempo-opt b {
+  font: 400 24px / 1.1 var(--font-display);
+  letter-spacing: -0.015em;
+}
+.g-tempo-opt-blurb {
+  color: var(--ink-2);
+  font-size: var(--fs-small);
+}
+@media (hover: none) {
+  .g-tempo-opt:hover {
+    transform: none;
+    border-color: var(--line);
   }
+  .g-tempo-opt:hover::after {
+    width: 0;
+  }
+}
+@media (max-width: 760px) {
+  .g-tempo-opts {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s-3);
+  }
+  .g-tempo-opt {
+    flex-direction: row;
+    align-items: center;
+    gap: var(--s-4);
+    min-height: 88px;
+    padding: var(--s-4) var(--s-5);
+  }
+  .g-tempo-opt-icon {
+    align-self: auto;
+    flex: none;
+    width: 64px;
+    height: auto;
+    background: none;
+    border-radius: 0;
+  }
+  .g-tempo-opt-icon svg {
+    width: 64px;
+    height: 44px;
+  }
+  .g-tempo-opt-text {
+    padding: 0;
+    padding-right: var(--s-6);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .g-tempo-opt,
+  .g-tempo-opt::after {
+    transition: none;
+  }
+}
+
+/* ---- Mise en page stable : disque et zone d'infos/boutons de taille fixe, rien ne bouge d'une phase à l'autre ---- */
+.g-tempo-body {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--s-7);
+  width: 100%;
+  max-width: 760px;
+}
+.g-tempo-body .g-tempo-stage {
+  width: 300px;
+}
+.g-tempo-dock {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  gap: var(--s-4);
+  height: 300px;
+  min-width: 0;
+}
+.g-tempo-info {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-3);
+  min-height: 0;
+  overflow: hidden;
+}
+.g-tempo-info .g-tempo-result {
+  gap: var(--s-2);
+}
+.g-tempo-info .g-tempo-frieze {
+  max-width: 340px;
+  height: auto;
+}
+.g-tempo-act {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-3);
+  height: 52px; /* réservée même sans bouton */
+}
+.g-tempo-act .btn {
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: 220px;
+  min-height: 48px;
+  padding-inline: var(--s-4);
+}
+.g-tempo-act .g-actions-primary {
+  min-width: 0;
+  padding: 0 var(--s-4);
+}
+@media (max-width: 760px) {
+  .g-tempo-body {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    gap: var(--s-3);
+  }
+  .g-tempo-body .g-tempo-stage {
+    width: min(100%, 260px, 28dvh);
+  }
+  .g-tempo-dock {
+    width: 100%;
+    height: 206px;
+    gap: var(--s-3);
+  }
+  .g-tempo-info .g-tempo-frieze {
+    max-width: 210px;
+  }
+  .g-tempo-info .g-tempo-verdict {
+    font-size: 24px;
+  }
+  .g-tempo-act .btn {
+    max-width: none;
+  }
+  .g-tempo-bpm {
+    font-size: 52px;
+  }
+}
+
+/* Fenêtre à hauteur fixe : le jeu est centré verticalement (entrée comme manches) */
+.hl-content[data-id='tempo'] {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
 }

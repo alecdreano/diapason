@@ -23,7 +23,6 @@ import {
   type Verdict,
 } from './tempoLogic';
 import './tempo.css';
-import { GameActions } from './GameActions';
 import { Choices, GameSettings } from './kit/GameSettings';
 import { GameTop } from './kit/GameTop';
 import { ScoreBar } from './kit/ScoreBar';
@@ -375,21 +374,23 @@ export function TempoGame() {
     return (
       <div className="g-tempo g-tempo-funnel">
         <h3 className="g-tempo-fq">{t('home-tempo.which')}</h3>
-        <div className="g-tempo-choices">
+        <div className="g-tempo-opts">
           {MODES.map((m) => (
             <button
               key={m.id}
               type="button"
-              className="g-tempo-choice"
+              className="g-tempo-opt"
               onClick={() => {
                 setChosen(true);
                 setMode(m.id);
                 beginRound(m.id);
               }}
             >
-              <span className="g-tempo-choice-icon">{ICONS[m.id]}</span>
-              <b>{t(`home-tempo.mode-${m.id}`)}</b>
-              <span>{t(`home-tempo.blurb-${m.id}`)}</span>
+              <span className="g-tempo-opt-icon">{ICONS[m.id]}</span>
+              <span className="g-tempo-opt-text">
+                <b>{t(`home-tempo.mode-${m.id}`)}</b>
+                <span className="g-tempo-opt-blurb">{t(`home-tempo.blurb-${m.id}`)}</span>
+              </span>
             </button>
           ))}
         </div>
@@ -410,137 +411,152 @@ export function TempoGame() {
       />
       <ScoreBar score={score} best={best} />
 
-      <div className={`g-tempo-stage ${phase === 'result' ? 'solved' : ''}`}>
-        {phase === 'result' && result ? (
-          <AccuracyRing points={result.value === null ? 0 : result.points} verdict={result.verdict} />
-        ) : (
-          <TimeRing ratio={mode !== 'guess' && phase === 'play' ? taps.length / TAPS_NEEDED : 0} />
-        )}
-        <button
-          type="button"
-          className={`g-tempo-disc ${canTap ? 'tappable' : ''}`}
-          onPointerDown={(e) => {
-            e.preventDefault();
-            onTap();
-          }}
-          disabled={!canTap}
-          aria-label={canTap ? t('home-tempo.tap-zone') : t('home-tempo.tempo')}
-        >
-          {playing || canTap ? <i key={pulse} className="g-tempo-wave" /> : null}
-          {phase === 'idle' ? (
-            <span className="g-tempo-note">♩</span>
-          ) : showBpm ? (
-            <>
-              <span className="g-tempo-bpm">
-                {result?.value !== undefined && phase === 'result' && mode !== 'guess' ? (result.value ?? '–') : target}
-              </span>
-              <span className="g-tempo-unit">{t('home-tempo.bpm')}</span>
-              <span className="g-tempo-name">{tempoName(target)}</span>
-            </>
+      <div className="g-tempo-body">
+        <div className={`g-tempo-stage ${phase === 'result' ? 'solved' : ''}`}>
+          {phase === 'result' && result ? (
+            <AccuracyRing points={result.value === null ? 0 : result.points} verdict={result.verdict} />
           ) : (
-            <span className="g-tempo-q">?</span>
+            <TimeRing ratio={mode !== 'guess' && phase === 'play' ? taps.length / TAPS_NEEDED : 0} />
           )}
-        </button>
-        {mode === 'repro' && phase === 'play' && playing && (
-          <div className="g-tempo-count" aria-hidden="true">
-            {[1, 2, 3, 4].map((n) => (
-              <span key={n} className={beat >= n ? 'on' : ''} />
-            ))}
-          </div>
-        )}
-      </div>
-
-      {phase === 'idle' && (
-        <div className="g-tempo-actions">
-          <p className="g-tempo-hint">{t(`home-tempo.hint-${mode}`)}</p>
-          <button type="button" className="btn" onClick={() => beginRound(mode)}>
-            {t('home-tempo.play')}
+          <button
+            type="button"
+            className={`g-tempo-disc ${canTap ? 'tappable' : ''}`}
+            onPointerDown={(e) => {
+              e.preventDefault();
+              onTap();
+            }}
+            disabled={!canTap}
+            aria-label={canTap ? t('home-tempo.tap-zone') : t('home-tempo.tempo')}
+          >
+            {playing || canTap ? <i key={pulse} className="g-tempo-wave" /> : null}
+            {phase === 'idle' ? (
+              <span className="g-tempo-note">♩</span>
+            ) : showBpm ? (
+              <>
+                <span className="g-tempo-bpm">
+                  {result?.value !== undefined && phase === 'result' && mode !== 'guess' ? (result.value ?? '–') : target}
+                </span>
+                <span className="g-tempo-unit">{t('home-tempo.bpm')}</span>
+                <span className="g-tempo-name">{tempoName(target)}</span>
+              </>
+            ) : (
+              <span className="g-tempo-q">?</span>
+            )}
           </button>
+          {mode === 'repro' && phase === 'play' && playing && (
+            <div className="g-tempo-count" aria-hidden="true">
+              {[1, 2, 3, 4].map((n) => (
+                <span key={n} className={beat >= n ? 'on' : ''} />
+              ))}
+            </div>
+          )}
         </div>
-      )}
 
-      {phase === 'play' && mode === 'guess' && (
         <form
-          className="g-tempo-guess"
+          className="g-tempo-dock"
           onSubmit={(e) => {
             e.preventDefault();
-            submitGuess();
+            if (phase === 'play' && mode === 'guess') submitGuess();
           }}
         >
-          <label className="g-tempo-input">
-            <input
-              inputMode="numeric"
-              autoFocus
-              placeholder={t('home-tempo.bpm')}
-              value={text}
-              aria-label={t('home-tempo.guess-label')}
-              onChange={(e) => setText(e.target.value.replace(/\D/g, '').slice(0, 3))}
-            />
-            <span>{t('home-tempo.bpm')}</span>
-          </label>
-          <button type="submit" className="btn" disabled={!validGuess}>
-            {t('home-tempo.send')}
-          </button>
-          <p className="g-tempo-hint">{t('home-tempo.between', { min: GUESS_MIN, max: GUESS_MAX })}</p>
-        </form>
-      )}
+          <div className="g-tempo-info">
+            {phase === 'idle' && <p className="g-tempo-hint">{t(`home-tempo.hint-${mode}`)}</p>}
 
-      {phase === 'play' && mode !== 'guess' && (
-        <div className="g-tempo-live">
-          <p className="g-tempo-hint">
-            {taps.length === 0
-              ? mode === 'repro' && playing
-                ? t('home-tempo.listen4')
-                : t('home-tempo.tap-start')
-              : `${estimate ? num(locale, estimate.bpm) + ' ' + t('home-tempo.bpm') : '…'} · ${taps.length}/${TAPS_NEEDED}`}
-          </p>
-          {taps.length > 1 && <Frieze devs={devs} />}
-        </div>
-      )}
+            {phase === 'play' && mode === 'guess' && (
+              <>
+                <label className="g-tempo-input">
+                  <input
+                    inputMode="numeric"
+                    autoFocus
+                    placeholder={t('home-tempo.bpm')}
+                    value={text}
+                    aria-label={t('home-tempo.guess-label')}
+                    onChange={(e) => setText(e.target.value.replace(/\D/g, '').slice(0, 3))}
+                  />
+                  <span>{t('home-tempo.bpm')}</span>
+                </label>
+                <p className="g-tempo-hint">{t('home-tempo.between', { min: GUESS_MIN, max: GUESS_MAX })}</p>
+              </>
+            )}
 
-      {phase === 'result' && result && (
-        <div className="g-tempo-result" role="status">
-          <span className={`g-tempo-verdict ${result.verdict}`}>
-            {result.value === null ? t('home-tempo.too-few') : t(`home-tempo.verdict-${result.verdict}`)}
-          </span>
-          {result.value !== null && (
-            <p className="g-tempo-detail">
-              {mode === 'guess' ? (
-                tr('home-tempo.detail-guess', {
-                  value: <b>{result.value}</b>,
-                  target: (
-                    <b>
-                      {target} {t('home-tempo.bpm')}
-                    </b>
-                  ),
-                  pct: signed(locale, ((result.value - target) / target) * 100),
-                })
-              ) : (
-                <>
-                  {tr('home-tempo.detail-tap', {
-                    value: (
-                      <b>
-                        {num(locale, result.value)} {t('home-tempo.bpm')}
-                      </b>
-                    ),
-                    target: <b>{target}</b>,
-                    pct: signed(locale, result.pct * Math.sign(result.value - target)),
-                  })}
-                  {result.cv !== undefined && <> · {t(`home-tempo.steady-${steadinessOf(result.cv)}`)}</>}
-                </>
-              )}
-            </p>
-          )}
-          {result.devs && result.devs.length > 1 && <Frieze devs={result.devs} />}
-          <GameActions primary={{ label: t('home-tempo.next'), onClick: () => beginRound(mode), autoFocus: true }}>
-            {mode !== 'tap' && (
-              <button type="button" className="btn ghost" onClick={() => (playing ? stopClicks() : startClicks(target))}>
-                {playing ? t('home-tempo.cut') : t('home-tempo.listen')}
+            {phase === 'play' && mode !== 'guess' && (
+              <>
+                <p className="g-tempo-hint">
+                  {taps.length === 0
+                    ? mode === 'repro' && playing
+                      ? t('home-tempo.listen4')
+                      : t('home-tempo.tap-start')
+                    : `${estimate ? num(locale, estimate.bpm) + ' ' + t('home-tempo.bpm') : '…'} · ${taps.length}/${TAPS_NEEDED}`}
+                </p>
+                {taps.length > 1 && <Frieze devs={devs} />}
+              </>
+            )}
+
+            {phase === 'result' && result && (
+              <div className="g-tempo-result" role="status">
+                <span className={`g-tempo-verdict ${result.verdict}`}>
+                  {result.value === null ? t('home-tempo.too-few') : t(`home-tempo.verdict-${result.verdict}`)}
+                </span>
+                {result.value !== null && (
+                  <p className="g-tempo-detail">
+                    {mode === 'guess' ? (
+                      tr('home-tempo.detail-guess', {
+                        value: <b>{result.value}</b>,
+                        target: (
+                          <b>
+                            {target} {t('home-tempo.bpm')}
+                          </b>
+                        ),
+                        pct: signed(locale, ((result.value - target) / target) * 100),
+                      })
+                    ) : (
+                      <>
+                        {tr('home-tempo.detail-tap', {
+                          value: (
+                            <b>
+                              {num(locale, result.value)} {t('home-tempo.bpm')}
+                            </b>
+                          ),
+                          target: <b>{target}</b>,
+                          pct: signed(locale, result.pct * Math.sign(result.value - target)),
+                        })}
+                        {result.cv !== undefined && <> · {t(`home-tempo.steady-${steadinessOf(result.cv)}`)}</>}
+                      </>
+                    )}
+                  </p>
+                )}
+                {result.devs && result.devs.length > 1 && <Frieze devs={result.devs} />}
+              </div>
+            )}
+          </div>
+
+          {/* Zone des boutons : toujours à la même place, vide quand il n'y a rien à faire */}
+          <div className="g-tempo-act">
+            {phase === 'idle' && (
+              <button type="button" className="btn g-actions-primary" onClick={() => beginRound(mode)}>
+                {t('home-tempo.play')}
               </button>
             )}
-          </GameActions>
-        </div>
-      )}
+            {phase === 'play' && mode === 'guess' && (
+              <button type="submit" className="btn g-actions-primary" disabled={!validGuess}>
+                {t('home-tempo.send')}
+              </button>
+            )}
+            {phase === 'result' && result && (
+              <>
+                {mode !== 'tap' && (
+                  <button type="button" className="btn ghost" onClick={() => (playing ? stopClicks() : startClicks(target))}>
+                    {playing ? t('home-tempo.cut') : t('home-tempo.listen')}
+                  </button>
+                )}
+                <button type="button" className="btn g-actions-primary" autoFocus onClick={() => beginRound(mode)}>
+                  {t('home-tempo.next')}
+                </button>
+              </>
+            )}
+          </div>
+        </form>
+      </div>
     </div>
   );
 }

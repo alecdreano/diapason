@@ -319,11 +319,6 @@ export function MelodyGame() {
       {question && (
         <>
           <div className="ear-mel-head">
-            <p className="ear-mel-prompt">{t('ear.melody.fm.prompt')}</p>
-            <span className="ear-mel-key">
-              {t(question.mode === 'major' ? 'ear.melody.keyMajor' : 'ear.melody.keyMinor', { tonic: fmt(question.tonic) })} ·{' '}
-              {t('ear.melody.fm.start', { note: fmt(names[question.degrees[0]! - 1]!) })}
-            </span>
             <div className="ear-mel-progress" role="img" aria-label={t('ear.melody.fm.progress', { n: found.length, total })}>
               {question.midis.map((_, i) => (
                 <i key={i} data-on={i < found.length} data-wrong={i === found.length && wrong !== null} />
@@ -332,23 +327,28 @@ export function MelodyGame() {
           </div>
 
           <GameActions primary={phase === 'done' ? { label: t('game-kit.continue'), onClick: next, ref: nextRef } : undefined}>
-            <button type="button" className="btn ghost" onClick={onPlayClick}>
-              {listening ? t('ear.melody.stopSound') : t('ear.melody.listenAgain')}
-            </button>
             {phase === 'asking' && (
-              <button type="button" className="btn ghost" onClick={giveUp}>
-                {t('ear.melody.fm.giveUp')}
-              </button>
+              <>
+                <button type="button" className="btn ghost" onClick={onPlayClick}>
+                  {listening ? t('ear.melody.stopSound') : t('ear.melody.listenAgain')}
+                </button>
+                <button type="button" className="btn ghost" onClick={giveUp}>
+                  {t('ear.melody.fm.giveUp')}
+                </button>
+              </>
             )}
           </GameActions>
 
-          <Fretboard
-            marks={marks}
-            minFret={0}
-            maxFret={zoneMax}
-            onPositionClick={phase === 'asking' ? onPosition : undefined}
-            ariaLabel={t('ear.melody.fm.board')}
-          />
+          <div className="ear-mel-neck">
+            <Fretboard
+              marks={marks}
+              minFret={0}
+              maxFret={zoneMax}
+              vLen={Math.min(700, 40 * zoneMax)}
+              onPositionClick={phase === 'asking' ? onPosition : undefined}
+              ariaLabel={t('ear.melody.fm.board')}
+            />
+          </div>
 
           <p className="ear-mel-status" role="status" aria-live="polite">
             {announce}

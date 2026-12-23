@@ -51,6 +51,7 @@
 .mq-answers {
   display: flex;
   flex-wrap: wrap;
+  justify-content: center;
   gap: var(--s-2);
   margin-top: var(--s-5);
 }
@@ -147,8 +148,6 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .mq-answers {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(72px, 1fr));
     gap: var(--s-3);
   }
   .mq-answer {
@@ -194,13 +193,82 @@
   flex-direction: column;
   gap: var(--s-4);
 }
-/* Téléphone : le manche est haut ; les réponses restent collées en bas de la fenêtre, toujours à portée du pouce */
+/* Le manche occupe la place restante ; réponses puis « Continuer » (place réservée) restent toujours à l'écran. */
+.mq-neck {
+  display: flex;
+  justify-content: center;
+}
+.mq-neck .fretboard:not(.vertical) {
+  width: 100%;
+}
+.mq-dock {
+  display: grid;
+  gap: var(--s-3);
+}
+.mq-dock .mq-answers {
+  margin-top: 0;
+}
+.mq-continue[data-hidden='true'] {
+  visibility: hidden;
+}
+.mq-continue .g-actions {
+  margin-top: 0;
+}
+.mq-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
 @media (max-width: 640px) {
-  .mq-answers {
-    position: sticky;
-    bottom: 0;
-    z-index: 2;
-    padding: var(--s-3) 0;
-    background: var(--paper);
+  .mq,
+  .mq-body {
+    gap: var(--s-3);
   }
+  .mq-neck {
+    height: clamp(190px, calc(100dvh - 352px), 460px);
+  }
+  .mq-neck .fretboard.vertical {
+    height: 100%;
+    max-width: none;
+    margin: 0;
+  }
+  .mq-neck .fretboard.vertical svg {
+    width: auto;
+    height: 100%;
+    max-width: 100%;
+  }
+  .mq-body[data-many='true'] .mq-neck {
+    height: clamp(150px, calc(100dvh - 436px), 440px);
+  }
+  .mq-body[data-many='true'] .mq-answer {
+    flex: 0 0 calc((100% - 5 * var(--s-2)) / 6);
+  }
+  .mq-body[data-many='true'] .mq-answer {
+    font-size: 19px;
+    line-height: 1.15;
+    min-height: 54px;
+  }
+  .mq-dock .mq-answers {
+    gap: var(--s-2);
+  }
+  .mq-dock .mq-answer {
+    flex: 0 0 calc((100% - 6 * var(--s-2)) / 7);
+    min-height: 52px;
+    padding-inline: 0;
+  }
+}
+
+/* Notes enharmoniques (Do♯ / Ré♭) : l'une sous l'autre */
+.mq-answer {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.mq-answer .mq-n + .mq-n {
+  font-size: 0.7em;
+  opacity: 0.75;
 }

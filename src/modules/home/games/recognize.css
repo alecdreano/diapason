@@ -671,87 +671,6 @@
 .g-rec-back-link:hover {
   color: var(--accent-deep);
 }
-.g-rec-choices {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--s-4);
-}
-.g-rec-choice {
-  position: relative;
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--s-2);
-  padding: var(--s-6) var(--s-4) var(--s-5);
-  min-height: 260px;
-  border: 1px solid var(--ink);
-  border-radius: 14px;
-  background: var(--ink);
-  color: var(--paper);
-  text-align: center;
-  transition:
-    transform var(--t-base) var(--ease),
-    background var(--t-base),
-    border-color var(--t-base);
-  animation: g-rec-rise var(--t-slow) var(--ease) both;
-}
-.g-rec-choice:nth-child(2) {
-  animation-delay: 80ms;
-}
-.g-rec-choice::before {
-  content: '';
-  position: absolute;
-  inset: -30% -10% auto;
-  height: 70%;
-  background: radial-gradient(closest-side, color-mix(in srgb, var(--accent) 45%, transparent), transparent);
-  opacity: 0.55;
-  transition: opacity var(--t-base);
-  pointer-events: none;
-}
-.g-rec-choice:hover {
-  transform: translateY(-4px);
-  background: var(--accent-deep);
-  border-color: var(--accent-deep);
-}
-.g-rec-choice:hover::before {
-  opacity: 0.9;
-}
-.g-rec-choice:focus-visible {
-  outline: 2px solid var(--accent-deep);
-  outline-offset: 3px;
-}
-.g-rec-choice-icon {
-  position: relative;
-  margin-bottom: auto;
-}
-.g-rec-choice-icon svg {
-  width: 130px;
-  height: 88px;
-  fill: currentColor;
-  stroke: currentColor;
-  stroke-width: 2.5;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  overflow: visible;
-}
-.g-rec-choice-icon svg .s {
-  fill: none;
-  opacity: 0.7;
-}
-.g-rec-choice-icon svg path:not(.s) {
-  fill: none;
-}
-.g-rec-choice b {
-  position: relative;
-  font: 400 30px / 1.1 var(--font-display);
-  letter-spacing: -0.02em;
-}
-.g-rec-choice > span:last-child {
-  position: relative;
-  font-size: var(--fs-small);
-  opacity: 0.75;
-}
 .g-rec-crumb {
   display: inline-flex;
   align-items: center;
@@ -866,14 +785,6 @@
 }
 .g-rec-front .g-rec-key b {
   color: var(--paper);
-}
-@media (max-width: 560px) {
-  .g-rec-choices {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .g-rec-choice {
-    min-height: 200px;
-  }
 }
 
 /* ---- Résultat : plus de carte qui se retourne, une scène qui s'ouvre ---- */
@@ -1142,7 +1053,6 @@
   -webkit-tap-highlight-color: transparent;
 }
 .g-rec-pill:active:not(:disabled),
-.g-rec-choice:active,
 .g-rec-roman:active,
 .g-rec-slot:active:not(:disabled) {
   transform: scale(0.97);
@@ -1171,18 +1081,6 @@
   .g-rec-roman:hover {
     background: none;
     border-color: var(--ink);
-  }
-  .g-rec-choice:hover {
-    transform: none;
-    background: var(--ink);
-    border-color: var(--ink);
-  }
-  .g-rec-choice:hover::before {
-    opacity: 0.55;
-  }
-  .g-rec-choice:active {
-    background: var(--accent-deep);
-    border-color: var(--accent-deep);
   }
   .g-rec-crumb:hover {
     background: none;
@@ -1245,31 +1143,6 @@
   .g-rec-fq {
     font-size: 26px;
   }
-  .g-rec-choice {
-    flex-direction: row;
-    justify-content: flex-start;
-    min-height: 96px;
-    padding: var(--s-4);
-    gap: var(--s-4);
-    text-align: left;
-  }
-  .g-rec-choice-icon {
-    margin-bottom: 0;
-    flex: none;
-  }
-  .g-rec-choice-icon svg {
-    width: 84px;
-    height: 56px;
-  }
-  .g-rec-choice b {
-    font-size: 24px;
-  }
-  .g-rec-choice > span:last-child {
-    flex: 1;
-  }
-  .g-rec-choices {
-    gap: var(--s-3);
-  }
   .g-rec-start::before,
   .g-rec-face.g-rec-front::before,
   .g-rec-back::before {
@@ -1315,22 +1188,6 @@
   }
   .g-rec-start {
     padding: var(--s-4);
-  }
-  .g-rec-choices {
-    grid-template-columns: 1fr 1fr;
-  }
-  .g-rec-choice {
-    flex-direction: row;
-    min-height: 84px;
-    padding: var(--s-3) var(--s-4);
-    text-align: left;
-  }
-  .g-rec-choice-icon {
-    margin-bottom: 0;
-  }
-  .g-rec-choice-icon svg {
-    width: 64px;
-    height: 44px;
   }
   .g-rec-answers {
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));

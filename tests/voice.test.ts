@@ -2,7 +2,7 @@ import { existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_VOICE, parseVoice, VOICES } from '@/audio/voice';
 
-describe('sons de guitare', () => {
+describe('sons (guitares et pianos)', () => {
   it('chaque son a un nom, une description et un identifiant unique', () => {
     expect(new Set(VOICES.map((v) => v.id)).size).toBe(VOICES.length);
     for (const v of VOICES) {

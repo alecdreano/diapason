@@ -225,18 +225,6 @@
     animation: none !important;
   }
 }
-
-/* Entrée à 4 choix : des cartes plus compactes que l'ancienne entrée à 2 cartes */
-.g-rec-choices4 .g-rec-choice {
-  min-height: 190px;
-  padding: var(--s-5) var(--s-3) var(--s-4);
-}
-.g-rec-choices4 .g-rec-choice:nth-child(3) {
-  animation-delay: 160ms;
-}
-.g-rec-choices4 .g-rec-choice:nth-child(4) {
-  animation-delay: 240ms;
-}
 /* Écran des intervalles : la consigne centrée au-dessus de la roue */
 .g-rec-wheelhead {
   display: flex;
@@ -244,39 +232,6 @@
   align-items: center;
   gap: var(--s-2);
   text-align: center;
-}
-
-/* Téléphone : les 4 cartes en grille 2 × 2 (icône au-dessus, nom, description courte), pour tenir sans défiler */
-@media (max-width: 560px) {
-  .g-rec-choices4 {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--s-3);
-  }
-  .g-rec-choices4 .g-rec-choice {
-    flex-direction: column;
-    align-items: center;
-    justify-content: flex-start; /* les titres restent alignés d'une carte à l'autre */
-    min-height: 168px;
-    padding: var(--s-4) var(--s-3);
-    gap: var(--s-2);
-    text-align: center;
-  }
-  .g-rec-choices4 .g-rec-choice-icon {
-    margin-bottom: 0;
-    flex: none;
-  }
-  .g-rec-choices4 .g-rec-choice-icon svg {
-    width: 72px;
-    height: 50px;
-  }
-  .g-rec-choices4 .g-rec-choice b {
-    font-size: 21px;
-  }
-  .g-rec-choices4 .g-rec-choice > span:last-child {
-    flex: none;
-    min-height: 2.6em;
-    font-size: 12px;
-  }
 }
 
 /* Dessous de la roue, une fois la réponse donnée : les notes ou les accords */
@@ -311,4 +266,155 @@
 .g-rec-slots + .rw .rw-caption.rw-dir {
   font-size: clamp(14px, 5.2cqw, 19px);
   white-space: nowrap;
+}
+
+/* ---- Entrée « Que veux-tu reconnaître ? » : mêmes cartes que l'accueil (fond clair, icône vermillon, titre en Fraunces, flèche) ---- */
+.g-rec-opts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s-4);
+}
+.g-rec-opt {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--s-2);
+  min-height: 160px;
+  padding: var(--s-5);
+  text-align: left;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  color: inherit;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    border-color var(--t-fast),
+    transform var(--t-base) var(--ease);
+}
+.g-rec-opt::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 3px;
+  width: 0;
+  background: var(--accent);
+  transition: width var(--t-slow) var(--ease);
+}
+.g-rec-opt:hover {
+  border-color: var(--ink);
+  transform: translateY(-3px);
+}
+.g-rec-opt:hover::after {
+  width: 100%;
+}
+.g-rec-opt:active {
+  transform: scale(0.98);
+}
+.g-rec-opt:focus-visible {
+  outline: 2px solid var(--accent-deep);
+  outline-offset: 3px;
+}
+.g-rec-opt-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.g-rec-opt-icon {
+  color: var(--accent);
+  margin-bottom: auto;
+}
+.g-rec-opt-icon svg {
+  width: 64px;
+  height: 44px;
+  fill: currentColor;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  overflow: visible;
+}
+.g-rec-opt-icon svg .s {
+  fill: none;
+  opacity: 0.6;
+}
+.g-rec-opt-icon svg path:not(.s) {
+  fill: none;
+}
+.g-rec-opt b {
+  font: 400 24px / 1.1 var(--font-display);
+  letter-spacing: -0.015em;
+}
+.g-rec-opt-blurb {
+  color: var(--ink-2);
+  font-size: var(--fs-small);
+}
+@media (hover: none) {
+  .g-rec-opt:hover {
+    transform: none;
+    border-color: var(--line);
+  }
+  .g-rec-opt:hover::after {
+    width: 0;
+  }
+}
+/* Téléphone : une colonne, chaque carte en ligne (icône à gauche, texte, flèche) */
+@media (max-width: 560px) {
+  .g-rec-opts {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s-3);
+  }
+  .g-rec-opt {
+    flex-direction: row;
+    align-items: center;
+    gap: var(--s-4);
+    min-height: 88px;
+    padding: var(--s-3) var(--s-5);
+  }
+  .g-rec-opt-icon {
+    flex: none;
+    margin-bottom: 0;
+  }
+  .g-rec-opt-text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+    padding-right: var(--s-5);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .g-rec-opt,
+  .g-rec-opt::after {
+    transition: none;
+  }
+}
+
+/* Grand écran : une vignette teintée porte l'icône en grand, la carte ne paraît plus vide */
+@media (min-width: 641px) {
+  .g-rec-opt {
+    min-height: 0;
+    padding: var(--s-3);
+    gap: var(--s-4);
+  }
+  .g-rec-opt-icon {
+    align-self: stretch;
+    display: grid;
+    place-items: center;
+    height: 124px;
+    margin-bottom: 0;
+    background: var(--accent-soft);
+    border-radius: var(--r-sm);
+  }
+  .g-rec-opt-icon svg {
+    width: 136px;
+    height: 92px;
+  }
+  .g-rec-opt-text {
+    padding: 0 var(--s-2) var(--s-2);
+  }
 }

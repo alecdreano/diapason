@@ -151,44 +151,56 @@ const ICONS = {
   ),
   intervals: icon(
     <>
-      <circle cx="18" cy="46" r="7" />
-      <circle cx="78" cy="18" r="7" />
-      <path d="M18 38 Q18 8 70 14" className="s" />
+      <path d="M6 14 H90 M6 32 H90 M6 50 H90" className="s" />
+      <circle cx="22" cy="50" r="7" />
+      <circle cx="70" cy="14" r="7" />
     </>,
   ),
   scales: icon(
     <>
-      <path d="M6 54 H24 V44 H42 V34 H54 V24 H72 V14 H90" className="s" />
-      <circle cx="15" cy="54" r="4" />
-      <circle cx="33" cy="44" r="4" />
-      <circle cx="48" cy="34" r="4" />
-      <circle cx="63" cy="24" r="4" />
-      <circle cx="81" cy="14" r="4" />
+      <path d="M6 14 H90 M6 32 H90 M6 50 H90" className="s" />
+      <path d="M28 8 V56 M51 8 V56 M74 8 V56" className="s" />
+      <circle cx="16" cy="50" r="5" />
+      <circle cx="40" cy="50" r="5" />
+      <circle cx="40" cy="32" r="5" />
+      <circle cx="62" cy="32" r="5" />
+      <circle cx="62" cy="14" r="5" />
     </>,
   ),
   types: icon(
     <>
-      <rect x="14" y="8" width="16" height="48" rx="8" />
-      <rect x="40" y="8" width="16" height="48" rx="8" className="s" />
-      <rect x="66" y="8" width="16" height="48" rx="8" />
+      <path d="M24 8 V56 M40 8 V56 M56 8 V56 M72 8 V56" className="s" />
+      <path d="M24 8 H72 M24 24 H72 M24 40 H72 M24 56 H72" className="s" />
+      <circle cx="48" cy="16" r="5.5" />
+      <circle cx="32" cy="32" r="5.5" />
+      <circle cx="64" cy="48" r="5.5" />
     </>,
   ),
   progressions: icon(
     <>
-      <rect x="4" y="22" width="18" height="20" rx="4" />
-      <rect x="28" y="22" width="18" height="20" rx="4" className="s" />
-      <rect x="52" y="22" width="18" height="20" rx="4" />
-      <path d="M76 32 H92 M86 26 L92 32 L86 38" className="s" />
+      <path d="M4 52 H92" className="s" />
+      <text x="6" y="40" fontSize="30" stroke="none" style={{ font: '400 30px var(--font-display)' }}>
+        I
+      </text>
+      <text x="31" y="40" fontSize="30" stroke="none" style={{ font: '400 30px var(--font-display)' }}>
+        IV
+      </text>
+      <text x="70" y="40" fontSize="30" stroke="none" style={{ font: '400 30px var(--font-display)' }}>
+        V
+      </text>
+      <path d="M8 8 H80 M74 2 L82 8 L74 14" className="s" />
     </>,
   ),
 };
 
 function FunnelCard({ title, blurb, icon, onClick }: { title: string; blurb: string; icon: ReactNode; onClick: () => void }) {
   return (
-    <button type="button" className="g-rec-choice" onClick={onClick}>
-      <span className="g-rec-choice-icon">{icon}</span>
-      <b>{title}</b>
-      <span>{blurb}</span>
+    <button type="button" className="g-rec-opt" onClick={onClick}>
+      <span className="g-rec-opt-icon">{icon}</span>
+      <span className="g-rec-opt-text">
+        <b>{title}</b>
+        <span className="g-rec-opt-blurb">{blurb}</span>
+      </span>
     </button>
   );
 }
@@ -535,7 +547,7 @@ export function RecognizeGame({ focus }: { focus?: Family } = {}) {
     return (
       <section className="g-rec g-rec-funnel" aria-label={t('home-recognize.aria')}>
         <h3 className="g-rec-fq">{t('home-recognize.f-what')}</h3>
-        <div className="g-rec-choices g-rec-choices4">
+        <div className="g-rec-opts">
           <FunnelCard
             title={t('home-recognize.f4-intervals')}
             blurb={t('home-recognize.f-intervals-blurb')}

@@ -1,8 +1,7 @@
-import { type ComponentType, type ReactNode, useState } from 'react';
+import { type ComponentType, type ReactNode } from 'react';
 import { ChordPractice } from '@/modules/chords/ChordPractice';
 import { Quiz } from '@/modules/manche/Quiz';
 import { BackingTrack } from '@/modules/home/tools/BackingTrack';
-import { panWindow } from '@/ui/neckWindow';
 import './play.css';
 
 /** Entrée du volet « Travaille ton jeu » : `sub` est le sous-choix éventuel de l'adresse (ex. la technique). */
@@ -21,11 +20,9 @@ const svg = (children: ReactNode) => (
   </svg>
 );
 
-/** Quiz du manche : même fenêtre glissante que l'explorateur. */
+/** Quiz du manche : la question est toujours visible en entier, sans faire glisser le manche. */
 function FretQuiz() {
-  const [start, setStart] = useState(0);
-  const { minFret, maxFret } = panWindow(start);
-  return <Quiz minFret={minFret} maxFret={maxFret} onPan={setStart} />;
+  return <Quiz />;
 }
 
 export const PLAY: readonly PlayDef[] = [

@@ -81,10 +81,40 @@
   color: var(--paper);
 }
 .ear-mel-status {
+  /* lu par les lecteurs d'écran seulement : le résultat se voit sur le manche et la barre de progression */
+  position: absolute;
+  width: 1px;
+  height: 1px;
   margin: 0;
-  min-height: 1.4em;
-  font-size: var(--fs-small);
-  color: var(--ink-2);
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.ear-mel-neck {
+  display: flex;
+  justify-content: center;
+}
+.ear-mel-neck .fretboard:not(.vertical) {
+  width: 100%;
+}
+/* Téléphone : le manche tient en entier à l'écran (il se réduit à la hauteur disponible) */
+@media (max-width: 640px) {
+  .ear-mel {
+    gap: var(--s-3);
+  }
+  .ear-mel-neck {
+    height: clamp(200px, calc(100dvh - 350px), 520px);
+  }
+  .ear-mel-neck .fretboard.vertical {
+    height: 100%;
+    max-width: none;
+    margin: 0;
+  }
+  .ear-mel-neck .fretboard.vertical svg {
+    width: auto;
+    height: 100%;
+    max-width: 100%;
+  }
 }
 @keyframes ear-mel-fade {
   from {
