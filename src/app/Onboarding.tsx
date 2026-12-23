@@ -16,7 +16,7 @@ const THEMES: readonly ThemeChoice[] = ['system', 'light', 'dark'];
 const LEVELS: readonly Level[] = [1, 2, 3];
 
 /** Petit parcours d'accueil, à la toute première visite : langue → thème → son de guitare → niveau. Tout reste modifiable dans Réglages. */
-export function Onboarding() {
+export function Onboarding({ onTour }: { onTour: () => void }) {
   const { t } = useI18n();
   const { locale, setLocale, theme, setTheme, level, setLevel } = usePreferences();
   const [open, setOpen] = useState(readNeedsOnboarding);
@@ -31,7 +31,7 @@ export function Onboarding() {
 
   if (!open) return null;
 
-  const finish = () => {
+  const finish = (tour = false) => {
     saveJson(ONBOARDED_KEY, true);
     removeKey(PENDING_KEY);
     // Réglages par défaut non touchés : on les enregistre pour qu'ils soient « choisis » (et que le parcours ne revienne pas).
@@ -39,6 +39,7 @@ export function Onboarding() {
     setTheme(theme);
     setLevel(level);
     setOpen(false);
+    if (tour) onTour();
   };
   const next = () => setStep(STEPS[Math.min(STEPS.length - 1, idx + 1)]!);
   const back = () => setStep(STEPS[Math.max(0, idx - 1)]!);
@@ -53,7 +54,7 @@ export function Onboarding() {
   };
 
   return (
-    <Modal open onClose={finish} title={t('onboarding.title')}>
+    <Modal open onClose={() => finish()} title={t('onboarding.title')}>
       <div className="ob">
         <header className="ob-top">
           {idx > 0 && step !== 'done' ? (
@@ -69,7 +70,7 @@ export function Onboarding() {
             ))}
           </ol>
           {step !== 'done' ? (
-            <button type="button" className="btn ghost ob-skip" onClick={finish}>
+            <button type="button" className="btn ghost ob-skip" onClick={() => finish()}>
               {t('onboarding.skip')}
             </button>
           ) : (
@@ -176,10 +177,13 @@ export function Onboarding() {
 
           {step === 'done' && (
             <>
-              <h3 className="ob-title">{t('onboarding.done')}</h3>
-              <p className="ob-sub">{t('onboarding.doneHint')}</p>
-              <button type="button" className="btn primary ob-cta" onClick={finish}>
-                {t('onboarding.start')}
+              <h3 className="ob-title">{t('onboarding.tourTitle')}</h3>
+              <p className="ob-sub">{t('onboarding.tourHint')}</p>
+              <button type="button" className="btn primary ob-cta" onClick={() => finish(true)}>
+                {t('onboarding.tour')}
+              </button>
+              <button type="button" className="btn ghost ob-cta" onClick={() => finish()}>
+                {t('onboarding.noTour')}
               </button>
             </>
           )}
