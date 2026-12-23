@@ -164,6 +164,9 @@ function loadBank(c: AudioContext, voice: Voice): Promise<boolean> {
   return job;
 }
 
+/** Nombre de notes décodées d'un son (diagnostic). */
+export const bankSize = (voice: Voice): number => banks.get(voice)?.size ?? 0;
+
 /** Vrai quand les notes du son sont prêtes à jouer. */
 export const isVoiceReady = (voice: Voice): boolean => (banks.get(voice)?.size ?? 0) > 0 && loadedDone.has(voice);
 const loadedDone = new Set<Voice>();

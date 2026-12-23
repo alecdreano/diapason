@@ -16,6 +16,7 @@ import { Onboarding } from './Onboarding';
 import { UpdateToast } from './UpdateToast';
 import { InstallInvite } from './InstallInvite';
 import { InstallProvider } from './install';
+import { Diagnostic } from './Diagnostic';
 import { href, useRoute } from './router';
 
 function Header({ path }: { path: string }) {
@@ -101,6 +102,7 @@ function Page({ path }: { path: string }) {
   if (path === '/rythme') return <Redirect to="/technique/strumming" />; // l'ancien module Rythme est devenu la technique « Strumming »
   if (path === '/intervalles') return <IntervalsModule />;
   if (path === '/oreille' || path.startsWith('/oreille/')) return <Redirect to="/intervalles" />; // ancien module Oreille
+  if (path === '/diagnostic') return <Diagnostic />;
   return <NotFound path={path} />;
 }
 
