@@ -128,9 +128,30 @@ h3 {
   letter-spacing: -0.02em;
   text-decoration: none;
 }
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
 .logo i {
   color: var(--accent);
   font-style: normal;
+}
+/* Le diapason : même tracé que public/icon.svg ; l'écran d'ouverture (index.html) vient s'y poser. */
+.logo-mark {
+  width: 28px;
+  height: 28px;
+  flex: none;
+}
+.logo-mark path {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 32;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.logo-mark circle {
+  fill: var(--accent);
 }
 .hdr nav {
   display: flex;
@@ -3361,4 +3382,3 @@ footer.foot {
   clip-path: inset(50%);
   white-space: nowrap;
 }
-

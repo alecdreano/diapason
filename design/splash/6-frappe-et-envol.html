@@ -1,0 +1,24 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500&display=swap" rel="stylesheet"><link rel="stylesheet" href="common.css"><link rel="stylesheet" href="mix.css"><title>6 · Frappe et envol</title>
+<style>
+#hdrName{font:500 24px var(--display);letter-spacing:-.02em;color:var(--ink);text-decoration:none;display:inline-block}
+#hdrName i,.v6 .name i{color:var(--accent);font-style:normal}
+.hold-logo #hdrName{opacity:0}
+.v6 .name{letter-spacing:-.02em}
+.v6 .name i{display:inline-block;opacity:0;transform:scale(.4);transform-origin:50% 80%;animation:dotpop .35s 1.0s both cubic-bezier(.3,1.6,.5,1)}
+@keyframes dotpop{to{opacity:1;transform:none}}
+.v6.run .bg{animation:out .5s 2.0s both ease-in-out}@keyframes out{to{opacity:0}}
+</style></head><body><script src="common.js"></script><script>
+document.querySelector('.app header').innerHTML='<span id="hdrLogo" style="display:block;width:30px;height:30px">'+LOGO()+'</span><a id="hdrName" href="#" style="margin-left:-2px">Diapason<i>.</i></a>';
+document.querySelector('.app header').style.gap='6px';
+SPLASH={handoff:1.95,end:2.65,html:`<div class="splash mx v6"><div class="bg"></div><div class="stack"><div class="mark">${FORK(120).replace('class="fk draw "','class="fk draw" style="--t0:.1s"')}</div><h1 class="name">${LETTERS('Diapason',.55,.05)}<i>.</i></h1></div></div>`,
+onPlay(sp,stage){
+ stage.classList.add('hold-logo');
+ const nm=sp.querySelector('.name'),mk=sp.querySelector('.mark'),h=stage.querySelector('#hdrName'),hl=stage.querySelector('#hdrLogo');
+ const a=nm.getBoundingClientRect(),b=h.getBoundingClientRect();
+ const dx=b.left+b.width/2-(a.left+a.width/2),dy=b.top+b.height/2-(a.top+a.height/2),s=b.width/a.width;
+ nm.animate([{transform:'none'},{transform:`translate(${dx}px,${dy}px) scale(${s})`}],{duration:700,delay:1900,easing:'cubic-bezier(.65,0,.25,1)',fill:'forwards'});
+ const m=mk.getBoundingClientRect(),l=hl.getBoundingClientRect();
+ mk.animate([{transform:'none'},{transform:`translate(${l.left+l.width/2-(m.left+m.width/2)}px,${l.top+l.height/2-(m.top+m.height/2)}px) scale(${l.width/m.width})`}],{duration:700,delay:1900,easing:'cubic-bezier(.65,0,.25,1)',fill:'forwards'});
+ setTimeout(()=>stage.classList.remove('hold-logo'),2590);
+}};
+start();</script></body></html>
