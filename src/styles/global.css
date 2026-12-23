@@ -2844,7 +2844,8 @@ footer.foot {
     background: var(--ink);
     color: var(--paper);
   }
-  .st-row {
+  .st-row,
+  .st-link {
     min-height: 48px;
   }
   .dd-btn,
@@ -3197,10 +3198,6 @@ footer.foot {
 }
 
 /* Réglages : installer l'application */
-.install-section {
-  border-top: 1px solid var(--line);
-  padding-top: var(--s-4);
-}
 .install-why,
 .install-state {
   margin: 0;
@@ -3291,27 +3288,61 @@ footer.foot {
   display: flex;
   flex-direction: column;
   gap: var(--s-2);
-  align-items: flex-start;
-  margin-top: var(--s-2);
-  padding-top: var(--s-3);
-  border-top: 1px solid var(--line);
+  align-items: stretch;
 }
 .install-section > summary {
-  margin: 0;
-  cursor: pointer;
   list-style: none;
 }
-.install-section > summary::before {
-  content: '▸ ';
+.install-section > summary::-webkit-details-marker {
+  display: none;
 }
-.install-section[open] > summary::before {
-  content: '▾ ';
-}
-.install-section[open] > summary {
-  margin-bottom: var(--s-2);
+.install-section[open] > summary .st-chev {
+  transform: rotate(180deg);
 }
 .install-section > :not(summary) {
-  margin-top: var(--s-2);
+  margin-left: 32px; /* sous le libellé, aligné après l'icône */
+}
+
+/* Réglages : bloc « L'app » (partager, installer, retour) : trois lignes identiques, icône · libellé · repère */
+.st-about {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2); /* même pas que les autres lignes des réglages */
+  padding-top: var(--s-2);
+  border-top: 1px solid var(--line);
+}
+.st-link {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--s-3);
+  width: 100%;
+  min-height: 40px; /* comme .st-row */
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: 500 var(--fs-small) var(--font-ui);
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+.st-link:hover span:nth-child(2) {
+  text-decoration: underline;
+}
+.st-chev {
+  color: var(--ink-3);
+  transition: transform var(--t-base) var(--ease);
+}
+.st-share-msg {
+  margin: 0 0 var(--s-1) 32px;
+  min-height: 0;
+  font-size: var(--fs-small);
+  color: var(--ink-2);
+  word-break: break-all;
+}
+.st-share-msg:empty {
+  margin: 0; /* zone « status » gardée dans la page (annonce fiable), sans espace quand elle est vide */
 }
 
 /* Culture guitariste : portrait en tête de fiche */
@@ -3330,3 +3361,4 @@ footer.foot {
   clip-path: inset(50%);
   white-space: nowrap;
 }
+

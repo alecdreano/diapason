@@ -4,6 +4,7 @@ import { Segmented } from '@/ui/Controls';
 import { Dropdown } from '@/ui/Dropdown';
 import { loadVoice, playChord } from '@/audio/engine';
 import { getVoice, setVoice, VOICES, type Voice } from '@/audio/voice';
+import { ShareRow } from './ShareRow';
 import { InstallSection } from './InstallSection';
 import { OPEN_SETTINGS_EVENT } from './InstallInvite';
 import { usePreferences } from './preferences';
@@ -255,10 +256,19 @@ export function SettingsMenu() {
                 )}
               </div>
             </div>
-            <InstallSection ref={installRef} />
-            <a className="st-hint" href="#/diagnostic" onClick={() => setOpen(false)}>
-              Diagnostic du son
-            </a>
+            <div className="st-about">
+              <ShareRow />
+              <InstallSection ref={installRef} />
+              <a className="st-link" href="#/retours" onClick={() => setOpen(false)}>
+                <Icon>
+                  <path d="M4 5h16v11H9l-5 4z" />
+                </Icon>
+                <span>{t('app.settings.feedback')}</span>
+                <span className="st-chev" aria-hidden="true">
+                  →
+                </span>
+              </a>
+            </div>
             {failed && (
               <p className="settings-error" role="alert">
                 {t('app.settings.voiceFailed')}

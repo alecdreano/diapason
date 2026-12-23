@@ -105,6 +105,7 @@ function Redirect({ to }: { to: string }) {
 }
 
 // Modules lourds chargés à la demande : l'accueil démarre plus vite.
+const Feedback = lazy(() => import('./Feedback').then((m) => ({ default: m.Feedback })));
 const LearnModule = lazy(() => import('@/modules/learn/LearnModule').then((m) => ({ default: m.LearnModule })));
 const SongsModule = lazy(() => import('@/modules/songs/SongsModule').then((m) => ({ default: m.SongsModule })));
 const TechniqueModule = lazy(() => import('@/modules/technique/TechniqueModule').then((m) => ({ default: m.TechniqueModule })));
@@ -131,6 +132,7 @@ function Page({ path }: { path: string }) {
   if (path === '/oreille' || path.startsWith('/oreille/')) return <Redirect to="/intervalles" />; // ancien module Oreille
   if (path === '/seance') return <Seance />;
   if (path === '/diagnostic') return <Diagnostic />;
+  if (path === '/retours') return <Feedback />;
   return <NotFound path={path} />;
 }
 
@@ -145,6 +147,7 @@ const TITLE_KEYS: [string, string][] = [
   ['/morceaux', 'app.nav.songs.title'],
   ['/dictionnaires', 'app.tab.dictionaries'],
   ['/lecons', 'app.tab.lessons'],
+  ['/retours', 'app.settings.feedback'],
 ];
 
 /** L'accueil n'a pas de titre visible : un titre de niveau 1 réservé aux lecteurs d'écran donne son repère à la page. */

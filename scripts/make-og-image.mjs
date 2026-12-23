@@ -1,4 +1,4 @@
-// Génère public/og-image.png (1200×630) depuis design/og-image.html avec Chrome sans interface.
+// Génère public/og-image.jpg (1200×630) depuis design/og-image.html avec Chrome sans interface.
 // Usage : npm i --no-save puppeteer-core && CHROME_PATH=/chemin/vers/chrome node scripts/make-og-image.mjs
 import puppeteer from 'puppeteer-core';
 import { fileURLToPath } from 'node:url';
@@ -12,6 +12,6 @@ const page = await browser.newPage();
 await page.setViewport({ width: 1200, height: 630, deviceScaleFactor: 1 });
 await page.goto('file://' + source, { waitUntil: 'networkidle0' });
 await page.evaluate(() => document.fonts.ready);
-await page.screenshot({ path: target, type: 'png' });
+await page.screenshot({ path: target, type: 'jpeg', quality: 90 });
 await browser.close();
 console.log('écrit :', target);
