@@ -39,7 +39,11 @@ export function ChordPractice({ single = false }: { single?: boolean; sub?: stri
   // Couleurs d'accord ajoutées (aucune par défaut) ; on ne garde que celles du niveau de l'utilisateur.
   const options = useMemo<readonly ChordTypeId[]>(() => availableTypes(level).filter((ty) => ty !== 'major' && ty !== 'minor'), [level]);
   const [saved, setSaved] = useState<ChordTypeId[]>(() => loadJson<ChordTypeId[]>('chords.practice.types', []));
-  const types = useMemo(() => saved.filter((ty) => options.includes(ty)), [saved, options]);
+  // Séance : les couleurs d'accord suivent le niveau (débutant : majeur et mineur ; intermédiaire : 7, maj7, m7, sus… ; avancé : tout, barrés compris).
+  const types = useMemo(
+    () => (single ? (level >= 2 ? options.filter((ty) => ty !== 'power') : []) : saved.filter((ty) => options.includes(ty))),
+    [single, level, saved, options],
+  );
   const toggleType = (ty: ChordTypeId) =>
     setSaved((cur) => {
       const next = cur.includes(ty) ? cur.filter((x) => x !== ty) : [...cur, ty];
@@ -50,9 +54,11 @@ export function ChordPractice({ single = false }: { single?: boolean; sub?: stri
   const [revealed, setRevealed] = useState<ReadonlySet<number>>(new Set());
 
   const draw = useCallback(() => {
-    setGrid((prev) => drawGrid({ style, barres, types }, Math.random, prev ?? undefined));
+    setGrid((prev) =>
+      drawGrid({ style: single ? 'all' : style, barres: single ? level >= 3 : barres, types }, Math.random, prev ?? undefined),
+    );
     setRevealed(new Set());
-  }, [style, barres, types]);
+  }, [single, level, style, barres, types]);
 
   // Nouvelle grille au premier affichage et à chaque changement de réglage.
   useEffect(draw, [draw]);

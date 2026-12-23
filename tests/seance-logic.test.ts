@@ -196,6 +196,51 @@ describe('étapes qui reviennent, manches, gammes dans tous les sens', () => {
   });
 });
 
+describe('exercices selon le niveau', () => {
+  const ear = (level: 1 | 2 | 3, seed: number) => buildSession({ kind: 'ear', level, rng: seeded(seed) });
+  const practice = (level: 1 | 2 | 3, seed: number) => buildSession({ kind: 'practice', level, rng: seeded(seed) });
+  it('débutant : pas d’impro, jamais', () => {
+    for (let i = 0; i < 60; i++) expect(ids(practice(1, i))).not.toContain('improv');
+    for (let i = 0; i < 20; i++) expect(ids(practice(2, i)).concat(ids(practice(3, i)))).toContain('improv');
+  });
+  it('débutant : accords majeur et mineur seulement ; le 7 et les autres arrivent à l’intermédiaire', () => {
+    for (let i = 0; i < 40; i++) for (const c of drawIntroChords(1, 3, seeded(i))) expect(['major', 'minor']).toContain(c.type);
+    const types = new Set<string>();
+    for (let i = 0; i < 80; i++) drawIntroChords(2, 4, seeded(i)).forEach((c) => types.add(c.type));
+    expect(types.has('dominant7') && types.has('major7') && types.has('minor7')).toBe(true);
+  });
+  it('débutant : pentatoniques seulement ; majeure et mineure naturelle à partir de l’intermédiaire', () => {
+    for (let i = 0; i < 40; i++)
+      for (const sc of drawIntroScales(1, 2, seeded(i))) expect(['pentatonicMinor', 'pentatonicMajor']).toContain(sc.scale);
+    const seen = new Set<string>();
+    for (let i = 0; i < 80; i++) drawIntroScales(2, 3, seeded(i)).forEach((sc) => seen.add(sc.scale));
+    expect(seen.has('major') && seen.has('naturalMinor')).toBe(true);
+    expect(seen.has('dorian')).toBe(false);
+  });
+  it('oreille débutant : ni degrés, ni tempo, ni mélodie', () => {
+    for (let i = 0; i < 40; i++) {
+      const steps = ear(1, i);
+      expect(steps.some((s) => s.id === 'tempo' || s.id === 'melody' || (s.id === 'recognize' && s.family === 'progressions'))).toBe(false);
+      expect(steps).toHaveLength(4);
+    }
+  });
+  it('oreille intermédiaire : degrés et tempo, mais la mélodie seulement en avancé', () => {
+    let tempo = false;
+    let prog = false;
+    for (let i = 0; i < 40; i++) {
+      expect(ear(2, i).some((s) => s.id === 'melody')).toBe(false);
+      tempo ||= ear(2, i).some((s) => s.id === 'tempo');
+      prog ||= ear(2, i).some((s) => s.id === 'recognize' && s.family === 'progressions');
+    }
+    expect(tempo && prog).toBe(true);
+    expect([...Array(40).keys()].some((i) => ear(3, i).some((s) => s.id === 'melody'))).toBe(true);
+  });
+  it('mode test : tous les exercices, quel que soit le niveau', () => {
+    const all = buildSession({ kind: 'both', level: 1, test: true });
+    for (const id of ['improv', 'tempo', 'melody']) expect(ids(all)).toContain(id);
+  });
+});
+
 describe('tirage au hasard', () => {
   it('deux séances de suite ne sont pas identiques', () => {
     const a = JSON.stringify(buildSession({ kind: 'both', level: 2, rng: seeded(10) }));
@@ -249,9 +294,6 @@ describe('tirage au hasard', () => {
       expect(GRIDS[p.grid].mode).toBe(p.minor ? 'minor' : 'major');
       expect(GRIDS[p.grid].styles).toContain(p.style);
     }
-  });
-  it('niveau débutant : pas de jazz ni de bossa en impro', () => {
-    for (let i = 0; i < 80; i++) expect(['jazz', 'bossa', 'drone']).not.toContain(drawImprov(1, seeded(i)).style);
   });
   it('toutes les gammes du dictionnaire ont une position', () => {
     expect(Object.keys(SCALES).length).toBeGreaterThan(5);

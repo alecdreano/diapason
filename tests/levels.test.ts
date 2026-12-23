@@ -32,8 +32,10 @@ describe('niveaux (débutant, intermédiaire, avancé)', () => {
   });
   it('chaque niveau propose au moins quelques gammes, accords, rythmiques et arpèges', () => {
     for (const lvl of [1, 2, 3] as const) {
-      expect(forLevel(Object.keys(SCALES), (id) => SCALE_LEVEL[id as keyof typeof SCALE_LEVEL], lvl).length).toBeGreaterThanOrEqual(3);
-      expect(forLevel(CHORD_TYPE_ORDER, (t) => CHORD_LEVEL[t], lvl).length).toBeGreaterThanOrEqual(4);
+      expect(forLevel(Object.keys(SCALES), (id) => SCALE_LEVEL[id as keyof typeof SCALE_LEVEL], lvl).length).toBeGreaterThanOrEqual(
+        lvl === 1 ? 2 : 3,
+      );
+      expect(forLevel(CHORD_TYPE_ORDER, (t) => CHORD_LEVEL[t], lvl).length).toBeGreaterThanOrEqual(lvl === 1 ? 3 : 4);
       expect(STRUM_PATTERNS.filter((p) => p.level <= lvl).length).toBeGreaterThanOrEqual(2);
       expect(FINGER_PATTERNS.filter((p) => p.level <= lvl).length).toBeGreaterThanOrEqual(1);
     }
@@ -70,5 +72,4 @@ describe('niveaux : Technique et Oreille', () => {
     expect(visible(2)).toBeLessThan(visible(3));
     expect(visible(3)).toBe(EXERCISES.length);
   });
-
 });
