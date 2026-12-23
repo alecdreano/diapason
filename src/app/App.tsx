@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useRef } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { ChordsModule } from '@/modules/chords/ChordsModule';
 import { IntervalsModule } from '@/modules/ear/IntervalsModule';
 import { ScalesModule } from '@/modules/scales/ScalesModule';
@@ -9,13 +9,16 @@ import { PreferencesProvider } from './preferences';
 import { SettingsMenu } from './SettingsMenu';
 import { SoundIndicator } from './SoundIndicator';
 import { Onboarding } from './Onboarding';
+import { Tour } from './Tour';
+import { Celebration } from './Celebration';
 import { UpdateToast } from './UpdateToast';
 import { InstallInvite } from './InstallInvite';
 import { InstallProvider } from './install';
 import { Hub, TabBar } from './Hubs';
+import { isCompact } from './layout';
 import { href, useRoute } from './router';
 
-function Header({ path }: { path: string }) {
+function Header({ path, onTour }: { path: string; onTour: () => void }) {
   const { t } = useI18n();
   const nav = useRef<HTMLElement>(null);
   // Sur téléphone la barre d'onglets défile : l'onglet courant reste visible (sans animer la page, juste la barre).
@@ -43,7 +46,25 @@ function Header({ path }: { path: string }) {
           ),
         )}
       </nav>
-      <SettingsMenu />
+      <div className="hdr-actions">
+        <button type="button" className="settings-btn tour-btn" aria-label={t('tour.button')} title={t('tour.button')} onClick={onTour}>
+          <svg
+            viewBox="0 0 24 24"
+            width="16"
+            height="16"
+            aria-hidden="true"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.7"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <circle cx="12" cy="12" r="9" />
+            <path d="M9.6 9.4a2.5 2.5 0 114 2c-.9.6-1.6 1.1-1.6 2.1M12 16.8v.1" />
+          </svg>
+        </button>
+        <SettingsMenu />
+      </div>
     </header>
   );
 }
@@ -97,8 +118,9 @@ function Page({ path }: { path: string }) {
   if (path === '/accords/changements') return <ChordsModule initialMode="changes" />;
   if (path === '/technique/changes') return <Redirect to="/accords/changements" />; // le travail des changements d'accords est une section d'Accords
   if (path === '/manche') return <Redirect to="/jouer/fretboard" />; // Le manche est un outil de l'accueil
-  if (path === '/dictionnaires') return <Hub id="dictionaries" />;
-  if (path === '/lecons') return <Hub id="lessons" />;
+  // Pages d'étape de la barre du bas : sur grand écran le menu du haut mène directement aux modules.
+  if (path === '/dictionnaires') return isCompact() ? <Hub id="dictionaries" /> : <Redirect to="/accords" />;
+  if (path === '/lecons') return isCompact() ? <Hub id="lessons" /> : <Redirect to="/bases" />;
   if (path === '/gammes') return <ScalesModule />;
   if (path === '/tonalites') return <ChordsModule initialMode="keys" />;
   if (path === '/morceaux' || path.startsWith('/morceaux/')) return <SongsModule songId={path.split('/')[2]} />;
@@ -120,12 +142,14 @@ function DocumentTitle() {
 
 export function App() {
   const path = useRoute();
+  const [tour, setTour] = useState(false);
+  const [party, setParty] = useState(false);
   return (
     <PreferencesProvider>
       <InstallProvider>
         <DocumentTitle />
         <div className="wrap">
-          <Header path={path} />
+          <Header path={path} onTour={() => setTour(true)} />
           <main>
             <Suspense fallback={null}>
               <Page path={path} />
@@ -138,7 +162,9 @@ export function App() {
           <InstallInvite />
         </div>
         <SoundIndicator />
-        <Onboarding />
+        <Onboarding onTour={() => setTour(true)} />
+        <Tour open={tour} onClose={() => setTour(false)} onDone={() => setParty(true)} />
+        {party && <Celebration onDone={() => setParty(false)} />}
       </InstallProvider>
     </PreferencesProvider>
   );

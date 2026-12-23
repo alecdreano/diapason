@@ -420,10 +420,75 @@ describe("parcours d'accueil", () => {
     fireEvent.click(screen.getByRole('button', { name: /Advanced/ }));
     expect(window.localStorage.getItem('diapason.level')).toBe('3');
     fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Get started' }));
+    expect(screen.getByText('A quick tour of the app?')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Go to the app' }));
     expect(window.localStorage.getItem('diapason.onboarded')).toBe('true');
     expect(window.localStorage.getItem('diapason.onboarding.pending')).toBeNull();
-    expect(screen.queryByText('All set')).toBeNull();
+    expect(screen.queryByText('A quick tour of the app?')).toBeNull();
+    expect(screen.queryByText('Your tools')).toBeNull();
+  });
+  it('la visite guidée se lance depuis l’en-tête, se parcourt puis se termine', async () => {
+    await open();
+    fireEvent.click(screen.getByRole('button', { name: 'Passer' })); // pas de tour ici : on le lance depuis l'en-tête
+    fireEvent.click(screen.getByRole('button', { name: 'Visite guidée' }));
+    expect(screen.getByText(/Accordeur, métronome, accords/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Continuer' }));
+    expect(screen.getByText(/Des mini-jeux/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Retour' }));
+    expect(screen.getByText(/Accordeur, métronome, accords/)).toBeTruthy();
+    for (let k = 0; k < 8; k++) fireEvent.click(screen.getByRole('button', { name: 'Continuer' }));
+    expect(screen.getByText(/Joue un peu chaque jour/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'C’est parti' }));
+    expect(window.localStorage.getItem('diapason.tutorial')).toBe('"done"');
+    expect(screen.queryByText(/Joue un peu chaque jour/)).toBeNull();
+    // fin de visite : petite célébration, qu'un appui ignore
+    expect(screen.getByText('Bon jeu !')).toBeTruthy();
+    expect((await import('@/audio/engine')).playChord).toHaveBeenCalled();
+    fireEvent.pointerDown(screen.getByText('Bon jeu !'));
+    expect(screen.queryByText('Bon jeu !')).toBeNull();
+  });
+  it('le tutoriel se quitte à tout moment (« Passer ») et se mémorise comme ignoré', async () => {
+    await open();
+    fireEvent.click(screen.getByRole('button', { name: 'Passer' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Visite guidée' }));
+    fireEvent.click(screen.getAllByRole('button', { name: 'Passer' }).at(-1)!);
+    expect(window.localStorage.getItem('diapason.tutorial')).toBe('"skipped"');
+    expect(screen.queryByText(/Épingle jusqu’à 4 outils/)).toBeNull();
+  });
+  it.each([
+    ['mobile', true],
+    ['ordinateur', false],
+  ])('chaque cible de la visite guidée (%s) existe encore dans l’app (sinon : adapter tourLogic.ts)', async (_, compact) => {
+    const { tourStepsFor } = await import('@/app/tourLogic');
+    const { App } = await import('@/app/App');
+    window.matchMedia = ((q: string) => ({
+      matches: compact && q.includes('860'),
+      media: q,
+      addEventListener() {},
+      removeEventListener() {},
+    })) as never;
+    try {
+      for (const step of tourStepsFor(compact).filter((s) => s.target)) {
+        window.location.hash = '#' + step.route;
+        const { unmount } = render(<App />);
+        await act(async () => {
+          await new Promise((r) => setTimeout(r, 50));
+        });
+        expect(document.querySelector(step.target!), `${step.id} : ${step.target}`).not.toBeNull();
+        unmount();
+      }
+    } finally {
+      // @ts-expect-error jsdom n'a pas matchMedia : on retire le faux
+      delete window.matchMedia;
+    }
+  });
+  it('Échap quitte la visite', async () => {
+    await open();
+    fireEvent.click(screen.getByRole('button', { name: 'Passer' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Visite guidée' }));
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(screen.queryByText(/Épingle jusqu’à 4 outils/)).toBeNull();
+    expect(window.localStorage.getItem('diapason.tutorial')).toBe('"skipped"');
   });
   it('« Passer » ferme le parcours et le marque comme fait', async () => {
     await open();

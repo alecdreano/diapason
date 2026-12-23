@@ -13,7 +13,8 @@ export default {
   'level-1': 'Je découvre la guitare : l’essentiel, sans te noyer.',
   'level-2': 'Je joue des accords et quelques morceaux.',
   'level-3': 'Je veux tout : modes, jazz, improvisation.',
-  done: 'Tout est prêt',
-  doneHint: 'Tu pourras changer tous ces réglages dans Réglages, en haut à droite.',
-  start: 'Commencer',
+  tour: 'Faire le tour',
+  noTour: 'Aller dans l’app',
+  tourTitle: 'Un tour rapide de l’app ?',
+  tourHint: 'Quelques écrans pour savoir où trouver quoi.',
 } as Record<string, string>;

@@ -1,0 +1,56 @@
+.cel {
+  position: fixed;
+  inset: 0;
+  z-index: 110;
+  background: color-mix(in srgb, var(--paper) 92%, transparent);
+  animation: cel-in 320ms var(--ease) both;
+  transition: opacity 400ms var(--ease);
+  cursor: pointer;
+}
+.cel.out {
+  opacity: 0;
+}
+.cel-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.cel-word {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(26% - 20px);
+  margin: 0;
+  text-align: center;
+  font: 300 clamp(44px, 12vw, 84px) / 1 var(--font-display);
+  letter-spacing: -0.04em;
+  color: var(--accent);
+  animation: cel-word 900ms var(--ease) 700ms both;
+}
+@keyframes cel-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes cel-word {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.96);
+    letter-spacing: 0.04em;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cel {
+    animation-duration: 1ms;
+  }
+  .cel-word {
+    top: calc(50% - 40px);
+    animation: cel-fade 400ms linear both;
+  }
+  @keyframes cel-fade {
+    from {
+      opacity: 0;
+    }
+  }
+}
