@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { playNote } from '@/audio/engine';
+import { getVoice } from '@/audio/voice';
 import { FINGER_PATTERNS, ROLE_FINGER, fingerPatternText, resolvePattern } from '@/data/fingerPatterns';
 import type { Level } from '@/data/levels';
 import { useI18n } from '@/i18n';
@@ -7,7 +8,7 @@ import { midiAt } from '@/theory';
 import { type TabNote, TabStaff } from '@/modules/technique/TabStaff';
 import { PracticeSettings } from './PracticeSettings';
 import { PracticeShell } from './PracticeShell';
-import { type DrawnChord, arpeggioStartBpm, drawChords, drawPattern, usesTwoBasses } from './practiceLogic';
+import { type DrawnChord, arpeggioStartBpm, drawChords, drawPattern, usesTwoBasses, guitarVoice, slotMs } from './practiceLogic';
 import { usePracticePlayer } from './usePracticePlayer';
 import { usePracticeSettings } from './usePracticeSettings';
 
@@ -36,7 +37,9 @@ export function ArpeggioGame() {
       const chord = chords[bar % chords.length]!;
       const s = resolvePattern(pattern, chord.voicing)[step];
       const fret = s ? fretOf(chord, s) : null;
-      if (s && fret !== null) playNote(midiAt(s, fret), { delay, gain: step === 0 ? 1 : 0.8 });
+      // Les notes résonnent jusqu'au changement d'accord, pas au-delà.
+      const cutMs = (pattern.steps.length - step) * slotMs(tempo, pattern.perBeat);
+      if (s && fret !== null) playNote(midiAt(s, fret), { voice: guitarVoice(getVoice()), delay, cutMs, gain: step === 0 ? 1 : 0.8 });
     },
   });
   const next = (level: Level) => {

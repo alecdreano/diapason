@@ -2,6 +2,7 @@
  * Logique pure des exercices « Rythme » et « Arpèges » : tirage d'un motif et d'une suite d'accords selon le niveau,
  * motif de batterie d'une mesure. Aucune notation : ce sont des exercices, pas des épreuves.
  */
+import type { Voice } from '@/audio/voice';
 import { simplestPosition } from '@/data/chordPositions';
 import { type FingerPattern, playedStrings } from '@/data/fingerPatterns';
 import type { Level } from '@/data/levels';
@@ -95,6 +96,23 @@ export const RHYTHM_PATTERNS: readonly RhythmPattern[] = [...STRUM_PATTERNS.map(
 export const arpeggioStartBpm = (p: FingerPattern): number => ARPEGGIO_START_BPM[p.level];
 
 export const BPM_RANGE: readonly [number, number] = [40, 220];
+
+/** Ces exercices se jouent à la guitare : si le son choisi est le piano, on prend la guitare folk ; sinon, le son de l'utilisateur. */
+export const guitarVoice = (chosen: Voice): Voice => (chosen === 'concert' ? 'steel' : chosen);
+
+/**
+ * Durée (en cases) pendant laquelle un coup résonne : jusqu'au coup suivant, qui reprend les cordes, et jamais au-delà de la
+ * mesure, où la main gauche change d'accord. Sans cela les accords se mélangent, surtout à tempo rapide.
+ */
+export function holdSlots(slots: readonly (string | null)[], at: number, perBar: number): number {
+  const barEnd = (Math.floor(at / perBar) + 1) * perBar;
+  let next = at + 1;
+  while (next < barEnd && !slots[next]) next++;
+  return next - at;
+}
+
+/** Durée d'une case en millisecondes. */
+export const slotMs = (bpm: number, perBeat: number): number => 60000 / bpm / perBeat;
 
 export type DrumHit = { hit: 'kick' | 'snare' | 'hat'; vel: number };
 

@@ -10,6 +10,9 @@ import {
   drawChords,
   drawPattern,
   drumHits,
+  guitarVoice,
+  holdSlots,
+  slotMs,
   parseChord,
   strumStartBpm,
 } from '@/modules/home/games/practiceLogic';
@@ -109,5 +112,20 @@ describe('rythmiques corsées', () => {
     expect(g.slots).toEqual(['D', null, 'D', 'U']);
     expect([...g.accents]).toEqual([0]);
     expect([...g.mutes]).toEqual([2]);
+  });
+});
+
+describe('son de l’exercice', () => {
+  it('le piano laisse la place à la guitare folk, les guitares sont gardées', () => {
+    expect(guitarVoice('concert')).toBe('steel');
+    for (const v of ['steel', 'nylon', 'jazz'] as const) expect(guitarVoice(v)).toBe(v);
+  });
+  it('un coup résonne jusqu’au suivant, jamais au-delà de sa mesure', () => {
+    const slots = ['D', null, 'D', 'U', null, null, null, null, 'D', null, null, null, null, null, null, null];
+    expect(holdSlots(slots, 0, 8)).toBe(2);
+    expect(holdSlots(slots, 2, 8)).toBe(1);
+    expect(holdSlots(slots, 3, 8)).toBe(5); // fin de mesure : l’accord change
+    expect(holdSlots(slots, 8, 8)).toBe(8);
+    expect(slotMs(120, 4)).toBe(125);
   });
 });

@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { clampBpm, type Tick } from '@/audio/beatClock';
-import { getAudioContext, scheduleClick, stopAll } from '@/audio/engine';
+import { getAudioContext, loadVoice, scheduleClick, stopAll } from '@/audio/engine';
+import { getVoice } from '@/audio/voice';
 import { loadKit, playHit } from '@/audio/kit';
 import { Metronome } from '@/audio/metronome';
-import { drumHits } from './practiceLogic';
+import { drumHits, guitarVoice } from './practiceLogic';
 
 export type Backing = 'click' | 'drums';
 /** `listen` : l'app joue le motif ; `play` : une mesure de décompte puis l'accompagnement seul, à l'utilisateur de jouer. */
@@ -31,6 +32,7 @@ export function usePracticePlayer(o: Options) {
 
   useEffect(() => {
     void loadKit();
+    void loadVoice(guitarVoice(getVoice())); // prêt avant le premier « Écouter »
     const bars = new WeakMap<Tick, number>();
     const m = new Metronome(
       (t) => setNow({ step: t.beat * live.current.perBeat + t.sub, bar: bars.get(t) ?? 0 }),

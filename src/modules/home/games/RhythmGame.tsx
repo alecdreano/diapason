@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { playNote } from '@/audio/engine';
+import { getVoice } from '@/audio/voice';
 import type { RhythmPattern } from '@/data/grooves';
 import { slotLabels } from '@/data/strumPatterns';
 import type { Level } from '@/data/levels';
@@ -8,7 +9,7 @@ import { voicingMidi } from '@/theory';
 import { PracticeSettings } from './PracticeSettings';
 import { PracticeShell } from './PracticeShell';
 import { StrumTab } from './StrumTab';
-import { type DrawnChord, drawChords, drawPattern, strumStartBpm, RHYTHM_PATTERNS } from './practiceLogic';
+import { type DrawnChord, drawChords, drawPattern, strumStartBpm, RHYTHM_PATTERNS, guitarVoice, holdSlots, slotMs } from './practiceLogic';
 import { usePracticePlayer } from './usePracticePlayer';
 import { usePracticeSettings } from './usePracticeSettings';
 
@@ -20,14 +21,23 @@ function draw(level: Level, previous?: { pattern: string; chords: readonly Drawn
 }
 
 /** Un coup sur les cordes : accentué plus fort, étouffé très court. */
-function strum(chord: DrawnChord, pattern: RhythmPattern, at: number, mark: 'D' | 'U', delay: number) {
+function strum(chord: DrawnChord, pattern: RhythmPattern, at: number, mark: 'D' | 'U', delay: number, holdMs: number) {
   const down = mark === 'D';
   const muted = pattern.mutes.has(at);
   const accent = pattern.accents.has(at);
   const gain = accent ? 1 : down && at % pattern.perBeat === 0 ? 0.75 : down ? 0.6 : 0.45;
-  const gap = muted ? 0.006 : down ? 0.018 : 0.012;
+  // Coup resserré quand le suivant arrive vite, pour que les accords restent lisibles.
+  const gap = muted ? 0.006 : Math.min(down ? 0.018 : 0.012, holdMs / 14000);
+  const voice = guitarVoice(getVoice());
   const notes = voicingMidi(chord.voicing).sort((a, b) => (down ? a - b : b - a));
-  notes.forEach((m, i) => playNote(m, { delay: delay + i * gap, gain: muted ? gain * 0.8 : gain, cutMs: muted ? 45 : undefined }));
+  notes.forEach((m, i) =>
+    playNote(m, {
+      voice,
+      delay: delay + i * gap,
+      gain: muted ? gain * 0.8 : gain,
+      cutMs: muted ? Math.min(45, holdMs) : Math.max(30, holdMs - i * gap * 1000),
+    }),
+  );
 }
 
 /** Rythme : une rythmique tirée selon le niveau, le sens du médiator case par case, clic ou batterie. */
@@ -47,7 +57,9 @@ export function RhythmGame() {
     play: (step, bar, delay) => {
       const at = (bar % pattern.bars) * pattern.beats * pattern.perBeat + step;
       const mark = pattern.slots[at];
-      if (mark) strum(chords[bar % chords.length]!, pattern, at, mark, delay);
+      const perBar = pattern.beats * pattern.perBeat;
+      const holdMs = holdSlots(pattern.slots, at, perBar) * slotMs(tempo, pattern.perBeat);
+      if (mark) strum(chords[bar % chords.length]!, pattern, at, mark, delay, holdMs);
     },
   });
   const next = (level: Level) => {
