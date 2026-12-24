@@ -17,6 +17,7 @@ export default {
   tempo: 'Tempo',
   play: 'Jouer',
   bpm: 'BPM',
+  enter: 'Saisis le tempo',
   'guess-label': 'Ton estimation du tempo, en BPM',
   send: 'Envoyer',
   between: 'Entre {min} et {max}.',
