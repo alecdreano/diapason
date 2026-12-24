@@ -116,12 +116,15 @@ const LearnModule = lazy(() => import('@/modules/learn/LearnModule').then((m) =>
 const SongsModule = lazy(() => import('@/modules/songs/SongsModule').then((m) => ({ default: m.SongsModule })));
 const TechniqueModule = lazy(() => import('@/modules/technique/TechniqueModule').then((m) => ({ default: m.TechniqueModule })));
 const Seance = lazy(() => import('@/modules/home/seance/Seance').then((m) => ({ default: m.Seance })));
+const TheorieModule = lazy(() => import('@/modules/theorie/TheorieModule').then((m) => ({ default: m.TheorieModule })));
 const Diagnostic = lazy(() => import('./Diagnostic').then((m) => ({ default: m.Diagnostic })));
 
 function Page({ path }: { path: string }) {
   if (path === '/') return <Home />;
   if (path.startsWith('/jouer/')) return <Home key={path} initialOpen={path.split('/')[2]} sub={path.split('/')[3]} />;
   if (path === '/bases' || path.startsWith('/bases/')) return <LearnModule courseId={path.split('/')[2]} lessonId={path.split('/')[3]} />;
+  if (path === '/theorie' || path.startsWith('/theorie/'))
+    return <TheorieModule courseId={path.split('/')[2]} lessonId={path.split('/')[3]} />;
   if (path === '/accords') return <ChordsModule key={path} />; // arrivée sur la galerie
   if (path === '/accords/explorer') return <ChordsModule key={path} initialMode="explore" />;
   if (path === '/accords/changements') return <ChordsModule key={path} initialMode="changes" />;
@@ -146,6 +149,7 @@ function Page({ path }: { path: string }) {
 /** Clé du titre de page (hors accueil) selon l'adresse ; les adresses inconnues gardent le titre général. */
 const TITLE_KEYS: [string, string][] = [
   ['/bases', 'app.nav.learn.title'],
+  ['/theorie', 'app.nav.theory.title'],
   ['/accords', 'app.nav.chords.title'],
   ['/tonalites', 'app.nav.chords.title'],
   ['/gammes', 'app.nav.scales.title'],

@@ -12,6 +12,7 @@ const HUBS: Record<HubId, readonly { id: string; path: string }[]> = {
   ],
   lessons: [
     { id: 'learn', path: '/bases' },
+    { id: 'theory', path: '/theorie' },
     { id: 'technique', path: '/technique' },
     { id: 'songs', path: '/morceaux' },
   ],
@@ -44,7 +45,7 @@ export type TabId = 'home' | 'dictionaries' | 'lessons';
 export function tabFor(path: string): TabId {
   const root = '/' + (path.split('/')[1] ?? '');
   if (['/dictionnaires', '/accords', '/tonalites', '/gammes', '/intervalles'].includes(root)) return 'dictionaries';
-  if (['/lecons', '/bases', '/technique', '/rythme', '/morceaux'].includes(root)) return 'lessons';
+  if (['/lecons', '/bases', '/technique', '/rythme', '/morceaux', '/theorie'].includes(root)) return 'lessons';
   return 'home';
 }
 

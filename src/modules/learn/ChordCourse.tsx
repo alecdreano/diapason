@@ -315,7 +315,7 @@ const LESSONS: Lesson[] = [
           Tu sais maintenant lire un diagramme, comprendre ce qu’il joue, et décoder les noms. La suite : s’entraîner dans <b>Accords</b> et{' '}
           <b>Technique</b>.
         </p>
-        <GoTo to={['chords', 'ear-chords']} />
+        <GoTo to={['chords', 'ear-chords', 'theory-chords']} />
       </>
     ),
   },

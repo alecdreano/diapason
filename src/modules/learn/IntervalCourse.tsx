@@ -312,7 +312,7 @@ const LESSONS: Lesson[] = [
             le module <a href="#/intervalles">Intervalles</a>.
           </p>
         </Callout>
-        <GoTo to="ear-intervals" />
+        <GoTo to={['ear-intervals', 'theory-intervals']} />
       </>
     ),
   },
