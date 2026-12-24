@@ -24,11 +24,20 @@ const contrast = (a: string, b: string): number => {
 };
 
 describe('thème : choix', () => {
-  it('par défaut : le réglage du système', () => {
-    expect(DEFAULT_THEME).toBe('system');
-    expect(parseTheme(undefined)).toBe('system');
-    expect(parseTheme('nimporte')).toBe('system');
-    expect(parseTheme('dark')).toBe('dark');
+  it('par défaut : sombre, et un choix enregistré est respecté', () => {
+    expect(DEFAULT_THEME).toBe('dark');
+    expect(parseTheme(undefined)).toBe('dark');
+    expect(parseTheme('nimporte')).toBe('dark');
+    expect(parseTheme('light')).toBe('light');
+    expect(parseTheme('system')).toBe('system');
+  });
+  it('avant l’affichage, index.html applique la même règle', () => {
+    const html = readFileSync('index.html', 'utf8');
+    const rule = /var dark = (.+);/.exec(html)![1]!;
+    const run = new Function('t', 'window', `return ${rule};`) as (t: string | null, w: unknown) => boolean;
+    const system = (dark: boolean) => ({ matchMedia: () => ({ matches: dark }) });
+    for (const t of [null, 'dark', 'light', 'system'] as const)
+      for (const sys of [true, false]) expect(run(t, system(sys)), `${t} / système ${sys}`).toBe(resolveTheme(parseTheme(t), sys) === 'dark');
   });
   it('« système » suit la préférence du système, clair et sombre sont imposés', () => {
     expect(resolveTheme('system', true)).toBe('dark');
@@ -115,6 +124,24 @@ describe('contrastes (WCAG AA) : thèmes clair ET sombre, scènes sombres des je
       expect(contrast(token(css, '--accent')!, token(css, '--stage')!), `${name} : accent sur scène`).toBeGreaterThanOrEqual(3);
     }
     expect(contrast(token(light, '--fb-string')!, token(light, '--fb-board')!), 'cordes sur touche').toBeGreaterThanOrEqual(3);
+  });
+});
+
+describe('lueur de haut de page (--halo)', () => {
+  const share = Number(/--halo:\s*color-mix\(in srgb, var\(--accent-soft\) (\d+)%/.exec(light)?.[1]) / 100;
+  const mix = (a: string, b: string): string =>
+    '#' +
+    [1, 3, 5]
+      .map((i) => Math.round(parseInt(a.slice(i, i + 2), 16) * share + parseInt(b.slice(i, i + 2), 16) * (1 - share)))
+      .map((v) => v.toString(16).padStart(2, '0'))
+      .join('');
+
+  it('les textes posés dessus restent lisibles, au plus fort de la lueur, en clair et en sombre', () => {
+    for (const css of [light, dark]) {
+      const halo = mix(token(css, '--accent-soft')!, token(css, '--paper')!);
+      for (const fg of ['--ink', '--ink-2', '--ink-3', '--accent-deep'])
+        expect(contrast(token(css, fg)!, halo), `${fg} sur ${halo}`).toBeGreaterThanOrEqual(4.5);
+    }
   });
 });
 

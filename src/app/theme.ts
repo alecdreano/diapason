@@ -1,9 +1,9 @@
-/** Thème de l'interface : « system » suit le réglage du système (défaut), sinon clair ou sombre imposé. */
+/** Thème de l'interface : sombre par défaut ; clair imposé, ou « system » qui suit le réglage de l'appareil. */
 export type ThemeChoice = 'system' | 'light' | 'dark';
 export type ResolvedTheme = 'light' | 'dark';
 
 export const THEME_CHOICES: readonly ThemeChoice[] = ['system', 'light', 'dark'];
-export const DEFAULT_THEME: ThemeChoice = 'system';
+export const DEFAULT_THEME: ThemeChoice = 'dark';
 
 export const parseTheme = (raw: unknown): ThemeChoice =>
   THEME_CHOICES.includes(raw as ThemeChoice) ? (raw as ThemeChoice) : DEFAULT_THEME;
