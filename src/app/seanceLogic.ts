@@ -123,6 +123,8 @@ export type StepSpec =
   | { id: 'chord-grid' }
   | { id: 'scales'; items: IntroScale[] }
   | { id: 'fret-quiz' }
+  | { id: 'rhythm' }
+  | { id: 'arpeggio' }
   | { id: 'improv'; preset: ImprovPreset }
   | { id: 'alex' }
   | { id: 'bridge' }
@@ -134,7 +136,17 @@ export type StepSpec =
 export type StepId = StepSpec['id'];
 export type StepPhase = 'practice' | 'ear' | 'bridge';
 
-const PRACTICE_IDS: readonly StepId[] = ['tuner', 'chord-intro', 'chord-grid', 'scales', 'fret-quiz', 'improv', 'alex'];
+const PRACTICE_IDS: readonly StepId[] = [
+  'tuner',
+  'chord-intro',
+  'chord-grid',
+  'scales',
+  'fret-quiz',
+  'rhythm',
+  'arpeggio',
+  'improv',
+  'alex',
+];
 
 /** La pratique passe toujours avant l'oreille ; le pont n'est ni l'une ni l'autre. */
 export const phaseOf = (s: StepSpec): StepPhase => (s.id === 'bridge' ? 'bridge' : PRACTICE_IDS.includes(s.id) ? 'practice' : 'ear');
@@ -246,6 +258,10 @@ export function stepHue(step: StepSpec): number {
       return 150;
     case 'fret-quiz':
       return 100;
+    case 'rhythm':
+      return 62;
+    case 'arpeggio':
+      return 125;
     case 'improv':
       return 330;
     case 'alex':
@@ -280,15 +296,18 @@ const EAR_FAMILIES: readonly EarFamily[] = ['intervals', 'chords', 'scales', 'pr
 
 /**
  * La pratique. Toujours : l'accordeur si demandé, la présentation de quelques accords (échauffement), et Alex's mode pour finir (« jusqu'à plus soif »).
- * Entre les deux, le hasard : 3 ou 4 exercices parmi grille d'accords, gammes, quiz du manche et improvisation, dans un ordre tiré, et parfois
- * l'un d'eux qui revient plus tard avec un autre tirage (autre grille, autres gammes, autre genre…). Mode test : tout, dans l'ordre fixe.
+ * Entre les deux, le hasard : 3 ou 4 exercices parmi grille d'accords, gammes, quiz du manche, rythme, arpèges et improvisation (dont toujours
+ * au moins le rythme ou les arpèges), dans un ordre tiré, et parfois l'un d'eux qui revient plus tard avec un autre tirage (autre grille,
+ * autres gammes, autre genre…). Rythme et arpèges ne reviennent pas : un seul motif chacun par séance. Mode test : tout, dans l'ordre fixe.
  */
 export function practiceSteps({ level, tune = false, test = false, repeat, rng = Math.random }: Omit<BuildOptions, 'kind'>): StepSpec[] {
-  type Key = 'chord-grid' | 'scales' | 'fret-quiz' | 'improv';
+  type Key = 'chord-grid' | 'scales' | 'fret-quiz' | 'rhythm' | 'arpeggio' | 'improv';
   const make: Record<Key, () => StepSpec> = {
     'chord-grid': (): StepSpec => ({ id: 'chord-grid' }),
     scales: (): StepSpec => ({ id: 'scales', items: drawIntroScales(level, 2, rng) }),
     'fret-quiz': (): StepSpec => ({ id: 'fret-quiz' }),
+    rhythm: (): StepSpec => ({ id: 'rhythm' }),
+    arpeggio: (): StepSpec => ({ id: 'arpeggio' }),
     improv: (): StepSpec => ({ id: 'improv', preset: drawImprov(level, rng) }),
   };
   // Pas d'impro pour un débutant (sauf en mode test, qui montre tout).
@@ -300,10 +319,19 @@ export function practiceSteps({ level, tune = false, test = false, repeat, rng =
   if (test) {
     middle = keys.map((k) => make[k]());
   } else {
-    const picked = shuffle(keys, rng).slice(0, Math.min(keys.length, rng() < 0.5 ? 3 : 4));
+    // La main droite travaille à chaque séance : rythme ou arpèges d'office, le reste au hasard.
+    const hand = pick<Key>(['rhythm', 'arpeggio'], rng);
+    const others = shuffle(
+      keys.filter((k) => k !== hand),
+      rng,
+    ).slice(0, rng() < 0.5 ? 2 : 3);
+    const picked = shuffle([hand, ...others], rng);
     middle = picked.map((k) => make[k]());
     if (repeat ?? rng() < 0.5) {
-      const again = pick(picked, rng);
+      const again = pick(
+        picked.filter((k) => k !== 'rhythm' && k !== 'arpeggio'),
+        rng,
+      );
       const from = picked.indexOf(again) + 1; // après sa première apparition
       middle.splice(from + Math.floor(rng() * (middle.length - from + 1)), 0, make[again]());
     }

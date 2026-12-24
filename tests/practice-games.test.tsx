@@ -2,6 +2,7 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { PreferencesProvider } from '@/app/preferences';
+import { EmbedContext } from '@/modules/home/games/kit/embed';
 import { ArpeggioGame } from '@/modules/home/games/ArpeggioGame';
 import { RhythmGame } from '@/modules/home/games/RhythmGame';
 
@@ -61,5 +62,25 @@ describe.each([
     expect(pressed).toHaveLength(1);
     expect(pressed[0]!.textContent).toBe('Arrêter');
     expect(pressed[0]).toBe(container.querySelectorAll('.pr-actions button')[name === 'Écouter' ? 0 : 1]);
+  });
+});
+
+describe.each([
+  ['rythme', RhythmGame, 'game.rhythm.settings'],
+  ['arpèges', ArpeggioGame, 'game.arpeggio.settings'],
+])('%s en séance guidée : un seul motif, au niveau de l’utilisateur', (_, Game, key) => {
+  it('pas de nouveau tirage, et le niveau choisi dans le jeu ne s’applique pas', () => {
+    memory.clear();
+    memory.set(`diapason.${key}`, JSON.stringify({ level: 3 }));
+    const { container } = render(
+      <PreferencesProvider>
+        <EmbedContext.Provider value={{ report: () => undefined }}>
+          <Game />
+        </EmbedContext.Provider>
+      </PreferencesProvider>,
+    );
+    expect(screen.queryByRole('button', { name: 'Autre tirage' })).toBeNull();
+    expect(button('Jouer')).toBeTruthy();
+    expect(container.querySelector('.pr-head .level-badge, .pr-head [aria-label]')?.getAttribute('aria-label')).not.toMatch(/avancé/i);
   });
 });

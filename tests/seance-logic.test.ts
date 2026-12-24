@@ -117,7 +117,7 @@ describe('construction de la séance', () => {
       const middle = got.slice(first.length, -1);
       expect(middle.length).toBeGreaterThanOrEqual(3);
       expect(middle.length).toBeLessThanOrEqual(5);
-      for (const id of middle) expect(['chord-grid', 'scales', 'fret-quiz', 'improv']).toContain(id);
+      for (const id of middle) expect(['chord-grid', 'scales', 'fret-quiz', 'rhythm', 'arpeggio', 'improv']).toContain(id);
       expect(new Set(middle).size).toBeGreaterThanOrEqual(3);
     }
   });
@@ -156,7 +156,8 @@ describe('construction de la séance', () => {
   });
   it('mode test : tous les exercices, dans l’ordre fixe', () => {
     const steps = buildSession({ ...base, kind: 'both', test: true });
-    expect(ids(steps).slice(0, 8)).toEqual(['tuner', 'chord-intro', 'chord-grid', 'scales', 'fret-quiz', 'improv', 'alex', 'bridge']);
+    const head = ['tuner', 'chord-intro', 'chord-grid', 'scales', 'fret-quiz', 'rhythm', 'arpeggio', 'improv', 'alex', 'bridge'];
+    expect(ids(steps).slice(0, head.length)).toEqual(head);
     expect(steps.filter((s) => s.id === 'recognize')).toHaveLength(4);
     expect(steps.filter((s) => s.id === 'tempo')).toHaveLength(3);
     expect(ids(steps).slice(-2)).toEqual(['pitch', 'melody']);
@@ -196,12 +197,25 @@ describe('étapes qui reviennent, manches, gammes dans tous les sens', () => {
   });
 });
 
+describe('rythme et arpèges dans la pratique', () => {
+  it('chaque séance en a au moins un, et jamais deux fois le même', () => {
+    for (let i = 0; i < 200; i++) {
+      const got = buildSession({ kind: 'practice', level: ((i % 3) + 1) as 1 | 2 | 3, rng: seeded(i), repeat: true }).map((s) => s.id);
+      const count = (id: string) => got.filter((x) => x === id).length;
+      expect(count('rhythm') + count('arpeggio')).toBeGreaterThanOrEqual(1);
+      expect(count('rhythm')).toBeLessThanOrEqual(1);
+      expect(count('arpeggio')).toBeLessThanOrEqual(1);
+    }
+  });
+});
+
 describe('exercices selon le niveau', () => {
   const ear = (level: 1 | 2 | 3, seed: number) => buildSession({ kind: 'ear', level, rng: seeded(seed) });
   const practice = (level: 1 | 2 | 3, seed: number) => buildSession({ kind: 'practice', level, rng: seeded(seed) });
   it('débutant : pas d’impro, jamais', () => {
     for (let i = 0; i < 60; i++) expect(ids(practice(1, i))).not.toContain('improv');
-    for (let i = 0; i < 20; i++) expect(ids(practice(2, i)).concat(ids(practice(3, i)))).toContain('improv');
+    const others = Array.from({ length: 20 }, (_, i) => ids(practice(2, i)).concat(ids(practice(3, i)))).flat();
+    expect(others).toContain('improv');
   });
   it('débutant : accords majeur et mineur seulement ; le 7 et les autres arrivent à l’intermédiaire', () => {
     for (let i = 0; i < 40; i++) for (const c of drawIntroChords(1, 3, seeded(i))) expect(['major', 'minor']).toContain(c.type);
