@@ -7,7 +7,6 @@ export default {
   restart: 'Start over',
   progress: 'Progress',
 
-  'photo-credits': 'Photos:',
   'type-title': 'Which guitar?',
   'type-classical': 'Classical',
   'type-classical-hint': 'Nylon strings',

@@ -8,6 +8,7 @@ import { getVoice, setVoice, VOICES, type Voice } from '@/audio/voice';
 import { href } from './router';
 import { ShareRow } from './ShareRow';
 import { InstallSection } from './InstallSection';
+import { PhotoCredits } from './PhotoCredits';
 import { OPEN_SETTINGS_EVENT } from './InstallInvite';
 import { usePreferences } from './preferences';
 import type { Level } from '@/data/levels';
@@ -290,6 +291,7 @@ export function SettingsMenu() {
                   →
                 </span>
               </a>
+              <PhotoCredits />
             </div>
             {failed && (
               <p className="settings-error" role="alert">

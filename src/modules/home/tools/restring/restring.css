@@ -151,15 +151,6 @@
 .rs-photo.small {
   height: min(130px, 17vh);
 }
-.rs-credits {
-  margin: var(--s-3) 0 0;
-  color: var(--ink-3);
-  font-size: var(--fs-label);
-  line-height: 1.6;
-}
-.rs-credits a {
-  color: inherit;
-}
 .rs-note {
   margin: var(--s-3) 0 0;
 }

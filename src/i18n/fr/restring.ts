@@ -7,7 +7,6 @@ export default {
   restart: 'Recommencer',
   progress: 'Avancement',
 
-  'photo-credits': 'Photos :',
   'type-title': 'Quelle guitare ?',
   'type-classical': 'Classique',
   'type-classical-hint': 'Cordes nylon',

@@ -383,3 +383,15 @@ export const PHOTOS = {
 } as const satisfies Record<string, PhotoInfo>;
 
 export type PhotoId = keyof typeof PHOTOS;
+
+/** Photos affichées sans crédit à côté (« Changer ses cordes ») : leur attribution est dans Réglages > Crédits photos. */
+export const UNCAPTIONED_PHOTOS: readonly PhotoId[] = [
+  'typeClassical',
+  'typeFolk',
+  'typeElectric',
+  'headThree',
+  'headSix',
+  'headClassical',
+  'bridgeSimple',
+  'floyd',
+];

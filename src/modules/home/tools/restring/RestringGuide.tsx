@@ -124,7 +124,6 @@ function Screen({
             ))}
           </div>
           <p className="rs-note">{t('restring.type-other')}</p>
-          <Credits ids={GUITAR_TYPES.map((g) => TYPE_PHOTOS[g])} />
         </>
       );
     case 'setup':
@@ -157,7 +156,6 @@ function Screen({
             />
             <p className="rs-note">{t(`restring.head-${setup.head}-hint`)}</p>
           </Field>
-          <Credits ids={['headThree', 'headSix']} />
         </div>
       );
     case 'hardware':
@@ -187,7 +185,6 @@ function Screen({
             />
             <p className="rs-note">{t('restring.bridge-hint')}</p>
           </Field>
-          <Credits ids={['bridgeSimple', 'floyd']} />
         </div>
       );
     case 'strings':
@@ -198,7 +195,6 @@ function Screen({
           <p className="rs-lede">{t('restring.floyd-text')}</p>
           <img className="rs-photo" src={PHOTOS.floyd.file} alt={l<string>(PHOTOS.floyd.alt)} />
           {points(['floyd-1', 'floyd-2'])}
-          <Credits ids={['floyd']} />
         </>
       );
     case 'remove':
@@ -287,7 +283,6 @@ function Screen({
                 ],
           )}
           {guitar !== 'classical' && <p className="rs-note">{t('restring.direction-lefty')}</p>}
-          {guitar === 'classical' && <Credits ids={['headClassical']} />}
         </>
       );
     case 'stretch':
@@ -325,32 +320,6 @@ function PhotoChoice<T extends string>({
         </button>
       ))}
     </div>
-  );
-}
-
-/** Crédits des photos de l'écran (obligatoires : licences CC BY / CC BY-SA), regroupés par auteur et licence. */
-function Credits({ ids }: { ids: readonly PhotoId[] }) {
-  const { t, l } = useI18n();
-  return (
-    <p className="rs-credits">
-      {t('restring.photo-credits')}{' '}
-      {ids.map((id, i) => {
-        const p = PHOTOS[id];
-        return (
-          <span key={id}>
-            {i > 0 && ' · '}
-            <a href={p.source} target="_blank" rel="noreferrer">
-              {l<string>(p.author)}
-            </a>{' '}
-            (
-            <a href={p.licenseUrl} target="_blank" rel="noreferrer">
-              {l<string>(p.license)}
-            </a>
-            )
-          </span>
-        );
-      })}
-    </p>
   );
 }
 
