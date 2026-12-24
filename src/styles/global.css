@@ -2333,6 +2333,26 @@ footer.foot {
     border-color: var(--ink);
   }
 }
+.st-credits {
+  color: var(--ink-3);
+  font-size: var(--fs-label);
+}
+.st-credits summary {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  cursor: pointer;
+}
+.st-credits p {
+  margin: 0;
+}
+.st-credits ul {
+  margin: var(--s-2) 0 0;
+  padding-left: var(--s-4);
+}
+.st-credits a {
+  color: inherit;
+}
 .st-hint {
   margin: 0 0 var(--s-1) 32px;
   font-size: var(--fs-small);

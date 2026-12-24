@@ -65,6 +65,8 @@ export default {
   'settings.shareCopied': 'Link copied, paste it anywhere.',
   'settings.shareFailed': 'Could not copy: the link is {url}',
   'settings.shareText': 'A pocket workshop for guitarists: tune, learn, listen, play. Free, no account, works offline.',
+  'settings.credits': 'Photo credits',
+  'settings.creditsNote': 'Wikimedia Commons, some cropped or flipped.',
   'settings.feedback': 'Feedback?',
   'level.1': 'Beginner',
   'level.2': 'Intermediate',

@@ -1,0 +1,392 @@
+.hl-content[data-id='strings'] {
+  height: 100%;
+}
+.rs {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  max-width: 460px;
+  margin: 0 auto;
+}
+.rs-top {
+  display: grid;
+  grid-template-columns: minmax(44px, auto) minmax(0, 1fr) minmax(44px, auto);
+  align-items: center;
+  gap: var(--s-3);
+  min-height: 44px;
+}
+.rs-progress {
+  display: flex;
+  gap: var(--s-1);
+}
+.rs-progress span {
+  flex: 1;
+  height: 3px;
+  border-radius: var(--r-pill);
+  background: var(--line);
+}
+.rs-progress span.on {
+  background: var(--accent);
+}
+.rs-restart {
+  min-height: 44px;
+  padding: 0;
+  background: none;
+  border: 0;
+  color: var(--ink-2);
+  font-size: var(--fs-small);
+  text-decoration: underline;
+}
+.rs-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-bottom: var(--s-4);
+}
+.rs-title:focus {
+  outline: none;
+}
+.rs-title {
+  margin: var(--s-3) 0 var(--s-4);
+  text-align: center;
+  font-size: var(--fs-h3);
+}
+.rs-next {
+  flex: none;
+  width: 100%;
+  min-height: 48px;
+  justify-content: center;
+}
+.rs-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-4);
+}
+.rs-types {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--s-2);
+}
+.rs-type {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s-2);
+  padding: var(--s-2);
+  text-align: center;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+}
+.rs-type img {
+  width: 100%;
+  height: min(250px, 34vh);
+  object-fit: cover;
+  border-radius: var(--r-sm);
+}
+@media (hover: hover) {
+  .rs-type:hover {
+    border-color: var(--ink);
+  }
+}
+.rs-type b {
+  font-family: var(--f-display);
+  font-size: var(--fs-body);
+  line-height: 1.2;
+}
+.rs-styles {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+}
+.rs-style {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1);
+  padding: var(--s-4);
+  text-align: left;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  color: var(--ink);
+  cursor: pointer;
+}
+.rs-style[aria-pressed='true'] {
+  border-color: var(--accent);
+}
+@media (hover: hover) {
+  .rs-style:hover {
+    border-color: var(--ink);
+  }
+}
+.rs-style b {
+  font-family: var(--f-display);
+  font-size: var(--fs-body);
+}
+.rs-style span {
+  color: var(--ink-2);
+  font-size: var(--fs-small);
+}
+.rs-choices {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--s-2);
+  width: 100%;
+}
+.rs-choices[data-count='2'] {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.rs-choice {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s-1);
+  padding: var(--s-1);
+  background: var(--surface);
+  border: 2px solid var(--line);
+  border-radius: var(--r-sm);
+  font-size: var(--fs-small);
+}
+.rs-choice[aria-pressed='true'] {
+  border-color: var(--accent);
+  font-weight: 600;
+}
+.rs-choice img {
+  width: 100%;
+  height: min(130px, 17vh);
+  object-fit: cover;
+  object-position: 50% 30%;
+  border-radius: var(--r-sm);
+}
+.rs-choices.whole img {
+  height: min(220px, 30vh);
+  object-fit: contain;
+}
+.rs-choice img.mirrored {
+  transform: scaleX(-1);
+}
+.rs-photo {
+  display: block;
+  width: 100%;
+  height: min(200px, 24vh);
+  margin: var(--s-3) 0;
+  object-fit: cover;
+  object-position: 50% 35%;
+  border-radius: var(--r-sm);
+}
+.rs-photo + .rs-svg {
+  max-height: 18vh;
+}
+.rs-photo.small {
+  height: min(220px, 28vh);
+  object-fit: contain;
+}
+.rs-field {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--s-2);
+}
+.rs-field .seg {
+  flex-wrap: wrap;
+}
+.rs-label {
+  color: var(--ink-3);
+  font-size: var(--fs-label);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.rs-tuning {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--s-3);
+}
+.rs-advice {
+  margin-top: var(--s-4);
+  padding: var(--s-4) var(--s-5);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  text-align: center;
+}
+.rs-gauge {
+  display: block;
+  font-family: var(--f-display);
+  font-size: var(--fs-h2);
+  color: var(--accent-deep);
+}
+.rs-sets {
+  margin: var(--s-4) 0 0;
+  padding: 0;
+  list-style: none;
+  text-align: left;
+}
+.rs-sets li {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--s-3);
+  padding: var(--s-2) 0;
+  border-top: 1px solid var(--line);
+}
+.rs-sets span {
+  text-align: right;
+  color: var(--ink-2);
+  font-size: var(--fs-small);
+}
+.rs-warn {
+  margin: var(--s-4) 0 0;
+  padding-left: var(--s-3);
+  border-left: 3px solid var(--accent);
+  font-size: var(--fs-small);
+}
+.rs-lede {
+  text-align: center;
+}
+.rs-points {
+  margin: var(--s-4) 0 0;
+  padding-left: var(--s-5);
+}
+.rs-points li + li {
+  margin-top: var(--s-2);
+}
+
+/* L'accordeur prend toute la place : ses propres titres suffisent. */
+.rs-body:has(.hm-tuner) > .rs-title {
+  display: none;
+}
+.rs-body:has(.hm-tuner) {
+  display: flex;
+  flex-direction: column;
+}
+.rs-open {
+  display: flex;
+  width: 100%;
+  justify-content: center;
+  min-height: 48px;
+  margin-top: var(--s-5);
+}
+
+/* Écrans courts (≤ 800 px de haut) : on resserre pour ne pas avoir à défiler. */
+@media (max-height: 800px) {
+  .rs-title {
+    margin: var(--s-1) 0 var(--s-3);
+  }
+  .rs-fields {
+    gap: var(--s-2);
+  }
+  .rs-field {
+    gap: var(--s-1);
+  }
+  .rs-advice {
+    margin-top: var(--s-3);
+    padding-block: var(--s-3);
+  }
+  .rs-points,
+  .rs-warn {
+    margin-top: var(--s-3);
+  }
+  .rs-points li + li {
+    margin-top: var(--s-1);
+  }
+  .rs-svg {
+    max-height: 26vh;
+  }
+  .rs-svg.tall {
+    max-height: 29vh;
+  }
+}
+
+/* ---------- Schémas ---------- */
+.rs-svg {
+  display: block;
+  width: 100%;
+  max-width: 400px;
+  max-height: 34vh;
+  margin: 0 auto;
+}
+.rs-svg.tall {
+  max-height: 40vh;
+}
+.rs-svg .rs-wood {
+  fill: var(--paper-2);
+  stroke: var(--ink-3);
+  stroke-width: 1.2;
+}
+.rs-svg .rs-part,
+.rs-svg .rs-pin {
+  fill: var(--surface);
+  stroke: var(--ink);
+  stroke-width: 1.6;
+}
+.rs-svg .rs-hole {
+  fill: var(--ink-3);
+  opacity: 0.35;
+}
+.rs-svg .rs-string {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.rs-svg .rs-string.hidden {
+  stroke-width: 1.6;
+  stroke-dasharray: 4 6;
+}
+.rs-svg .rs-casing {
+  fill: none;
+  stroke: var(--paper-2);
+  stroke-width: 7;
+}
+.rs-svg .rs-ball {
+  fill: var(--accent);
+}
+.rs-svg .rs-arrow path,
+.rs-svg .rs-tool circle,
+.rs-svg .rs-tool path {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.rs-svg .rs-turn path {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+}
+.rs-svg .rs-turn path.head {
+  fill: var(--ink);
+  stroke: none;
+}
+.rs-svg .rs-rule {
+  stroke: var(--ink-3);
+  stroke-width: 1;
+}
+.rs-svg .rs-rule.strong {
+  stroke: var(--ink);
+  stroke-width: 1.6;
+}
+.rs-svg .rs-lead {
+  fill: none;
+  stroke: var(--ink-3);
+  stroke-width: 1;
+}
+.rs-svg .rs-text {
+  fill: var(--ink);
+  font-size: 13px;
+}
+.rs-svg .rs-num circle {
+  fill: var(--ink);
+}
+.rs-svg .rs-num text {
+  fill: var(--paper);
+  font-size: 12px;
+  font-weight: 700;
+  text-anchor: middle;
+}

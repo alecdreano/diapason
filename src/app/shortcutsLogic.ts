@@ -19,6 +19,7 @@ export const SHORTCUTS: readonly ShortcutDef[] = [
   { id: 'chords', entry: 'chords', group: 'tools' },
   { id: 'scales', entry: 'scales', group: 'tools' },
   { id: 'fretboard', entry: 'fretboard', group: 'tools' },
+  { id: 'strings', entry: 'strings', group: 'tools' },
   { id: 'recognize-intervals', entry: 'recognize', sub: 'intervals', group: 'ear' },
   { id: 'recognize-scales', entry: 'recognize', sub: 'scales', group: 'ear' },
   { id: 'recognize-chords', entry: 'recognize', sub: 'chords', group: 'ear' },
