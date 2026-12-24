@@ -460,12 +460,13 @@ describe("parcours d'accueil", () => {
     await open();
     fireEvent.click(screen.getByRole('button', { name: 'Passer' })); // pas de tour ici : on le lance depuis l'en-tête
     fireEvent.click(screen.getByRole('button', { name: 'Visite guidée' }));
-    expect(screen.getByText(/Accordeur, métronome, accords/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Continuer' })); // passe l'accueil
+    expect(screen.getByText(/le menu : trois pages/)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Continuer' }));
-    expect(screen.getByText(/Des mini-jeux/)).toBeTruthy();
+    expect(screen.getByText(/Les bases pour démarrer/)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Retour' }));
-    expect(screen.getByText(/Accordeur, métronome, accords/)).toBeTruthy();
-    for (let k = 0; k < 10; k++) fireEvent.click(screen.getByRole('button', { name: 'Continuer' }));
+    expect(screen.getByText(/le menu : trois pages/)).toBeTruthy();
+    for (let k = 0; k < 12; k++) fireEvent.click(screen.getByRole('button', { name: 'Continuer' }));
     expect(screen.getByText(/Joue un peu chaque jour/)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'C’est parti' }));
     expect(window.localStorage.getItem('diapason.tutorial')).toBe('"done"');
@@ -476,13 +477,31 @@ describe("parcours d'accueil", () => {
     fireEvent.pointerDown(screen.getByText('Bon jeu !'));
     expect(screen.queryByText('Bon jeu !')).toBeNull();
   });
+  it('la visite ouvre les réglages, la bulle ne les referme pas, et la réouverture repart de l’accueil', async () => {
+    await open();
+    fireEvent.click(screen.getByRole('button', { name: 'Passer' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Visite guidée' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Continuer' })); // passe l'accueil
+    for (let k = 0; k < 9; k++) {
+      fireEvent.click(document.querySelector('.tour-cover') ?? document.body);
+      fireEvent.click(document.querySelector('.tour-cta')!);
+    }
+    await vi.waitFor(() => expect(document.querySelector('.settings-pop')).not.toBeNull(), { timeout: 8000 });
+    fireEvent.mouseDown(document.querySelector('.tour-card')!);
+    expect(document.querySelector('.settings-pop')).not.toBeNull();
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(document.querySelector('.settings-pop')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Visite guidée' }));
+    expect(screen.getByText(/avec les jeux/)).toBeTruthy();
+  });
   it('le tutoriel se quitte à tout moment (« Passer ») et se mémorise comme ignoré', async () => {
     await open();
     fireEvent.click(screen.getByRole('button', { name: 'Passer' }));
     fireEvent.click(screen.getByRole('button', { name: 'Visite guidée' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Continuer' })); // passe l'accueil
     fireEvent.click(screen.getAllByRole('button', { name: 'Passer' }).at(-1)!);
     expect(window.localStorage.getItem('diapason.tutorial')).toBe('"skipped"');
-    expect(screen.queryByText(/Épingle jusqu’à 4 outils/)).toBeNull();
+    expect(screen.queryByText(/le menu : trois pages/)).toBeNull();
   });
   it('chaque cible de la visite guidée existe encore dans l’app (sinon : adapter tourLogic.ts)', async () => {
     const { TOUR_STEPS } = await import('@/app/tourLogic');
@@ -493,6 +512,7 @@ describe("parcours d'accueil", () => {
       await act(async () => {
         await new Promise((r) => setTimeout(r, 50));
       });
+      if (step.opensSettings) fireEvent.click(screen.getByRole('button', { name: 'Réglages' }));
       expect(document.querySelector(step.target!), `${step.id} : ${step.target}`).not.toBeNull();
       unmount();
     }
@@ -501,8 +521,9 @@ describe("parcours d'accueil", () => {
     await open();
     fireEvent.click(screen.getByRole('button', { name: 'Passer' }));
     fireEvent.click(screen.getByRole('button', { name: 'Visite guidée' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Continuer' })); // passe l'accueil
     fireEvent.keyDown(window, { key: 'Escape' });
-    expect(screen.queryByText(/Épingle jusqu’à 4 outils/)).toBeNull();
+    expect(screen.queryByText(/le menu : trois pages/)).toBeNull();
     expect(window.localStorage.getItem('diapason.tutorial')).toBe('"skipped"');
   });
   it('« Passer » ferme le parcours et le marque comme fait', async () => {

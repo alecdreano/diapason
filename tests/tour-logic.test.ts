@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { clampStep, layoutTour, swipeDirection, tourSeen, TOUR_STEPS } from '@/app/tourLogic';
+import { clampStep, layoutTour, swipeDirection, tourSeen, TOUR_STEPS, tourSteps } from '@/app/tourLogic';
 
 describe('tutoriel : logique', () => {
   it('reste court : 4 à 10 étapes, une idée chacune', () => {
     expect(TOUR_STEPS.length).toBeGreaterThanOrEqual(4);
-    expect(TOUR_STEPS.length).toBeLessThanOrEqual(11);
+    expect(TOUR_STEPS.length).toBeLessThanOrEqual(14);
     expect(new Set(TOUR_STEPS.map((s) => s.id)).size).toBe(TOUR_STEPS.length);
     for (const s of TOUR_STEPS) expect(s.route.startsWith('/')).toBe(true);
   });
@@ -51,8 +51,42 @@ describe('tutoriel : mise en page du halo et de la bulle', () => {
     expect(l.cardLeft).toBeGreaterThanOrEqual(0);
     expect(l.cardLeft + l.cardWidth).toBeLessThanOrEqual(320);
   });
-  it('l’étape de la séance vient juste avant les raccourcis', () => {
-    const ids = TOUR_STEPS.map((st) => st.id);
-    expect(ids.indexOf('session')).toBe(ids.indexOf('shortcuts') - 1);
+  it('le menu d’abord, puis leçons, dictionnaires, l’accueil de haut en bas, les réglages', () => {
+    expect(TOUR_STEPS.map((st) => st.id)).toEqual([
+      'intro',
+      'menu',
+      'lessons',
+      'dictionaries',
+      'session',
+      'shortcuts',
+      'tools',
+      'ear',
+      'play',
+      'gear',
+      'settings',
+      'install',
+      'replay',
+      'mantra',
+    ]);
+  });
+  it('chaque partie est d’un seul tenant : une transition ne la coupe jamais', () => {
+    const runs = TOUR_STEPS.map((s) => s.chapter).filter((c, k, all) => c !== all[k - 1]);
+    expect(runs).toEqual(['home', 'lessons', 'dictionaries', 'home', 'settings']);
+  });
+  it('application déjà installée : on ne parle pas d’installation', () => {
+    expect(tourSteps(true).map((s) => s.id)).not.toContain('install');
+    expect(tourSteps(true)).toHaveLength(TOUR_STEPS.length - 1);
+    expect(tourSteps(false)).toBe(TOUR_STEPS);
+  });
+  it('menu du bas : la bulle passe au-dessus, sans le recouvrir', () => {
+    const l = layoutTour({ top: 740, left: 12, width: 366, height: 68 }, vw, vh, 260, true);
+    expect(l.arrow).toBe('down');
+    expect(l.spot).not.toBeNull();
+    expect(l.cardTop + 260).toBeLessThan(l.spot!.top);
+  });
+  it('grand panneau à droite d’un écran large : la bulle se range à côté', () => {
+    const l = layoutTour({ top: 70, left: 640, width: 320, height: 600 }, 1024, 768, 220, true);
+    expect(l.arrow).toBeNull();
+    expect(l.cardLeft + l.cardWidth).toBeLessThan(l.spot!.left);
   });
 });

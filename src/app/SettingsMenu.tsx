@@ -64,8 +64,9 @@ export function SettingsMenu() {
   // « Voir comment » (invitation à installer) ouvre les réglages directement sur la section d'installation.
   useEffect(() => {
     const onOpen = (e: Event) => {
-      setOpen(true);
-      setScrollToInstall((e as CustomEvent).detail === 'install');
+      const { detail } = e as CustomEvent;
+      setOpen(detail !== 'close'); // la visite guidée ouvre puis referme le panneau
+      setScrollToInstall(detail === 'install');
     };
     window.addEventListener(OPEN_SETTINGS_EVENT, onOpen);
     return () => window.removeEventListener(OPEN_SETTINGS_EVENT, onOpen);
@@ -100,6 +101,7 @@ export function SettingsMenu() {
   useEffect(() => {
     if (!open) return;
     const onDown = (e: MouseEvent) => {
+      if ((e.target as Element).closest?.('.tour')) return; // la bulle de la visite ne referme pas le panneau qu'elle montre
       if (root.current && !root.current.contains(e.target as Node)) setOpen(false);
     };
     const onKey = (e: KeyboardEvent) => {

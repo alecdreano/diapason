@@ -4,21 +4,36 @@ export default {
   finish: 'C’est parti',
   celebrate: 'Bon jeu !',
   button: 'Visite guidée',
-  header: 'En-tête',
-  'session.text':
-    'Une séance guidée qui enchaîne pratique et oreille, différente à chaque fois. Va jusqu’au bout pour garder ta série de jours.',
-  'shortcuts.text': 'Épingle jusqu’à 4 outils ou jeux : un appui et tu y es. « Modifier » pour choisir les tiens.',
-  'tools.text':
-    'Accordeur, métronome, accords, gammes, manche, changement de cordes : des outils rapides à consulter pendant que tu joues.',
-  'ear.text': 'Des mini-jeux pour reconnaître intervalles et accords : tu joueras mieux à l’oreille.',
-  'play.text': 'Accords, notes du manche, rythmes et arpèges : de quoi progresser guitare en main.',
-  'dictionaries.text': 'Ici on creuse : doigtés, positions sur le manche, tonalités et capo. L’accueil, lui, sert au coup d’œil rapide.',
-  'lessons.text': 'Les bases pour démarrer, la théorie pour comprendre, la technique pour progresser, des morceaux pour t’amuser.',
-  'bases.text':
-    'Lire un accord ou une tablature, le rythme, tes premiers accords, accorder, choisir et entretenir ta guitare… « Par où commencer ? » te guide.',
-  'level.text':
-    'Débutant, intermédiaire ou avancé : l’app te montre l’essentiel au début, et l’expérience complète au niveau avancé (modes, jazz, improvisation). Change-le quand tu veux dans Réglages.',
-  'settings.text': 'Langue, thème, notation (Do Ré Mi ou C D E) et son de guitare. Le « ? » relance cette visite.',
+  'intro.title': 'Diapason, c’est tout ce qu’il te faut',
+  'intro.accent': 'à portée de main quand tu joues.',
+  'intro.learn': 'Apprends',
+  'intro.learnRest': 'avec les cours',
+  'intro.work': 'Travaille',
+  'intro.workRest': 'avec les exercices et outils',
+  'intro.play': 'Amuse-\u2060toi',
+  'intro.playRest': 'avec les jeux',
+  organized: 'Découvre comment l’application est organisée\u00a0!',
+  'menu.bottom': 'En bas, le menu : trois pages, toujours à un appui.',
+  'menu.top': 'En haut, le menu : trois pages, toujours à un clic.',
+  'menu.home': 'Au quotidien',
+  'menu.dictionaries': 'Pour chercher',
+  'menu.lessons': 'Pour apprendre',
+  'lessons.text': 'Les bases pour démarrer, la théorie pour comprendre, la technique pour progresser, des morceaux pour te faire plaisir.',
+  'dictionaries.text': 'Une question ? Cherche ici un accord, une gamme ou un intervalle, avec sa forme sur le manche.',
+  'session.text': 'Commence par là : une séance guidée, différente à chaque fois. Va au bout pour garder ta série de jours.',
+  'shortcuts.text': 'Tes 4 favoris, à un appui. « Modifier » pour choisir les tiens.',
+  'tools.text': 'Accordeur, métronome, accords, gammes, manche, cordes : à garder sous la main pendant que tu joues.',
+  'ear.text': 'Des mini-jeux d’écoute : intervalles, accords, hauteur, tempo, mélodies.',
+  'play.text': 'Guitare en main : accords, manche, rythmes, arpèges et technique.',
+  'gear.text': 'Les réglages sont ici, en haut à droite. Ouvrons-les.',
+  'settings.text':
+    'Ton niveau (l’app s’y adapte), le thème, la notation, la langue et le son de guitare. Plus de son ? «\u00a0Réparer\u00a0». Et aussi : partager, installer, nous écrire.',
+  'settings.where': 'En haut à droite',
+  'install.mobile':
+    'Diapason tient aussi dans ta poche : ajoute-la à ton écran d’accueil, elle s’ouvrira comme une vraie application, même sans connexion.',
+  'install.desktop':
+    'Diapason marche aussi sur ton téléphone : ouvre cette adresse dans son navigateur, puis ajoute-la à l’écran d’accueil. Elle s’ouvre alors comme une application, même sans connexion.',
+  'replay.text': 'Perdu ? Le « ? » relance cette visite à tout moment.',
   'mantra.text':
     'Joue un peu chaque jour : la régularité compte plus que la durée. Et ne néglige pas ton oreille : elle compte autant que tes doigts.',
 } as Record<string, string>;
