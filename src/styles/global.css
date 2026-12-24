@@ -2243,6 +2243,23 @@ footer.foot {
 .st-icons .st-icon {
   color: inherit;
 }
+.st-sound-label {
+  white-space: nowrap;
+}
+
+.st-sound {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--s-2) var(--s-3);
+}
+.st-sound :is(a, button) {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+
 .st-voice {
   display: inline-flex;
   align-items: center;

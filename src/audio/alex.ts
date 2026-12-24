@@ -53,6 +53,8 @@ export function createAlexPlayer(opts: {
   let starting = false;
   let timer: number | undefined;
   let bus: GainNode | null = null;
+  let graph: AudioNode[] = [];
+  let graphCtx: AudioContext | null = null;
   let off: (() => void) | null = null;
   const uiTimers = new Set<number>();
 
@@ -101,8 +103,30 @@ export function createAlexPlayer(opts: {
     void dur;
   }
 
+  /** Branche le piano et sa réverbération sur `ctx` (au démarrage, et après un remplacement du contexte audio). */
+  function connect(ctx: AudioContext): void {
+    bus = ctx.createGain();
+    bus.gain.value = 0.9;
+    const dry = ctx.createGain();
+    dry.gain.value = 0.8;
+    const room = ctx.createConvolver();
+    room.buffer = roomImpulse(ctx);
+    const wet = ctx.createGain();
+    wet.gain.value = 0.3;
+    bus.connect(dry).connect(ctx.destination);
+    bus.connect(room).connect(wet).connect(ctx.destination);
+    graph = [bus, dry, room, wet];
+    graphCtx = ctx;
+    nextTime = ctx.currentTime + 0.15;
+  }
+
   function tick(): void {
     const ctx = getAudioContext();
+    if (ctx !== graphCtx) {
+      uiTimers.forEach((id) => window.clearTimeout(id));
+      uiTimers.clear();
+      connect(ctx);
+    }
     while (nextTime < ctx.currentTime + LOOKAHEAD) {
       if (nextTime < ctx.currentTime) nextTime = ctx.currentTime + 0.05; // onglet endormi : on ne rattrape pas
       while (queue.length < 3) queue.push(stream.next());
@@ -134,13 +158,20 @@ export function createAlexPlayer(opts: {
     off?.();
     off = null;
     const b = bus;
+    const nodes = graph;
     bus = null;
+    graph = [];
+    graphCtx = null;
     if (!fromStopAll) stopAll(); // coupe aussi les notes déjà programmées
     if (b) {
       const ctx = getAudioContext();
-      b.gain.cancelScheduledValues(ctx.currentTime);
-      b.gain.setTargetAtTime(0, ctx.currentTime, 0.04);
-      window.setTimeout(() => b.disconnect(), 400);
+      try {
+        b.gain.cancelScheduledValues(ctx.currentTime);
+        b.gain.setTargetAtTime(0, ctx.currentTime, 0.04);
+      } catch {
+        /* contexte mort */
+      }
+      window.setTimeout(() => nodes.forEach((n) => n.disconnect()), 400);
     }
     setBusy(owner, false);
     opts.onStop();
@@ -152,29 +183,19 @@ export function createAlexPlayer(opts: {
       starting = true;
       setBusy(owner, true);
       off = onStopAll(() => halt(true));
+      getAudioContext(); // créé / réveillé dans le geste, avant l'attente du piano (iPhone l'exige)
       const ok = await loadVoice(ALEX_VOICE);
       if (!starting) return ok; // coupé pendant le chargement
       if (!ok) {
         halt(false);
         return false;
       }
-      const ctx = getAudioContext();
-      bus = ctx.createGain();
-      bus.gain.value = 0.9;
-      const dry = ctx.createGain();
-      dry.gain.value = 0.8;
-      const room = ctx.createConvolver();
-      room.buffer = roomImpulse(ctx);
-      const wet = ctx.createGain();
-      wet.gain.value = 0.3;
-      bus.connect(dry).connect(ctx.destination);
-      bus.connect(room).connect(wet).connect(ctx.destination);
       beat = beatSeconds(pace);
       queue = [];
       prev = undefined;
       starting = false;
       running = true;
-      nextTime = ctx.currentTime + 0.15;
+      connect(getAudioContext());
       tick();
       timer = window.setInterval(tick, TICK_MS);
       return true;
