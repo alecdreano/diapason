@@ -20,8 +20,14 @@
         } catch (e) {}
         var dark = t === 'dark' || (t !== 'light' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
         if (dark) document.documentElement.setAttribute('data-theme', 'dark');
-        // Écran d'ouverture (voir #splash plus bas) : seulement si les animations sont permises.
-        if (!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches))
+        // Écran d'ouverture (voir #splash plus bas) : seulement si les animations sont permises, et pas quand la page vient de se
+        // recharger pour une mise à jour (drapeau posé par src/app/splash.ts, effacé ici).
+        var reloaded = false;
+        try {
+          reloaded = sessionStorage.getItem('diapason.splash.skip') === '1';
+          sessionStorage.removeItem('diapason.splash.skip');
+        } catch (e) {}
+        if (!reloaded && !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches))
           document.documentElement.classList.add('splash-on');
         // Langue de la page posée avant le premier affichage (lecteurs d'écran, césure) ; règle : src/app/preferences.tsx.
         try {
