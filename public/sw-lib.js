@@ -1,7 +1,7 @@
 /* Diapason — logique pure du service worker (sans effet de bord), partagée avec les tests.
    Chargée par sw.js via importScripts ; exportée aussi en CommonJS pour Vitest. */
 (function (root) {
-  var VERSION = 'v4'; // v4 : nouvelle identité de partage (titre, description, image) + mise à jour immédiate pour tout le monde
+  var VERSION = 'v5'; // v5 : mise à jour forcée pour tout le monde (nouvelles fonctions et correctifs du son)
   var SHELL_CACHE = 'diapason-shell-' + VERSION;
   var ASSET_CACHE = 'diapason-assets-' + VERSION;
   // Les sons ne changent pas avec l'application : leur cache survit aux mises à jour.
