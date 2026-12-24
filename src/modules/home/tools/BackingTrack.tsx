@@ -31,6 +31,8 @@ import { COMMON_ROOTS, type Note, SCALES, degreeLabel, midiAt, mod, pitchClass, 
 const KEY = 'backing';
 interface Saved {
   style: StyleId;
+  /** Vrai dès qu'un style a été choisi : avant cela, aucune carte n'est surlignée (le style par défaut ne doit pas orienter le choix). */
+  picked: boolean;
   grid: GridId;
   root: number;
   minor: boolean;
@@ -44,6 +46,7 @@ function load(): Saved {
   const grid = s.grid && s.grid in GRIDS ? s.grid : STYLES[style].grid;
   return {
     style,
+    picked: s.picked === true,
     grid,
     minor: GRIDS[grid].mode === 'minor',
     root: typeof s.root === 'number' && s.root >= 0 && s.root < 12 ? s.root : 9,
@@ -193,10 +196,16 @@ export function BackingTrack({
               <button
                 key={id}
                 type="button"
-                className={'bk-card' + (cfg.style === id ? ' sel' : '')}
+                className={'bk-card' + (cfg.picked && cfg.style === id ? ' sel' : '')}
                 onClick={() => {
                   setTipIdx(-1);
-                  patch({ style: id, grid: STYLES[id].grid, minor: GRIDS[STYLES[id].grid].mode === 'minor', bpm: STYLES[id].bpm });
+                  patch({
+                    style: id,
+                    picked: true,
+                    grid: STYLES[id].grid,
+                    minor: GRIDS[STYLES[id].grid].mode === 'minor',
+                    bpm: STYLES[id].bpm,
+                  });
                   go('key');
                 }}
               >
