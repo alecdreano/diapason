@@ -12,23 +12,18 @@ import { type ChordTypeId, type Note, type Voicing, parseNote } from '@/theory';
 
 export type Rand = () => number;
 
-/** Part des tirages pris au niveau de l'utilisateur ; le reste révise un niveau inférieur. Jamais au-dessus. */
-export const OWN_LEVEL_SHARE = 0.7;
-
 const pick = <T>(items: readonly T[], rand: Rand): T => items[Math.floor(rand() * items.length)]!;
 
-/** Tire un motif : surtout du niveau demandé, parfois d'en dessous, jamais deux fois de suite le même. */
+/** Tire un motif du niveau demandé, ni en dessous ni au-dessus, et jamais deux fois de suite le même. */
 export function drawPattern<P extends { id: string; level: Level }>(
   patterns: readonly P[],
   level: Level,
   rand: Rand = Math.random,
   previous?: string,
 ): P {
-  const allowed = patterns.filter((p) => p.level <= level && p.id !== previous);
-  const own = allowed.filter((p) => p.level === level);
-  const lower = allowed.filter((p) => p.level < level);
-  if (own.length && (!lower.length || rand() < OWN_LEVEL_SHARE)) return pick(own, rand);
-  return pick(lower.length ? lower : patterns.filter((p) => p.level <= level), rand);
+  const own = patterns.filter((p) => p.level === level);
+  const others = own.filter((p) => p.id !== previous);
+  return pick(others.length ? others : own, rand);
 }
 
 export interface DrawnChord {
@@ -91,8 +86,14 @@ const START_BPM: Record<Level, number> = { 1: 60, 2: 70, 3: 80 };
 const ARPEGGIO_START_BPM: Record<Level, number> = { 1: 50, 2: 60, 3: 70 };
 export const strumStartBpm = (p: RhythmPattern): number => p.bpm ?? (p.perBeat === 4 ? 65 : START_BPM[p.level]);
 
+const TOO_PLAIN_FOR_ADVANCED: ReadonlySet<string> = new Set(['driving', 'shuffle', 'triplets', 'sixteenths']);
+
 /** Toutes les rythmiques du jeu : les motifs de base et les rythmiques corsées. */
-export const RHYTHM_PATTERNS: readonly RhythmPattern[] = [...STRUM_PATTERNS.map(fromStrum), ...GROOVES];
+export const RHYTHM_PATTERNS: readonly RhythmPattern[] = [
+  // Motifs réguliers classés « avancé » dans Technique : trop simples ici, où chaque niveau ne tire que dans sa catégorie.
+  ...STRUM_PATTERNS.map(fromStrum).map((p) => (TOO_PLAIN_FOR_ADVANCED.has(p.id) ? { ...p, level: 2 as const } : p)),
+  ...GROOVES,
+];
 export const arpeggioStartBpm = (p: FingerPattern): number => ARPEGGIO_START_BPM[p.level];
 
 export const BPM_RANGE: readonly [number, number] = [40, 220];

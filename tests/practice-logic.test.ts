@@ -18,36 +18,32 @@ import {
 } from '@/modules/home/games/practiceLogic';
 
 const LEVELS = [1, 2, 3] as const;
-const seq = (...values: number[]) => {
-  let i = 0;
-  return () => values[i++ % values.length]!;
-};
 
 describe('tirage des exercices de rythme et d’arpèges', () => {
   it('chaque niveau a assez de motifs et d’accords pour varier', () => {
     for (const level of LEVELS) {
       expect(STRUM_PATTERNS.filter((p) => p.level === level).length, `rythme ${level}`).toBeGreaterThanOrEqual(5);
-      expect(FINGER_PATTERNS.filter((p) => p.level === level).length, `arpège ${level}`).toBeGreaterThanOrEqual(3);
+      expect(FINGER_PATTERNS.filter((p) => p.level === level).length, `arpège ${level}`).toBeGreaterThanOrEqual(5);
       expect(CHORD_POOLS[level].length).toBeGreaterThanOrEqual(5);
     }
     expect(new Set(FINGER_PATTERNS.map((p) => p.id)).size).toBe(FINGER_PATTERNS.length);
   });
-  it('jamais au-dessus du niveau, jamais deux fois de suite, surtout au niveau demandé', () => {
-    for (const level of LEVELS) {
-      let previous: string | undefined;
-      let own = 0;
-      for (let i = 0; i < 600; i++) {
-        const p = drawPattern(STRUM_PATTERNS, level, Math.random, previous);
-        expect(p.level).toBeLessThanOrEqual(level);
-        expect(p.id).not.toBe(previous);
-        previous = p.id;
-        if (p.level === level) own++;
+  it('chacun reste dans sa catégorie, sans répéter le motif précédent', () => {
+    for (const patterns of [RHYTHM_PATTERNS, FINGER_PATTERNS])
+      for (const level of LEVELS) {
+        let previous: string | undefined;
+        for (let i = 0; i < 300; i++) {
+          const p: { id: string; level: number } = drawPattern<{ id: string; level: 1 | 2 | 3 }>(patterns, level, Math.random, previous);
+          expect(p.level).toBe(level);
+          expect(p.id).not.toBe(previous);
+          previous = p.id;
+        }
       }
-      expect(own / 600).toBeGreaterThan(0.55);
-    }
   });
-  it('le tirage sous le niveau existe pour réviser', () => {
-    expect(drawPattern(STRUM_PATTERNS, 3, seq(0.9, 0)).level).toBeLessThan(3);
+  it('les motifs réguliers ne sont pas proposés en avancé', () => {
+    const advanced = RHYTHM_PATTERNS.filter((p) => p.level === 3).map((p) => p.id);
+    expect(advanced.length).toBeGreaterThanOrEqual(10);
+    for (const id of ['driving', 'shuffle', 'triplets', 'sixteenths']) expect(advanced).not.toContain(id);
   });
   it('tous les accords proposés ont un doigté', () => {
     for (const level of LEVELS)
