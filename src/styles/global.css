@@ -182,9 +182,9 @@ h3 {
 }
 
 /* Grand écran : les familles côte à côte, des cartes plus hautes. */
-@media (min-width: 861px) {
+@media (min-width: 641px) {
   .hub-list {
-    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
     gap: var(--s-4);
   }
   .hub-list a {
@@ -291,7 +291,7 @@ h3 {
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-@media (min-width: 861px) {
+@media (min-width: 861px), (min-width: 641px) and (not (pointer: coarse)) {
   .hdr {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
@@ -326,8 +326,23 @@ h3 {
     height: 18px;
   }
 }
+/* Moins de 861 px avec une souris : le logo et les boutons prennent leur place, les onglets le reste (sans pictogramme au plus juste). */
+@media (min-width: 641px) and (max-width: 860px) and (not (pointer: coarse)) {
+  .hdr {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+  .tabbar {
+    justify-self: center;
+    width: min(100%, 420px);
+  }
+}
+@media (min-width: 641px) and (max-width: 760px) and (not (pointer: coarse)) {
+  .tabbar svg {
+    display: none;
+  }
+}
 /* Fenêtre d'ordinateur étroite : quatre cartes se rangent en deux fois deux, pas en trois plus une. */
-@media (min-width: 861px) and (max-width: 1100px) {
+@media (min-width: 641px) and (max-width: 1100px) {
   .hub-list:has(> li:nth-child(4)) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -835,7 +850,8 @@ footer.foot {
   margin-top: var(--s-8);
 }
 
-@media (max-width: 860px) {
+/* Barre du bas : téléphone et écran tactile étroit seulement. Sur ordinateur, les onglets restent en haut, même dans une fenêtre étroite. */
+@media (max-width: 640px), (max-width: 860px) and (pointer: coarse) {
   :root {
     --tabbar-h: 70px;
   }
@@ -879,6 +895,8 @@ footer.foot {
   .wrap {
     padding-bottom: calc(72px + var(--safe-bottom));
   }
+}
+@media (max-width: 860px) {
   /* En-tête : logo + Réglages sur une ligne (les onglets sont en bas). */
   .logo {
     display: inline-flex;
