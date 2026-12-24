@@ -15,7 +15,7 @@ export default {
   'nav.learn.title': 'The basics',
   'nav.learn.desc': 'Reading a chord diagram, reading tablature',
   'nav.chords.title': 'Chords',
-  'nav.chords.desc': 'Explore, keys and capo, practise',
+  'nav.chords.desc': 'Gallery, explore, keys and capo',
   'nav.scales.title': 'Scales',
   'nav.scales.desc': 'Notes and positions on the neck',
   'nav.fretboard.title': 'The fretboard',

@@ -122,15 +122,16 @@ function Page({ path }: { path: string }) {
   if (path === '/') return <Home />;
   if (path.startsWith('/jouer/')) return <Home key={path} initialOpen={path.split('/')[2]} sub={path.split('/')[3]} />;
   if (path === '/bases' || path.startsWith('/bases/')) return <LearnModule courseId={path.split('/')[2]} lessonId={path.split('/')[3]} />;
-  if (path === '/accords') return <ChordsModule />;
-  if (path === '/accords/changements') return <ChordsModule initialMode="changes" />;
+  if (path === '/accords') return <ChordsModule key={path} />; // arrivée sur la galerie
+  if (path === '/accords/explorer') return <ChordsModule key={path} initialMode="explore" />;
+  if (path === '/accords/changements') return <ChordsModule key={path} initialMode="changes" />;
   if (path === '/technique/changes') return <Redirect to="/accords/changements" />; // le travail des changements d'accords est une section d'Accords
   if (path === '/manche') return <Redirect to="/jouer/fretboard" />; // Le manche est un outil de l'accueil
   // Pages d'étape de la barre du bas : sur grand écran le menu du haut mène directement aux modules.
   if (path === '/dictionnaires') return isCompact() ? <Hub id="dictionaries" /> : <Redirect to="/accords" />;
   if (path === '/lecons') return isCompact() ? <Hub id="lessons" /> : <Redirect to="/bases" />;
   if (path === '/gammes') return <ScalesModule />;
-  if (path === '/tonalites') return <ChordsModule initialMode="keys" />;
+  if (path === '/tonalites') return <ChordsModule key={path} initialMode="keys" />;
   if (path === '/morceaux' || path.startsWith('/morceaux/')) return <SongsModule songId={path.split('/')[2]} />;
   if (path === '/technique' || path.startsWith('/technique/')) return <TechniqueModule key={path} sub={path.split('/')[2]} />;
   if (path === '/rythme') return <Redirect to="/technique/strumming" />; // l'ancien module Rythme est devenu la technique « Strumming »
