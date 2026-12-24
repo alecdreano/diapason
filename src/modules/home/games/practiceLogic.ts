@@ -3,12 +3,13 @@
  * motif de batterie d'une mesure. Aucune notation : ce sont des exercices, pas des épreuves.
  */
 import type { Voice } from '@/audio/voice';
+import { ADVANCED_ARPEGGIOS, type ArpeggioPattern, fromFinger } from '@/data/arpeggios';
 import { simplestPosition } from '@/data/chordPositions';
-import { type FingerPattern, playedStrings } from '@/data/fingerPatterns';
+import { FINGER_PATTERNS, type Role, playedStrings } from '@/data/fingerPatterns';
 import type { Level } from '@/data/levels';
 import { GROOVES, type RhythmPattern, fromStrum } from '@/data/grooves';
 import { STRUM_PATTERNS } from '@/data/strumPatterns';
-import { type ChordTypeId, type Note, type Voicing, parseNote } from '@/theory';
+import { type ChordTypeId, type Note, type StringNumber, type Voicing, parseNote } from '@/theory';
 
 export type Rand = () => number;
 
@@ -57,10 +58,39 @@ export const CHORD_POOLS: Record<Level, readonly (readonly string[])[]> = {
   ],
 };
 
+const SUFFIX: Record<string, ChordTypeId> = {
+  '': 'major',
+  m: 'minor',
+  '7': 'dominant7',
+  maj7: 'major7',
+  m7: 'minor7',
+  m7b5: 'halfDiminished',
+  sus2: 'sus2',
+  sus4: 'sus4',
+  add9: 'add9',
+};
+
+/** Arpèges : un seul accord en débutant, des suites en intermédiaire, des accords enrichis et barrés en avancé. */
+export const ARPEGGIO_POOLS: Record<Level, readonly (readonly string[])[]> = {
+  1: [['Em'], ['Am'], ['C'], ['G'], ['D'], ['A'], ['E'], ['Dm']],
+  2: CHORD_POOLS[2],
+  3: [
+    ['Cmaj7', 'Am7', 'Fmaj7', 'G7'],
+    ['Am7', 'Fmaj7', 'Cadd9', 'G'],
+    ['Bm7b5', 'E7', 'Am7', 'Am7'],
+    ['Cmaj7', 'Bm7', 'Am7', 'Gmaj7'],
+    ['Cadd9', 'G', 'Asus2', 'Em7'],
+    ['Bm', 'F#m', 'G', 'Asus4'],
+    ['F#m7', 'B7', 'Emaj7', 'Amaj7'],
+    ['Bbmaj7', 'Am7', 'Gm7', 'Fmaj7'],
+    ['Cm7', 'Fm7', 'Bbmaj7', 'Ebmaj7'],
+  ],
+};
+
 export function parseChord(symbol: string): DrawnChord {
-  const m = /^([A-G][#b]?)(m|7)?$/.exec(symbol)!;
+  const m = /^([A-G][#b]?)(maj7|m7b5|m7|m|7|sus2|sus4|add9)?$/.exec(symbol)!;
   const root = parseNote(m[1]!);
-  const type: ChordTypeId = m[2] === 'm' ? 'minor' : m[2] === '7' ? 'dominant7' : 'major';
+  const type = SUFFIX[m[2] ?? '']!;
   return { root, type, voicing: simplestPosition(root, type)!.voicing };
 }
 
@@ -71,15 +101,24 @@ const sameChords = (a: readonly DrawnChord[], b: readonly DrawnChord[]) =>
  * Tire une suite d'accords du niveau, différente de la précédente. `twoBasses` : le motif alterne deux basses,
  * on écarte les accords à quatre cordes (la seconde basse tomberait sur la corde de l'index).
  */
-export function drawChords(level: Level, rand: Rand = Math.random, previous?: readonly DrawnChord[], twoBasses = false): DrawnChord[] {
-  const pool = CHORD_POOLS[level]
+export function drawChords(
+  level: Level,
+  rand: Rand = Math.random,
+  previous?: readonly DrawnChord[],
+  twoBasses = false,
+  pools: typeof CHORD_POOLS = CHORD_POOLS,
+): DrawnChord[] {
+  const pool = pools[level]
     .map((set) => set.map(parseChord))
     .filter((set) => !twoBasses || set.every((c) => playedStrings(c.voicing).length >= 5));
   const others = previous ? pool.filter((set) => !sameChords(set, previous)) : pool;
   return pick(others.length ? others : pool, rand);
 }
 
-export const usesTwoBasses = (p: FingerPattern): boolean => p.steps.includes('b2');
+export const usesTwoBasses = (p: ArpeggioPattern): boolean => p.steps.some((cell) => cell.includes('b2' as Role));
+
+/** Tous les motifs du jeu « Arpèges ». */
+export const ARPEGGIO_PATTERNS: readonly ArpeggioPattern[] = [...FINGER_PATTERNS.map(fromFinger), ...ADVANCED_ARPEGGIOS];
 
 /** Tempo de départ selon le niveau du motif ; les doubles croches partent plus lentement. */
 const START_BPM: Record<Level, number> = { 1: 60, 2: 70, 3: 80 };
@@ -94,7 +133,7 @@ export const RHYTHM_PATTERNS: readonly RhythmPattern[] = [
   ...STRUM_PATTERNS.map(fromStrum).map((p) => (TOO_PLAIN_FOR_ADVANCED.has(p.id) ? { ...p, level: 2 as const } : p)),
   ...GROOVES,
 ];
-export const arpeggioStartBpm = (p: FingerPattern): number => ARPEGGIO_START_BPM[p.level];
+export const arpeggioStartBpm = (p: ArpeggioPattern): number => p.bpm ?? ARPEGGIO_START_BPM[p.level];
 
 export const BPM_RANGE: readonly [number, number] = [40, 220];
 
@@ -130,4 +169,18 @@ export function drumHits(step: number, beats: number, perBeat: number): DrumHit[
   if (beats === 3) out.push(beat === 0 ? { hit: 'kick', vel: 0.85 } : { hit: 'snare', vel: 0.4 });
   else out.push(beat % 2 === 0 ? { hit: 'kick', vel: beat === 0 ? 0.9 : 0.75 } : { hit: 'snare', vel: 0.75 });
   return out;
+}
+
+const STRINGS: readonly StringNumber[] = [6, 5, 4, 3, 2, 1];
+
+/** Notes (corde et frette) de chaque case du motif sur ce doigté ; une corde non jouée ou déjà prise est ignorée. */
+export function arpeggioColumns(pattern: ArpeggioPattern, voicing: Voicing): { string: StringNumber; fret: number }[][] {
+  const played = playedStrings(voicing);
+  return pattern.steps.map((cell) => {
+    const strings = cell.map((role) => (role === 'b1' ? played[0] : role === 'b2' ? played[1] : role));
+    return [...new Set(strings)].flatMap((s) => {
+      const fret = s === undefined ? null : voicing.frets[STRINGS.indexOf(s)];
+      return s === undefined || fret === null || fret === undefined ? [] : [{ string: s, fret }];
+    });
+  });
 }

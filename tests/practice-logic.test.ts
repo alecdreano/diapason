@@ -3,7 +3,11 @@ import { FINGER_PATTERNS, playedStrings } from '@/data/fingerPatterns';
 import { GROOVES, parseGroove } from '@/data/grooves';
 import { STRUM_PATTERNS } from '@/data/strumPatterns';
 import {
+  ARPEGGIO_PATTERNS,
+  ARPEGGIO_POOLS,
   BPM_RANGE,
+  arpeggioColumns,
+  usesTwoBasses,
   RHYTHM_PATTERNS,
   CHORD_POOLS,
   arpeggioStartBpm,
@@ -66,7 +70,7 @@ describe('tirage des exercices de rythme et d’arpèges', () => {
       }
   });
   it('les tempos de départ sont dans la plage réglable', () => {
-    for (const bpm of [...RHYTHM_PATTERNS.map(strumStartBpm), ...FINGER_PATTERNS.map(arpeggioStartBpm)]) {
+    for (const bpm of [...RHYTHM_PATTERNS.map(strumStartBpm), ...ARPEGGIO_PATTERNS.map(arpeggioStartBpm)]) {
       expect(bpm).toBeGreaterThanOrEqual(BPM_RANGE[0]);
       expect(bpm).toBeLessThanOrEqual(BPM_RANGE[1]);
     }
@@ -123,5 +127,32 @@ describe('son de l’exercice', () => {
     expect(holdSlots(slots, 3, 8)).toBe(5); // fin de mesure : l’accord change
     expect(holdSlots(slots, 8, 8)).toBe(8);
     expect(slotMs(120, 4)).toBe(125);
+  });
+});
+
+describe('arpèges par niveau', () => {
+  it('débutant : un seul accord ; intermédiaire et avancé : une suite ; avancé : des accords enrichis', () => {
+    for (const set of ARPEGGIO_POOLS[1]) expect(set).toHaveLength(1);
+    for (const level of [2, 3] as const) for (const set of ARPEGGIO_POOLS[level]) expect(set.length).toBeGreaterThan(1);
+    for (const set of ARPEGGIO_POOLS[3])
+      expect(
+        set.some((s) => /maj7|m7|sus|add9|#|b/.test(s)),
+        set.join(),
+      ).toBe(true);
+  });
+  it('chaque niveau a ses motifs, qui remplissent exactement la mesure', () => {
+    for (const p of ARPEGGIO_PATTERNS) expect(p.steps.length, p.id).toBe(p.beats * p.perBeat);
+    expect(new Set(ARPEGGIO_PATTERNS.map((p) => p.id)).size).toBe(ARPEGGIO_PATTERNS.length);
+    for (const level of LEVELS) expect(ARPEGGIO_PATTERNS.filter((p) => p.level === level).length).toBeGreaterThanOrEqual(5);
+  });
+  it('il reste assez de suites pour les motifs à deux basses, et chaque case jouée donne des notes', () => {
+    for (const level of [2, 3] as const) {
+      const playable = ARPEGGIO_POOLS[level].filter((set) => set.every((s) => playedStrings(parseChord(s).voicing).length >= 5));
+      expect(playable.length, `niveau ${level}`).toBeGreaterThanOrEqual(3);
+    }
+    for (const p of ARPEGGIO_PATTERNS)
+      for (let i = 0; i < 20; i++)
+        for (const c of drawChords(p.level, Math.random, undefined, usesTwoBasses(p), ARPEGGIO_POOLS))
+          arpeggioColumns(p, c.voicing).forEach((col, k) => expect(col.length > 0, p.id).toBe(p.steps[k]!.length > 0));
   });
 });
