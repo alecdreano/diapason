@@ -275,10 +275,16 @@ describe('application : routes', () => {
   it('tous les outils du registre sont livrés et ont une route', () => {
     expect(MODULES.every((m) => m.ready)).toBe(true);
   });
-  it('la navigation propose un lien par outil', async () => {
+  it('la navigation a trois onglets, et les pages Dictionnaires / Leçons mènent à tous les outils', async () => {
     await route('#/');
-    const nav = screen.getByRole('navigation', { name: 'Outils' });
-    expect(within(nav).getAllByRole('link')).toHaveLength(MODULES.length);
+    expect(within(screen.getByRole('navigation', { name: 'Navigation principale' })).getAllByRole('link')).toHaveLength(3);
+    const found: (string | null)[] = [];
+    for (const hub of ['#/dictionnaires', '#/lecons']) {
+      cleanup();
+      await route(hub);
+      found.push(...[...document.querySelectorAll('.hub-list a')].map((a) => a.getAttribute('href')));
+    }
+    expect(found.sort()).toEqual(MODULES.map((m) => '#' + m.path).sort());
   });
   it('une adresse inconnue affiche la page « introuvable » avec les liens utiles', async () => {
     await route('#/nimportequoi');
@@ -478,31 +484,17 @@ describe("parcours d'accueil", () => {
     expect(window.localStorage.getItem('diapason.tutorial')).toBe('"skipped"');
     expect(screen.queryByText(/Épingle jusqu’à 4 outils/)).toBeNull();
   });
-  it.each([
-    ['mobile', true],
-    ['ordinateur', false],
-  ])('chaque cible de la visite guidée (%s) existe encore dans l’app (sinon : adapter tourLogic.ts)', async (_, compact) => {
-    const { tourStepsFor } = await import('@/app/tourLogic');
+  it('chaque cible de la visite guidée existe encore dans l’app (sinon : adapter tourLogic.ts)', async () => {
+    const { TOUR_STEPS } = await import('@/app/tourLogic');
     const { App } = await import('@/app/App');
-    window.matchMedia = ((q: string) => ({
-      matches: compact && q.includes('860'),
-      media: q,
-      addEventListener() {},
-      removeEventListener() {},
-    })) as never;
-    try {
-      for (const step of tourStepsFor(compact).filter((s) => s.target)) {
-        window.location.hash = '#' + step.route;
-        const { unmount } = render(<App />);
-        await act(async () => {
-          await new Promise((r) => setTimeout(r, 50));
-        });
-        expect(document.querySelector(step.target!), `${step.id} : ${step.target}`).not.toBeNull();
-        unmount();
-      }
-    } finally {
-      // @ts-expect-error jsdom n'a pas matchMedia : on retire le faux
-      delete window.matchMedia;
+    for (const step of TOUR_STEPS.filter((s) => s.target)) {
+      window.location.hash = '#' + step.route;
+      const { unmount } = render(<App />);
+      await act(async () => {
+        await new Promise((r) => setTimeout(r, 50));
+      });
+      expect(document.querySelector(step.target!), `${step.id} : ${step.target}`).not.toBeNull();
+      unmount();
     }
   });
   it('Échap quitte la visite', async () => {

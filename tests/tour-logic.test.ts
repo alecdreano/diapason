@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { clampStep, layoutTour, swipeDirection, tourSeen, tourStepsFor, TOUR_STEPS } from '@/app/tourLogic';
+import { clampStep, layoutTour, swipeDirection, tourSeen, TOUR_STEPS } from '@/app/tourLogic';
 
 describe('tutoriel : logique', () => {
   it('reste court : 4 à 10 étapes, une idée chacune', () => {
@@ -22,21 +22,6 @@ describe('tutoriel : logique', () => {
     expect(tourSeen('done')).toBe(true);
     expect(tourSeen('skipped')).toBe(true);
     expect(tourSeen(null)).toBe(false);
-  });
-});
-
-describe('tutoriel : mobile et ordinateur', () => {
-  it('sur ordinateur : pas de page Dictionnaires / Leçons, mais le menu du haut', () => {
-    const web = tourStepsFor(false);
-    expect(web.map((s) => s.id).sort()).toEqual(TOUR_STEPS.map((s) => s.id).sort());
-    expect(web.some((s) => s.route === '/dictionnaires' || s.route === '/lecons')).toBe(false);
-    expect(web.find((s) => s.id === 'dictionaries')!.target).toContain('.hdr nav');
-    expect(web.find((s) => s.id === 'lessons')!.textKey).toBe('tour.lessons.text-web');
-    expect(web.findIndex((s) => s.id === 'bases')).toBeLessThan(web.findIndex((s) => s.id === 'lessons'));
-  });
-  it('sur mobile : les étapes d’origine', () => {
-    expect(tourStepsFor(true)).toBe(TOUR_STEPS);
-    expect(TOUR_STEPS.find((s) => s.id === 'dictionaries')!.route).toBe('/dictionnaires');
   });
 });
 
@@ -66,10 +51,8 @@ describe('tutoriel : mise en page du halo et de la bulle', () => {
     expect(l.cardLeft).toBeGreaterThanOrEqual(0);
     expect(l.cardLeft + l.cardWidth).toBeLessThanOrEqual(320);
   });
-  it('l’étape de la séance vient juste avant les raccourcis, sur mobile comme sur ordinateur', () => {
-    for (const compact of [true, false]) {
-      const ids = tourStepsFor(compact).map((st) => st.id);
-      expect(ids.indexOf('session')).toBe(ids.indexOf('shortcuts') - 1);
-    }
+  it('l’étape de la séance vient juste avant les raccourcis', () => {
+    const ids = TOUR_STEPS.map((st) => st.id);
+    expect(ids.indexOf('session')).toBe(ids.indexOf('shortcuts') - 1);
   });
 });
