@@ -1,0 +1,14 @@
+/* 6 · Sans cartes : un sommaire de magazine. Grands noms, filets à l'encre, dessins en marge. */
+[data-v='6'] { --card-sh: none; --card-r: 0; --panel-bg: var(--accent-soft); }
+[data-v='6'] body { background: var(--paper); }
+[data-v='6'] :is(.hl-tools, .hl-games) { gap: 0; grid-template-columns: minmax(0, 1fr); border-top: 3px solid var(--ink); }
+@media (min-width: 900px) { [data-v='6'] :is(.hl-tools, .hl-games) { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--s-7); } }
+[data-v='6'] .hl-tile { display: grid; grid-template-columns: minmax(0, 1fr) 128px; align-content: center; column-gap: var(--s-4); background: none; border-bottom: 1px solid var(--line-strong); padding: var(--s-4) 0; min-height: 112px; }
+[data-v='6'] .hl-tile .art { grid-column: 2; grid-row: 1 / span 2; align-self: center; padding: 0; margin: 0; }
+[data-v='6'] .hl-tile b { grid-column: 1; font-size: 34px; font-weight: 300; align-self: end; }
+[data-v='6'] .hl-tile :is(.more, .hl-blurb) { grid-column: 1; align-self: start; }
+[data-v='6'] .hm-section-title { font-size: 15px; font-family: var(--font-ui); text-transform: uppercase; letter-spacing: 0.14em; font-weight: 600; color: var(--accent-deep); }
+[data-v='6'] .hm-section-title::after { display: none; }
+[data-v='6'] .sc-tile { background: none; box-shadow: none; border: 1.5px solid var(--ink); }
+[data-v='6'] .tool { background: none; border-top: 3px solid var(--ink); }
+[data-v='6'] .tool-head, [data-v='6'] .tool-body { padding-inline: 0; }

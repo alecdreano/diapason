@@ -1,11 +1,9 @@
-# Maquettes « Papier » : 12 traitements de l'identité actuelle
+# Maquettes « Papier », série 2 : 10 traitements des cartes et du fond
 
-Ouvrir `index.html` (galerie) via un serveur statique, par exemple `python3 -m http.server --directory design/papier`.
+Mêmes couleurs et polices que l'app ; changent l'anatomie des cartes (illustration, phrase, couleur) et le fond.
+Ouvrir `index.html` via `python3 -m http.server --directory design/papier`.
 
-- `ecrans/` : quatre écrans réels de l'app, copiés du rendu (mobile et ordinateur). Figés : ils ne suivent pas les évolutions de `src/`.
-- `app.css`, `fonts/` : CSS du build de l'app, polices latines seules.
-- `v/00-base.css` : la couche commune (jetons de matière) ; `v/01` à `v/12` : une proposition par fichier. `v0` = écran actuel.
-- Variante et thème se choisissent par le « # » : `ecrans/accueil-m.html#v6-dark`.
+- `ecrans/` : quatre écrans réels figés ; `art.js` ajoute illustrations et textes aux cartes (cachés sur l'écran actuel).
+- `v/00-base.css` : couche commune ; `v/01` à `v/10` : une proposition par fichier. `#v3-dark` choisit variante et thème.
 
-Appliquer une proposition = reporter ses jetons dans `src/styles/tokens.css`, ses règles (et celles de la base) dans les feuilles des composants,
-sans le préfixe `[data-v]` ; réécrire la règle « pas d'ombres portées » de `.claude/rules/design.md`.
+La série 1 (12 traitements de matière : grain, papiers teintés, ombres), rejetée, reste dans l'historique git.

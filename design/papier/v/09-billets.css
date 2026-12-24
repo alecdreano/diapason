@@ -1,0 +1,19 @@
+/* 9 · Billets : des cartes horizontales, un talon de couleur avec le dessin, une flèche au bout. */
+:root[data-v='9'][data-theme='light'] { --stub-1: #c23a1f; --stub-2: #16150f; --stub-3: #f2b63f; }
+:root[data-v='9'][data-theme='dark'] { --stub-1: #a8321a; --stub-2: #3d382c; --stub-3: #8a6412; }
+[data-v='9'] { --card-r: 16px; --panel-bg: var(--t2); }
+[data-v='9'] :is(.hl-tools, .hl-games) { grid-template-columns: minmax(0, 1fr); gap: var(--s-3); }
+@media (min-width: 900px) { [data-v='9'] :is(.hl-tools, .hl-games) { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+[data-v='9'] .hl-tile { display: grid; grid-template-columns: 118px minmax(0, 1fr) 40px; grid-template-rows: 1fr 1fr; column-gap: var(--s-4); padding: 0; min-height: 108px; overflow: hidden; }
+[data-v='9'] .hl-tile .art { grid-column: 1; grid-row: 1 / span 2; height: 100%; margin: 0; padding: var(--s-2) var(--s-3); display: grid; align-items: center; background: var(--stub); border-right: 3px dashed var(--paper); --art-line: #fff8ee; --art-accent: #fff8ee; --art-soft: rgb(255 255 255 / 0.2); --art-paper: rgb(255 255 255 / 0.2); }
+[data-v='9'] .art .q { fill: #16150f; }
+[data-v='9'] .hl-tile { --stub: var(--stub-1); }
+[data-v='9'] .hl-tile:nth-child(3n + 2) { --stub: var(--stub-2); }
+[data-v='9'] .hl-tile:nth-child(3n) { --stub: var(--stub-3); }
+[data-v='9'][data-theme='light'] .hl-tile:nth-child(3n) .art { --art-line: #16150f; --art-accent: #16150f; }
+[data-v='9'][data-theme='light'] .hl-tile:nth-child(3n) .art .q { fill: #fff8ee; }
+[data-v='9'] .hl-tile b { grid-column: 2; grid-row: 1; align-self: end; }
+[data-v='9'] .hl-tile :is(.more, .hl-blurb) { grid-column: 2; grid-row: 2; align-self: start; padding-bottom: var(--s-2); }
+[data-v='9'] .hl-tile::before { content: '→'; grid-column: 3; grid-row: 1 / span 2; align-self: center; color: var(--accent-deep); font-size: 22px; }
+[data-v='9'] .sc-tile { border-radius: 14px; }
+[data-v='9'] .tool-head { --head-bg: var(--t1); border-bottom: 3px dashed var(--paper); }

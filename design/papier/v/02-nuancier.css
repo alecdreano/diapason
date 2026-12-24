@@ -1,0 +1,17 @@
+/* 2 · Nuancier : une couleur douce par outil, sans bordure ni ombre ; les dessins à l'encre. */
+:root[data-v='2'][data-theme='light'] { --paper: #fdf9f2; }
+[data-v='2'] { --card-sh: none; --card-r: 26px; --panel-bg: var(--t2); }
+[data-v='2'] .hl-tile { --card: var(--t1); background: var(--card); --art-soft: color-mix(in srgb, var(--surface) 70%, var(--card)); }
+[data-v='2'] .hl-tile:nth-child(6n + 2) { --card: var(--t2); }
+[data-v='2'] .hl-tile:nth-child(6n + 3) { --card: var(--t4); }
+[data-v='2'] .hl-tile:nth-child(6n + 4) { --card: var(--t3); }
+[data-v='2'] .hl-tile:nth-child(6n + 5) { --card: var(--t5); }
+[data-v='2'] .hl-tile:nth-child(6n) { --card: var(--t6); }
+[data-v='2'] .hl-tile :is(.more, .hl-blurb) { color: var(--ink); }
+[data-v='2'] .sc-tile { box-shadow: none; background: var(--t1); }
+[data-v='2'] .sc-cell:nth-child(2) .sc-tile { background: var(--t2); }
+[data-v='2'] .sc-cell:nth-child(3) .sc-tile { background: var(--t4); }
+[data-v='2'] .sc-cell:nth-child(4) .sc-tile { background: var(--t3); }
+[data-v='2'] .sc-icon { color: var(--ink); }
+[data-v='2'] .tool { box-shadow: none; }
+[data-v='2'] .tool-head { --head-bg: var(--t1); }

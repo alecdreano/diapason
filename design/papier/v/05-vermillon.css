@@ -1,0 +1,19 @@
+/* 5 · Bandeau vermillon : le haut de page passe en couleur, les cartes blanches chevauchent la limite. */
+:root[data-v='5'][data-theme='light'] { --band: #c23a1f; --band-ink: #fff6f1; }
+:root[data-v='5'][data-theme='dark'] { --band: #8f2d19; --band-ink: #fff1ea; }
+[data-v='5'] { --card-r: 18px; --card-sh: 0 2px 4px rgb(60 20 5 / 0.12), 0 16px 30px -14px rgb(60 20 5 / 0.45); --panel-bg: var(--paper); }
+[data-v='5'] body { background: linear-gradient(var(--band) 0 330px, var(--paper) 330px) no-repeat, var(--paper); }
+[data-v='5'] .hdr, [data-v='5'] .hdr .logo i { color: var(--band-ink); }
+[data-v='5'] .hdr .logo-mark path { stroke: var(--band-ink); }
+[data-v='5'] .hdr .logo-mark circle { fill: var(--band-ink); }
+[data-v='5'] .hdr .settings-btn { background: transparent; color: var(--band-ink); border-color: var(--band-ink); }
+@media (min-width: 861px), (min-width: 641px) and (not (pointer: coarse)) {
+  [data-v='5'] .hdr .tabbar a, [data-v='5'] .hdr .tabbar a[aria-current='page'] span { color: var(--band-ink); text-decoration-color: var(--band-ink); }
+}
+[data-v='5'] .hm-page > section:first-of-type > .hm-section-title, [data-v='5'] .page-title > :is(h1, .eyebrow), [data-v='5'] .page-title > .eyebrow a { color: var(--band-ink); }
+[data-v='5'] .page-title .seg { background: var(--surface); border-color: transparent; }
+[data-v='5'] .page-title .course-switch { background: var(--surface); border-radius: 18px; padding: var(--s-2); }
+[data-v='5'] .sn-launch { background: var(--band-ink); color: var(--band); }
+[data-v='5'] .sc-edit { color: var(--band-ink); border-color: var(--band-ink); }
+[data-v='5'] .hl-tile .art { --art-paper: var(--paper); }
+[data-v='5'] .hm-page > section:first-of-type > .hm-section-title::after { background: var(--band-ink); opacity: 0.4; }

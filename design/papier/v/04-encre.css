@@ -1,0 +1,14 @@
+/* 4 · Encre : les cartes passent à l'encre noire, dessins crème et vermillon, le fond reste papier. */
+:root[data-v='4'][data-theme='light'] { --card-bg: #1c1a13; --ink-card: #f5f2ec; --ink-card-2: #bfb9a8; --art-card-soft: #36322a; }
+:root[data-v='4'][data-theme='dark'] { --card-bg: #2b271e; --ink-card: #f5f2ec; --ink-card-2: #c4bdac; --art-card-soft: #443e31; }
+[data-v='4'] { --card-r: 18px; --panel-bg: var(--t1); }
+[data-v='4'] .hl-tile { background: var(--card-bg); color: var(--ink-card); --art-line: var(--ink-card); --art-accent: #ff6a4d; --art-soft: var(--art-card-soft); --art-paper: var(--art-card-soft); }
+[data-v='4'] .hl-tile :is(.more, .hl-blurb) { color: var(--ink-card-2); }
+[data-v='4'] .art .q { fill: #16150f; }
+@media (hover: hover) { [data-v='4'] .hl-tile:hover { background: var(--card-bg); } }
+[data-v='4'] .sc-tile { background: var(--card-bg); color: var(--ink-card); }
+[data-v='4'] .sc-icon { color: #ff6a4d; }
+[data-v='4'] .tool-head { --head-bg: var(--card-bg); border: 0; }
+[data-v='4'] .lfig { background: var(--surface); box-shadow: inset 0 0 0 2px var(--ink); }
+[data-v='4'] .tool-head .pp-btn { background-color: var(--surface); }
+[data-v='4'] .tool { background: var(--surface); }

@@ -1,0 +1,8 @@
+/* 1 · Vitrines : chaque carte expose son objet dans un cadre teinté, le nom dessous. Fond : un halo en tête de page. */
+[data-v='1'] body { background: linear-gradient(180deg, var(--accent-soft), var(--paper) 420px) no-repeat, var(--paper); }
+[data-v='1'] .hl-tile { padding: var(--s-2) var(--s-2) var(--s-4); }
+[data-v='1'] .hl-tile :is(b, .hl-blurb, .more) { padding-inline: var(--s-2); }
+[data-v='1'] .hl-tile .art { background: var(--paper); border-radius: 14px; padding: var(--s-3); margin-bottom: var(--s-3); --art-paper: var(--surface); }
+[data-v='1'] .hl-games .art { max-width: none; }
+[data-v='1'] .hl-games .art svg { max-height: 108px; }
+[data-v='1'] .hm-section-title { font-size: 30px; }

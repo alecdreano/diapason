@@ -1,0 +1,21 @@
+/* 7 · Six cordes : les cordes de la guitare traversent la page, les cartes sont posées dessus, cerclées d'encre. */
+[data-v='7'] { --card-bd: 1.5px solid var(--ink); --card-r: 22px; --card-sh: none; --panel-bg: var(--t2); }
+[data-v='7'] body::before {
+  content: ''; position: fixed; inset: 0 8%; z-index: -1; pointer-events: none; opacity: 0.3;
+  background:
+    linear-gradient(var(--ink), var(--ink)) 0 0 / 4px 100%,
+    linear-gradient(var(--ink), var(--ink)) 20% 0 / 3.2px 100%,
+    linear-gradient(var(--ink), var(--ink)) 40% 0 / 2.5px 100%,
+    linear-gradient(var(--ink), var(--ink)) 60% 0 / 1.9px 100%,
+    linear-gradient(var(--ink), var(--ink)) 80% 0 / 1.3px 100%,
+    linear-gradient(var(--ink), var(--ink)) 100% 0 / 1px 100%;
+  background-repeat: no-repeat;
+}
+[data-v='7'] body { background: var(--paper); isolation: isolate; }
+[data-v='7'] .hl-tile:nth-child(odd) { border-radius: 22px 22px 70px 22px; }
+[data-v='7'] .hl-tile:nth-child(even) { border-radius: 70px 22px 22px 22px; }
+[data-v='7'] .hl-tile:nth-child(even) .art { padding-top: var(--s-3); }
+[data-v='7'] .hm-section-title::before { content: ''; flex: none; width: 14px; height: 14px; margin-right: 10px; border-radius: 50%; background: var(--accent); }
+[data-v='7'] .hm-section-title { background: var(--paper); width: fit-content; padding: 4px 18px 4px 14px; border-radius: var(--r-pill); border: 1.5px solid var(--ink); }
+[data-v='7'] .hm-section-title::after { display: none; }
+[data-v='7'] .sc-tile { border: 1.5px solid var(--ink); box-shadow: none; }

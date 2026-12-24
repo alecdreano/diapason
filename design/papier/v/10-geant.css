@@ -1,0 +1,16 @@
+/* 10 · Grandes notes : la typographie fait l'illustration. Chaque carte affiche sa donnée en très grand. */
+:root[data-v='10'][data-theme='light'] { --c1: #c23a1f; --c1i: #ffffff; --c2: #ffffff; --c2i: #16150f; --c3: #16150f; --c3i: #f5f2ec; --c4: #fbeabd; --c4i: #16150f; }
+:root[data-v='10'][data-theme='dark'] { --c1: #a8321a; --c1i: #fff4ee; --c2: #211e17; --c2i: #f1ede4; --c3: #f1ede4; --c3i: #17150f; --c4: #3f3315; --c4i: #f7e9bd; }
+[data-v='10'] { --card-r: 14px; --panel-bg: var(--t2); }
+[data-v='10'] .hl-tile { --bg: var(--c2); --fg: var(--c2i); background: var(--bg); color: var(--fg); overflow: hidden; }
+[data-v='10'] .hl-tile:nth-child(4n + 1) { --bg: var(--c1); --fg: var(--c1i); }
+[data-v='10'] .hl-tile:nth-child(4n + 3) { --bg: var(--c3); --fg: var(--c3i); }
+[data-v='10'] .hl-tile:nth-child(4n) { --bg: var(--c4); --fg: var(--c4i); }
+[data-v='10'] .hl-tile .art { display: none; }
+[data-v='10'] .big { display: block; font: 300 92px/1 var(--font-display); letter-spacing: -0.05em; margin-bottom: auto; }
+[data-v='10'] .hl-tile:nth-child(4n + 2) .big { color: var(--accent); }
+[data-v='10'] .hl-tile b { font-size: 20px; font-weight: 600; }
+[data-v='10'] .hl-tile :is(.more, .hl-blurb) { color: var(--fg); }
+[data-v='10'] .chord-title { font-size: clamp(120px, 34vw, 220px); }
+[data-v='10'] .chord-info { order: -1; }
+[data-v='10'] .page-title h1 { font-size: clamp(52px, 10vw, 104px); }

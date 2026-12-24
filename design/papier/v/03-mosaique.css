@@ -1,0 +1,20 @@
+/* 3 · Mosaïque : des cartes de tailles et de couleurs différentes, l'accordeur en vedette. */
+:root[data-v='3'][data-theme='light'] { --hero: #c23a1f; --hero-ink: #ffffff; --night: #16150f; --night-ink: #f5f2ec; }
+:root[data-v='3'][data-theme='dark'] { --hero: #a8321a; --hero-ink: #fff4ee; --night: #f1ede4; --night-ink: #17150f; }
+[data-v='3'] { --card-r: 24px; --panel-bg: var(--t2); }
+[data-v='3'] .hl-tools { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-flow: dense; }
+@media (min-width: 900px) { [data-v='3'] .hl-tools { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+[data-v='3'] .hl-tools .hl-tile:nth-child(1) { grid-column: span 2; grid-row: span 2; background: var(--hero); color: var(--hero-ink); --art-line: var(--hero-ink); --art-accent: var(--hero-ink); --art-soft: rgb(255 255 255 / 0.16); }
+[data-v='3'] .hl-tools .hl-tile:nth-child(1) b { font-size: 40px; }
+[data-v='3'] .hl-tools .hl-tile:nth-child(1) .more { color: var(--hero-ink); }
+[data-v='3'] .hl-tools .hl-tile:nth-child(2) { grid-row: span 2; background: var(--night); color: var(--night-ink); --art-line: var(--night-ink); --art-soft: rgb(128 128 128 / 0.25); }
+[data-v='3'] .hl-tools .hl-tile:nth-child(2) .more { color: var(--night-ink); }
+[data-v='3'] .hl-tools .hl-tile:nth-child(3) { background: var(--t2); --art-soft: var(--surface); }
+[data-v='3'] .hl-tools .hl-tile:nth-child(4) { background: var(--t3); --art-soft: var(--surface); }
+[data-v='3'] .hl-tools .hl-tile:nth-child(5) { grid-column: span 2; }
+[data-v='3'] .hl-tools .hl-tile:nth-child(5) .art { max-width: 280px; }
+[data-v='3'] .hl-tools .hl-tile:nth-child(n + 3) .more { color: var(--ink); }
+[data-v='3'] .hl-games .hl-tile:nth-child(3n + 1) { background: var(--t4); --art-soft: var(--surface); }
+[data-v='3'] .hl-games .hl-tile:nth-child(3n + 2) { background: var(--t1); --art-soft: var(--surface); }
+[data-v='3'] .hl-games .hl-blurb { color: var(--ink); }
+[data-v='3'] .tool-head { --head-bg: var(--t4); }

@@ -1,25 +1,23 @@
 (() => {
   const V = [
     ['Actuel', '', '', ''],
-    ['Vélin', 'Des feuilles ivoire épaisses posées sur un papier un ton plus soutenu : grain, ombres chaudes à trois couches, icônes en pastille.', 'Profondeur douce, peu de changements', 'petit'],
-    ['Kraft & ruban', 'Un carton brun à fibres, des fiches ivoire légèrement de travers, tenues par du ruban adhésif.', 'Matière très présente, ambiance carnet d’atelier', 'moyen'],
-    ['Gaufrage', 'Un seul papier, travaillé à la presse : cartes en relief, icônes et diagramme en creux, boutons qu’on enfonce.', 'Tactile et calme ; contrastes de contours faibles', 'moyen'],
-    ['Papiers découpés', 'De grands aplats chauds (vermillon, ocre, sapin, sauge, nuit) et des formes libres, façon collage.', 'La plus colorée', 'moyen à gros'],
-    ['Cahier de musique', 'Page réglée, double marge rouge, fiches bristol, titres en italique et surligneur.', 'Chaleur scolaire, très papier', 'moyen'],
-    ['Fiches empilées', 'Chaque carte est un paquet de fiches avec un intercalaire de couleur.', 'Couches nettes, couleur pour se repérer', 'moyen'],
-    ['Risographie', 'Traits francs, ombres décalées en deux encres, trame de points.', 'Énergique, affirmé', 'moyen'],
-    ['Atelier du luthier', 'En-tête et médaillons en palissandre, filets de laiton, manche en bois foncé.', 'Le plus « guitare »', 'moyen à gros'],
-    ['Aube', 'Un ciel chaud en dégradé, des feuilles translucides très arrondies, des halos colorés.', 'Moderne et lumineux, moins « papier »', 'moyen'],
-    ['Affiche de concert', 'Grands aplats, très gros Fraunces, cartes numérotées, angles droits.', 'Hiérarchie la plus forte', 'moyen à gros'],
-    ['Rosace', 'Une gravure par carte (rosace, ondes, cordes) et des icônes en médaillon.', 'Illustré et élégant', 'moyen'],
-    ['Timbres', 'Les outils sont des timbres dentelés, les titres sont oblitérés.', 'La plus singulière ; décor exigeant', 'moyen à gros'],
+    ['Vitrines', 'Chaque carte expose son objet dans un cadre : accordeur, métronome, diagramme, manche. Un halo en tête de page.', 'La plus proche d’aujourd’hui', 'moyen'],
+    ['Nuancier', 'Une couleur douce par outil, sans bordure ni ombre, les dessins à l’encre.', 'Gaie et claire', 'moyen'],
+    ['Mosaïque', 'Des cartes de tailles et de couleurs différentes, l’accordeur en vedette.', 'La hiérarchie la plus nette', 'moyen à gros'],
+    ['Encre', 'Des cartes à l’encre noire, dessins crème et vermillon, sur le fond papier.', 'Très contrastée', 'moyen'],
+    ['Bandeau vermillon', 'Le haut de page passe en vermillon, les cartes chevauchent la limite.', 'Le fond blanc disparaît en haut', 'moyen'],
+    ['Sans cartes', 'Un sommaire de magazine : grands noms, filets à l’encre, dessins en marge.', 'Les cases disparaissent', 'moyen'],
+    ['Six cordes', 'Les cordes traversent la page, les cartes cerclées d’encre sont posées dessus.', 'Un fond qui parle guitare', 'moyen'],
+    ['Grandes formes', 'De larges cercles de couleur en fond, des cartes rondes, un dessin dans un disque.', 'Ronde et douce', 'moyen'],
+    ['Billets', 'Des cartes horizontales avec un talon de couleur et une flèche.', 'Compacte et colorée', 'moyen'],
+    ['Grandes notes', 'La typographie fait l’illustration : La, 120, Do, en très grand sur des aplats.', 'La plus typographique', 'moyen'],
   ];
-  const FAV = [6, 4, 8];
+  const FAV = [3, 1, 2];
   const ECRANS = [['accueil', 'Accueil'], ['accords', 'Accords'], ['lecon', 'Leçon'], ['manche', 'Manche']];
   const THEMES = [['light', 'Clair'], ['dark', 'Sombre']];
   const FORMATS = [['m', 'Mobile'], ['d', 'Ordinateur']];
   const $ = (id) => document.getElementById(id);
-  const state = { v: 6, ecran: 'accueil', theme: matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light', format: innerWidth >= 900 ? 'd' : 'm' };
+  const state = { v: 1, ecran: 'accueil', theme: matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light', format: innerWidth >= 900 ? 'd' : 'm' };
   const m = /^#p(\d+)$/.exec(location.hash);
   if (m && V[+m[1]] && +m[1] > 0) state.v = +m[1];
   const url = (v, format = state.format) => `ecrans/${state.ecran}-${format}.html#v${v}-${state.theme}`;
@@ -104,7 +102,7 @@
   }
 
   const step = (d) => {
-    state.v = ((state.v - 1 + d + 12) % 12) + 1;
+    state.v = ((state.v - 1 + d + (V.length - 1)) % (V.length - 1)) + 1;
     render();
   };
   $('prec').onclick = () => step(-1);

@@ -1,0 +1,18 @@
+/* 8 · Grandes formes : de larges cercles de couleur en fond, des cartes rondes et un dessin dans un disque. */
+[data-v='8'] { --card-r: 32px; --card-sh: 0 20px 40px -20px rgb(120 50 20 / 0.3); --panel-bg: var(--t1); --card-bg: color-mix(in srgb, var(--surface) 82%, transparent); }
+[data-v='8'] body { background: var(--paper); isolation: isolate; }
+[data-v='8'] body::before {
+  content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(circle 190px at 100% 90px, var(--t1) 99%, transparent),
+    radial-gradient(circle 150px at 0 46%, var(--t2) 99%, transparent),
+    radial-gradient(circle 230px at 92% 88%, var(--t4) 99%, transparent),
+    radial-gradient(circle 90px at 22% 100%, var(--t3) 99%, transparent);
+}
+[data-v='8'] .hl-tile { align-items: center; text-align: center; backdrop-filter: blur(18px); }
+[data-v='8'] .hl-tile .art { aspect-ratio: 1; max-width: 132px; border-radius: 50%; background: var(--t1); display: grid; place-items: center; padding: 14px; margin-bottom: var(--s-3); --art-soft: var(--surface); }
+[data-v='8'] .hl-tile:nth-child(4n + 2) .art { background: var(--t2); }
+[data-v='8'] .hl-tile:nth-child(4n + 3) .art { background: var(--t4); }
+[data-v='8'] .hl-tile:nth-child(4n) .art { background: var(--t3); }
+[data-v='8'] .hm-section-title { justify-content: center; }
+[data-v='8'] .hm-section-title::after { display: none; }

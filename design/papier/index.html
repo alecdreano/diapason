@@ -2,17 +2,17 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<title>Diapason : 12 papiers</title>
-<meta name="claude:search" content="Galerie de douze propositions visuelles pour une application d'outils pour guitaristes, dans un style papier à l'accent vermillon. On compare chaque proposition avec l'écran actuel, en clair ou en sombre, sur téléphone ou ordinateur.">
+<title>Diapason : 10 cartes</title>
+<meta name="claude:search" content="Galerie de dix propositions de cartes et de fonds pour une application d'outils pour guitaristes, avec les couleurs et les polices actuelles. On compare chaque proposition avec l'écran actuel, en clair ou en sombre, sur téléphone ou ordinateur.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="app.css">
 <link rel="stylesheet" href="galerie.css">
 </head>
 <body class="g">
 <header class="g-head">
-  <h1>Diapason, 12 papiers</h1>
-  <p>La même identité (Fraunces, Inter, vermillon), travaillée en profondeur, matière et couleur. À gauche l’écran actuel, à droite la proposition. Défiler l’un fait défiler l’autre.</p>
-  <p><a href="#favorites">Aller aux 3 préférées</a></p>
+  <h1>Diapason, 10 cartes</h1>
+  <p>Le thème actuel (couleurs, Fraunces, Inter, vermillon), avec d’autres cartes et un autre fond. À gauche l’écran actuel, à droite la proposition.</p>
+  <p><a href="#favorites">Aller à mes préférées</a></p>
 </header>
 
 <div class="g-bar">
@@ -44,41 +44,32 @@
   <p class="g-actions"><button type="button" id="prec">← Précédente</button><button type="button" id="grand">Voir la proposition en grand</button><button type="button" id="suiv">Suivante →</button></p>
 
   <section>
-    <h2>Les 12 d’un coup d’œil</h2>
+    <h2>Les 10 d’un coup d’œil</h2>
     <p class="g-meta">Même écran et même thème que ci-dessus. Toucher une vignette pour la comparer.</p>
     <ul class="g-grid" id="vignettes"></ul>
   </section>
 
   <section id="favorites" class="g-fav">
     <h2>Mes 3 préférées</h2>
-    <p>Classement revu après le retour « l’identité Papier me plaît, mais elle manque de personnalité : des cases blanches sur fond gris » : priorité à celles qui sortent vraiment de ce schéma.</p>
     <ol>
       <li>
-        <h3><button type="button" data-go="6">6 · Fiches empilées</button></h3>
-        <p>Les cartes deviennent de vrais objets en papier : un paquet de fiches, un intercalaire de couleur par outil. Beaucoup de caractère, et tout reste lisible.</p>
-        <p class="g-meta">Effort : moyen, une session (intercalaires, espacements des grilles). À prévoir : des teintes propres aux outils, pour ne pas brouiller le code couleur des degrés que la maquette réutilise.</p>
+        <h3><button type="button" data-go="3">3 · Mosaïque</button></h3>
+        <p>La réponse la plus franche à l’ennui : l’accordeur devient une grande carte vermillon, les tailles et les couleurs donnent un ordre de lecture.</p>
+        <p class="g-meta">Effort : moyen à gros (illustrations, grille avec une carte en vedette, ordre des outils à décider).</p>
       </li>
       <li>
-        <h3><button type="button" data-go="4">4 · Papiers découpés</button></h3>
-        <p>Celle qui rompt le plus avec la case blanche : de grands aplats chauds, on reconnaît chaque outil à sa couleur. La règle « un seul accent » devrait évoluer.</p>
-        <p class="g-meta">Effort : moyen à gros, probablement plusieurs allers-retours (6 aplats et leurs textes, tests de contraste, écrans non maquettés).</p>
+        <h3><button type="button" data-go="1">1 · Vitrines</button></h3>
+        <p>Le thème actuel tel quel, mais chaque carte montre son objet. La moins risquée.</p>
+        <p class="g-meta">Effort : moyen (illustrations et anatomie de la carte).</p>
       </li>
       <li>
-        <h3><button type="button" data-go="8">8 · Atelier du luthier</button></h3>
-        <p>La personnalité la plus « guitare » : palissandre, filets de laiton, manche en bois foncé. Plus typée, donc plus risquée à la longue.</p>
-        <p class="g-meta">Effort : moyen à gros (en-tête, médaillons, manche à revoir sur tous les écrans qui l’utilisent).</p>
+        <h3><button type="button" data-go="2">2 · Nuancier</button></h3>
+        <p>Une couleur douce par outil : on se repère avant de lire, et le fond blanc disparaît des cartes.</p>
+        <p class="g-meta">Effort : moyen (illustrations, six teintes en clair et en sombre).</p>
       </li>
     </ol>
-    <p><strong>Mon conseil :</strong> les Fiches empilées. Vélin (1) reste le repli prudent, mais il garde le principe des cartes claires sur fond uni.</p>
-    <h3>Ce que ça change dans le projet</h3>
-    <ul>
-      <li>La règle design dit « pas d’ombres portées » : presque toutes les propositions l’abandonnent. Il faudrait la réécrire.</li>
-      <li>Tout est fait avec des jetons CSS et des règles simples, sans dépendance ni image à télécharger (grain et gravures sont des SVG écrits dans le CSS).</li>
-      <li>Les maquettes montrent 4 écrans figés. Jeux, réglages, accordeur, métronome, morceaux et les autres écrans restent à vérifier avec la proposition choisie.</li>
-    </ul>
-    <h3>Contrastes</h3>
-    <p class="g-meta">Contraste de chaque texte mesuré dans le navigateur sur les 4 écrans, mobile et ordinateur, en clair et en sombre : toutes les propositions atteignent 4,5:1 (3:1 pour les grands titres). Les fonds à motif (grain, lignes, trame) sont mesurés sur leur couleur de base.</p>
-    <p class="g-meta">L’écran actuel a lui-même deux petits manques, corrigés dans les propositions : la leçon choisie dans la liste (4,15:1) et le titre « Essaie » des encadrés (4,35:1).</p>
+    <p>Les illustrations sont le même jeu de dessins dans les propositions 1 à 9 : on peut en combiner une mise en page et des couleurs.</p>
+    <p class="g-meta">Textes mesurés sur les 4 écrans, clair et sombre. Les illustrations sont des esquisses à affiner. Jeux, réglages, accordeur, métronome et morceaux ne sont pas maquettés.</p>
   </section>
 </main>
 
