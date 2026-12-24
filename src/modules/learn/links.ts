@@ -26,9 +26,7 @@ const EAR_SECTIONS = {
 const techniqueTargets = Object.fromEntries(
   TECHNIQUES.map((t) => [`technique-${t.id}`, { path: `/technique/${t.id}`, label: `Technique · ${t.title}` }]),
 );
-const earTargets = Object.fromEntries(
-  Object.entries(EAR_SECTIONS).map(([k, [path, label]]) => [`ear-${k}`, { path, label }]),
-);
+const earTargets = Object.fromEntries(Object.entries(EAR_SECTIONS).map(([k, [path, label]]) => [`ear-${k}`, { path, label }]));
 
 export const GO_TARGETS = {
   home: { path: '/', label: 'Accueil · accordeur et métronome' },
@@ -86,7 +84,7 @@ const TECHNIQUE_IDS: ReadonlySet<string> = new Set(TECHNIQUES.map((t) => t.id));
 
 /** Vrai si l'adresse (sans « # ») ouvre une page existante. `lessons` donne, pour un cours, la liste de ses leçons (null si le cours n'existe pas). */
 /** Entrées du volet « Travaille ton jeu » de l'accueil (adresses `/jouer/<id>`). */
-const PLAY_IDS = new Set(['chord-practice', 'fret-quiz', 'improvise', 'fretboard']);
+const PLAY_IDS = new Set(['chord-practice', 'fret-quiz', 'rhythm', 'arpeggio', 'improvise', 'fretboard']);
 const TECHNIQUE_SECTIONS = new Set(['strumming', 'fingerpicking']);
 
 export function isValidPath(path: string, lessons: (courseId: string) => readonly string[] | null): boolean {

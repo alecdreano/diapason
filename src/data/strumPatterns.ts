@@ -11,8 +11,8 @@ export interface StrumPattern {
   name: string;
   level: 1 | 2 | 3;
   beats: 3 | 4;
-  /** Cases par temps : 2 = croches, 3 = triolets. */
-  perBeat: 2 | 3;
+  /** Cases par temps : 2 = croches, 3 = triolets, 4 = doubles croches. */
+  perBeat: 2 | 3 | 4;
   slots: readonly Stroke[];
   summary: string;
   tip: string;
@@ -25,10 +25,12 @@ export const strumText = (p: StrumPattern, locale: Locale): { name: string; summ
   locale === 'en' ? p.en : { name: p.name, summary: p.summary, tip: p.tip };
 
 const TRIPLET_LABELS: Record<Locale, readonly string[]> = { fr: ['', 'ti', 'ple'], en: ['', 'trip', 'let'] };
-export const slotLabels = (beats: number, perBeat: 2 | 3 = 2, locale: Locale = 'fr'): string[] =>
+const SIXTEENTH_LABELS: readonly string[] = ['', 'e', '&', 'a'];
+export const slotLabels = (beats: number, perBeat: 2 | 3 | 4 = 2, locale: Locale = 'fr'): string[] =>
   Array.from({ length: beats * perBeat }, (_, i) => {
     const sub = i % perBeat;
     if (sub === 0) return String(i / perBeat + 1);
+    if (perBeat === 4) return SIXTEENTH_LABELS[sub]!;
     return perBeat === 2 ? '&' : TRIPLET_LABELS[locale][sub]!;
   });
 
@@ -181,6 +183,156 @@ export const STRUM_PATTERNS: readonly StrumPattern[] = [
       name: 'Continuous triplets (12/8)',
       summary: 'Twelve strokes per bar, three per beat, alternating down–up.',
       tip: 'The downstroke lands on the beat every other beat and on “trip” the other times. Keep your accents on the beats so you don’t get lost.',
+    },
+  },
+  {
+    id: 'halves',
+    name: 'Blanches',
+    level: 1,
+    beats: 4,
+    perBeat: 2,
+    slots: ['D', null, null, null, 'D', null, null, null],
+    summary: 'Deux coups par mesure : sur le 1 et sur le 3.',
+    tip: 'Laisse sonner, et continue à bouger la main dans le vide entre les deux coups.',
+    en: {
+      name: 'Half notes',
+      summary: 'Two strokes per bar: on 1 and on 3.',
+      tip: 'Let it ring, and keep your hand moving through the air between the two strokes.',
+    },
+  },
+  {
+    id: 'half-eighths',
+    name: 'Moitié noires, moitié croches',
+    level: 1,
+    beats: 4,
+    perBeat: 2,
+    slots: ['D', null, 'D', null, 'D', 'U', 'D', 'U'],
+    summary: 'Deux coups lents, puis des bas–haut jusqu’à la fin de la mesure.',
+    tip: 'Le bras garde la même vitesse toute la mesure : seule la deuxième moitié touche les cordes en remontant.',
+    en: {
+      name: 'Half quarters, half eighths',
+      summary: 'Two slow strokes, then down–up to the end of the bar.',
+      tip: 'Your arm keeps the same speed all bar long: only the second half hits the strings on the way up.',
+    },
+  },
+  {
+    id: 'first-up',
+    name: 'Bas, bas-haut',
+    level: 1,
+    beats: 4,
+    perBeat: 2,
+    slots: ['D', null, 'D', 'U', 'D', null, 'D', 'U'],
+    summary: 'Bas · bas-haut, deux fois par mesure.',
+    tip: 'Le petit coup vers le haut n’a besoin d’attraper que les cordes aiguës.',
+    en: {
+      name: 'Down, down-up',
+      summary: 'Down · down-up, twice per bar.',
+      tip: 'The little upstroke only needs to catch the treble strings.',
+    },
+  },
+  {
+    id: 'calypso',
+    name: 'Calypso',
+    level: 2,
+    beats: 4,
+    perBeat: 2,
+    slots: ['D', null, 'D', 'U', null, 'U', 'D', null],
+    summary: 'Un balancement des îles : le temps 3 est sauté.',
+    tip: 'Au temps 3, la main descend sans toucher les cordes : ne l’arrête surtout pas.',
+    en: {
+      name: 'Calypso',
+      summary: 'An island sway: beat 3 is skipped.',
+      tip: 'On beat 3 your hand goes down without touching the strings: whatever you do, don’t stop it.',
+    },
+  },
+  {
+    id: 'campfire',
+    name: 'Feu de camp',
+    level: 2,
+    beats: 4,
+    perBeat: 2,
+    slots: ['D', null, 'D', null, null, 'U', 'D', 'U'],
+    summary: 'Deux coups posés, puis haut-bas-haut.',
+    tip: 'Compte « 1, 2, et, 4, et » et pense le « et » du 3 comme un départ.',
+    en: {
+      name: 'Campfire',
+      summary: 'Two steady strokes, then up-down-up.',
+      tip: 'Count “1, 2, and, 4, and” and treat the “&” of 3 as a launch.',
+    },
+  },
+  {
+    id: 'push',
+    name: 'Élan',
+    level: 2,
+    beats: 4,
+    perBeat: 2,
+    slots: ['D', null, null, 'U', 'D', null, null, 'U'],
+    summary: 'Chaque coup vers le haut lance le temps suivant.',
+    tip: 'Le coup vers le haut est léger ; celui vers le bas qui suit est franc.',
+    en: {
+      name: 'Push',
+      summary: 'Every upstroke launches the next beat.',
+      tip: 'The upstroke is light; the downstroke that follows is firm.',
+    },
+  },
+  {
+    id: 'syncopated',
+    name: 'Syncopes',
+    level: 3,
+    beats: 4,
+    perBeat: 2,
+    slots: ['D', 'U', null, 'U', null, 'U', 'D', 'U'],
+    summary: 'Les temps 2 et 3 sont sautés : tout s’appuie sur les « & ».',
+    tip: 'Compte à voix haute et garde le pied sur les temps : c’est ton repère.',
+    en: {
+      name: 'Syncopation',
+      summary: 'Beats 2 and 3 are skipped: everything leans on the “&”s.',
+      tip: 'Count out loud and tap your foot on the beats: that is your anchor.',
+    },
+  },
+  {
+    id: 'sixteenths',
+    name: 'Doubles croches continues',
+    level: 3,
+    beats: 4,
+    perBeat: 4,
+    slots: ['D', 'U', 'D', 'U', 'D', 'U', 'D', 'U', 'D', 'U', 'D', 'U', 'D', 'U', 'D', 'U'],
+    summary: 'Seize coups par mesure, en alternant bas–haut.',
+    tip: 'Poignet souple, petit mouvement. Accentue le premier coup de chaque temps.',
+    en: {
+      name: 'Continuous sixteenths',
+      summary: 'Sixteen strokes per bar, alternating down–up.',
+      tip: 'Loose wrist, small motion. Accent the first stroke of each beat.',
+    },
+  },
+  {
+    id: 'gallop',
+    name: 'Galop',
+    level: 3,
+    beats: 4,
+    perBeat: 4,
+    slots: ['D', null, 'D', 'U', 'D', null, 'D', 'U', 'D', null, 'D', 'U', 'D', null, 'D', 'U'],
+    summary: 'Un temps long puis deux coups serrés, à chaque temps.',
+    tip: 'On entend « ta… ta-ka ». La main continue à osciller en doubles croches.',
+    en: {
+      name: 'Gallop',
+      summary: 'One long stroke then two quick ones, on every beat.',
+      tip: 'It sounds like “ta… ta-ka”. Your hand keeps swinging in sixteenths.',
+    },
+  },
+  {
+    id: 'double-folk',
+    name: 'Folk en doubles croches',
+    level: 3,
+    beats: 4,
+    perBeat: 4,
+    slots: ['D', null, 'D', 'U', null, 'U', 'D', 'U', 'D', null, 'D', 'U', null, 'U', 'D', 'U'],
+    summary: 'Le classique folk joué deux fois par mesure.',
+    tip: 'Travaille d’abord lentement : c’est la rythmique folk, simplement deux fois plus serrée.',
+    en: {
+      name: 'Sixteenth-note folk',
+      summary: 'The folk classic played twice per bar.',
+      tip: 'Work on it slowly first: it is the folk strum, just twice as tight.',
     },
   },
 ];

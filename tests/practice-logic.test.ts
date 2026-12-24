@@ -1,0 +1,88 @@
+import { describe, expect, it } from 'vitest';
+import { FINGER_PATTERNS, playedStrings } from '@/data/fingerPatterns';
+import { STRUM_PATTERNS } from '@/data/strumPatterns';
+import {
+  BPM_RANGE,
+  CHORD_POOLS,
+  arpeggioStartBpm,
+  drawChords,
+  drawPattern,
+  drumHits,
+  parseChord,
+  strumStartBpm,
+} from '@/modules/home/games/practiceLogic';
+
+const LEVELS = [1, 2, 3] as const;
+const seq = (...values: number[]) => {
+  let i = 0;
+  return () => values[i++ % values.length]!;
+};
+
+describe('tirage des exercices de rythme et d’arpèges', () => {
+  it('chaque niveau a assez de motifs et d’accords pour varier', () => {
+    for (const level of LEVELS) {
+      expect(STRUM_PATTERNS.filter((p) => p.level === level).length, `rythme ${level}`).toBeGreaterThanOrEqual(5);
+      expect(FINGER_PATTERNS.filter((p) => p.level === level).length, `arpège ${level}`).toBeGreaterThanOrEqual(3);
+      expect(CHORD_POOLS[level].length).toBeGreaterThanOrEqual(5);
+    }
+    expect(new Set(FINGER_PATTERNS.map((p) => p.id)).size).toBe(FINGER_PATTERNS.length);
+  });
+  it('jamais au-dessus du niveau, jamais deux fois de suite, surtout au niveau demandé', () => {
+    for (const level of LEVELS) {
+      let previous: string | undefined;
+      let own = 0;
+      for (let i = 0; i < 600; i++) {
+        const p = drawPattern(STRUM_PATTERNS, level, Math.random, previous);
+        expect(p.level).toBeLessThanOrEqual(level);
+        expect(p.id).not.toBe(previous);
+        previous = p.id;
+        if (p.level === level) own++;
+      }
+      expect(own / 600).toBeGreaterThan(0.55);
+    }
+  });
+  it('le tirage sous le niveau existe pour réviser', () => {
+    expect(drawPattern(STRUM_PATTERNS, 3, seq(0.9, 0)).level).toBeLessThan(3);
+  });
+  it('tous les accords proposés ont un doigté', () => {
+    for (const level of LEVELS)
+      for (const set of CHORD_POOLS[level]) for (const s of set) expect(parseChord(s).voicing.frets, s).toHaveLength(6);
+  });
+  it('avec une basse alternée, tous les accords ont au moins cinq cordes', () => {
+    for (const level of LEVELS)
+      for (let i = 0; i < 50; i++)
+        for (const c of drawChords(level, Math.random, undefined, true)) expect(playedStrings(c.voicing).length).toBeGreaterThanOrEqual(5);
+  });
+  it('les accords changent à chaque tirage, avec ou sans basse alternée', () => {
+    for (const level of LEVELS)
+      for (const twoBasses of [false, true]) {
+        let previous = drawChords(level, Math.random, undefined, twoBasses);
+        for (let i = 0; i < 100; i++) {
+          const next = drawChords(level, Math.random, previous, twoBasses);
+          expect(next.map((c) => c.voicing.frets)).not.toEqual(previous.map((c) => c.voicing.frets));
+          previous = next;
+        }
+      }
+  });
+  it('les tempos de départ sont dans la plage réglable', () => {
+    for (const bpm of [...STRUM_PATTERNS.map(strumStartBpm), ...FINGER_PATTERNS.map(arpeggioStartBpm)]) {
+      expect(bpm).toBeGreaterThanOrEqual(BPM_RANGE[0]);
+      expect(bpm).toBeLessThanOrEqual(BPM_RANGE[1]);
+    }
+  });
+});
+
+describe('batterie d’accompagnement', () => {
+  const hits = (step: number, beats: number, perBeat: number) => drumHits(step, beats, perBeat).map((h) => h.hit);
+  it('en 4 temps : grosse caisse sur 1 et 3, caisse claire sur 2 et 4', () => {
+    expect([0, 2, 4, 6].map((s) => hits(s, 4, 2)[1])).toEqual(['kick', 'snare', 'kick', 'snare']);
+    expect(hits(1, 4, 2)).toEqual(['hat']);
+  });
+  it('en 3 temps : grosse caisse sur le premier temps seulement', () => {
+    expect([0, 2, 4].map((s) => hits(s, 3, 2)[1])).toEqual(['kick', 'snare', 'snare']);
+  });
+  it('en triolets, le charleston saute la 2ᵉ partie ; en doubles croches, il joue les croches', () => {
+    expect([0, 1, 2].map((s) => hits(s, 4, 3).includes('hat'))).toEqual([true, false, true]);
+    expect([0, 1, 2, 3].map((s) => hits(s, 4, 4).includes('hat'))).toEqual([true, false, true, false]);
+  });
+});

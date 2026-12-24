@@ -1,0 +1,18 @@
+export default {
+  grid: 'Suite d’accords, une mesure chacun',
+  tempo: 'Tempo',
+  bpm: 'BPM',
+  slower: 'Ralentir de 5 BPM',
+  faster: 'Accélérer de 5 BPM',
+  'to-drums': 'Mettre la batterie à la place du clic',
+  'to-click': 'Revenir au clic',
+  listen: 'Écouter',
+  play: 'Jouer',
+  stop: 'Arrêter',
+  draw: 'Autre tirage',
+  level: 'Niveau',
+  'level-auto': 'Le mien ({name})',
+  'stroke-D': 'vers le bas',
+  'stroke-U': 'vers le haut',
+  'stroke-none': 'sans toucher les cordes',
+} as Record<string, string>;

@@ -12,7 +12,7 @@ export default {
   'shortcuts.text': 'Épingle jusqu’à 4 outils ou jeux : un appui et tu y es. « Modifier » pour choisir les tiens.',
   'tools.text': 'Accordeur, métronome, accords, gammes, manche : des outils rapides à consulter pendant que tu joues.',
   'ear.text': 'Des mini-jeux pour reconnaître intervalles et accords : tu joueras mieux à l’oreille.',
-  'play.text': 'Enchaîne des accords, retrouve les notes du manche : de quoi progresser guitare en main.',
+  'play.text': 'Accords, notes du manche, rythmes et arpèges : de quoi progresser guitare en main.',
   'dictionaries.text': 'Ici on creuse : doigtés, positions sur le manche, tonalités et capo. L’accueil, lui, sert au coup d’œil rapide.',
   'lessons.text': 'Trois parcours : les bases pour démarrer, la technique pour progresser, des morceaux pour t’amuser.',
   'bases.text':

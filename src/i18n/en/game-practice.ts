@@ -1,0 +1,18 @@
+export default {
+  grid: 'Chord progression, one bar each',
+  tempo: 'Tempo',
+  bpm: 'BPM',
+  slower: 'Slow down by 5 BPM',
+  faster: 'Speed up by 5 BPM',
+  'to-drums': 'Use drums instead of the click',
+  'to-click': 'Back to the click',
+  listen: 'Listen',
+  play: 'Play',
+  stop: 'Stop',
+  draw: 'Draw again',
+  level: 'Level',
+  'level-auto': 'Mine ({name})',
+  'stroke-D': 'down',
+  'stroke-U': 'up',
+  'stroke-none': 'without touching the strings',
+} as Record<string, string>;

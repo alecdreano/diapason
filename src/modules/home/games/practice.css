@@ -1,0 +1,171 @@
+/* Exercices « Rythme » et « Arpèges » : même écran pour les deux. */
+.g-practice {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--s-3);
+  text-align: center;
+}
+.pr-head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s-1);
+}
+.pr-head h3 {
+  margin: 0;
+}
+.pr-head p,
+.pr-tip {
+  margin: 0;
+  color: var(--ink-3);
+  font-size: var(--fs-small);
+}
+.pr-chords {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: var(--s-4);
+}
+.pr-diagram {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 108px;
+}
+.pr-diagram b {
+  font: 500 24px/1.2 var(--font-display);
+}
+.pr-diagram svg {
+  width: 100%;
+}
+.pr-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(64px, 1fr));
+  gap: var(--s-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pr-grid li[data-on='true'] {
+  background: var(--ink);
+  color: var(--paper);
+  border-color: var(--ink);
+}
+.pr-pattern {
+  position: relative;
+  min-width: 0;
+}
+.pr-countin {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--paper) 82%, transparent);
+  font: 500 56px/1 var(--font-display);
+  color: var(--accent-deep);
+}
+.pr-strum {
+  display: grid;
+  gap: var(--s-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pr-strum li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s-1);
+  padding: var(--s-2) 0;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+}
+.pr-strum li[data-beat='false'] {
+  border-style: dashed;
+}
+.pr-strum li[data-on='true'] {
+  background: var(--accent-deep);
+  border-color: var(--accent-deep);
+  color: var(--paper);
+}
+.pr-count {
+  font: 500 var(--fs-small) var(--font-ui);
+  opacity: 0.7;
+}
+.pr-arrow {
+  font: 400 34px/1 var(--font-display);
+}
+.pr-strum li[data-ghost='true'] .pr-arrow {
+  opacity: 0.22;
+}
+.pr-tempo {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+}
+.pr-tempo label {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  color: var(--ink-3);
+  font-size: var(--fs-small);
+}
+.pr-tempo label b {
+  font: 300 28px/1 var(--font-display);
+  color: var(--ink);
+}
+.pr-tempo input {
+  width: 100%;
+  min-height: 32px;
+  accent-color: var(--accent-deep);
+  touch-action: manipulation;
+}
+.pr-round {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-pill);
+  background: none;
+  color: var(--ink);
+  font-size: 22px;
+  touch-action: manipulation;
+}
+.pr-backing {
+  border-color: var(--ink);
+}
+.pr-backing svg {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.pr-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s-2);
+}
+.pr-actions .btn {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+}
+/* « Autre tirage » sur sa propre ligne : les deux boutons de lecture restent côte à côte. */
+.pr-actions .btn:last-child {
+  grid-column: 1 / -1;
+}
+/* La tablature entière tient dans la largeur, sans défilement : on suit le motif d'un coup d'œil. */
+.g-practice .tabstaff-wrap > .tabstaff {
+  display: block;
+  margin-inline: auto;
+  max-width: 100%;
+  height: auto;
+}
