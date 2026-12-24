@@ -302,42 +302,27 @@ h3 {
   .hdr-actions {
     justify-self: end;
   }
+  /* Sur ordinateur : de simples noms dans l'en-tête, soulignés en vermillon pour la page courante (ni boîte ni pictogramme). */
   .tabbar {
-    position: relative;
-    width: 456px;
-    padding: 4px;
-    border-radius: var(--r-pill);
+    gap: var(--s-5);
+    border: 0;
+    white-space: nowrap;
   }
   .tabbar a {
-    gap: var(--s-2);
+    flex: none;
     min-height: 40px;
-    border-radius: var(--r-pill);
     font-size: var(--fs-small);
+    font-weight: 400;
   }
+  .tabbar a span {
+    padding-bottom: 2px;
+    border-bottom: 1px solid transparent;
+  }
+  .tabbar a[aria-current='page'] span {
+    border-color: var(--accent-deep);
+  }
+  .tabbar svg,
   .tabbar-pill {
-    top: 4px;
-    bottom: 4px;
-    left: 4px;
-    width: calc((100% - 8px - 8px) / 3);
-    border-radius: var(--r-pill);
-  }
-  .tabbar svg {
-    width: 18px;
-    height: 18px;
-  }
-}
-/* Moins de 861 px avec une souris : le logo et les boutons prennent leur place, les onglets le reste (sans pictogramme au plus juste). */
-@media (min-width: 641px) and (max-width: 860px) and (not (pointer: coarse)) {
-  .hdr {
-    grid-template-columns: auto minmax(0, 1fr) auto;
-  }
-  .tabbar {
-    justify-self: center;
-    width: min(100%, 420px);
-  }
-}
-@media (min-width: 641px) and (max-width: 760px) and (not (pointer: coarse)) {
-  .tabbar svg {
     display: none;
   }
 }
@@ -354,9 +339,6 @@ h3 {
   }
   .hdr .settings-label {
     display: none;
-  }
-  .tabbar {
-    width: 420px;
   }
 }
 
