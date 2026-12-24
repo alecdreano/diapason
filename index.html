@@ -146,6 +146,10 @@
       }
       #splash .sp-name span {
         display: inline-block;
+        /* Safari découpe une lettre floutée aux bords de sa boîte : sans cette marge, le jambage du « p » (qui dépasse la
+           hauteur de ligne) reste tronqué jusqu'à la fin du flou. La marge négative laisse la mise en page inchangée. */
+        padding: 0.25em 0.15em;
+        margin: -0.25em -0.15em;
         opacity: 0;
         transform: translateY(10px);
         filter: blur(4px);
