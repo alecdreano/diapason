@@ -1,8 +1,12 @@
-import { type ComponentType, type ReactNode } from 'react';
+import { type ComponentType, type ReactNode, lazy } from 'react';
 import { ChordPractice } from '@/modules/chords/ChordPractice';
 import { Quiz } from '@/modules/manche/Quiz';
 import { BackingTrack } from '@/modules/home/tools/BackingTrack';
 import './play.css';
+
+// Chargés à la demande, comme les jeux d'oreille.
+const RhythmGame = lazy(() => import('@/modules/home/games/RhythmGame').then((m) => ({ default: m.RhythmGame })));
+const ArpeggioGame = lazy(() => import('@/modules/home/games/ArpeggioGame').then((m) => ({ default: m.ArpeggioGame })));
 
 /** Entrée du volet « Travaille ton jeu » : `sub` est le sous-choix éventuel de l'adresse (ex. la technique). */
 export interface PlayDef {
@@ -51,6 +55,34 @@ export const PLAY: readonly PlayDef[] = [
         <path d="M4 6 H44 M4 13 H44 M4 20 H44 M4 27 H44" />
         <path d="M14 4 V29 M26 4 V29 M38 4 V29" />
         <circle cx="20" cy="13" r="3" />
+      </>,
+    ),
+  },
+  {
+    id: 'rhythm',
+    titleKey: 'home.play-rhythm-title',
+    blurbKey: 'home.play-rhythm-blurb',
+    Component: RhythmGame,
+    icon: svg(
+      <>
+        <path d="M10 5 V27 M5 21 L10 27 L15 21" />
+        <path d="M24 27 V5 M19 11 L24 5 L29 11" />
+        <path d="M38 5 V27 M33 21 L38 27 L43 21" />
+      </>,
+    ),
+  },
+  {
+    id: 'arpeggio',
+    titleKey: 'home.play-arpeggio-title',
+    blurbKey: 'home.play-arpeggio-blurb',
+    Component: ArpeggioGame,
+    icon: svg(
+      <>
+        <path d="M4 6 H44 M4 13 H44 M4 20 H44 M4 27 H44" />
+        <circle cx="10" cy="27" r="3" />
+        <circle cx="20" cy="20" r="3" />
+        <circle cx="30" cy="13" r="3" />
+        <circle cx="40" cy="6" r="3" />
       </>,
     ),
   },

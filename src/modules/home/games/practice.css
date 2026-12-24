@@ -1,0 +1,210 @@
+/* Exercices « Rythme » et « Arpèges » : même écran pour les deux. */
+.g-practice {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--s-3);
+  text-align: center;
+}
+.pr-head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s-1);
+}
+.pr-head h3 {
+  margin: 0;
+}
+.pr-head p,
+.pr-tip {
+  margin: 0;
+  color: var(--ink-3);
+  font-size: var(--fs-small);
+}
+.pr-chords {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: var(--s-4);
+}
+.pr-diagram {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 108px;
+}
+.pr-diagram b {
+  font: 500 24px/1.2 var(--font-display);
+}
+.pr-diagram svg {
+  width: 100%;
+}
+.pr-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(64px, 1fr));
+  gap: var(--s-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pr-chords.compact .pr-grid {
+  grid-template-columns: repeat(4, minmax(56px, 1fr));
+}
+.pr-grid li[data-on='true'] {
+  background: var(--ink);
+  color: var(--paper);
+  border-color: var(--ink);
+}
+.pr-pattern {
+  position: relative;
+  min-width: 0;
+}
+.pr-countin {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--paper) 82%, transparent);
+  font: 500 56px/1 var(--font-display);
+  color: var(--accent-deep);
+}
+.pr-tab {
+  display: block;
+  width: 100%;
+  /* Fenêtre basse (ordinateur portable) : la tablature rétrécit pour que deux mesures restent entières. */
+  max-width: clamp(350px, calc(110dvh - 520px), 420px);
+  margin-inline: auto;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.pr-tab [data-slot] {
+  scroll-margin-block: 24px 150px;
+}
+.pr-string {
+  stroke: var(--line);
+}
+.pr-barline {
+  stroke: var(--ink-3);
+  stroke-width: 2;
+}
+.pr-beam {
+  stroke: var(--ink-3);
+}
+.pr-stroke {
+  stroke: var(--ink);
+  stroke-width: 2.2;
+}
+.pr-ghost {
+  opacity: 0.22;
+}
+.pr-mute {
+  stroke: var(--ink);
+  stroke-width: 1.6;
+}
+.pr-cursor {
+  fill: color-mix(in srgb, var(--accent) 28%, transparent);
+  stroke: var(--accent-deep);
+}
+.pr-accent {
+  fill: var(--accent-deep);
+  font: 700 15px var(--font-ui);
+}
+.pr-label {
+  fill: var(--ink-3);
+  font: 500 11px var(--font-ui);
+}
+.pr-label[data-beat='true'] {
+  fill: var(--ink);
+  font-weight: 700;
+}
+.pr-legend {
+  margin: var(--s-1) 0 0;
+  color: var(--ink-3);
+  font-size: var(--fs-small);
+}
+/* La fenêtre ne garde pas de marge sous les boutons fixés, sinon le contenu passerait dessous. */
+.modal-body:has(.g-practice) {
+  padding-bottom: 0;
+}
+/* Tempo et boutons restent sous le pouce quand la tablature est longue. */
+.pr-controls {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  padding: var(--s-2) 0 calc(var(--s-4) + var(--safe-bottom));
+  background: var(--paper);
+}
+.pr-tempo {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+}
+.pr-tempo label {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  color: var(--ink-3);
+  font-size: var(--fs-small);
+}
+.pr-tempo label b {
+  font: 300 28px/1 var(--font-display);
+  color: var(--ink);
+}
+.pr-tempo input {
+  width: 100%;
+  min-height: 44px;
+  accent-color: var(--accent-deep);
+  touch-action: manipulation;
+}
+.pr-round {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-pill);
+  background: none;
+  color: var(--ink);
+  font-size: 22px;
+  touch-action: manipulation;
+}
+.pr-backing {
+  border-color: var(--ink);
+}
+.pr-actions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) auto;
+  align-items: center;
+  gap: var(--s-2);
+}
+.pr-actions .btn {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+}
+.pr-backing svg,
+.pr-draw svg {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.g-practice .tabstaff-wrap {
+  margin: 0;
+}
+/* La tablature entière tient dans la largeur, sans défilement : on suit le motif d'un coup d'œil. */
+.g-practice .tabstaff-wrap > .tabstaff {
+  display: block;
+  margin-inline: auto;
+  max-width: 100%;
+  height: auto;
+}
