@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { ChordsModule } from '@/modules/chords/ChordsModule';
 import { IntervalsModule } from '@/modules/ear/IntervalsModule';
 import { ScalesModule } from '@/modules/scales/ScalesModule';
@@ -15,19 +15,10 @@ import { UpdateToast } from './UpdateToast';
 import { InstallInvite } from './InstallInvite';
 import { InstallProvider } from './install';
 import { Hub, TabBar } from './Hubs';
-import { isCompact } from './layout';
 import { href, useRoute } from './router';
 
 function Header({ path, onTour }: { path: string; onTour: () => void }) {
   const { t } = useI18n();
-  const nav = useRef<HTMLElement>(null);
-  // Sur téléphone la barre d'onglets défile : l'onglet courant reste visible (sans animer la page, juste la barre).
-  useEffect(() => {
-    const bar = nav.current;
-    const cur = bar?.querySelector<HTMLElement>('[aria-current="page"]');
-    if (!bar || !cur || bar.scrollWidth <= bar.clientWidth) return;
-    bar.scrollLeft = cur.offsetLeft - (bar.clientWidth - cur.offsetWidth) / 2;
-  }, [path]);
   return (
     <header className="hdr">
       <a className="logo" href={href('/')}>
@@ -39,19 +30,7 @@ function Header({ path, onTour }: { path: string; onTour: () => void }) {
           Diapason<i>.</i>
         </span>
       </a>
-      <nav ref={nav} aria-label={t('app.nav.label')}>
-        {MODULES.map((m) =>
-          m.ready ? (
-            <a key={m.id} href={href(m.path)} aria-current={path === m.path || path.startsWith(m.path + '/') ? 'page' : undefined}>
-              {t(`app.nav.${m.id}.title`)}
-            </a>
-          ) : (
-            <span key={m.id} title={t('app.nav.soon')}>
-              {t(`app.nav.${m.id}.title`)}
-            </span>
-          ),
-        )}
-      </nav>
+      <TabBar path={path} />
       <div className="hdr-actions">
         <button type="button" className="settings-btn tour-btn" aria-label={t('tour.button')} title={t('tour.button')} onClick={onTour}>
           <svg
@@ -129,9 +108,9 @@ function Page({ path }: { path: string }) {
   if (path === '/accords/changements') return <ChordsModule initialMode="changes" />;
   if (path === '/technique/changes') return <Redirect to="/accords/changements" />; // le travail des changements d'accords est une section d'Accords
   if (path === '/manche') return <Redirect to="/jouer/fretboard" />; // Le manche est un outil de l'accueil
-  // Pages d'étape de la barre du bas : sur grand écran le menu du haut mène directement aux modules.
-  if (path === '/dictionnaires') return isCompact() ? <Hub id="dictionaries" /> : <Redirect to="/accords" />;
-  if (path === '/lecons') return isCompact() ? <Hub id="lessons" /> : <Redirect to="/bases" />;
+  // Pages d'étape des onglets « Dictionnaires » et « Leçons », les mêmes sur tous les écrans.
+  if (path === '/dictionnaires') return <Hub id="dictionaries" />;
+  if (path === '/lecons') return <Hub id="lessons" />;
   if (path === '/gammes') return <ScalesModule />;
   if (path === '/tonalites') return <ChordsModule initialMode="keys" />;
   if (path === '/morceaux' || path.startsWith('/morceaux/')) return <SongsModule songId={path.split('/')[2]} />;
@@ -192,7 +171,6 @@ export function App() {
             </Suspense>
           </main>
         </div>
-        <TabBar path={path} />
         <div className="toast-stack">
           <UpdateToast />
           <InstallInvite />

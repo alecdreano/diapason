@@ -1,6 +1,4 @@
 export default {
-  'nav.label': 'Outils',
-  'nav.menu': 'Menu',
   'nav.tabs': 'Navigation principale',
   'tab.home': 'Accueil',
   'tab.dictionaries': 'Dictionnaires',
@@ -11,7 +9,6 @@ export default {
   'hub.lessons.lede': 'Apprendre les bases et la théorie, travailler sa technique, jouer des morceaux.',
   'nav.home': 'Accueil',
   'nav.home.desc': 'Accordeur, métronome, jeux d’oreille',
-  'nav.soon': 'Bientôt disponible',
   'nav.learn.title': 'Les bases',
   'nav.learn.desc': 'Lire un diagramme d’accord, lire une tablature',
   'nav.chords.title': 'Accords',
