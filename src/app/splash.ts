@@ -10,3 +10,16 @@ export function whenSplashDone(done: () => void): () => void {
   window.addEventListener('diapason:splash-end', done, { once: true });
   return () => window.removeEventListener('diapason:splash-end', done);
 }
+
+/** Clé de sessionStorage lue (et effacée) par le script en tête d'index.html : « cette page est un rechargement, pas un lancement ». */
+export const SPLASH_SKIP_KEY = 'diapason.splash.skip';
+
+/** Recharge la page sans rejouer l'écran d'ouverture. */
+export function reloadWithoutSplash(): void {
+  try {
+    sessionStorage.setItem(SPLASH_SKIP_KEY, '1');
+  } catch {
+    /* stockage refusé : tant pis, l'animation rejouera */
+  }
+  window.location.reload();
+}
