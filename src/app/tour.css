@@ -13,7 +13,10 @@ html.tour-open body {
 .tour-dim {
   position: absolute;
   inset: 0;
-  background: rgb(22 21 15 / 0.66);
+  background: rgb(22 21 15 / 0.6);
+  /* Le flou est rogné comme le voile : seule la zone présentée reste nette. */
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
   transition: clip-path 420ms var(--ease);
 }
 .tour-spot {
@@ -34,7 +37,7 @@ html.tour-open body {
 }
 .tour-card {
   position: absolute;
-  top: min(var(--card-top), calc(100dvh - var(--card-h) - var(--safe-bottom) - var(--s-3)));
+  top: max(calc(var(--safe-top) + var(--s-2)), min(var(--card-top), calc(100dvh - var(--card-h) - var(--safe-bottom) - var(--s-3))));
   display: flex;
   flex-direction: column;
   gap: var(--s-3);
@@ -64,6 +67,212 @@ html.tour-open body {
     transform: translateY(-6px);
   }
 }
+.tour-arrow.down {
+  top: auto;
+  bottom: -34px;
+  rotate: 180deg;
+}
+.tour-map {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--s-2);
+}
+.tour-map li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s-1);
+  padding: var(--s-2) var(--s-1);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-sm);
+  text-align: center;
+  font-size: var(--fs-small);
+}
+.tour-map svg,
+.tour-cover svg {
+  fill: none;
+  stroke: var(--accent-deep);
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.tour-map svg {
+  width: 22px;
+  height: 22px;
+}
+.tour-map span {
+  color: var(--ink-2);
+}
+/* Transition : on nomme la page où l'on arrive. */
+.tour-cover {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-6);
+  width: 100%;
+  border: 0;
+  background: var(--paper);
+  color: var(--ink);
+  animation: tour-fade 220ms var(--ease) both;
+}
+.tour-cover-in {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s-3);
+  animation: tour-in 420ms 100ms var(--ease) both;
+}
+.tour-cover svg {
+  width: 56px;
+  height: 56px;
+}
+.tour-cover-name {
+  font-family: var(--font-display);
+  font-size: 34px;
+}
+.tour-cover-tabs {
+  display: flex;
+  gap: var(--s-4);
+  color: var(--ink-3);
+  font-size: var(--fs-small);
+}
+.tour-cover-tabs > span {
+  padding-bottom: 4px;
+  border-bottom: 2px solid transparent;
+}
+.tour-cover-tabs > .on {
+  color: var(--ink);
+  border-color: var(--accent);
+}
+@keyframes tour-fade {
+  from {
+    opacity: 0;
+  }
+}
+/* La page est figée pendant la visite : le panneau des réglages doit tenir dans la fenêtre et défiler seul. */
+html.tour-settings .settings-pop {
+  max-height: calc(100dvh - 90px);
+  overflow-y: auto;
+}
+@media (max-width: 640px) {
+  html.tour-settings .settings-pop {
+    max-height: calc(100dvh - var(--tour-card-h, 220px) - var(--safe-top) - 72px);
+  }
+}
+/* Accueil de la visite : le diapason se dessine, vibre et rayonne, puis le texte arrive. */
+.tour-intro {
+  position: absolute;
+  inset: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: safe center;
+  gap: var(--s-4);
+  padding: var(--s-6);
+  text-align: center;
+  background: var(--paper);
+  color: var(--ink);
+  animation: tour-fade 260ms var(--ease) both;
+}
+.tour-intro h2 {
+  margin: 0;
+  font-size: 32px;
+  animation: tour-in 500ms 900ms var(--ease) both;
+}
+.tour-intro p {
+  margin: 0;
+  max-width: 34ch;
+  font-size: 17px;
+  line-height: 1.5;
+  animation: tour-in 500ms 1200ms var(--ease) both;
+}
+.tour-intro p + p {
+  animation-delay: 1500ms;
+}
+.tour-intro-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s-2);
+  margin-top: var(--s-4);
+  animation: tour-in 500ms 1800ms var(--ease) both;
+}
+.tour-intro-art {
+  position: relative;
+  flex: none;
+  width: 160px;
+  height: 160px;
+  display: grid;
+  place-items: center;
+}
+.tour-intro-art svg {
+  width: 120px;
+  height: 120px;
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 26;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transform-origin: 50% 85%;
+  animation: tour-ring 900ms 900ms ease-in-out both;
+}
+.tour-intro-art path {
+  stroke-dasharray: 1;
+  animation: tour-draw 900ms var(--ease) both;
+}
+.tour-intro-art circle {
+  animation: tour-fade 300ms 700ms var(--ease) both;
+}
+.tour-intro-art i {
+  position: absolute;
+  inset: 0;
+  border: 1.5px solid var(--accent);
+  border-radius: 50%;
+  opacity: 0;
+  animation: tour-wave 2.7s 1s ease-out infinite;
+}
+.tour-intro-art i:nth-child(2) {
+  animation-delay: 1.9s;
+}
+.tour-intro-art i:nth-child(3) {
+  animation-delay: 2.8s;
+}
+@keyframes tour-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+@keyframes tour-ring {
+  20% {
+    transform: rotate(-4deg);
+  }
+  40% {
+    transform: rotate(3deg);
+  }
+  60% {
+    transform: rotate(-2deg);
+  }
+  80% {
+    transform: rotate(1deg);
+  }
+}
+@keyframes tour-wave {
+  from {
+    opacity: 0.55;
+    transform: scale(0.55);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.5);
+  }
+}
 .tour-top {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
@@ -88,6 +297,9 @@ html.tour-open body {
   border-radius: var(--r-pill);
   background: var(--line);
   transition: background var(--t-base);
+}
+.tour-bar li.brk {
+  margin-left: var(--s-2);
 }
 .tour-bar li.on {
   background: var(--accent);
@@ -168,7 +380,17 @@ html.tour-open body {
 }
 @media (prefers-reduced-motion: reduce) {
   .tour-body,
-  .tour-arrow {
+  .tour-arrow,
+  .tour-cover,
+  .tour-cover-in,
+  .tour-intro,
+  .tour-intro h2,
+  .tour-intro p,
+  .tour-intro-actions,
+  .tour-intro-art svg,
+  .tour-intro-art path,
+  .tour-intro-art circle,
+  .tour-intro-art i {
     animation: none;
   }
   .tour-dim,
@@ -177,10 +399,4 @@ html.tour-open body {
   .tour-bar li {
     transition: none;
   }
-}
-.tour-where {
-  margin: 0 0 var(--s-1);
-  font-size: var(--fs-small);
-  font-weight: 500;
-  color: var(--accent-deep);
 }

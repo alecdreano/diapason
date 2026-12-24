@@ -58,7 +58,7 @@ export function tabFor(path: string): TabId {
   return hit ?? 'home';
 }
 
-const TABS: { id: TabId; path: string; icon: string }[] = [
+export const TABS: { id: TabId; path: string; icon: string }[] = [
   { id: 'home', path: '/', icon: 'M4 11l8-7 8 7M6 10v9h4v-5h4v5h4v-9' },
   { id: 'dictionaries', path: '/dictionnaires', icon: 'M5 4h10a3 3 0 013 3v13H8a3 3 0 01-3-3V4zM8 8h6M8 12h6' },
   { id: 'lessons', path: '/lecons', icon: 'M3 9l9-5 9 5-9 5-9-5zM7 11.5V16c0 1.5 2.2 3 5 3s5-1.5 5-3v-4.5' },
