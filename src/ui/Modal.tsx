@@ -102,7 +102,7 @@ export function Modal({ open, onClose, title, size = 'md', fixed = false, scene 
       }}
     >
       {open && (
-        <div className="modal-panel" ref={panelRef}>
+        <div className={scene ? 'modal-panel on-scene' : 'modal-panel'} ref={panelRef}>
           <header
             className="modal-head"
             onPointerDown={onDragStart}

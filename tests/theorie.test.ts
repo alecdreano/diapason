@@ -64,6 +64,14 @@ describe('Théorie : musique', () => {
       }
   });
 
+  it('les diagrammes écrits à la main ont un doigt pour chaque corde appuyée', () => {
+    for (const { at, card } of of('shapes'))
+      for (const { voicing } of card.shapes)
+        voicing?.frets.forEach((f, i) => {
+          if (f) expect(voicing.fingers?.[i], at).toBeTruthy();
+        });
+  });
+
   it('« construis-le » propose 12 notes différentes et contient la réponse', () => {
     for (const { at, card } of of('build'))
       for (const { root, iv } of card.targets) {

@@ -501,7 +501,8 @@
   background: var(--ok);
   color: var(--paper);
 }
-.g-rec-slot[data-state='ok'] .g-rec-slotn {
+.g-rec-slot[data-state='ok'] .g-rec-slotn,
+.g-rec-slot[data-state='ok'] .g-rec-slotch {
   color: var(--paper);
 }
 .g-rec-slot[data-state='ko'] {

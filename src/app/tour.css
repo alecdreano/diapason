@@ -8,7 +8,7 @@ html.tour-open body {
 .tour {
   position: fixed;
   inset: 0;
-  z-index: 100;
+  z-index: var(--z-tour);
 }
 .tour-dim {
   position: absolute;

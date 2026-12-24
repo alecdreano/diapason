@@ -15,6 +15,13 @@
   --stage: #16150f; /* scènes sombres des jeux */
   --stage-raised: #25231b;
   --stage-ink: #f5f2ec;
+  /* Scène sombre « plein cadre » (Alex's mode) : la même dans les DEUX thèmes. Appliquée d'un bloc par `.on-scene` (global.css). */
+  --scene-bg: #0a0912;
+  --scene-raised: #24222f; /* appui, cartes */
+  --scene-ink: #f2efe8;
+  --scene-ink-2: #bdb9c8;
+  --scene-line: #4a4759;
+  --scene-accent: #ff8266;
   --accent-soft: #f7ddd6; /* halo, survol, fond d'état */
   --ok: #2f7d4f; /* bonne réponse */
   --ko: #b3261e; /* mauvaise réponse */
@@ -77,6 +84,20 @@
   --safe-right: env(safe-area-inset-right, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   --safe-left: env(safe-area-inset-left, 0px);
+
+  /*
+   * Couches, de la plus basse à la plus haute. Tout élément posé au-dessus de la page prend l'une d'elles (testé, tests/layers.test.ts).
+   * Au-dessus de toutes, hors z-index : la couche supérieure du navigateur (<dialog> de ui/Modal et ui/Sheet).
+   */
+  --z-nav: 40; /* barre du bas */
+  --z-float: 50; /* pastille de son */
+  --z-toast: 55; /* messages (mise à jour, installation) */
+  --z-popover: 60; /* petites fenêtres et listes ouvertes par l'utilisateur */
+  --z-sheet-backdrop: 64; /* feuille des réglages : son voile… */
+  --z-sheet: 65; /* … et son contenu */
+  --z-screen: 70; /* page plein écran (séance du jour) */
+  --z-tour: 100; /* visite guidée */
+  --z-party: 110; /* célébration */
 }
 
 /* Thème sombre : mêmes noms de jetons, valeurs recalculées (contrastes vérifiés par tests/degree-colors.test.ts).

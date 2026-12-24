@@ -123,7 +123,7 @@ const NECK_LAST = 5;
 
 /** Trouver une note sur le manche (toute position juste est acceptée). */
 export function FindQuiz({ card, onPass }: Props<'find'>) {
-  const { t, locale } = useI18n();
+  const { t, tp, locale } = useI18n();
   const { fmt } = usePreferences();
   const [n, setN] = useState(0);
   const [picked, setPicked] = useState<FretPosition | null>(null);
@@ -146,7 +146,10 @@ export function FindQuiz({ card, onPass }: Props<'find'>) {
   return (
     <div className="th-quiz">
       <p className="th-ask">{t('theorie.find.ask', { name: name.toLocaleLowerCase(locale), root: fmt(root) })}</p>
-      <p className="legend-text">{t('theorie.find.hint', { n: INTERVALS[target.iv].semitones })}</p>
+      <p className="legend-text">
+        {/* Au-delà de 5 demi-tons, la note ne tient plus sur la même corde du manche affiché. */}
+        {tp(INTERVALS[target.iv].semitones <= NECK_LAST ? 'theorie.find.hint' : 'theorie.find.hint-far', INTERVALS[target.iv].semitones)}
+      </p>
       <div className="th-neck">
         <Fretboard
           marks={marks}
@@ -203,6 +206,8 @@ export function BuildQuiz({ card, onPass }: Props<'build'>) {
   const root = parseNote(target.root);
   const { notes, answer } = buildChoices(root, target.iv);
   const good = checked && sameSet(picked, answer);
+  // Une gamme se monte note après note ; un accord (même avec une 9e) se plaque.
+  const mode = target.iv.length >= 5 && !target.iv.some((i) => INTERVALS[i].semitones > 12) ? 'scale' : 'chord';
   const last = n === card.targets.length - 1;
   useEffect(() => {
     if (good && last) onPass();
@@ -223,6 +228,7 @@ export function BuildQuiz({ card, onPass }: Props<'build'>) {
               data-state={checked && on ? (answer.has(pc) ? 'ok' : 'ko') : undefined}
               onClick={() => {
                 playNote(rootMidi(root) + i);
+                if (good) return; // réécouter après la réussite ne défait rien
                 setChecked(false);
                 setPicked((p) => {
                   const next = new Set(p);
@@ -248,22 +254,14 @@ export function BuildQuiz({ card, onPass }: Props<'build'>) {
             disabled={picked.size === 0}
             onClick={() => {
               setChecked(true);
-              if (sameSet(picked, answer)) playChord(midisOf(root, target.iv));
+              if (sameSet(picked, answer)) playMidis(midisOf(root, target.iv), mode);
             }}
           >
             {t('theorie.build.check')}
           </button>
         )}
         {good && (
-          <PlayButton
-            className="btn ghost"
-            start={() =>
-              playMidis(
-                midisOf(root, target.iv),
-                target.iv.length >= 5 && !target.iv.some((i) => INTERVALS[i].semitones > 12) ? 'scale' : 'chord',
-              )
-            }
-          >
+          <PlayButton className="btn ghost" start={() => playMidis(midisOf(root, target.iv), mode)}>
             {t('theorie.listen')}
           </PlayButton>
         )}

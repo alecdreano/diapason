@@ -18,7 +18,14 @@ export const MODULES: readonly ModuleInfo[] = [
     ready: true,
     section: 'lessons',
   },
-  { id: 'chords', path: '/accords', title: 'Accords', description: 'Explorer, tonalités et capo', ready: true, section: 'dictionaries' },
+  {
+    id: 'chords',
+    path: '/accords',
+    title: 'Accords',
+    description: 'Galerie, explorer, tonalités et capo',
+    ready: true,
+    section: 'dictionaries',
+  },
   { id: 'scales', path: '/gammes', title: 'Gammes', description: 'Notes et positions sur le manche', ready: true, section: 'dictionaries' },
   {
     id: 'intervals',

@@ -27,7 +27,10 @@ export const recap = (fr: string, en: string, textFr: string, textEn: string): C
 export const ear = (mode: SoundMode | 'degree', options: readonly EarOption[]): Card => ({
   kind: 'ear',
   title: t('À l’oreille', 'By ear'),
-  text: t('5 questions, il en faut 4.', '5 questions, you need 4.'),
+  text:
+    mode === 'degree'
+      ? t('On joue le I, puis un accord : lequel ? Il en faut 4 sur 5.', 'You hear the I, then a chord: which one? You need 4 out of 5.')
+      : t('5 questions, il en faut 4.', '5 questions, you need 4.'),
   mode,
   options,
 });

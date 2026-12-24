@@ -63,7 +63,7 @@ export type Card = Base &
     | { kind: 'ladder'; root: Root; scale?: boolean; variants: readonly { label?: Text; iv: readonly Iv[] }[] }
     | { kind: 'listen'; sounds: readonly Sound[] }
     | { kind: 'shapes'; shapes: readonly ShapeRef[] }
-    | { kind: 'neck'; root: Root; iv: readonly Iv[]; frets?: number; show?: 'degree' | 'note' }
+    | { kind: 'neck'; root: Root; iv: readonly Iv[]; frets?: number; from?: number; show?: 'degree' | 'note' }
     | { kind: 'prog'; keys: readonly Root[]; mode?: 'major' | 'minor'; sevenths?: boolean; steps: readonly ProgressionStep[] }
     | { kind: 'tips'; tips: readonly Text[] }
     | { kind: 'ear'; mode: SoundMode | 'degree'; options: readonly EarOption[] }

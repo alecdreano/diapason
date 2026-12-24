@@ -107,7 +107,7 @@ const LESSONS: Lesson[] = [
         </Callout>
         <p>
           Besoin de revoir comment lire un diagramme ? Le cours <Next to="chords">Lire les accords</Next> t’explique tout. L’explorateur{' '}
-          <a href="#/accords">d’accords</a> contient aussi une grille aléatoire pour s’entraîner.
+          <a href="#/accords/explorer">d’accords</a> contient aussi une grille aléatoire pour s’entraîner.
         </p>
       </>
     ),
@@ -294,7 +294,7 @@ const LESSONS: Lesson[] = [
         </ul>
         <p>
           Le cours <Next to="harmony">Tonalités, degrés et capo</Next> détaille la méthode, et{' '}
-          <a href="#/accords">l’explorateur d’accords</a> calcule les accords et le capo à ta place.
+          <a href="#/accords/explorer">l’explorateur d’accords</a> calcule les accords et le capo à ta place.
         </p>
         <VideoLinks
           items={[
