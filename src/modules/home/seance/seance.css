@@ -639,19 +639,10 @@
 .sn-page:has(.sn[data-step='alex']) .sn-sky {
   display: none;
 }
-/* texte et boutons par-dessus la scène sombre : jetons clairs, quel que soit le thème */
-.sn[data-step='alex'] .sn-top,
-.sn[data-step='alex'] .sn-title-row,
-.sn[data-step='alex'] .sn-hint,
-.sn[data-step='alex'] .sn-foot {
+/* texte et boutons par-dessus la scène sombre : ils portent la classe `.on-scene` (jetons de scène, global.css) */
+.sn[data-step='alex'] :is(.sn-top, .sn-title-row, .sn-hint, .sn-foot) {
   position: relative;
   z-index: 2;
-  --scene-ink: hsl(40 30% 93%); /* comme la scène : crème sur fond sombre dans les deux thèmes */
-  --ink: var(--scene-ink);
-  --ink-2: color-mix(in srgb, var(--scene-ink) 72%, transparent);
-  --line: color-mix(in srgb, var(--scene-ink) 28%, transparent);
-  --paper: transparent;
-  color: var(--scene-ink);
 }
 .sn[data-step='alex'] .sn-foot {
   margin-top: auto;
@@ -715,9 +706,312 @@
   }
 }
 
-/* « Suivant » sur la scène d'Alex's mode : la scène reste sombre même en thème clair, le bouton doit rester lisible (crème, texte sombre) */
-.sn[data-step='alex'] .sn-foot .btn.primary {
-  background: var(--scene-ink);
-  border-color: transparent;
-  color: hsl(250 30% 8%);
+/* ---------- Téléphone : chaque étape tient sur l'écran, sans défiler (390×664 dans Safari, 390×763 en application) ----------
+   L'habillage est resserré, puis le contenu variable (manche, grille, scène) prend la place qui reste au lieu d'une hauteur fixe. */
+.sn-embed .gk-top,
+.sn-embed .g-rec-top,
+.sn-embed .gk-scorebar {
+  display: none;
+}
+@media (max-width: 640px) {
+  .sn {
+    gap: var(--s-1);
+    padding-top: var(--s-2);
+  }
+  .sn-phase {
+    line-height: 1.3;
+  }
+  .sn-step {
+    font-size: 20px;
+  }
+  .sn-hint {
+    font-size: 13px;
+    line-height: 1.35;
+  }
+  .sn-body {
+    display: flex;
+    flex-direction: column;
+    padding: var(--s-2) 0;
+  }
+  .sn-body > * {
+    flex: none;
+  }
+  .sn-foot {
+    padding-block: var(--s-2) var(--s-3);
+  }
+  .sn-panel {
+    padding-top: var(--s-6);
+    padding-bottom: var(--s-3);
+    gap: var(--s-4);
+  }
+
+  /* Gammes, quiz du manche, dictée : le manche occupe la hauteur restante */
+  .sn-body[data-step='scales'] > .sn-intro,
+  .sn-body[data-step='scales'] .sn-card,
+  .sn-body[data-step='scales'] .sn-board,
+  .sn-body[data-step='fret-quiz'] > .mq,
+  .sn-body[data-step='fret-quiz'] .mq-body,
+  .sn-body[data-step='fret-quiz'] .mq-neck,
+  .sn-body[data-step='melody'] > .ear-mel,
+  .sn-body[data-step='melody'] .ear-mel-neck {
+    flex: 1 1 0;
+    height: auto;
+    min-height: 0;
+  }
+  .sn-body :is(.sn-board, .mq-neck, .ear-mel-neck) .fretboard.vertical {
+    height: 100%;
+    max-width: none;
+    margin: 0;
+  }
+  .sn-body :is(.sn-board, .mq-neck, .ear-mel-neck) .fretboard.vertical svg {
+    width: auto;
+    height: 100%;
+    max-width: 100%;
+    margin-inline: auto;
+  }
+  .sn-body[data-step='scales'] .sn-card {
+    gap: var(--s-1);
+  }
+  .sn-body[data-step='scales'] .eyebrow,
+  .sn-body[data-step='scales'] .sn-pos {
+    margin: 0;
+    font-size: var(--fs-label);
+  }
+
+  /* Grille d'accords : quatre cartes en 2×2, doigtés compris */
+  .sn-body .cp,
+  .sn-body .cp-body {
+    flex: 1 1 0;
+    min-height: 0;
+    gap: var(--s-2);
+  }
+  .sn-body .pgrid {
+    flex: 1 1 0;
+    min-height: 0;
+    grid-template-rows: repeat(2, minmax(0, 1fr));
+  }
+  .sn-body .pcard {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+  .sn-body .pcard-main {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-content: center;
+    align-items: baseline;
+    gap: var(--s-1) var(--s-2);
+    padding: var(--s-2);
+  }
+  .sn-body .pcard:not(.open) .pcard-main {
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+  .sn-body .pcard .pcard-name {
+    font-size: 24px;
+    white-space: nowrap;
+  }
+  .sn-body .pcard.open .pcard-main {
+    min-height: 44px;
+    padding-right: 48px; /* place du bouton « Réécouter » */
+  }
+  .sn-body .pcard.open .pcard-hint {
+    display: none;
+  }
+  .sn-body .pcard-solution {
+    flex: 1;
+    min-height: 0;
+    align-items: center;
+    gap: 0;
+    padding: 0 var(--s-2) var(--s-1);
+  }
+  .sn-body .pcard-solution .chord-diagram {
+    flex: 1 1 0;
+    min-height: 0;
+    width: 100%;
+    max-width: 150px;
+  }
+  .sn-body .pcard-solution .cap-line {
+    font-size: 11px;
+    line-height: 1.3;
+  }
+  /* « Réécouter » : une icône dans le coin de la carte (le libellé reste lu par les lecteurs d'écran) */
+  .sn-body .pcard-solution > button {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 44px;
+    height: 44px;
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--accent-deep);
+    font-size: 0;
+  }
+  .sn-body .pcard-solution > button::after {
+    content: '▶';
+    font-size: 16px;
+  }
+  .sn-body .pcard-solution > button[aria-pressed='true']::after {
+    content: '■';
+  }
+  .sn-body .cp .g-actions {
+    flex-wrap: nowrap;
+    margin: 0;
+  }
+  .sn-body .cp .g-actions .btn {
+    flex: 1;
+    padding-inline: var(--s-2);
+  }
+
+  /* Improvisation : une grille peut avoir seize mesures ; deux accords d'une mesure s'empilent au lieu de se chevaucher */
+  .sn-body[data-step='improv'] > .bk,
+  .sn-body .bk-step:has(> .bk-playing),
+  .sn-body .bk-playing {
+    flex: 1 1 0;
+    min-height: 0;
+    gap: var(--s-2);
+  }
+  .sn-body .bk:has(.bk-playing) .bk-top,
+  .sn-body .bk:has(.bk-playing) .bk-title {
+    display: none;
+  }
+  .sn-body .bk-hero {
+    flex: 1 1 0;
+    min-height: 0;
+    gap: var(--s-1);
+  }
+  .sn-body .bk-hero-chord {
+    font-size: min(22vw, 9dvh);
+  }
+  .sn-body .bk-grid {
+    gap: var(--s-1);
+  }
+  .sn-body .bk-bar {
+    min-height: 44px;
+    padding: 12px 2px 2px;
+  }
+  .sn-body .bk-chords.n2 {
+    flex-direction: column;
+    gap: 0;
+  }
+  .sn-body .bk-chords.n2 .bk-c {
+    padding: 0 0 3px;
+  }
+  .sn-body .bk-foot {
+    flex-direction: row;
+    justify-content: center;
+    gap: var(--s-2);
+  }
+  .sn-body .bk-foot .bk-tempo {
+    flex: 1;
+    gap: var(--s-2);
+    flex-wrap: nowrap;
+  }
+  .sn-body .bk-stop {
+    min-width: 0;
+  }
+  .sn-body .bk-ready {
+    gap: var(--s-3);
+  }
+  .sn-body .bk-go {
+    min-height: 48px;
+  }
+
+  /* Alex's mode : l'accord et le suivant restent entre la consigne et « Suivant » */
+  .sn[data-step='alex'] .ax-scene {
+    justify-content: center;
+    gap: var(--s-3);
+    padding: 132px 0 80px;
+  }
+  .sn[data-step='alex'] .ax-center {
+    width: min(72vw, 36dvh);
+  }
+  .sn[data-step='alex'] .ax-next b {
+    font-size: 44px;
+  }
+
+  /* Choix des réponses, tempo, hauteur, dictée */
+  .sn-body .g-rec {
+    gap: var(--s-2);
+  }
+  .sn-body .g-rec .g-actions {
+    flex-wrap: nowrap;
+    margin-top: 0;
+  }
+  .sn-body .g-rec .g-actions .btn {
+    flex: 1 1 0;
+    min-width: 0;
+    padding-inline: var(--s-3);
+  }
+  /* La roue de réponses rétrécit avec la hauteur : après la réponse, les notes et « Continuer » restent à l'écran */
+  .sn-body .g-rec > .rw {
+    width: min(100%, 460px, calc(100dvh - 335px));
+    margin-top: 0;
+  }
+  .sn-body .rw-notes {
+    font-size: 16px;
+  }
+  .sn-body .g-rec-slots + .rw {
+    width: min(100%, 320px, max(190px, calc(100dvh - 412px)));
+    margin-top: var(--s-2);
+  }
+  .sn-body[data-step='tempo'] > .g-tempo {
+    gap: var(--s-2);
+    margin-block: auto;
+  }
+  .sn-body[data-step='pitch'] > .g-pitch-scene {
+    flex: 1 1 0;
+    height: auto;
+    min-height: 0;
+    margin-inline: 0;
+    border-radius: var(--r-sm);
+  }
+  .sn-body[data-step='melody'] > .ear-mel,
+  .sn-body[data-step='melody'] .g-actions {
+    gap: var(--s-2);
+  }
+}
+
+/* Accordeur : version compacte sur téléphone ; la jauge grandit avec la hauteur disponible */
+@media (max-width: 640px) and (max-height: 900px) {
+  .sn-body .hm-tuner {
+    gap: var(--s-2);
+  }
+  .sn-body .hm-head {
+    display: none;
+  }
+  .sn-body .hm-string {
+    padding: 6px 0 4px;
+  }
+  .sn-body .hm-string .vstring {
+    height: 16px;
+  }
+  .sn-body .tn-listen {
+    gap: var(--s-1);
+  }
+  .sn-body .tn-gauge {
+    gap: 2px;
+  }
+  .sn-body .tn-listen .hm-dial {
+    max-width: min(300px, calc(100dvh - 475px));
+  }
+  .sn-body .tn-note {
+    height: 46px;
+    margin-top: -4px;
+  }
+  .sn-body .tn-note b {
+    height: 44px;
+    font-size: 44px;
+  }
+  .sn-body .tn-slot {
+    min-height: 48px;
+  }
+  .sn-body .tn-mic {
+    margin-top: 0;
+  }
 }

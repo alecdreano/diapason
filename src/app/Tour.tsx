@@ -1,9 +1,8 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import './tour.css';
 import { useI18n } from '@/i18n';
-import { isCompact } from './layout';
 import { saveJson } from './storage';
-import { clampStep, layoutTour, swipeDirection, TOUR_KEY, tourStepsFor, type Box, type TourLayout, type TourStatus } from './tourLogic';
+import { clampStep, layoutTour, swipeDirection, TOUR_KEY, TOUR_STEPS, type Box, type TourLayout, type TourStatus } from './tourLogic';
 
 const sleep = (ms: number) => new Promise((r) => window.setTimeout(r, ms));
 /** Éléments visés par un sélecteur (plusieurs = leur rectangle englobant), ou null si aucun. */
@@ -43,9 +42,8 @@ export function Tour({ open, onClose, onDone }: { open: boolean; onClose: () => 
   const next = useRef<HTMLButtonElement>(null);
   const start = useRef<{ x: number; y: number } | null>(null);
   const rectOf = useRef<() => DOMRect | null>(() => null);
-  const [steps, setSteps] = useState(() => tourStepsFor(true));
-  const last = i === steps.length - 1;
-  const step = steps[i]!;
+  const last = i === TOUR_STEPS.length - 1;
+  const step = TOUR_STEPS[i]!;
 
   const cardHRef = useRef(cardH);
   cardHRef.current = cardH;
@@ -69,19 +67,20 @@ export function Tour({ open, onClose, onDone }: { open: boolean; onClose: () => 
   useEffect(() => {
     if (!open) return;
     origin.current = currentRoute();
-    setSteps(tourStepsFor(isCompact())); // le parcours suit la disposition au moment du lancement
     setI(0);
     document.documentElement.classList.add('tour-open');
-    document.querySelectorAll('.wrap, .tabbar').forEach((el) => el.setAttribute('inert', ''));
+    document.querySelectorAll('.wrap').forEach((el) => el.setAttribute('inert', ''));
     return () => {
       document.documentElement.classList.remove('tour-open');
-      document.querySelectorAll('.wrap, .tabbar').forEach((el) => el.removeAttribute('inert'));
+      document.querySelectorAll('.wrap').forEach((el) => el.removeAttribute('inert'));
     };
   }, [open]);
 
+  // La hauteur dépend aussi de la largeur, connue seulement après la première mise en page : sans cette dépendance, la première
+  // bulle débordait d'une fenêtre basse.
   useLayoutEffect(() => {
     if (open && card.current) setCardH(card.current.offsetHeight);
-  }, [open, i, t]);
+  }, [open, i, t, layout?.cardWidth]);
 
   // Chaque étape : le halo se replie, la page change (ou défile en douceur), puis le halo s'ouvre sur la nouvelle zone et la bulle glisse.
   useEffect(() => {
@@ -221,10 +220,10 @@ export function Tour({ open, onClose, onDone }: { open: boolean; onClose: () => 
         )}
         <header className="tour-top">
           <span className="tour-count" aria-live="polite">
-            {i + 1} / {steps.length}
+            {i + 1} / {TOUR_STEPS.length}
           </span>
           <ol className="tour-bar" aria-hidden="true">
-            {steps.map((s, k) => (
+            {TOUR_STEPS.map((s, k) => (
               <li key={s.id} className={k <= i ? 'on' : ''} />
             ))}
           </ol>

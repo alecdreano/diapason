@@ -153,50 +153,6 @@ h3 {
 .logo-mark circle {
   fill: var(--accent);
 }
-.hdr nav {
-  display: flex;
-  gap: 20px;
-  font-size: var(--fs-small);
-  color: var(--ink-3);
-  white-space: nowrap;
-}
-.hdr .seg button {
-  white-space: nowrap;
-}
-.hdr nav a,
-.hdr nav span {
-  color: inherit;
-  text-decoration: none;
-  padding-bottom: 2px;
-  border-bottom: 1px solid transparent;
-}
-@media (hover: hover) {
-  .hdr nav a:hover {
-    color: var(--ink);
-  }
-}
-.hdr nav a[aria-current='page'] {
-  color: var(--ink);
-  border-color: var(--accent-deep);
-}
-.hdr nav span {
-  opacity: 0.55;
-  cursor: default;
-}
-
-/* Fenêtre d'ordinateur étroite : sept entrées de menu tiennent en resserrant les écarts (le bouton Réglages garde son icône). */
-@media (min-width: 861px) and (max-width: 1040px) {
-  .hdr {
-    gap: var(--s-3);
-  }
-  .hdr nav {
-    gap: var(--s-3);
-  }
-  .hdr .settings-label {
-    display: none;
-  }
-}
-
 /* Pages intermédiaires (Dictionnaires, Leçons) */
 .hub-list {
   list-style: none;
@@ -220,6 +176,36 @@ h3 {
   -webkit-tap-highlight-color: transparent;
   transition: border-color var(--t-fast);
 }
+/* Les pictogrammes des cartes n'apparaissent que sur grand écran (règle avant la requête média, qui l'emporte). */
+.hub-icon {
+  display: none;
+}
+
+/* Grand écran : les familles côte à côte, des cartes plus hautes. */
+@media (min-width: 641px) {
+  .hub-list {
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: var(--s-4);
+  }
+  .hub-list a {
+    min-height: 168px;
+    gap: var(--s-2);
+  }
+  .hub-icon {
+    display: block;
+    width: 32px;
+    height: 32px;
+    margin-bottom: auto;
+    fill: none;
+    stroke: var(--accent-deep);
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .hub-list span {
+    padding-right: 0;
+  }
+}
 @media (hover: hover) {
   .hub-list a:hover {
     border-color: var(--ink);
@@ -238,9 +224,122 @@ h3 {
   padding-right: var(--s-6);
 }
 
-/* Barre du bas (téléphone) : l'accueil et les deux familles de pages, toujours à un appui */
+/* Onglets : l'accueil et les deux familles de pages, toujours à un appui. En bas sur téléphone, au centre de l'en-tête sur grand écran. */
 .tabbar {
-  display: none;
+  display: flex;
+  gap: 4px;
+  border: 1px solid color-mix(in srgb, var(--ink) 12%, transparent);
+}
+.tabbar a {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ink-3);
+  text-decoration: none;
+  font-weight: 500;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background var(--t-base) var(--ease),
+    color var(--t-base) var(--ease);
+}
+@media (hover: hover) {
+  .tabbar a:hover {
+    color: var(--ink);
+  }
+}
+.tabbar a[aria-current='page'] {
+  color: var(--accent-deep);
+}
+/* Libellé en encre : le vermillon sur la pastille douce ne fait que 4,1:1 */
+.tabbar a[aria-current='page'] span {
+  color: var(--ink);
+}
+/* La pastille glisse d'un onglet à l'autre avec un petit rebond ; l'icône de l'onglet choisi « pop » */
+.tabbar-pill {
+  position: absolute;
+  background: var(--accent-soft);
+  transform: translateX(calc(var(--i, 0) * (100% + 4px)));
+  transition: transform 460ms cubic-bezier(0.34, 1.35, 0.64, 1);
+}
+.tabbar a[aria-current='page'] svg {
+  animation: tab-pop 420ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+@keyframes tab-pop {
+  0% {
+    transform: scale(0.8) translateY(3px);
+  }
+  100% {
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tabbar-pill {
+    transition: none;
+  }
+  .tabbar a[aria-current='page'] svg {
+    animation: none;
+  }
+}
+.tabbar svg {
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+@media (min-width: 861px), (min-width: 641px) and (not (pointer: coarse)) {
+  .hdr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  }
+  .hdr .logo {
+    justify-self: start;
+  }
+  .hdr-actions {
+    justify-self: end;
+  }
+  /* Sur ordinateur : de simples noms dans l'en-tête, soulignés en vermillon pour la page courante (ni boîte ni pictogramme). */
+  .tabbar {
+    gap: var(--s-5);
+    border: 0;
+    white-space: nowrap;
+  }
+  .tabbar a {
+    flex: none;
+    min-height: 40px;
+    font-size: var(--fs-small);
+    font-weight: 400;
+  }
+  .tabbar a span {
+    padding-bottom: 2px;
+    border-bottom: 1px solid transparent;
+  }
+  .tabbar a[aria-current='page'] span {
+    border-color: var(--accent-deep);
+  }
+  .tabbar svg,
+  .tabbar-pill {
+    display: none;
+  }
+}
+/* Fenêtre d'ordinateur étroite : quatre cartes se rangent en deux fois deux, pas en trois plus une. */
+@media (min-width: 641px) and (max-width: 1100px) {
+  .hub-list:has(> li:nth-child(4)) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+/* Fenêtre d'ordinateur étroite : le bouton Réglages ne garde que son icône. */
+@media (min-width: 861px) and (max-width: 1040px) {
+  .hdr {
+    gap: var(--s-3);
+  }
+  .hdr .settings-label {
+    display: none;
+  }
 }
 
 /* Contrôles */
@@ -733,7 +832,8 @@ footer.foot {
   margin-top: var(--s-8);
 }
 
-@media (max-width: 860px) {
+/* Barre du bas : téléphone et écran tactile étroit seulement. Sur ordinateur, les onglets restent en haut, même dans une fenêtre étroite. */
+@media (max-width: 640px), (max-width: 860px) and (pointer: coarse) {
   :root {
     --tabbar-h: 70px;
   }
@@ -745,12 +845,9 @@ footer.foot {
     bottom: calc(var(--safe-bottom) * 0.5 + 4px);
     transform: translateX(-50%);
     width: min(calc(100% - 24px), 420px);
-    display: flex;
-    gap: 4px;
     padding: 6px;
     border-radius: 30px;
     background: color-mix(in srgb, var(--paper) 94%, transparent);
-    border: 1px solid color-mix(in srgb, var(--ink) 12%, transparent);
   }
   @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
     .tabbar {
@@ -760,82 +857,29 @@ footer.foot {
     }
   }
   .tabbar a {
-    flex: 1;
-    display: flex;
     flex-direction: column;
-    align-items: center;
-    justify-content: center;
     gap: 2px;
     min-height: 54px;
     border-radius: 24px;
-    color: var(--ink-3);
-    text-decoration: none;
-    font: 500 11px var(--font-ui);
-    -webkit-tap-highlight-color: transparent;
-    transition:
-      background var(--t-base) var(--ease),
-      color var(--t-base) var(--ease);
+    font-size: 11px;
   }
-  .tabbar a {
-    position: relative;
-    z-index: 1;
-  }
-  .tabbar a[aria-current='page'] {
-    color: var(--accent-deep);
-  }
-  /* Libellé en encre : le vermillon sur la pastille douce ne fait que 4,1:1 */
-  .tabbar a[aria-current='page'] span {
-    color: var(--ink);
-  }
-  /* La pastille glisse d'un onglet à l'autre avec un petit rebond ; l'icône de l'onglet choisi « pop » */
   .tabbar-pill {
-    position: absolute;
     top: 6px;
     bottom: 6px;
     left: 6px;
     width: calc((100% - 12px - 8px) / 3);
     border-radius: 24px;
-    background: var(--accent-soft);
-    transform: translateX(calc(var(--i, 0) * (100% + 4px)));
-    transition: transform 460ms cubic-bezier(0.34, 1.35, 0.64, 1);
-  }
-  .tabbar a[aria-current='page'] svg {
-    animation: tab-pop 420ms cubic-bezier(0.34, 1.56, 0.64, 1);
-  }
-  @keyframes tab-pop {
-    0% {
-      transform: scale(0.8) translateY(3px);
-    }
-    100% {
-      transform: none;
-    }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .tabbar-pill {
-      transition: none;
-    }
-    .tabbar a[aria-current='page'] svg {
-      animation: none;
-    }
   }
   .tabbar svg {
     width: 24px;
     height: 24px;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 1.7;
-    stroke-linecap: round;
-    stroke-linejoin: round;
   }
   .wrap {
     padding-bottom: calc(72px + var(--safe-bottom));
   }
-  /* En-tête : logo + Réglages sur une ligne, puis une barre d'onglets qui défile (l'onglet courant est centré par App.tsx). */
-  .hdr {
-    flex-wrap: wrap;
-    gap: var(--s-1) var(--s-4);
-    padding: var(--s-3) 0 0;
-  }
+}
+@media (max-width: 860px) {
+  /* En-tête : logo + Réglages sur une ligne (les onglets sont en bas). */
   .logo {
     display: inline-flex;
     align-items: center;
@@ -846,8 +890,6 @@ footer.foot {
     padding-block: 10px;
   }
   .hdr {
-    flex-wrap: nowrap;
-    justify-content: space-between;
     padding: var(--s-3) 0;
   }
   .settings-label {
@@ -864,9 +906,6 @@ footer.foot {
     height: 44px;
     justify-content: center;
     padding: 0;
-  }
-  .hdr nav {
-    display: none;
   }
   .page-title {
     padding: var(--s-5) 0 var(--s-4);
@@ -3313,6 +3352,36 @@ footer.foot {
   --ink: #0e0d09;
   --paper: #f1ede4;
   border: 1px solid var(--line);
+}
+
+/* Tout ce qui est posé sur une scène sombre plein cadre (Alex's mode : fenêtre et étape de séance), quel que soit le thème.
+ * On remplace TOUS les jetons utilisés par les textes et les boutons : survol et appui (qui « colle » sur iPhone) restent lisibles. */
+.on-scene {
+  --ink: var(--scene-ink);
+  --ink-2: var(--scene-ink-2);
+  --ink-3: var(--scene-ink-2);
+  --paper: var(--scene-bg);
+  --paper-2: var(--scene-raised);
+  --surface: var(--scene-raised);
+  --line: var(--scene-line);
+  --line-strong: var(--scene-ink);
+  --accent-soft: var(--scene-raised);
+  --accent-deep: var(--scene-accent);
+  --on-color: var(--scene-bg);
+  color: var(--ink);
+}
+/* Mêmes précautions sur la révélation de « Reconnaître » (fond --ink, texte --paper) : l'appui ne doit pas poser du clair sur du clair. */
+.g-rec-back .btn.ghost:active:not(:disabled) {
+  background: color-mix(in srgb, var(--paper) 16%, transparent);
+  border-color: var(--paper);
+  color: var(--paper);
+}
+@media (hover: hover) {
+  .g-rec-back .btn.ghost:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--paper) 16%, transparent);
+    border-color: var(--paper);
+    color: var(--paper);
+  }
 }
 
 /* Réglages : installer l'application */
