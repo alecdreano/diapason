@@ -117,6 +117,7 @@ const TITLE: Record<string, string> = {
   chords: 'home.tool-chords-title',
   scales: 'home.tool-scales-title',
   fretboard: 'home.tool-fretboard-title',
+  strings: 'restring.title',
   recognize: 'home.game-recognize-title',
   pitch: 'home.game-pitch-title',
   tempo: 'home.game-tempo-title',

@@ -1,0 +1,292 @@
+.hl-content[data-id='strings'] {
+  height: 100%;
+}
+.rs {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  max-width: 460px;
+  margin: 0 auto;
+}
+.rs-top {
+  display: grid;
+  grid-template-columns: minmax(44px, auto) minmax(0, 1fr) minmax(44px, auto);
+  align-items: center;
+  gap: var(--s-3);
+  min-height: 44px;
+}
+.rs-progress {
+  display: flex;
+  gap: var(--s-1);
+}
+.rs-progress span {
+  flex: 1;
+  height: 3px;
+  border-radius: var(--r-pill);
+  background: var(--line);
+}
+.rs-progress span.on {
+  background: var(--accent);
+}
+.rs-restart {
+  min-height: 44px;
+  padding: 0;
+  background: none;
+  border: 0;
+  color: var(--ink-2);
+  font-size: var(--fs-small);
+  text-decoration: underline;
+}
+.rs-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-bottom: var(--s-4);
+}
+.rs-title {
+  margin: var(--s-3) 0 var(--s-4);
+  text-align: center;
+  font-size: var(--fs-h3);
+}
+.rs-next {
+  flex: none;
+  width: 100%;
+  min-height: 48px;
+  justify-content: center;
+}
+.rs-types,
+.rs-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-4);
+}
+.rs-type {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--s-1);
+  padding: var(--s-4) var(--s-5);
+  text-align: left;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+}
+@media (hover: hover) {
+  .rs-type:hover {
+    border-color: var(--ink);
+  }
+}
+.rs-type b {
+  font-family: var(--f-display);
+  font-size: var(--fs-h3);
+}
+.rs-type span,
+.rs-note {
+  color: var(--ink-2);
+  font-size: var(--fs-small);
+}
+.rs-note {
+  margin: var(--s-3) 0 0;
+}
+.rs-field {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--s-2);
+}
+.rs-field .seg {
+  flex-wrap: wrap;
+}
+.rs-field .rs-note {
+  margin: 0;
+}
+.rs-label {
+  color: var(--ink-3);
+  font-size: var(--fs-label);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.rs-tuning {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--s-3);
+}
+.rs-advice {
+  margin-top: var(--s-4);
+  padding: var(--s-4) var(--s-5);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  text-align: center;
+}
+.rs-gauge {
+  display: block;
+  font-family: var(--f-display);
+  font-size: var(--fs-h2);
+  color: var(--accent-deep);
+}
+.rs-advice .rs-note {
+  margin: 0;
+}
+.rs-sets {
+  margin: var(--s-4) 0 0;
+  padding: 0;
+  list-style: none;
+  text-align: left;
+}
+.rs-sets li {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--s-3);
+  padding: var(--s-2) 0;
+  border-top: 1px solid var(--line);
+}
+.rs-sets span {
+  text-align: right;
+  color: var(--ink-2);
+  font-size: var(--fs-small);
+}
+.rs-warn {
+  margin: var(--s-4) 0 0;
+  padding-left: var(--s-3);
+  border-left: 3px solid var(--accent);
+  font-size: var(--fs-small);
+}
+.rs-lede {
+  text-align: center;
+}
+.rs-points {
+  margin: var(--s-4) 0 0;
+  padding-left: var(--s-5);
+}
+.rs-points li + li {
+  margin-top: var(--s-2);
+}
+
+/* L'accordeur prend toute la place : ses propres titres suffisent. */
+.rs-body:has(.hm-tuner) > .rs-title {
+  display: none;
+}
+.rs-body:has(.hm-tuner) {
+  display: flex;
+  flex-direction: column;
+}
+.rs-open {
+  display: flex;
+  width: 100%;
+  justify-content: center;
+  min-height: 48px;
+  margin-top: var(--s-5);
+}
+
+/* Écrans courts (≤ 800 px de haut) : on resserre pour ne pas avoir à défiler. */
+@media (max-height: 800px) {
+  .rs-title {
+    margin: var(--s-1) 0 var(--s-3);
+  }
+  .rs-fields {
+    gap: var(--s-2);
+  }
+  .rs-field {
+    gap: var(--s-1);
+  }
+  .rs-advice {
+    margin-top: var(--s-3);
+    padding-block: var(--s-3);
+  }
+  .rs-points,
+  .rs-warn {
+    margin-top: var(--s-3);
+  }
+  .rs-points li + li {
+    margin-top: var(--s-1);
+  }
+  .rs-svg {
+    max-height: 26vh;
+  }
+}
+
+/* ---------- Schémas ---------- */
+.rs-svg {
+  display: block;
+  width: 100%;
+  max-width: 400px;
+  max-height: 34vh;
+  margin: 0 auto;
+}
+.rs-svg .rs-wood {
+  fill: var(--paper-2);
+  stroke: var(--ink-3);
+  stroke-width: 1.2;
+}
+.rs-svg .rs-part,
+.rs-svg .rs-pin {
+  fill: var(--surface);
+  stroke: var(--ink);
+  stroke-width: 1.6;
+}
+.rs-svg .rs-hole {
+  fill: var(--ink-3);
+  opacity: 0.35;
+}
+.rs-svg .rs-string {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.rs-svg .rs-string.thin {
+  stroke-width: 1.6;
+}
+.rs-svg .rs-string.hidden {
+  stroke-width: 1.6;
+  stroke-dasharray: 4 6;
+}
+.rs-svg .rs-casing {
+  fill: none;
+  stroke: var(--paper-2);
+  stroke-width: 7;
+}
+.rs-svg .rs-ball {
+  fill: var(--accent);
+}
+.rs-svg .rs-arrow path,
+.rs-svg .rs-tool circle,
+.rs-svg .rs-tool path {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.rs-svg .rs-rule {
+  stroke: var(--ink-3);
+  stroke-width: 1;
+}
+.rs-svg .rs-rule.strong {
+  stroke: var(--ink);
+  stroke-width: 1.6;
+}
+.rs-svg .rs-lead {
+  fill: none;
+  stroke: var(--ink-3);
+  stroke-width: 1;
+}
+.rs-svg .rs-text {
+  fill: var(--ink);
+  font-size: 13px;
+}
+.rs-svg .rs-num circle {
+  fill: var(--ink);
+}
+.rs-svg .rs-num text {
+  fill: var(--paper);
+  font-size: 12px;
+  font-weight: 700;
+  text-anchor: middle;
+}

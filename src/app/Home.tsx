@@ -1,4 +1,4 @@
-import { type ComponentType, type ReactNode, Suspense, useState } from 'react';
+import { type ComponentType, type ReactNode, Suspense, lazy, useState } from 'react';
 import { usePreferences } from '@/app/preferences';
 import { stopAll } from '@/audio/engine';
 import { useI18n } from '@/i18n';
@@ -16,6 +16,9 @@ import { FretboardTool } from '@/modules/manche/FretboardTool';
 import { Modal } from '@/ui/Modal';
 import '@/modules/home/home.css';
 import '@/modules/home/launcher.css';
+
+// Chargé à la demande : un cours qu'on n'ouvre que de temps en temps.
+const RestringGuide = lazy(() => import('@/modules/home/tools/restring/RestringGuide').then((m) => ({ default: m.RestringGuide })));
 
 interface Entry {
   id: string;
@@ -107,6 +110,22 @@ const TOOLS: Entry[] = [
         <path d="M14 4 V29 M26 4 V29 M38 4 V29" />
         <circle cx="20" cy="13" r="2.6" />
         <circle cx="32" cy="20" r="2.6" />
+      </>,
+    ),
+  },
+  {
+    id: 'strings',
+    titleKey: 'restring.title',
+    blurbKey: 'restring.blurb',
+    Component: RestringGuide,
+    size: 'md',
+    fixed: true,
+    icon: svg(
+      <>
+        {/* Une mécanique, ses tours de corde et le papillon */}
+        <path d="M20 3 H28 V21 H20 Z M4 29 L20 17 M20 8 L28 9 M20 12 L28 13 M20 16 L28 17" />
+        <path d="M24 21 V25" />
+        <ellipse cx="24" cy="28" rx="9" ry="3" />
       </>,
     ),
   },

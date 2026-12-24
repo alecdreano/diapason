@@ -1,0 +1,66 @@
+// @vitest-environment jsdom
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { PreferencesProvider } from '@/app/preferences';
+import { RestringGuide } from '@/modules/home/tools/restring/RestringGuide';
+
+vi.mock('@/audio/engine', () => ({
+  playNote: vi.fn(),
+  startTone: vi.fn(),
+  stopTone: vi.fn(),
+  stopAll: vi.fn(),
+  onStopAll: () => () => {},
+}));
+
+const memory = new Map<string, string>();
+Object.defineProperty(window, 'localStorage', {
+  configurable: true,
+  value: {
+    getItem: (k: string) => memory.get(k) ?? null,
+    setItem: (k: string, v: string) => void memory.set(k, String(v)),
+    removeItem: (k: string) => void memory.delete(k),
+    clear: () => memory.clear(),
+  },
+});
+beforeEach(() => memory.clear());
+afterEach(cleanup);
+
+const show = () => render(<RestringGuide />, { wrapper: PreferencesProvider });
+const next = () => fireEvent.click(screen.getByRole('button', { name: /^(Suivant|Comment les poser)$/ }));
+const title = () => screen.getByRole('heading', { level: 3 }).textContent;
+
+describe('changer ses cordes (interface)', () => {
+  it('classique : du type à l’accordeur, réglé sur l’accordage choisi', () => {
+    show();
+    fireEvent.click(screen.getByRole('button', { name: /^Classique/ }));
+    expect(title()).toBe('Quelles cordes ?');
+    expect(screen.getByText('Augustine')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: '½ ton plus bas' }));
+    for (let i = 0; i < 7; i++) next();
+    expect(title()).toBe('On s’accorde');
+    fireEvent.click(screen.getByRole('button', { name: 'Ouvrir l’accordeur' }));
+    expect(JSON.parse(memory.get('diapason.tools.tuner')!)).toMatchObject({ tuning: 'standard', shift: -1 });
+  });
+
+  it('électrique Floyd Rose : le cours s’arrête', () => {
+    show();
+    fireEvent.click(screen.getByRole('button', { name: /^Électrique/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Floyd Rose' }));
+    next();
+    next();
+    expect(title()).toBe('Floyd Rose : pas ici');
+    expect(screen.queryByRole('button', { name: 'Suivant' })).toBeNull();
+  });
+
+  it('on reprend là où on s’était arrêté, et « Recommencer » revient au type', () => {
+    show();
+    fireEvent.click(screen.getByRole('button', { name: /^Folk/ }));
+    next();
+    next();
+    cleanup();
+    show();
+    expect(title()).toBe('Retirer l’ancienne corde');
+    fireEvent.click(screen.getByRole('button', { name: 'Recommencer' }));
+    expect(title()).toBe('Quelle guitare ?');
+  });
+});
