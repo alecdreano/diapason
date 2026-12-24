@@ -1,0 +1,36 @@
+/* 8 · Atelier du luthier : palissandre, épicéa, filets de laiton. */
+:root[data-v='8'][data-theme='light'] {
+  --paper: #e9dcc3; --paper-2: #e3d3b4; --surface: #fdf6e6; --ink: #22150c; --ink-2: #55402e; --ink-3: #5a4532; --line: #d5bf95;
+  --accent-deep: #a32c13; --accent-soft: #f6dac6; --brass: #b08a3e; --wood: #3d2115; --wood-2: #5a3120; --wood-ink: #fbeed3;
+  --fb-board: #4a2a1b; --fb-string: #e8d8b4; --fb-fret: #c6a562; --fb-inlay: #efe4c8;
+}
+:root[data-v='8'][data-theme='dark'] {
+  --paper: #1a100a; --paper-2: #38261a; --surface: #2a1c12; --line: #54391f; --ink: #f6ead6; --ink-2: #cfbb9c; --ink-3: #bba687;
+  --accent-soft: #4a261a; --brass: #c59d4e; --wood: #0f0805; --wood-2: #2b170d; --wood-ink: #fbeed3;
+  --fb-board: #3a2014; --fb-string: #d9c59a; --fb-fret: #a2813f; --fb-inlay: #c9b893;
+}
+[data-v='8'] {
+  --card-bd: 1px solid var(--brass); --card-r: 8px;
+  --card-sh: inset 0 0 0 4px var(--surface), inset 0 0 0 5px color-mix(in srgb, var(--brass) 55%, transparent), 0 10px 20px -10px rgb(40 18 4 / 0.55);
+  --card-sh-hover: inset 0 0 0 4px var(--surface), inset 0 0 0 5px var(--brass), 0 18px 30px -12px rgb(40 18 4 / 0.6);
+  --wood-grain: var(--fibres), linear-gradient(100deg, var(--wood), var(--wood-2) 45%, var(--wood));
+}
+[data-v='8'] .hdr { background: var(--wood-grain); color: var(--wood-ink); margin-inline: calc(var(--gutter) * -1); padding-inline: var(--gutter); border-bottom: 3px solid var(--brass); box-shadow: 0 6px 16px -6px rgb(40 18 4 / 0.5); border-radius: 0 0 14px 14px; }
+[data-v='8'] .hdr :is(.logo i) { color: var(--brass); }
+[data-v='8'] .hdr .logo-mark path { stroke: var(--brass); }
+[data-v='8'] .hdr .logo-mark circle { fill: var(--brass); }
+[data-v='8'] .hdr .settings-btn { background-color: transparent; color: var(--wood-ink); border-color: var(--brass); }
+[data-v='8'] .hl-icon { color: var(--wood-ink); width: 70px; height: 70px; border-radius: 50%; display: grid; place-items: center; background: var(--wood-grain); box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--brass), 0 4px 8px rgb(40 18 4 / 0.4); }
+[data-v='8'] .hl-icon svg { width: 44px; height: 30px; }
+[data-v='8'] .sc-tile { background: var(--wood-grain); border: 2px solid var(--brass); border-radius: 50%; color: var(--wood-ink); }
+[data-v='8'] .sc-icon { color: var(--wood-ink); }
+[data-v='8'] .hm-section-title::after { height: 3px; border-block: 1px solid var(--brass); background: none; }
+[data-v='8'] .tool-head { --head-bg: var(--wood-grain); border-bottom: 3px solid var(--brass); }
+[data-v='8'] .fb-fretnum { fill: var(--ink-3); }
+@media (min-width: 861px), (min-width: 641px) and (not (pointer: coarse)) {
+  [data-v='8'] .hdr .tabbar a,
+  [data-v='8'] .hdr .tabbar a[aria-current='page'] span { color: var(--wood-ink); }
+  [data-v='8'] .hdr .tabbar a[aria-current='page'] span { text-decoration-color: var(--wood-ink); }
+}
+[data-v='8'] .fb-dot:not(.ghost):not(.hidden) { stroke: var(--wood-ink); stroke-width: 1.6; }
+html[data-v='8'] .hdr .logo i { color: var(--brass); }

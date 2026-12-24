@@ -1,0 +1,36 @@
+/* 4 · Papiers découpés : de grands aplats chauds, formes libres, façon collage. */
+:root[data-v='4'][data-theme='light'] {
+  --paper: #f1e7d3; --paper-2: #e8dbc0; --surface: #fffaf0; --ink-2: #514b3c; --ink-3: #575040; --line: #e3d5b8;
+  --accent-soft: #fbdccd; --accent-deep: #b23318; --fb-board: #ead3a2;
+  --c1: #b93419; --t1: #fff8ee; --c2: #f0b648; --t2: #1c150a; --c3: #235a60; --t3: #f6f1e4;
+  --c4: #b9c99d; --t4: #1a1c10; --c5: #f2b9a2; --t5: #25120b; --c6: #2f4668; --t6: #f6f1e4;
+}
+:root[data-v='4'][data-theme='dark'] {
+  --paper: #191510; --paper-2: #2f281d; --surface: #262017; --line: #3a3225;
+  --c1: #8f2c19; --t1: #fff1e6; --c2: #7a5512; --t2: #fff3d6; --c3: #1d4c51; --t3: #eaf4ee;
+  --c4: #48552f; --t4: #eff3df; --c5: #74402f; --t5: #ffe9df; --c6: #2b3f5e; --t6: #eaf0fb;
+}
+[data-v='4'] { --card-bd: 0; --card-sh: 0 2px 0 rgb(60 35 5 / 0.14), 0 10px 22px -12px rgb(60 35 5 / 0.45); --card-r: 26px 10px 24px 12px; }
+[data-v='4'] .hl-tools .hl-tile { background: var(--grain), var(--c); color: var(--t); --c: var(--c1); --t: var(--t1); }
+[data-v='4'] .hl-tools .hl-tile:nth-child(2) { --c: var(--c2); --t: var(--t2); border-radius: 10px 30px 12px 26px; }
+[data-v='4'] .hl-tools .hl-tile:nth-child(3) { --c: var(--c3); --t: var(--t3); border-radius: 14px 14px 40px 14px; }
+[data-v='4'] .hl-tools .hl-tile:nth-child(4) { --c: var(--c4); --t: var(--t4); border-radius: 40px 14px 14px 14px; }
+[data-v='4'] .hl-tools .hl-tile:nth-child(5) { --c: var(--c6); --t: var(--t6); }
+[data-v='4'] .hl-tools .hl-tile::before { content: ''; position: absolute; right: -28px; top: -30px; width: 108px; height: 100px; background: currentColor; opacity: 0.13; border-radius: 46% 54% 60% 40% / 55% 45% 55% 45%; }
+[data-v='4'] .hl-tools .hl-icon { color: inherit; }
+[data-v='4'] .hl-tools .hl-icon svg { width: 68px; height: 46px; stroke-width: 2; }
+[data-v='4'] .hl-games .hl-tile { border-left: 14px solid var(--c3); }
+[data-v='4'] .hl-games .hl-tile:nth-child(even) { border-left-color: var(--c2); }
+[data-v='4'] .sc-tile { background: var(--c5); color: var(--t5); border-radius: 46% 54% 50% 50% / 52% 46% 54% 48%; }
+[data-v='4'] .sc-tile .sc-icon { color: var(--t5); }
+[data-v='4'] .sc-cell:nth-child(2) .sc-tile { background: var(--c2); color: var(--t2); }
+[data-v='4'] .sc-cell:nth-child(2) .sc-icon { color: var(--t2); }
+[data-v='4'] .sc-cell:nth-child(3) .sc-tile { background: var(--c4); color: var(--t4); }
+[data-v='4'] .sc-cell:nth-child(3) .sc-icon { color: var(--t4); }
+[data-v='4'] .sc-cell:nth-child(4) .sc-tile { background: var(--c3); color: var(--t3); }
+[data-v='4'] .sc-cell:nth-child(4) .sc-icon { color: var(--t3); }
+[data-v='4'] .tool { overflow: hidden; }
+[data-v='4'] .tool-head { --head-bg: var(--grain), var(--c3); }
+[data-v='4'] .page-title h1 { font-weight: 500; }
+[data-v='4'] .page-title h1::before { content: ''; display: inline-block; width: 0.55em; height: 0.55em; margin-right: 0.3em; background: var(--c1); border-radius: 50% 50% 8% 50%; }
+[data-v='4'] .course-nav button[aria-current='true'] { background: var(--c2); color: var(--t2); }

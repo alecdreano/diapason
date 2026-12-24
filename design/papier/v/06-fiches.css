@@ -1,0 +1,26 @@
+/* 6 · Fiches empilées : des paquets de fiches, chacun avec son intercalaire de couleur. */
+:root[data-v='6'][data-theme='light'] {
+  --paper: #e6ddc9; --paper-2: #e9e0ca; --surface: #fffaf0; --ink-2: #504a3b; --ink-3: #524c3c; --line: #d3c6a8;
+  --accent-deep: #ab3016; --accent-soft: #fadfd2; --fb-board: #e6d1a4;
+  --under-1: #f6eedb; --under-2: #eee3ca;
+}
+:root[data-v='6'][data-theme='dark'] {
+  --paper: #13110c; --paper-2: #322c20; --surface: #29251c; --line: #484030;
+  --under-1: #221f17; --under-2: #1c1a13;
+}
+[data-v='6'] {
+  --card-r: 10px;
+  --card-sh: 0 5px 0 -1px var(--under-1), 0 5px 0 0 var(--line), 0 10px 0 -2px var(--under-2), 0 10px 0 -1px var(--line), 0 18px 24px -10px rgb(40 26 5 / 0.4);
+  --card-sh-hover: 0 7px 0 -1px var(--under-1), 0 7px 0 0 var(--line), 0 14px 0 -2px var(--under-2), 0 14px 0 -1px var(--line), 0 26px 32px -12px rgb(40 26 5 / 0.45);
+}
+[data-v='6'] :is(.hl-grid, .hub-list) { row-gap: var(--s-6); }
+[data-v='6'] .hl-tile { overflow: visible; --tab: var(--accent-deep); border-top: 6px solid var(--tab); border-radius: 0 10px 10px 10px; margin-top: 10px; }
+[data-v='6'] .hl-tile::before { content: ''; position: absolute; left: -1px; bottom: 100%; margin-bottom: 5px; width: 46%; height: 12px; background: var(--tab); border-radius: 8px 14px 0 0; }
+[data-v='6'] .hl-tile:nth-child(2) { --tab: var(--deg-2); }
+[data-v='6'] .hl-tile:nth-child(3) { --tab: var(--deg-3); }
+[data-v='6'] .hl-tile:nth-child(4) { --tab: var(--deg-5); }
+[data-v='6'] .hl-tile:nth-child(5) { --tab: var(--deg-4); }
+[data-v='6'] .hl-icon { color: var(--tab); }
+[data-v='6'] .tool { border-top: 6px solid var(--accent-deep); margin-bottom: var(--s-6); }
+[data-v='6'] .tool-head { --head-bg: var(--under-2); }
+[data-v='6'] .sc-tile { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 4px 0 -1px var(--under-1), 0 4px 0 0 var(--line), 0 10px 14px -8px rgb(40 26 5 / 0.4); }

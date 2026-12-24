@@ -1,0 +1,27 @@
+/* 11 · Rosace : une illustration gravée par carte (rosace, cordes, diapason), médaillons. */
+:root[data-v='11'][data-theme='light'] {
+  --paper: #ece2cb; --paper-2: #e5d9bd; --surface: #fdf8ea; --ink-2: #504936; --ink-3: #554e3b; --line: #dccda9;
+  --accent-deep: #aa2f15; --accent-soft: #f8dccb; --fb-board: #e7d0a0; --gravure: rgb(166 98 30 / 0.2);
+}
+:root[data-v='11'][data-theme='dark'] {
+  --paper: #17130c; --paper-2: #322a1b; --surface: #261f14; --line: #433820; --gravure: rgb(224 170 90 / 0.15);
+}
+[data-v='11'] {
+  --card-r: 18px; --card-sh: 0 2px 3px rgb(80 50 10 / 0.14), 0 14px 26px -16px rgb(80 50 10 / 0.5);
+  --card-sh-hover: 0 24px 34px -16px rgb(80 50 10 / 0.55);
+  --rosace: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200' fill='none' stroke='black'%3E%3Ccircle cx='100' cy='100' r='42' stroke-width='3'/%3E%3Ccircle cx='100' cy='100' r='52'/%3E%3Ccircle cx='100' cy='100' r='64' stroke-width='10' stroke-dasharray='2 6'/%3E%3Ccircle cx='100' cy='100' r='76'/%3E%3Ccircle cx='100' cy='100' r='84' stroke-width='5' stroke-dasharray='9 4'/%3E%3Ccircle cx='100' cy='100' r='94'/%3E%3C/svg%3E");
+  --cordes: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200' fill='none' stroke='black'%3E%3Cpath d='M0 40Q100 62 200 40' stroke-width='3.5'/%3E%3Cpath d='M0 64Q100 84 200 64' stroke-width='3'/%3E%3Cpath d='M0 88H200' stroke-width='2.5'/%3E%3Cpath d='M0 112H200' stroke-width='2'/%3E%3Cpath d='M0 136Q100 116 200 136' stroke-width='1.5'/%3E%3Cpath d='M0 160Q100 138 200 160'/%3E%3C/svg%3E");
+  --ondes: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200' fill='none' stroke='black' stroke-width='5' stroke-linecap='round'%3E%3Cpath d='M82 30v70a20 20 0 0 0 40 0V30M102 120v60'/%3E%3Cpath d='M56 40q-18 30 0 60M148 40q18 30 0 60M34 24q-30 46 0 92M170 24q30 46 0 92'/%3E%3C/svg%3E");
+}
+[data-v='11'] :is(.hl-tile, .tool)::before { content: ''; position: absolute; right: -52px; bottom: -52px; width: 170px; height: 170px; background: var(--gravure); mask: var(--rosace) center / contain no-repeat; pointer-events: none; }
+[data-v='11'] .hl-tile:nth-child(3n + 2)::before { mask-image: var(--ondes); right: -24px; bottom: -30px; }
+[data-v='11'] .hl-tile:nth-child(3n + 3)::before { mask-image: var(--cordes); right: -30px; bottom: -20px; }
+[data-v='11'] .hl-tile > * { position: relative; }
+[data-v='11'] .tool { position: relative; overflow: hidden; }
+[data-v='11'] .tool::before { right: -70px; bottom: auto; top: -70px; width: 240px; height: 240px; }
+[data-v='11'] .tool > * { position: relative; }
+[data-v='11'] body::after { content: ''; position: fixed; right: -130px; top: -110px; width: 360px; height: 360px; background: var(--gravure); mask: var(--rosace) center / contain no-repeat; pointer-events: none; z-index: -1; }
+[data-v='11'] .hl-icon { width: 70px; height: 70px; border-radius: 50%; display: grid; place-items: center; background: var(--surface); box-shadow: 0 0 0 1.5px var(--accent), 0 0 0 5px var(--surface), 0 0 0 6px var(--line); margin-left: 5px; margin-top: 3px; }
+[data-v='11'] .hl-icon svg { width: 44px; height: 30px; }
+[data-v='11'] .sc-tile { background: var(--surface); border-radius: 50%; box-shadow: inset 0 0 0 4px var(--surface), inset 0 0 0 5px var(--accent), 0 8px 14px -8px rgb(80 50 10 / 0.6); }
+[data-v='11'] .hm-section-title::before { content: ''; width: 22px; height: 22px; margin-right: 8px; flex: none; background: var(--accent); mask: var(--rosace) center / contain no-repeat; }

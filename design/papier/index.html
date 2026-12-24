@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Diapason : 12 papiers</title>
+<meta name="claude:search" content="Galerie de douze propositions visuelles pour une application d'outils pour guitaristes, dans un style papier à l'accent vermillon. On compare chaque proposition avec l'écran actuel, en clair ou en sombre, sur téléphone ou ordinateur.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="galerie.css">
+</head>
+<body class="g">
+<header class="g-head">
+  <h1>Diapason, 12 papiers</h1>
+  <p>La même identité (Fraunces, Inter, vermillon), travaillée en profondeur, matière et couleur. À gauche l’écran actuel, à droite la proposition. Défiler l’un fait défiler l’autre.</p>
+  <p><a href="#favorites">Aller aux 3 préférées</a></p>
+</header>
+
+<div class="g-bar">
+  <div class="g-row" id="choix" role="group" aria-label="Proposition"></div>
+  <div class="g-row g-opts">
+    <div class="g-seg" id="ecran" role="group" aria-label="Écran"></div>
+    <div class="g-seg" id="theme" role="group" aria-label="Thème"></div>
+    <div class="g-seg" id="format" role="group" aria-label="Format"></div>
+  </div>
+</div>
+
+<main>
+  <section class="g-desc" aria-live="polite">
+    <h2 id="nom"></h2>
+    <p id="idee"></p>
+    <p class="g-meta" id="meta"></p>
+  </section>
+
+  <section class="g-compare" id="compare">
+    <figure>
+      <figcaption>Actuel</figcaption>
+      <div class="g-frame"><iframe id="avant" title="Écran actuel"></iframe></div>
+    </figure>
+    <figure>
+      <figcaption id="apres-titre">Proposition</figcaption>
+      <div class="g-frame"><iframe id="apres" title="Proposition"></iframe></div>
+    </figure>
+  </section>
+  <p class="g-actions"><button type="button" id="prec">← Précédente</button><button type="button" id="grand">Voir la proposition en grand</button><button type="button" id="suiv">Suivante →</button></p>
+
+  <section>
+    <h2>Les 12 d’un coup d’œil</h2>
+    <p class="g-meta">Même écran et même thème que ci-dessus. Toucher une vignette pour la comparer.</p>
+    <ul class="g-grid" id="vignettes"></ul>
+  </section>
+
+  <section id="favorites" class="g-fav">
+    <h2>Mes 3 préférées</h2>
+    <ol>
+      <li>
+        <h3><button type="button" data-go="1">1 · Vélin</button></h3>
+        <p>La réponse la plus directe à « triste et plat » : la page fonce d’un ton, les cartes ivoire se soulèvent sur une vraie ombre chaude, les icônes gagnent une pastille. Elle ne change aucune habitude, tient sur les 4 écrans et en sombre, et ne vieillira pas vite.</p>
+        <p class="g-meta">Effort : petit, une session courte (jetons, ombres, grain, pastilles d’icônes, règle design et tests de contraste).</p>
+      </li>
+      <li>
+        <h3><button type="button" data-go="6">6 · Fiches empilées</button></h3>
+        <p>Elle donne la profondeur par les couches plutôt que par le flou, et la couleur sert à se repérer (une par outil, tirée des couleurs de degrés déjà dans l’app). C’est celle qui a le plus de personnalité tout en restant lisible.</p>
+        <p class="g-meta">Effort : moyen, une session (intercalaires, espacements des grilles). À prévoir : des teintes propres aux outils, pour ne pas brouiller le code couleur des degrés que la maquette réutilise.</p>
+      </li>
+      <li>
+        <h3><button type="button" data-go="4">4 · Papiers découpés</button></h3>
+        <p>La plus chaleureuse et la plus gaie : on reconnaît chaque outil à sa couleur avant de lire son nom. Elle demande plus de discipline pour les futurs écrans, et la couleur « un seul accent » de la règle design devrait évoluer.</p>
+        <p class="g-meta">Effort : moyen à gros, probablement plusieurs allers-retours (palette de 6 aplats et leurs textes, tests de contraste, écrans non maquettés).</p>
+      </li>
+    </ol>
+    <p><strong>Mon conseil :</strong> partir de Vélin, et lui emprunter les couleurs par outil des Fiches si l’accueil reste trop sage.</p>
+    <h3>Ce que ça change dans le projet</h3>
+    <ul>
+      <li>La règle design dit « pas d’ombres portées » : presque toutes les propositions l’abandonnent. Il faudrait la réécrire.</li>
+      <li>Tout est fait avec des jetons CSS et des règles simples, sans dépendance ni image à télécharger (grain et gravures sont des SVG écrits dans le CSS).</li>
+      <li>Les maquettes montrent 4 écrans figés. Jeux, réglages, accordeur, métronome, morceaux et les autres écrans restent à vérifier avec la proposition choisie.</li>
+    </ul>
+    <h3>Contrastes</h3>
+    <p class="g-meta">Contraste de chaque texte mesuré dans le navigateur sur les 4 écrans, mobile et ordinateur, en clair et en sombre : toutes les propositions atteignent 4,5:1 (3:1 pour les grands titres). Les fonds à motif (grain, lignes, trame) sont mesurés sur leur couleur de base.</p>
+    <p class="g-meta">L’écran actuel a lui-même deux petits manques, corrigés dans les propositions : la leçon choisie dans la liste (4,15:1) et le titre « Essaie » des encadrés (4,35:1).</p>
+  </section>
+</main>
+
+<dialog id="plein"><button type="button" id="fermer">Fermer</button><iframe title="Proposition en grand" id="plein-cadre"></iframe></dialog>
+<script src="galerie.js"></script>
+</body>
+</html>

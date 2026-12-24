@@ -1,0 +1,37 @@
+/* 10 · Affiche de concert : grands aplats, gros Fraunces, numéros, aucun arrondi. */
+:root[data-v='10'][data-theme='light'] {
+  --paper: #f0e3c8; --paper-2: #e6d6b6; --surface: #fcf5e4; --ink: #17120a; --ink-2: #463e2c; --ink-3: #4c4330; --line: #cdb98f;
+  --accent-deep: #a52b11; --accent-soft: #f8d7c3; --fb-board: #ecd29b; --poster: #b93419; --poster-ink: #fff6e8;
+}
+:root[data-v='10'][data-theme='dark'] {
+  --paper: #14100b; --paper-2: #2e261a; --surface: #221c13; --line: #47391f; --poster: #a62f18; --poster-ink: #fff1e2;
+}
+[data-v='10'] {
+  --card-r: 0; --card-bd: 0; --card-sh: inset 0 6px 0 var(--ink), 0 14px 24px -16px rgb(40 24 4 / 0.55);
+  --card-sh-hover: inset 0 12px 0 var(--poster), 0 24px 34px -18px rgb(40 24 4 / 0.6);
+}
+[data-v='10'] .hdr { background: var(--grain), var(--poster); color: var(--poster-ink); margin-inline: calc(var(--gutter) * -1); padding-inline: var(--gutter); }
+[data-v='10'] .hdr .logo i, html[data-v='10'] .hdr .logo i { color: var(--poster-ink); }
+[data-v='10'] .hdr .logo-mark path { stroke: var(--poster-ink); }
+[data-v='10'] .hdr .logo-mark circle { fill: var(--poster-ink); }
+[data-v='10'] .hdr .settings-btn { background-color: transparent; color: var(--poster-ink); border-color: var(--poster-ink); }
+[data-v='10'] .hm-page, [data-v='10'] .hl-grid { counter-reset: n; }
+[data-v='10'] .hl-tile { counter-increment: n; }
+[data-v='10'] .hl-tile::before { content: counter(n); position: absolute; right: 8px; top: 2px; font: italic 300 76px/1 var(--font-display); color: color-mix(in srgb, var(--ink) 14%, transparent); }
+[data-v='10'] .hl-tile b { font-weight: 600; font-size: 26px; }
+[data-v='10'] .hl-tools .hl-tile:first-child { background: var(--grain), var(--poster); color: var(--poster-ink); box-shadow: none; }
+[data-v='10'] .hl-tools .hl-tile:first-child :is(.hl-icon, b) { color: var(--poster-ink); }
+[data-v='10'] .hl-tools .hl-tile:first-child::before { color: color-mix(in srgb, var(--poster-ink) 35%, transparent); }
+[data-v='10'] .hm-section-title { font-size: clamp(34px, 6vw, 56px); line-height: 1; letter-spacing: -0.04em; font-weight: 700; flex-wrap: wrap; }
+[data-v='10'] .hm-section-title::after { flex-basis: 100%; height: 5px; background: var(--ink); }
+[data-v='10'] .page-title h1 { font-weight: 700; font-size: clamp(48px, 9vw, 96px); letter-spacing: -0.05em; }
+[data-v='10'] .sc-tile { border-radius: 0; background: var(--ink); color: var(--paper); }
+[data-v='10'] .sc-icon { color: var(--paper); }
+[data-v='10'] .sn-launch { border-radius: 0; }
+[data-v='10'] .tool-head { --head-bg: var(--paper-2); border-bottom: 2px solid var(--ink); }
+[data-v='10'] :is(.btn, .pp-btn, .seg, .seg button) { border-radius: 2px; }
+@media (min-width: 861px), (min-width: 641px) and (not (pointer: coarse)) {
+  [data-v='10'] .hdr .tabbar a,
+  [data-v='10'] .hdr .tabbar a[aria-current='page'] span { color: var(--poster-ink); }
+  [data-v='10'] .hdr .tabbar a[aria-current='page'] span { text-decoration-color: var(--poster-ink); }
+}

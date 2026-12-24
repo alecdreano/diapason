@@ -1,0 +1,27 @@
+/* 9 · Aube : lumière chaude, feuilles translucides, halos colorés. */
+:root[data-v='9'][data-theme='light'] {
+  --paper: #fbeadb; --paper-2: #f4ddcb; --surface: #fffaf3; --ink: #27150f; --ink-2: #5f443a; --ink-3: #644a40; --line: #f0d5c2;
+  --accent-deep: #ad2f17; --accent-soft: #ffdccd; --fb-board: #f0d6ac;
+  --glow: rgb(214 92 48 / 0.3); --sky-1: #fff3dc; --sky-2: #fbe3d3; --sky-3: #f3d3cf; --sun: rgb(255 170 80 / 0.55);
+}
+:root[data-v='9'][data-theme='dark'] {
+  --paper: #1d1215; --paper-2: #3a2525; --surface: #2c1d1f; --line: #48302f; --ink: #fbeee6; --ink-2: #d8bcb1; --ink-3: #c2a69c;
+  --accent-soft: #4c2421; --accent-deep: #ff8f73; --glow: rgb(0 0 0 / 0.6); --sky-1: #2a1812; --sky-2: #1f1318; --sky-3: #171020; --sun: rgb(230 100 50 / 0.3);
+}
+[data-v='9'] {
+  --page-bg: var(--grain), radial-gradient(420px 320px at 88% -40px, var(--sun), transparent 70%), linear-gradient(170deg, var(--sky-1), var(--sky-2) 45%, var(--sky-3)) fixed;
+  --card-bg: linear-gradient(165deg, var(--surface), color-mix(in srgb, var(--surface) 68%, transparent));
+  --card-bd: 1px solid color-mix(in srgb, var(--surface) 70%, var(--line)); --card-r: 24px;
+  --card-sh: inset 0 1px 0 rgb(255 255 255 / 0.12), 0 14px 30px -14px var(--glow);
+  --card-sh-hover: inset 0 1px 0 rgb(255 255 255 / 0.2), 0 26px 40px -16px var(--glow);
+  --btn-sh: 0 8px 16px -8px var(--glow); --in: leve;
+}
+@keyframes leve { from { opacity: 0; translate: 0 26px; filter: blur(6px); } }
+[data-v='9'] .hl-icon { width: 68px; height: 68px; border-radius: 22px; display: grid; place-items: center; background: linear-gradient(150deg, var(--accent-soft), color-mix(in srgb, var(--sun) 60%, var(--surface))); color: var(--accent-deep); }
+[data-v='9'] .hl-icon svg { width: 44px; height: 30px; }
+[data-v='9'] .sc-tile { background: linear-gradient(160deg, var(--surface), var(--accent-soft)); box-shadow: 0 10px 18px -8px var(--glow); }
+[data-v='9'] .btn:not(.ghost) { background: linear-gradient(120deg, #b93015, #a0432b); border-color: transparent; color: #fff; }
+[data-v='9'] .hm-section-title::after { height: 2px; background: linear-gradient(90deg, var(--accent), transparent); }
+@media (max-width: 640px), (max-width: 860px) and (pointer: coarse) {
+  [data-v='9'] .tabbar { background: color-mix(in srgb, var(--surface) 86%, transparent); backdrop-filter: blur(14px); box-shadow: 0 10px 24px -10px var(--glow); }
+}
