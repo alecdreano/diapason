@@ -6,6 +6,7 @@ import type { Level } from '@/data/levels';
 import { useI18n } from '@/i18n';
 import { midiAt } from '@/theory';
 import { TabStaff } from '@/modules/technique/TabStaff';
+import { useEmbed } from './kit/embed';
 import { PracticeSettings } from './PracticeSettings';
 import { PracticeShell } from './PracticeShell';
 import {
@@ -31,8 +32,9 @@ function draw(level: Level, previous?: { pattern: string; chords: readonly Drawn
 /** Arpèges : un motif de main droite et une suite d'accords tirés selon le niveau, en tablature avec les doigts. */
 export function ArpeggioGame() {
   const { t, locale } = useI18n();
+  const embedded = useEmbed() !== null; // en séance : un seul motif, au niveau de l'utilisateur
   const settings = usePracticeSettings('arpeggio');
-  const [round, setRound] = useState(() => draw(settings.level));
+  const [round, setRound] = useState(() => draw(embedded ? settings.userLevel : settings.level));
   const [bpm, setBpm] = useState<number | null>(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const { pattern, chords } = round;
@@ -94,7 +96,7 @@ export function ArpeggioGame() {
       onBacking={(backing) => settings.update({ backing })}
       mode={player.mode}
       onToggle={player.toggle}
-      onDraw={() => next(settings.level)}
+      onDraw={embedded ? undefined : () => next(settings.level)}
       onSettings={() => {
         player.stop();
         setSettingsOpen(true);

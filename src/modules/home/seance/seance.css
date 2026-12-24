@@ -198,6 +198,12 @@
   display: none;
 }
 
+/* Rythme / Arpèges : la page fournit déjà les marges et la zone sûre du bas. */
+.sn-embed .pr-controls {
+  padding: var(--s-2);
+  border-radius: var(--r-sm);
+}
+
 /* ---------- Écrans de la séance : choix, accordage, pause, fin ---------- */
 .sn-panel {
   flex: 1;

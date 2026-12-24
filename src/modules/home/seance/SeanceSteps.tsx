@@ -1,4 +1,4 @@
-import { type ReactNode, Suspense, createContext, useContext, useMemo, useState } from 'react';
+import { type ReactNode, Suspense, createContext, lazy, useContext, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { playChord, playNote } from '@/audio/engine';
 import { usePreferences } from '@/app/preferences';
@@ -17,6 +17,10 @@ import { DegreeLegend } from '@/ui/DegreeLegend';
 import { type FretMark, Fretboard } from '@/ui/Fretboard';
 import { PlayButton } from '@/ui/PlayButton';
 import { CHORD_TYPES, SCALES, midiAt, mod, pitchClass, scalePositions, scaleTones, simpleDegree, voicingMidi } from '@/theory';
+
+// Chargés à la demande, comme dans « Travaille ton jeu ».
+const RhythmGame = lazy(() => import('@/modules/home/games/RhythmGame').then((m) => ({ default: m.RhythmGame })));
+const ArpeggioGame = lazy(() => import('@/modules/home/games/ArpeggioGame').then((m) => ({ default: m.ArpeggioGame })));
 
 /** Un jeu de l'accueil, chargé à la demande (même composant que dans sa fenêtre : son usage autonome ne change pas). */
 function Game({ id, sub }: { id: string; sub?: string }) {
@@ -165,6 +169,8 @@ export const stepTitleKey = (s: StepSpec): string => (s.id === 'recognize' ? `se
 
 /** Le contenu d'une étape : les composants existants, tels quels. `next` passe à l'étape suivante. */
 export function StepView({ spec, next, onStarted }: { spec: StepSpec; next: () => void; onStarted?: () => void }) {
+  const { t } = useI18n();
+  const loading = <p className="muted">{t('home.loading')}</p>;
   switch (spec.id) {
     case 'tuner':
       return <MiniTuner />;
@@ -176,6 +182,18 @@ export function StepView({ spec, next, onStarted }: { spec: StepSpec; next: () =
       return <ScaleIntro items={spec.items} onDone={next} />;
     case 'fret-quiz':
       return <Quiz />;
+    case 'rhythm':
+      return (
+        <Suspense fallback={loading}>
+          <RhythmGame />
+        </Suspense>
+      );
+    case 'arpeggio':
+      return (
+        <Suspense fallback={loading}>
+          <ArpeggioGame />
+        </Suspense>
+      );
     case 'improv':
       return <BackingTrack preset={spec.preset} onStart={onStarted} />;
     case 'alex':
