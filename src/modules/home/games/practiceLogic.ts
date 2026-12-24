@@ -5,7 +5,8 @@
 import { simplestPosition } from '@/data/chordPositions';
 import { type FingerPattern, playedStrings } from '@/data/fingerPatterns';
 import type { Level } from '@/data/levels';
-import type { StrumPattern } from '@/data/strumPatterns';
+import { GROOVES, type RhythmPattern, fromStrum } from '@/data/grooves';
+import { STRUM_PATTERNS } from '@/data/strumPatterns';
 import { type ChordTypeId, type Note, type Voicing, parseNote } from '@/theory';
 
 export type Rand = () => number;
@@ -87,10 +88,13 @@ export const usesTwoBasses = (p: FingerPattern): boolean => p.steps.includes('b2
 /** Tempo de départ selon le niveau du motif ; les doubles croches partent plus lentement. */
 const START_BPM: Record<Level, number> = { 1: 60, 2: 70, 3: 80 };
 const ARPEGGIO_START_BPM: Record<Level, number> = { 1: 50, 2: 60, 3: 70 };
-export const strumStartBpm = (p: StrumPattern): number => (p.perBeat === 4 ? 65 : START_BPM[p.level]);
+export const strumStartBpm = (p: RhythmPattern): number => p.bpm ?? (p.perBeat === 4 ? 65 : START_BPM[p.level]);
+
+/** Toutes les rythmiques du jeu : les motifs de base et les rythmiques corsées. */
+export const RHYTHM_PATTERNS: readonly RhythmPattern[] = [...STRUM_PATTERNS.map(fromStrum), ...GROOVES];
 export const arpeggioStartBpm = (p: FingerPattern): number => ARPEGGIO_START_BPM[p.level];
 
-export const BPM_RANGE: readonly [number, number] = [40, 180];
+export const BPM_RANGE: readonly [number, number] = [40, 220];
 
 export type DrumHit = { hit: 'kick' | 'snare' | 'hat'; vel: number };
 

@@ -14,5 +14,8 @@ export default {
   'level-auto': 'Le mien ({name})',
   'stroke-D': 'vers le bas',
   'stroke-U': 'vers le haut',
+  muted: 'étouffé',
+  accent: 'accentué',
+  legend: '✕ coup étouffé · > accent',
   'stroke-none': 'sans toucher les cordes',
 } as Record<string, string>;

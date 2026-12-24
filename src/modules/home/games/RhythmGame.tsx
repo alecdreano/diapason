@@ -1,20 +1,33 @@
 import { useState } from 'react';
-import { playChord } from '@/audio/engine';
-import { STRUM_PATTERNS, slotLabels, strumText } from '@/data/strumPatterns';
+import { playNote } from '@/audio/engine';
+import type { RhythmPattern } from '@/data/grooves';
+import { slotLabels } from '@/data/strumPatterns';
 import type { Level } from '@/data/levels';
 import { useI18n } from '@/i18n';
 import { voicingMidi } from '@/theory';
 import { PracticeSettings } from './PracticeSettings';
 import { PracticeShell } from './PracticeShell';
-import { type DrawnChord, drawChords, drawPattern, strumStartBpm } from './practiceLogic';
+import { StrumTab } from './StrumTab';
+import { type DrawnChord, drawChords, drawPattern, strumStartBpm, RHYTHM_PATTERNS } from './practiceLogic';
 import { usePracticePlayer } from './usePracticePlayer';
 import { usePracticeSettings } from './usePracticeSettings';
 
 function draw(level: Level, previous?: { pattern: string; chords: readonly DrawnChord[] }) {
   return {
-    pattern: drawPattern(STRUM_PATTERNS, level, Math.random, previous?.pattern),
+    pattern: drawPattern(RHYTHM_PATTERNS, level, Math.random, previous?.pattern),
     chords: drawChords(level, Math.random, previous?.chords),
   };
+}
+
+/** Un coup sur les cordes : accentué plus fort, étouffé très court. */
+function strum(chord: DrawnChord, pattern: RhythmPattern, at: number, mark: 'D' | 'U', delay: number) {
+  const down = mark === 'D';
+  const muted = pattern.mutes.has(at);
+  const accent = pattern.accents.has(at);
+  const gain = accent ? 1 : down && at % pattern.perBeat === 0 ? 0.75 : down ? 0.6 : 0.45;
+  const gap = muted ? 0.006 : down ? 0.018 : 0.012;
+  const notes = voicingMidi(chord.voicing).sort((a, b) => (down ? a - b : b - a));
+  notes.forEach((m, i) => playNote(m, { delay: delay + i * gap, gain: muted ? gain * 0.8 : gain, cutMs: muted ? 45 : undefined }));
 }
 
 /** Rythme : une rythmique tirée selon le niveau, le sens du médiator case par case, clic ou batterie. */
@@ -32,15 +45,9 @@ export function RhythmGame() {
     perBeat: pattern.perBeat,
     backing: settings.backing,
     play: (step, bar, delay) => {
-      const stroke = pattern.slots[step];
-      if (!stroke) return;
-      const downbeat = stroke === 'D' && step % pattern.perBeat === 0;
-      playChord(voicingMidi(chords[bar % chords.length]!.voicing), {
-        direction: stroke === 'D' ? 'down' : 'up',
-        strumMs: stroke === 'D' ? 18 : 12,
-        delay,
-        gain: downbeat ? 0.85 : stroke === 'D' ? 0.7 : 0.5,
-      });
+      const at = (bar % pattern.bars) * pattern.beats * pattern.perBeat + step;
+      const mark = pattern.slots[at];
+      if (mark) strum(chords[bar % chords.length]!, pattern, at, mark, delay);
     },
   });
   const next = (level: Level) => {
@@ -62,12 +69,19 @@ export function RhythmGame() {
     );
   }
 
-  const text = strumText(pattern, locale);
+  const text = locale === 'en' ? pattern.en : pattern;
+  const perBar = pattern.beats * pattern.perBeat;
   const labels = slotLabels(pattern.beats, pattern.perBeat, locale);
   const now = player.now;
   const playing = now && now.bar >= 0 ? now : null;
-  // Toute la mesure reste visible : au-delà de 8 cases, deux temps par ligne.
-  const cols = pattern.slots.length <= 8 ? pattern.slots.length : pattern.perBeat * 2;
+  const strokes = pattern.slots
+    .map((m, i) => {
+      if (!m) return t('game-practice.stroke-none');
+      const way = t(`game-practice.stroke-${m}`);
+      if (pattern.mutes.has(i)) return `${way}, ${t('game-practice.muted')}`;
+      return pattern.accents.has(i) ? `${way}, ${t('game-practice.accent')}` : way;
+    })
+    .join(' ; ');
   return (
     <PracticeShell
       name={text.name}
@@ -75,6 +89,7 @@ export function RhythmGame() {
       tip={text.tip}
       level={pattern.level}
       chords={chords}
+      compact={pattern.bars > 1}
       chordIndex={playing ? playing.bar % chords.length : 0}
       countIn={now && now.bar < 0 ? Math.floor(now.step / pattern.perBeat) + 1 : null}
       bpm={tempo}
@@ -89,26 +104,13 @@ export function RhythmGame() {
         setSettingsOpen(true);
       }}
     >
-      <ol
-        className="pr-strum"
-        aria-label={t('rhythm.patternAria', { name: text.name, summary: text.summary })}
-        style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}
-      >
-        {pattern.slots.map((s, i) => {
-          // La main continue d'osciller : une case vide garde le sens du geste, en pâle.
-          const way = s ?? (i % 2 === 0 || pattern.perBeat === 3 ? 'D' : 'U');
-          const ghost = !s;
-          const label = t(`game-practice.stroke-${s ?? 'none'}`);
-          return (
-            <li key={i} data-on={playing?.step === i} data-beat={i % pattern.perBeat === 0} data-way={way} data-ghost={ghost}>
-              <span className="pr-count">{labels[i]}</span>
-              <span className="pr-arrow" role="img" aria-label={label}>
-                {ghost && pattern.perBeat === 3 ? '·' : way === 'D' ? '↓' : '↑'}
-              </span>
-            </li>
-          );
-        })}
-      </ol>
+      <StrumTab
+        pattern={pattern}
+        labels={labels}
+        active={playing ? (playing.bar % pattern.bars) * perBar + playing.step : null}
+        ariaLabel={`${t('rhythm.patternAria', { name: text.name, summary: text.summary })} : ${strokes}`}
+      />
+      {(pattern.mutes.size > 0 || pattern.accents.size > 0) && <p className="pr-legend">{t('game-practice.legend')}</p>}
     </PracticeShell>
   );
 }

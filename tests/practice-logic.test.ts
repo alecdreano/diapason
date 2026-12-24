@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { FINGER_PATTERNS, playedStrings } from '@/data/fingerPatterns';
+import { GROOVES, parseGroove } from '@/data/grooves';
 import { STRUM_PATTERNS } from '@/data/strumPatterns';
 import {
   BPM_RANGE,
+  RHYTHM_PATTERNS,
   CHORD_POOLS,
   arpeggioStartBpm,
   drawChords,
@@ -65,7 +67,7 @@ describe('tirage des exercices de rythme et d’arpèges', () => {
       }
   });
   it('les tempos de départ sont dans la plage réglable', () => {
-    for (const bpm of [...STRUM_PATTERNS.map(strumStartBpm), ...FINGER_PATTERNS.map(arpeggioStartBpm)]) {
+    for (const bpm of [...RHYTHM_PATTERNS.map(strumStartBpm), ...FINGER_PATTERNS.map(arpeggioStartBpm)]) {
       expect(bpm).toBeGreaterThanOrEqual(BPM_RANGE[0]);
       expect(bpm).toBeLessThanOrEqual(BPM_RANGE[1]);
     }
@@ -84,5 +86,28 @@ describe('batterie d’accompagnement', () => {
   it('en triolets, le charleston saute la 2ᵉ partie ; en doubles croches, il joue les croches', () => {
     expect([0, 1, 2].map((s) => hits(s, 4, 3).includes('hat'))).toEqual([true, false, true]);
     expect([0, 1, 2, 3].map((s) => hits(s, 4, 4).includes('hat'))).toEqual([true, false, true, false]);
+  });
+});
+
+describe('rythmiques corsées', () => {
+  it('chaque motif remplit exactement ses mesures, temps par temps', () => {
+    for (const p of GROOVES) expect(p.slots.length, p.id).toBe(p.bars * p.beats * p.perBeat);
+    expect(new Set(RHYTHM_PATTERNS.map((p) => p.id)).size).toBe(RHYTHM_PATTERNS.length);
+    for (const level of [2, 3] as const) expect(GROOVES.filter((p) => p.level === level).length).toBeGreaterThanOrEqual(7);
+  });
+  it('le sens des coups suit le balancement de la main', () => {
+    for (const p of GROOVES)
+      p.slots.forEach((m, i) => {
+        if (!m) return;
+        const sub = i % p.perBeat;
+        const down = p.perBeat === 3 ? sub === 0 : sub % 2 === 0;
+        expect(m, `${p.id} case ${i}`).toBe(down ? 'D' : 'U');
+      });
+  });
+  it('lit accents, étouffés et silences', () => {
+    const g = parseGroove('D. xu', 2);
+    expect(g.slots).toEqual(['D', null, 'D', 'U']);
+    expect([...g.accents]).toEqual([0]);
+    expect([...g.mutes]).toEqual([2]);
   });
 });

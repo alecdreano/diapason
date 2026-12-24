@@ -47,6 +47,9 @@
   padding: 0;
   list-style: none;
 }
+.pr-chords.compact .pr-grid {
+  grid-template-columns: repeat(4, minmax(56px, 1fr));
+}
 .pr-grid li[data-on='true'] {
   background: var(--ink);
   color: var(--paper);
@@ -65,39 +68,74 @@
   font: 500 56px/1 var(--font-display);
   color: var(--accent-deep);
 }
-.pr-strum {
-  display: grid;
-  gap: var(--s-1);
-  margin: 0;
-  padding: 0;
-  list-style: none;
+.pr-tab {
+  display: block;
+  width: 100%;
+  /* Fenêtre basse (ordinateur portable) : la tablature rétrécit pour que deux mesures restent entières. */
+  max-width: clamp(350px, calc(110dvh - 520px), 420px);
+  margin-inline: auto;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
-.pr-strum li {
+.pr-tab [data-slot] {
+  scroll-margin-block: 24px 150px;
+}
+.pr-string {
+  stroke: var(--line);
+}
+.pr-barline {
+  stroke: var(--ink-3);
+  stroke-width: 2;
+}
+.pr-beam {
+  stroke: var(--ink-3);
+}
+.pr-stroke {
+  stroke: var(--ink);
+  stroke-width: 2.2;
+}
+.pr-ghost {
+  opacity: 0.22;
+}
+.pr-mute {
+  stroke: var(--ink);
+  stroke-width: 1.6;
+}
+.pr-cursor {
+  fill: color-mix(in srgb, var(--accent) 28%, transparent);
+  stroke: var(--accent-deep);
+}
+.pr-accent {
+  fill: var(--accent-deep);
+  font: 700 15px var(--font-ui);
+}
+.pr-label {
+  fill: var(--ink-3);
+  font: 500 11px var(--font-ui);
+}
+.pr-label[data-beat='true'] {
+  fill: var(--ink);
+  font-weight: 700;
+}
+.pr-legend {
+  margin: var(--s-1) 0 0;
+  color: var(--ink-3);
+  font-size: var(--fs-small);
+}
+/* La fenêtre ne garde pas de marge sous les boutons fixés, sinon le contenu passerait dessous. */
+.modal-body:has(.g-practice) {
+  padding-bottom: 0;
+}
+/* Tempo et boutons restent sous le pouce quand la tablature est longue. */
+.pr-controls {
+  position: sticky;
+  bottom: 0;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: var(--s-1);
-  padding: var(--s-2) 0;
-  border: 1px solid var(--line);
-  border-radius: var(--r-sm);
-}
-.pr-strum li[data-beat='false'] {
-  border-style: dashed;
-}
-.pr-strum li[data-on='true'] {
-  background: var(--accent-deep);
-  border-color: var(--accent-deep);
-  color: var(--paper);
-}
-.pr-count {
-  font: 500 var(--fs-small) var(--font-ui);
-  opacity: 0.7;
-}
-.pr-arrow {
-  font: 400 34px/1 var(--font-display);
-}
-.pr-strum li[data-ghost='true'] .pr-arrow {
-  opacity: 0.22;
+  gap: var(--s-2);
+  padding: var(--s-2) 0 calc(var(--s-4) + var(--safe-bottom));
+  background: var(--paper);
 }
 .pr-tempo {
   display: flex;

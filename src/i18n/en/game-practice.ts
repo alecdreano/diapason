@@ -14,5 +14,8 @@ export default {
   'level-auto': 'Mine ({name})',
   'stroke-D': 'down',
   'stroke-U': 'up',
+  muted: 'muted',
+  accent: 'accented',
+  legend: '✕ muted stroke · > accent',
   'stroke-none': 'without touching the strings',
 } as Record<string, string>;
