@@ -4,11 +4,15 @@ export default {
   finish: 'C’est parti',
   celebrate: 'Bon jeu !',
   button: 'Visite guidée',
-  'intro.title': 'Bienvenue sur Diapason',
-  'intro.purpose': 'Une app pour apprendre la guitare, et pour la travailler au quotidien.',
-  'intro.levels':
-    'Elle s’adapte à ton niveau : des bases quand tu débutes, à l’improvisation et aux techniques complexes quand tu es confirmé.',
-  'intro.start': 'Découvrir l’app',
+  'intro.title': 'Diapason, c’est tout ce qu’il te faut',
+  'intro.accent': 'à portée de main quand tu joues.',
+  'intro.learn': 'Apprends',
+  'intro.learnRest': 'avec les cours',
+  'intro.work': 'Travaille',
+  'intro.workRest': 'avec les exercices et outils',
+  'intro.play': 'Amuse-\u2060toi',
+  'intro.playRest': 'avec les jeux',
+  organized: 'Découvre comment l’application est organisée\u00a0!',
   'menu.bottom': 'En bas, le menu : trois pages, toujours à un appui.',
   'menu.top': 'En haut, le menu : trois pages, toujours à un clic.',
   'menu.home': 'Au quotidien',
@@ -25,6 +29,10 @@ export default {
   'settings.text':
     'Ton niveau (l’app s’y adapte), le thème, la notation, la langue et le son de guitare. Plus de son ? «\u00a0Réparer\u00a0». Et aussi : partager, installer, nous écrire.',
   'settings.where': 'En haut à droite',
+  'install.mobile':
+    'Diapason tient aussi dans ta poche : ajoute-la à ton écran d’accueil, elle s’ouvrira comme une vraie application, même sans connexion.',
+  'install.desktop':
+    'Diapason marche aussi sur ton téléphone : ouvre cette adresse dans son navigateur, puis ajoute-la à l’écran d’accueil. Elle s’ouvre alors comme une application, même sans connexion.',
   'replay.text': 'Perdu ? Le « ? » relance cette visite à tout moment.',
   'mantra.text':
     'Joue un peu chaque jour : la régularité compte plus que la durée. Et ne néglige pas ton oreille : elle compte autant que tes doigts.',

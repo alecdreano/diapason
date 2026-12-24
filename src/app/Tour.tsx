@@ -2,15 +2,19 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState, type Pointer
 import './tour.css';
 import { useI18n } from '@/i18n';
 import { TABS } from './Hubs';
+import { useInstall } from './install';
+import { HOW_STEPS, isMobilePlatform } from './pwa';
 import { OPEN_SETTINGS_EVENT } from './InstallInvite';
 import { saveJson } from './storage';
 import {
   clampStep,
+  COVER_MESSAGE_MS,
   COVER_MS,
   layoutTour,
   swipeDirection,
   TOUR_KEY,
   TOUR_STEPS,
+  tourSteps,
   type Box,
   type TourChapter,
   type TourLayout,
@@ -48,15 +52,25 @@ async function until<T>(find: () => T | null, ms: number): Promise<T | null> {
   return null;
 }
 
+/** Les trois invitations de la première étape : un verbe mis en avant, une petite icône. */
+const INTRO_LINES = [
+  { id: 'learn', icon: 'M3 9l9-5 9 5-9 5-9-5zM7 11.5V16c0 1.5 2.2 3 5 3s5-1.5 5-3v-4.5' },
+  { id: 'work', icon: 'M8 21h8l-2-18h-4L8 21zM12 15l5-8' },
+  { id: 'play', icon: 'M9 18V6l10-2v12M9 18a3 2.5 0 11-6 0 3 2.5 0 016 0zM19 16a3 2.5 0 11-6 0 3 2.5 0 016 0z' },
+] as const;
+
 /**
  * Tutoriel : une balade dans la vraie app. Chaque étape ouvre une page, met une zone en lumière (halo + flèche) et dit en une phrase
  * ce qu'on y gagne. Se quitte à tout moment (croix, Échap, « Passer ») ; la page de départ est alors restaurée.
  */
 export function Tour({ open, onClose, onDone }: { open: boolean; onClose: () => void; onDone?: () => void }) {
-  const { t } = useI18n();
+  const { t, tr } = useI18n();
+  const { platform, standalone, installed, canPrompt, promptInstall } = useInstall();
+  // Figé à l'ouverture : installer pendant la visite ne doit pas décaler les étapes.
+  const alreadyInstalled = useRef(false);
+  if (!open) alreadyInstalled.current = standalone || installed;
+  const steps = tourSteps(alreadyInstalled.current);
   const [i, setI] = useState(0);
-  const [intro, setIntro] = useState(true); // écran d'accueil avant la première étape
-  const begin = useRef<HTMLButtonElement>(null);
   const [layout, setLayout] = useState<TourLayout | null>(null);
   const [cardH, setCardH] = useState(200);
   const origin = useRef('/');
@@ -64,14 +78,16 @@ export function Tour({ open, onClose, onDone }: { open: boolean; onClose: () => 
   const next = useRef<HTMLButtonElement>(null);
   const start = useRef<{ x: number; y: number } | null>(null);
   const rectOf = useRef<() => DOMRect | null>(() => null);
-  const [cover, setCover] = useState<TourChapter | null>(null);
+  const [cover, setCover] = useState<TourChapter | 'organized' | null>(null);
+  const lastStep = useRef<string>('intro');
+  const [leaving, setLeaving] = useState(false); // la transition s'efface sur l'étape déjà en place
   const [bottomMenu, setBottomMenu] = useState(false);
   const chapter = useRef<TourChapter>('home');
   const skipCover = useRef<() => void>(() => {});
   const coverRef = useRef<HTMLButtonElement>(null);
   const wantFocus = useRef(false);
-  const last = i === TOUR_STEPS.length - 1;
-  const step = TOUR_STEPS[i]!;
+  const last = i === steps.length - 1;
+  const step = steps[i]!;
 
   const cardHRef = useRef(cardH);
   cardHRef.current = cardH;
@@ -101,6 +117,7 @@ export function Tour({ open, onClose, onDone }: { open: boolean; onClose: () => 
     setI(0);
     setCover(null);
     chapter.current = TOUR_STEPS[0]!.chapter;
+    lastStep.current = TOUR_STEPS[0]!.id;
     document.documentElement.classList.add('tour-open');
     document.querySelectorAll('.wrap').forEach((el) => el.setAttribute('inert', ''));
     return () => {
@@ -114,16 +131,16 @@ export function Tour({ open, onClose, onDone }: { open: boolean; onClose: () => 
   // bulle débordait d'une fenêtre basse.
   useLayoutEffect(() => {
     if (open && card.current) setCardH(card.current.offsetHeight);
-  }, [open, intro, i, t, bottomMenu, layout?.cardWidth]);
+  }, [open, i, t, bottomMenu, layout?.cardWidth]);
 
   // Chaque étape : le halo se replie, la page change (ou défile en douceur), puis le halo s'ouvre sur la nouvelle zone et la bulle glisse.
   useEffect(() => {
-    if (open && intro) begin.current?.focus({ preventScroll: true });
-    if (!open || intro) return;
+    if (!open) return;
     let cancelled = false;
     moving.current = true;
     const html = document.documentElement;
     setCover(null);
+    setLeaving(false);
     setBottomMenu(menuAtBottom()); // avant la première bulle, sinon son texte bascule sous les yeux
     if (!step.opensSettings) {
       setSettings(false);
@@ -134,18 +151,20 @@ export function Tour({ open, onClose, onDone }: { open: boolean; onClose: () => 
       const routeChange = currentRoute() !== step.route;
       const newChapter = chapter.current !== step.chapter;
       chapter.current = step.chapter;
+      const organized = lastStep.current === 'intro' && step.id === 'menu'; // juste après l'introduction
+      lastStep.current = step.id;
       let el = !routeChange && sel ? targetsOf(sel) : null;
       const probe = layoutTour(null, window.innerWidth, window.innerHeight, cardHRef.current);
       const needsScroll = (e: HTMLElement[]) => {
         const r = unionRect(e);
         return r.top < 8 || r.bottom > probe.cardTop - 40;
       };
-      if (newChapter) {
+      if (newChapter || organized) {
         setLayout((l) => l && { ...l, spot: null });
-        setCover(step.chapter);
+        setCover(organized ? 'organized' : step.chapter);
         await new Promise<void>((done) => {
           skipCover.current = done;
-          window.setTimeout(done, COVER_MS);
+          window.setTimeout(done, organized ? COVER_MESSAGE_MS : COVER_MS);
         });
         if (cancelled) return;
       } else if (routeChange || !el || needsScroll(el)) {
@@ -179,16 +198,24 @@ export function Tour({ open, onClose, onDone }: { open: boolean; onClose: () => 
       }
       if (cancelled) return;
       pinned.current = !!step.pinned;
-      setCover(null);
       rectOf.current = el ? () => unionRect(el) : () => null;
       moving.current = false;
       place();
       wantFocus.current = true;
+      if (newChapter || organized) {
+        // La bulle se place sous la transition, qui s'efface ensuite en fondu.
+        await sleep(reduced() ? 0 : 80);
+        if (cancelled) return;
+        setLeaving(true);
+        await sleep(reduced() ? 0 : 320);
+        if (cancelled) return;
+      }
+      setCover(null);
     })();
     return () => {
       cancelled = true;
     };
-  }, [open, intro, step, place]);
+  }, [open, step, place]);
 
   // Pendant une transition le clavier est sur elle (Entrée la passe) ; ensuite il revient sur « Continuer ».
   useEffect(() => {
@@ -201,13 +228,13 @@ export function Tour({ open, onClose, onDone }: { open: boolean; onClose: () => 
 
   // Retour du navigateur ou geste retour : la visite garde la page de l'étape.
   useEffect(() => {
-    if (!open || intro) return;
+    if (!open) return;
     const on = () => {
       if (!moving.current && currentRoute() !== step.route) window.location.hash = '#' + step.route;
     };
     window.addEventListener('hashchange', on);
     return () => window.removeEventListener('hashchange', on);
-  }, [open, intro, step]);
+  }, [open, step]);
 
   // La bulle change de hauteur d'une étape à l'autre : on la replace sans tout refaire.
   useEffect(() => {
@@ -231,22 +258,22 @@ export function Tour({ open, onClose, onDone }: { open: boolean; onClose: () => 
     saveJson(TOUR_KEY, status);
     if (currentRoute() !== origin.current) window.location.hash = '#' + origin.current; // on rend l'utilisateur là où il était
     onClose();
-    setIntro(true); // la prochaine ouverture repart de l'accueil
-    setI(0);
+    setI(0); // la prochaine ouverture repart de la première étape
     if (status === 'done') onDone?.();
   };
-  const go = (to: number) => setI(clampStep(to));
+  const go = (to: number) => {
+    // Depuis l'introduction, la transition la recouvre dans le même rendu : l'app n'apparaît jamais entre les deux.
+    if (step.id === 'intro' && to > i) setCover('organized');
+    setI(clampStep(to, steps.length));
+  };
 
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') close('skipped');
       if (cover) return;
-      if (e.key === 'ArrowRight') {
-        if (intro) setIntro(false);
-        else if (!last) go(i + 1);
-      }
-      if (e.key === 'ArrowLeft' && !intro) go(i - 1);
+      if (e.key === 'ArrowRight' && !last) go(i + 1);
+      if (e.key === 'ArrowLeft') go(i - 1);
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
@@ -258,34 +285,6 @@ export function Tour({ open, onClose, onDone }: { open: boolean; onClose: () => 
   }, [cardH]);
 
   if (!open) return null;
-
-  if (intro)
-    return (
-      <div className="tour">
-        <div className="tour-intro" role="dialog" aria-modal="true" aria-labelledby="tour-intro-title">
-          <div className="tour-intro-art" aria-hidden="true">
-            <i />
-            <i />
-            <i />
-            <svg viewBox="0 0 512 512">
-              <path pathLength="1" d="M186 96v150a70 70 0 0 0 140 0V96M256 316v100" />
-              <circle cx="256" cy="438" r="20" />
-            </svg>
-          </div>
-          <h2 id="tour-intro-title">{t('tour.intro.title')}</h2>
-          <p>{t('tour.intro.purpose')}</p>
-          <p className="muted">{t('tour.intro.levels')}</p>
-          <div className="tour-intro-actions">
-            <button ref={begin} type="button" className="btn primary tour-cta" onClick={() => setIntro(false)}>
-              {t('tour.intro.start')}
-            </button>
-            <button type="button" className="btn ghost" onClick={() => close('skipped')}>
-              {t('tour.skip')}
-            </button>
-          </div>
-        </div>
-      </div>
-    );
 
   const onDown = (e: ReactPointerEvent) => {
     start.current = { x: e.clientX, y: e.clientY };
@@ -320,16 +319,20 @@ export function Tour({ open, onClose, onDone }: { open: boolean; onClose: () => 
       <div
         ref={card}
         inert={cover !== null}
-        className="tour-card"
+        className={'tour-card' + (step.id === 'intro' ? ' hero' : '') + (cover ? ' covered' : '')}
         role="dialog"
         aria-modal="true"
         aria-label={t('tour.title')}
-        style={{
-          ['--card-top' as string]: `${layout?.cardTop ?? 9999}px`,
-          ['--card-h' as string]: `${cardH}px`,
-          left: layout?.cardLeft,
-          width: layout?.cardWidth,
-        }}
+        style={
+          step.id === 'intro'
+            ? undefined // plein écran : rien à placer
+            : {
+                ['--card-top' as string]: `${layout?.cardTop ?? 9999}px`,
+                ['--card-h' as string]: `${cardH}px`,
+                left: layout?.cardLeft,
+                width: layout?.cardWidth,
+              }
+        }
         onPointerDown={onDown}
         onPointerUp={onUp}
         onPointerCancel={() => (start.current = null)}
@@ -341,11 +344,11 @@ export function Tour({ open, onClose, onDone }: { open: boolean; onClose: () => 
         )}
         <header className="tour-top">
           <span className="tour-count" aria-live="polite">
-            {i + 1} / {TOUR_STEPS.length}
+            {i + 1} / {steps.length}
           </span>
           <ol className="tour-bar" aria-hidden="true">
-            {TOUR_STEPS.map((s, k) => (
-              <li key={s.id} className={(k <= i ? 'on' : '') + (k > 0 && TOUR_STEPS[k - 1]!.chapter !== s.chapter ? ' brk' : '')} />
+            {steps.map((s, k) => (
+              <li key={s.id} className={(k <= i ? 'on' : '') + (k > 0 && steps[k - 1]!.chapter !== s.chapter ? ' brk' : '')} />
             ))}
           </ol>
           <button type="button" className="tour-x" onClick={() => close('skipped')} aria-label={t('ui.close')}>
@@ -363,25 +366,72 @@ export function Tour({ open, onClose, onDone }: { open: boolean; onClose: () => 
             </svg>
           </button>
         </header>
-        <div className="tour-body" key={step.id}>
-          <svg
-            className="tour-icon"
-            viewBox="0 0 24 24"
-            width="28"
-            height="28"
-            aria-hidden="true"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.6"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <path d={step.icon} />
-          </svg>
-          <div>
-            <p className="tour-text">{t(step.id === 'menu' ? `tour.menu.${bottomMenu ? 'bottom' : 'top'}` : `tour.${step.id}.text`)}</p>
+        {step.id === 'intro' ? (
+          <div className="tour-hero" key="intro">
+            <svg className="tour-strings" viewBox="0 0 320 120" aria-hidden="true">
+              <path pathLength="1" d="M12 46C62 12 108 12 160 46s98 34 148 0" />
+              <path pathLength="1" d="M12 62C62 40 108 40 160 62s98 22 148 0" />
+              <path pathLength="1" d="M12 78C62 68 108 68 160 78s98 10 148 0" />
+            </svg>
+            <h2 className="tour-headline">
+              {t('tour.intro.title')} <em>{t('tour.intro.accent')}</em>
+            </h2>
+            <ul className="tour-lines">
+              {INTRO_LINES.map((line) => (
+                <li key={line.id}>
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d={line.icon} />
+                  </svg>
+                  <span>
+                    <b>{t(`tour.intro.${line.id}`)}</b> {t(`tour.intro.${line.id}Rest`)}
+                  </span>
+                </li>
+              ))}
+            </ul>
           </div>
-        </div>
+        ) : (
+          <div className="tour-body" key={step.id}>
+            <svg
+              className="tour-icon"
+              viewBox="0 0 24 24"
+              width="28"
+              height="28"
+              aria-hidden="true"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.6"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d={step.icon} />
+            </svg>
+            <div>
+              <p className="tour-text">
+                {t(
+                  step.id === 'menu'
+                    ? `tour.menu.${bottomMenu ? 'bottom' : 'top'}`
+                    : step.id === 'install'
+                      ? `tour.install.${isMobilePlatform(platform) ? 'mobile' : 'desktop'}`
+                      : `tour.${step.id}.text`,
+                )}
+              </p>
+              {step.id === 'install' && isMobilePlatform(platform) && (
+                <>
+                  <ol className="tour-how">
+                    {Array.from({ length: HOW_STEPS[platform] }, (_, k) => (
+                      <li key={k}>{tr(`shell.how.${platform}.${k + 1}`)}</li>
+                    ))}
+                  </ol>
+                  {canPrompt && (
+                    <button type="button" className="btn tour-install" onClick={() => void promptInstall()}>
+                      {t('shell.install.button')}
+                    </button>
+                  )}
+                </>
+              )}
+            </div>
+          </div>
+        )}
         {step.id === 'menu' && (
           <ul className="tour-map">
             {TABS.map((tab) => (
@@ -416,22 +466,38 @@ export function Tour({ open, onClose, onDone }: { open: boolean; onClose: () => 
         </footer>
       </div>
       {cover && (
-        <button ref={coverRef} type="button" className="tour-cover" key={cover} onClick={() => skipCover.current()}>
+        <button
+          ref={coverRef}
+          type="button"
+          className={'tour-cover' + (cover === 'organized' ? ' instant' : '') + (leaving ? ' out' : '')}
+          key={cover}
+          onClick={() => skipCover.current()}
+        >
           <span className="tour-cover-in" role="status">
             <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d={cover === 'settings' ? TOUR_STEPS.find((s) => s.id === 'settings')!.icon : TABS.find((x) => x.id === cover)!.icon} />
+              <path
+                d={
+                  cover === 'organized'
+                    ? TOUR_STEPS.find((s) => s.id === 'menu')!.icon
+                    : cover === 'settings'
+                      ? TOUR_STEPS.find((s) => s.id === 'settings')!.icon
+                      : TABS.find((x) => x.id === cover)!.icon
+                }
+              />
             </svg>
-            <span className="tour-cover-name">{t(chapterKey(cover))}</span>
+            <span className="tour-cover-name">{cover === 'organized' ? t('tour.organized') : t(chapterKey(cover))}</span>
           </span>
-          <span className="tour-cover-tabs" aria-hidden="true">
-            {cover === 'settings'
-              ? t('tour.settings.where')
-              : TABS.map((tab) => (
-                  <span key={tab.id} className={tab.id === cover ? 'on' : ''}>
-                    {t(`app.tab.${tab.id}`)}
-                  </span>
-                ))}
-          </span>
+          {cover !== 'organized' && (
+            <span className="tour-cover-tabs" aria-hidden="true">
+              {cover === 'settings'
+                ? t('tour.settings.where')
+                : TABS.map((tab) => (
+                    <span key={tab.id} className={tab.id === cover ? 'on' : ''}>
+                      {t(`app.tab.${tab.id}`)}
+                    </span>
+                  ))}
+            </span>
+          )}
         </button>
       )}
     </div>

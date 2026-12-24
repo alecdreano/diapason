@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { clampStep, layoutTour, swipeDirection, tourSeen, TOUR_STEPS } from '@/app/tourLogic';
+import { clampStep, layoutTour, swipeDirection, tourSeen, TOUR_STEPS, tourSteps } from '@/app/tourLogic';
 
 describe('tutoriel : logique', () => {
   it('reste court : 4 à 10 étapes, une idée chacune', () => {
     expect(TOUR_STEPS.length).toBeGreaterThanOrEqual(4);
-    expect(TOUR_STEPS.length).toBeLessThanOrEqual(12);
+    expect(TOUR_STEPS.length).toBeLessThanOrEqual(14);
     expect(new Set(TOUR_STEPS.map((s) => s.id)).size).toBe(TOUR_STEPS.length);
     for (const s of TOUR_STEPS) expect(s.route.startsWith('/')).toBe(true);
   });
@@ -53,6 +53,7 @@ describe('tutoriel : mise en page du halo et de la bulle', () => {
   });
   it('le menu d’abord, puis leçons, dictionnaires, l’accueil de haut en bas, les réglages', () => {
     expect(TOUR_STEPS.map((st) => st.id)).toEqual([
+      'intro',
       'menu',
       'lessons',
       'dictionaries',
@@ -63,6 +64,7 @@ describe('tutoriel : mise en page du halo et de la bulle', () => {
       'play',
       'gear',
       'settings',
+      'install',
       'replay',
       'mantra',
     ]);
@@ -70,6 +72,11 @@ describe('tutoriel : mise en page du halo et de la bulle', () => {
   it('chaque partie est d’un seul tenant : une transition ne la coupe jamais', () => {
     const runs = TOUR_STEPS.map((s) => s.chapter).filter((c, k, all) => c !== all[k - 1]);
     expect(runs).toEqual(['home', 'lessons', 'dictionaries', 'home', 'settings']);
+  });
+  it('application déjà installée : on ne parle pas d’installation', () => {
+    expect(tourSteps(true).map((s) => s.id)).not.toContain('install');
+    expect(tourSteps(true)).toHaveLength(TOUR_STEPS.length - 1);
+    expect(tourSteps(false)).toBe(TOUR_STEPS);
   });
   it('menu du bas : la bulle passe au-dessus, sans le recouvrir', () => {
     const l = layoutTour({ top: 740, left: 12, width: 366, height: 68 }, vw, vh, 260, true);

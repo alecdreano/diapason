@@ -133,6 +133,11 @@ html.tour-open body {
   height: 56px;
 }
 .tour-cover-name {
+  max-width: 14em;
+  padding-inline: var(--s-4);
+  text-align: center;
+  text-wrap: balance;
+  line-height: 1.2;
   font-family: var(--font-display);
   font-size: 34px;
 }
@@ -150,6 +155,22 @@ html.tour-open body {
   color: var(--ink);
   border-color: var(--accent);
 }
+/* Depuis l'introduction : le fond est là tout de suite, seul le contenu apparaît. */
+.tour-cover.instant {
+  animation: none;
+}
+.tour-cover {
+  transition: opacity 320ms var(--ease);
+}
+.tour-cover.out {
+  opacity: 0;
+  pointer-events: none;
+}
+/* Sous la transition (et en plein écran), la bulle se place sans glisser. */
+.tour-card.covered,
+.tour-card.hero {
+  transition: none;
+}
 @keyframes tour-fade {
   from {
     opacity: 0;
@@ -163,114 +184,6 @@ html.tour-settings .settings-pop {
 @media (max-width: 640px) {
   html.tour-settings .settings-pop {
     max-height: calc(100dvh - var(--tour-card-h, 220px) - var(--safe-top) - 72px);
-  }
-}
-/* Accueil de la visite : le diapason se dessine, vibre et rayonne, puis le texte arrive. */
-.tour-intro {
-  position: absolute;
-  inset: 0;
-  overflow-y: auto;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: safe center;
-  gap: var(--s-4);
-  padding: var(--s-6);
-  text-align: center;
-  background: var(--paper);
-  color: var(--ink);
-  animation: tour-fade 260ms var(--ease) both;
-}
-.tour-intro h2 {
-  margin: 0;
-  font-size: 32px;
-  animation: tour-in 500ms 900ms var(--ease) both;
-}
-.tour-intro p {
-  margin: 0;
-  max-width: 34ch;
-  font-size: 17px;
-  line-height: 1.5;
-  animation: tour-in 500ms 1200ms var(--ease) both;
-}
-.tour-intro p + p {
-  animation-delay: 1500ms;
-}
-.tour-intro-actions {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--s-2);
-  margin-top: var(--s-4);
-  animation: tour-in 500ms 1800ms var(--ease) both;
-}
-.tour-intro-art {
-  position: relative;
-  flex: none;
-  width: 160px;
-  height: 160px;
-  display: grid;
-  place-items: center;
-}
-.tour-intro-art svg {
-  width: 120px;
-  height: 120px;
-  fill: none;
-  stroke: var(--accent);
-  stroke-width: 26;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  transform-origin: 50% 85%;
-  animation: tour-ring 900ms 900ms ease-in-out both;
-}
-.tour-intro-art path {
-  stroke-dasharray: 1;
-  animation: tour-draw 900ms var(--ease) both;
-}
-.tour-intro-art circle {
-  animation: tour-fade 300ms 700ms var(--ease) both;
-}
-.tour-intro-art i {
-  position: absolute;
-  inset: 0;
-  border: 1.5px solid var(--accent);
-  border-radius: 50%;
-  opacity: 0;
-  animation: tour-wave 2.7s 1s ease-out infinite;
-}
-.tour-intro-art i:nth-child(2) {
-  animation-delay: 1.9s;
-}
-.tour-intro-art i:nth-child(3) {
-  animation-delay: 2.8s;
-}
-@keyframes tour-draw {
-  from {
-    stroke-dashoffset: 1;
-  }
-}
-@keyframes tour-ring {
-  20% {
-    transform: rotate(-4deg);
-  }
-  40% {
-    transform: rotate(3deg);
-  }
-  60% {
-    transform: rotate(-2deg);
-  }
-  80% {
-    transform: rotate(1deg);
-  }
-}
-@keyframes tour-wave {
-  from {
-    opacity: 0.55;
-    transform: scale(0.55);
-  }
-  to {
-    opacity: 0;
-    transform: scale(1.5);
   }
 }
 .tour-top {
@@ -342,6 +255,22 @@ html.tour-settings .settings-pop {
   font-size: 16px;
   line-height: 1.45;
 }
+.tour-how {
+  margin: var(--s-3) 0 0;
+  padding-left: var(--s-4);
+  display: grid;
+  gap: var(--s-2);
+  font-size: var(--fs-small);
+  line-height: 1.45;
+  color: var(--ink-2);
+}
+.tour-how b {
+  color: var(--ink);
+}
+.tour-install {
+  margin-top: var(--s-3);
+  min-height: 44px;
+}
 .tour-foot {
   display: flex;
   align-items: center;
@@ -383,14 +312,9 @@ html.tour-settings .settings-pop {
   .tour-arrow,
   .tour-cover,
   .tour-cover-in,
-  .tour-intro,
-  .tour-intro h2,
-  .tour-intro p,
-  .tour-intro-actions,
-  .tour-intro-art svg,
-  .tour-intro-art path,
-  .tour-intro-art circle,
-  .tour-intro-art i {
+  .tour-strings path,
+  .tour-headline,
+  .tour-lines li {
     animation: none;
   }
   .tour-dim,
@@ -398,5 +322,121 @@ html.tour-settings .settings-pop {
   .tour-card,
   .tour-bar li {
     transition: none;
+  }
+}
+
+/* Introduction : un vrai écran, avec la même progression et les mêmes boutons que les bulles. */
+.tour-card.hero {
+  inset: 0;
+  overflow-y: auto;
+  border: 0;
+  border-radius: 0;
+  padding: calc(var(--safe-top) + var(--s-4)) max(var(--s-6), calc(50% - 230px)) calc(var(--safe-bottom) + var(--s-4));
+  background: radial-gradient(120% 55% at 50% 0%, var(--halo), transparent 70%), var(--paper);
+}
+.tour-hero {
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  /* Cordes, titre et invitations se partagent toute la hauteur. */
+  justify-content: space-evenly;
+  gap: var(--s-6);
+  text-align: center;
+}
+.tour-strings {
+  width: min(100%, 340px);
+  flex: none;
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 3;
+  stroke-linecap: round;
+  overflow: visible;
+}
+/* Trois cordes souples : elles se dessinent puis respirent doucement. */
+.tour-strings path {
+  stroke-dasharray: 1;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation:
+    tour-draw 1200ms var(--ease) both,
+    tour-breathe 3.6s 1200ms ease-in-out infinite alternate;
+}
+.tour-strings path:nth-child(2) {
+  opacity: 0.6;
+  animation-delay: 150ms, 1500ms;
+}
+.tour-strings path:nth-child(3) {
+  opacity: 0.3;
+  animation-delay: 300ms, 1800ms;
+}
+@keyframes tour-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+@keyframes tour-breathe {
+  to {
+    transform: scaleY(0.6);
+  }
+}
+.tour-headline {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(28px, min(9vw, 5.6vh), 46px);
+  max-width: 14em;
+  line-height: 1.1;
+  text-wrap: balance;
+  animation: tour-in 500ms 600ms var(--ease) both;
+}
+.tour-headline em {
+  display: block;
+  color: var(--accent);
+}
+/* Une invitation par ligne, jamais coupée : le texte rétrécit sur les petits écrans. */
+.tour-lines {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: clamp(var(--s-4), 3.6vh, var(--s-8));
+  text-align: left;
+  font-size: clamp(13px, 4.1vw, 18px);
+  color: var(--ink-2);
+}
+.tour-lines li {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  white-space: nowrap;
+  animation: tour-in 500ms 850ms var(--ease) both;
+}
+.tour-lines li:nth-child(2) {
+  animation-delay: 1050ms;
+}
+.tour-lines li:nth-child(3) {
+  animation-delay: 1250ms;
+}
+.tour-lines svg {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.tour-lines b {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 1.2em;
+  color: var(--ink);
+}
+@media (prefers-reduced-motion: reduce) {
+  .tour-strings path,
+  .tour-headline,
+  .tour-lines li {
+    animation: none;
   }
 }

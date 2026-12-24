@@ -9,7 +9,21 @@ export type TourStatus = 'done' | 'skipped';
 export type TourChapter = 'home' | 'dictionaries' | 'lessons' | 'settings';
 
 export interface TourStep {
-  id: 'menu' | 'lessons' | 'dictionaries' | 'session' | 'shortcuts' | 'tools' | 'ear' | 'play' | 'gear' | 'settings' | 'replay' | 'mantra';
+  id:
+    | 'intro'
+    | 'menu'
+    | 'lessons'
+    | 'dictionaries'
+    | 'session'
+    | 'shortcuts'
+    | 'tools'
+    | 'ear'
+    | 'play'
+    | 'gear'
+    | 'settings'
+    | 'install'
+    | 'replay'
+    | 'mantra';
   chapter: TourChapter;
   /** Page (route « # ») où se déroule l'étape. */
   route: string;
@@ -30,6 +44,7 @@ const home = { chapter: 'home', route: '/' } as const;
  * pages, puis l'accueil de haut en bas (on n'y remonte jamais), et enfin les réglages.
  */
 export const TOUR_STEPS: readonly TourStep[] = [
+  { id: 'intro', ...home, target: null, icon: 'M9 4v7a3 3 0 006 0V4M12 14v5M12 20.5v.1' },
   { id: 'menu', ...home, target: '.tabbar', pinned: true, icon: 'M4 7h16M4 12h16M4 17h16' },
   {
     id: 'lessons',
@@ -83,6 +98,14 @@ export const TOUR_STEPS: readonly TourStep[] = [
     opensSettings: true,
     icon: 'M4 7h10M18 7h2M4 17h2M10 17h10M16 7m-2 0a2 2 0 104 0 2 2 0 10-4 0M8 17m-2 0a2 2 0 104 0 2 2 0 10-4 0',
   },
+  // Seulement quand l'app n'est pas déjà installée (voir `tourSteps`).
+  {
+    id: 'install',
+    chapter: 'settings',
+    route: '/',
+    target: null,
+    icon: 'M8 3h8a2 2 0 012 2v14a2 2 0 01-2 2H8a2 2 0 01-2-2V5a2 2 0 012-2zM12 7v7M9 11l3 3 3-3M11 18h2',
+  },
   {
     id: 'replay',
     chapter: 'settings',
@@ -100,8 +123,14 @@ export const TOUR_STEPS: readonly TourStep[] = [
   },
 ];
 
+/** Les étapes à montrer : inutile d'expliquer l'installation à qui utilise déjà l'application installée. */
+export const tourSteps = (installed: boolean): readonly TourStep[] =>
+  installed ? TOUR_STEPS.filter((s) => s.id !== 'install') : TOUR_STEPS;
+
 /** Durée de l'écran de transition (un appui le passe). */
 export const COVER_MS = 1300;
+/** La transition qui suit l'introduction porte une phrase : on laisse le temps de la lire. */
+export const COVER_MESSAGE_MS = 2400;
 
 export const clampStep = (i: number, count = TOUR_STEPS.length): number => Math.max(0, Math.min(count - 1, i));
 

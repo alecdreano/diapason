@@ -460,13 +460,13 @@ describe("parcours d'accueil", () => {
     await open();
     fireEvent.click(screen.getByRole('button', { name: 'Passer' })); // pas de tour ici : on le lance depuis l'en-tête
     fireEvent.click(screen.getByRole('button', { name: 'Visite guidée' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Découvrir l’app' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Continuer' })); // passe l'accueil
     expect(screen.getByText(/le menu : trois pages/)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Continuer' }));
     expect(screen.getByText(/Les bases pour démarrer/)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Retour' }));
     expect(screen.getByText(/le menu : trois pages/)).toBeTruthy();
-    for (let k = 0; k < 11; k++) fireEvent.click(screen.getByRole('button', { name: 'Continuer' }));
+    for (let k = 0; k < 12; k++) fireEvent.click(screen.getByRole('button', { name: 'Continuer' }));
     expect(screen.getByText(/Joue un peu chaque jour/)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'C’est parti' }));
     expect(window.localStorage.getItem('diapason.tutorial')).toBe('"done"');
@@ -481,7 +481,7 @@ describe("parcours d'accueil", () => {
     await open();
     fireEvent.click(screen.getByRole('button', { name: 'Passer' }));
     fireEvent.click(screen.getByRole('button', { name: 'Visite guidée' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Découvrir l’app' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Continuer' })); // passe l'accueil
     for (let k = 0; k < 9; k++) {
       fireEvent.click(document.querySelector('.tour-cover') ?? document.body);
       fireEvent.click(document.querySelector('.tour-cta')!);
@@ -492,13 +492,13 @@ describe("parcours d'accueil", () => {
     fireEvent.keyDown(window, { key: 'Escape' });
     expect(document.querySelector('.settings-pop')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Visite guidée' }));
-    expect(screen.getByRole('button', { name: 'Découvrir l’app' })).toBeTruthy();
+    expect(screen.getByText(/avec les jeux/)).toBeTruthy();
   });
   it('le tutoriel se quitte à tout moment (« Passer ») et se mémorise comme ignoré', async () => {
     await open();
     fireEvent.click(screen.getByRole('button', { name: 'Passer' }));
     fireEvent.click(screen.getByRole('button', { name: 'Visite guidée' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Découvrir l’app' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Continuer' })); // passe l'accueil
     fireEvent.click(screen.getAllByRole('button', { name: 'Passer' }).at(-1)!);
     expect(window.localStorage.getItem('diapason.tutorial')).toBe('"skipped"');
     expect(screen.queryByText(/le menu : trois pages/)).toBeNull();
@@ -521,7 +521,7 @@ describe("parcours d'accueil", () => {
     await open();
     fireEvent.click(screen.getByRole('button', { name: 'Passer' }));
     fireEvent.click(screen.getByRole('button', { name: 'Visite guidée' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Découvrir l’app' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Continuer' })); // passe l'accueil
     fireEvent.keyDown(window, { key: 'Escape' });
     expect(screen.queryByText(/le menu : trois pages/)).toBeNull();
     expect(window.localStorage.getItem('diapason.tutorial')).toBe('"skipped"');
