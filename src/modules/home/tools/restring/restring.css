@@ -161,6 +161,10 @@
   object-position: 50% 30%;
   border-radius: var(--r-sm);
 }
+.rs-choices.whole img {
+  height: min(220px, 30vh);
+  object-fit: contain;
+}
 .rs-choice img.mirrored {
   transform: scaleX(-1);
 }
@@ -177,7 +181,8 @@
   max-height: 18vh;
 }
 .rs-photo.small {
-  height: min(130px, 17vh);
+  height: min(220px, 28vh);
+  object-fit: contain;
 }
 .rs-note {
   margin: var(--s-3) 0 0;

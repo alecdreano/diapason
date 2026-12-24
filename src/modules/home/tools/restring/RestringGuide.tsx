@@ -136,6 +136,7 @@ function Screen({
         <Field label={t('restring.head')}>
           <PhotoChoice
             label={t('restring.head')}
+            whole
             value={setup.head}
             onChange={(head) => change({ head })}
             options={HEADSTOCKS.map((h) => ({
@@ -297,14 +298,17 @@ function PhotoChoice<T extends string>({
   value,
   onChange,
   options,
+  whole = false,
 }: {
   label: string;
   value: T;
   onChange: (v: T) => void;
   options: readonly { value: T; label: string; photo: PhotoId; mirrored?: boolean }[];
+  /** La photo entière, sans recadrage : une tête de manche doit se voir de bout en bout. */
+  whole?: boolean;
 }) {
   return (
-    <div className="rs-choices" role="group" aria-label={label} data-count={options.length}>
+    <div className={whole ? 'rs-choices whole' : 'rs-choices'} role="group" aria-label={label} data-count={options.length}>
       {options.map((o) => (
         <button key={o.value} type="button" className="rs-choice" aria-pressed={o.value === value} onClick={() => onChange(o.value)}>
           <img src={PHOTOS[o.photo].file} alt="" className={o.mirrored ? 'mirrored' : undefined} />
