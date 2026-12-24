@@ -43,13 +43,14 @@ type Def = [
   fr: [name: string, summary: string, tip: string],
   en: [name: string, summary: string, tip: string],
   beats?: 3 | 4,
+  level?: 2 | 3,
 ];
 
 const DEFS: readonly Def[] = [
   [
     'tremolo',
     4,
-    50,
+    65,
     'p a m i p a m i q a m i q a m i',
     [
       'Trémolo p-a-m-i',
@@ -65,11 +66,13 @@ const DEFS: readonly Def[] = [
     'pa i q m p i qa .',
     ['Travis pincé', 'Basse alternée, avec deux pincements et un silence.', 'Pince la basse et l’aigu exactement ensemble.'],
     ['Pinched Travis', 'Alternating bass with two pinches and a rest.', 'Pinch the bass and the treble exactly together.'],
+    4,
+    2,
   ],
   [
     'syncopated-16',
     4,
-    55,
+    70,
     'p . i m q . a . p i . m q a i .',
     ['Picking syncopé', 'Des doubles croches trouées, à la manière du folk moderne.', 'Le pouce reste sur les temps : appuie-toi dessus.'],
     ['Syncopated picking', 'Sixteenths with gaps, modern folk style.', 'The thumb stays on the beats: lean on it.'],
@@ -77,7 +80,7 @@ const DEFS: readonly Def[] = [
   [
     'triplet-roll',
     3,
-    65,
+    85,
     'p i m a m i q i m a m i',
     [
       'Rouleau en 12/8',
@@ -89,7 +92,7 @@ const DEFS: readonly Def[] = [
   [
     'sixteenth-roll',
     4,
-    50,
+    65,
     'p i m a m i m i q i m a m i m i',
     [
       'Rouleau en doubles croches',
@@ -105,11 +108,13 @@ const DEFS: readonly Def[] = [
     'pm i a i qa i m i',
     ['Ballade pincée', 'Une mélodie dans l’aigu, pincée avec la basse.', 'Fais chanter les notes pincées au-dessus de l’accompagnement.'],
     ['Pinched ballad', 'A treble melody pinched with the bass.', 'Let the pinched notes sing above the accompaniment.'],
+    4,
+    2,
   ],
   [
     'tresillo-pick',
     4,
-    55,
+    70,
     'p i a q i m pa . p i a q i m qa .',
     ['Picking 3-3-2', 'Des groupes de trois et deux, fermés par un pincement.', 'Accentue le début de chaque groupe.'],
     ['3-3-2 picking', 'Groups of three and two, closed by a pinch.', 'Accent the start of each group.'],
@@ -117,7 +122,7 @@ const DEFS: readonly Def[] = [
   [
     'gallop-pick',
     4,
-    60,
+    75,
     'p . i m q . a m p . i m q . a m',
     ['Galop au doigt', 'Une note longue puis deux courtes, à chaque temps.', 'Le pouce pose le temps, les deux doigts filent ensuite.'],
     ['Fingerstyle gallop', 'One long note then two short ones on every beat.', 'The thumb marks the beat, then the two fingers run.'],
@@ -125,7 +130,7 @@ const DEFS: readonly Def[] = [
   [
     'chord-melody',
     4,
-    55,
+    65,
     'pa . m i q m a . pm i . a q i m a',
     ['Mélodie et basse', 'Une petite mélodie qui se déplace au-dessus des basses.', 'Repère d’abord la ligne aiguë, puis ajoute le reste.'],
     ['Melody and bass', 'A little melody moving above the bass.', 'Learn the top line first, then add the rest.'],
@@ -133,17 +138,41 @@ const DEFS: readonly Def[] = [
   [
     'waltz-pinch',
     4,
-    55,
+    70,
     'pa . i m q i a m q i m i',
     ['Valse ornée', 'Trois temps en doubles croches, avec un pincement au départ.', 'Laisse sonner le pincement du premier temps.'],
     ['Ornamented waltz', 'Three beats in sixteenths, opening on a pinch.', 'Let the first-beat pinch ring.'],
     3,
   ],
+  [
+    'travis-16',
+    4,
+    65,
+    'p i qm a p . qi m pa i q m p a qi m',
+    [
+      'Travis en doubles croches',
+      'La basse alternée deux fois plus serrée, avec pincements.',
+      'Installe d’abord le pouce seul au tempo, puis ajoute les doigts.',
+    ],
+    [
+      'Sixteenth-note Travis',
+      'Alternating bass twice as tight, with pinches.',
+      'Set the thumb alone at tempo first, then add the fingers.',
+    ],
+  ],
+  [
+    'cross-16',
+    4,
+    70,
+    'pa m i a q i m a p a i m q a m i',
+    ['Doigts croisés', 'Le trajet des doigts change à chaque temps.', 'Apprends un temps à la fois, puis raccorde.'],
+    ['Cross fingering', 'The finger path changes on every beat.', 'Learn one beat at a time, then join them.'],
+  ],
 ];
 
-export const ADVANCED_ARPEGGIOS: readonly ArpeggioPattern[] = DEFS.map(([id, perBeat, bpm, notation, fr, en, beats = 4]) => ({
+export const ADVANCED_ARPEGGIOS: readonly ArpeggioPattern[] = DEFS.map(([id, perBeat, bpm, notation, fr, en, beats = 4, level = 3]) => ({
   id,
-  level: 3,
+  level,
   beats,
   perBeat,
   bpm,

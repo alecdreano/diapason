@@ -9,15 +9,22 @@ import { voicingMidi } from '@/theory';
 import { PracticeSettings } from './PracticeSettings';
 import { PracticeShell } from './PracticeShell';
 import { StrumTab } from './StrumTab';
-import { type DrawnChord, drawChords, drawPattern, strumStartBpm, RHYTHM_PATTERNS, guitarVoice, holdSlots, slotMs } from './practiceLogic';
+import {
+  type DrawnChord,
+  drawStyleChords,
+  drawPattern,
+  strumStartBpm,
+  RHYTHM_PATTERNS,
+  guitarVoice,
+  holdSlots,
+  slotMs,
+} from './practiceLogic';
 import { usePracticePlayer } from './usePracticePlayer';
 import { usePracticeSettings } from './usePracticeSettings';
 
 function draw(level: Level, previous?: { pattern: string; chords: readonly DrawnChord[] }) {
-  return {
-    pattern: drawPattern(RHYTHM_PATTERNS, level, Math.random, previous?.pattern),
-    chords: drawChords(level, Math.random, previous?.chords),
-  };
+  const pattern = drawPattern(RHYTHM_PATTERNS, level, Math.random, previous?.pattern);
+  return { pattern, chords: drawStyleChords(level, pattern.style, Math.random, previous?.chords) };
 }
 
 /** Un coup sur les cordes : accentué plus fort, étouffé très court. */

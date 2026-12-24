@@ -5,6 +5,7 @@
 import type { Voice } from '@/audio/voice';
 import { ADVANCED_ARPEGGIOS, type ArpeggioPattern, fromFinger } from '@/data/arpeggios';
 import { simplestPosition } from '@/data/chordPositions';
+import { GENRE_PROGRESSIONS, type GenreStyle, genreChord } from '@/data/genreChords';
 import { FINGER_PATTERNS, type Role, playedStrings } from '@/data/fingerPatterns';
 import type { Level } from '@/data/levels';
 import { GROOVES, type RhythmPattern, fromStrum } from '@/data/grooves';
@@ -29,7 +30,10 @@ export function drawPattern<P extends { id: string; level: Level }>(
 
 export interface DrawnChord {
   root: Note;
-  type: ChordTypeId;
+  /** Accord courant (dictionnaire)… */
+  type?: ChordTypeId;
+  /** … ou accord de style : son suffixe (« 9 », « m7b5 »…). */
+  suffix?: string;
   voicing: Voicing;
 }
 
@@ -74,20 +78,12 @@ const SUFFIX: Record<string, ChordTypeId> = {
 export const ARPEGGIO_POOLS: Record<Level, readonly (readonly string[])[]> = {
   1: [['Em'], ['Am'], ['C'], ['G'], ['D'], ['A'], ['E'], ['Dm']],
   2: CHORD_POOLS[2],
-  3: [
-    ['Cmaj7', 'Am7', 'Fmaj7', 'G7'],
-    ['Am7', 'Fmaj7', 'Cadd9', 'G'],
-    ['Bm7b5', 'E7', 'Am7', 'Am7'],
-    ['Cmaj7', 'Bm7', 'Am7', 'Gmaj7'],
-    ['Cadd9', 'G', 'Asus2', 'Em7'],
-    ['Bm', 'F#m', 'G', 'Asus4'],
-    ['F#m7', 'B7', 'Emaj7', 'Amaj7'],
-    ['Bbmaj7', 'Am7', 'Gm7', 'Fmaj7'],
-    ['Cm7', 'Fm7', 'Bbmaj7', 'Ebmaj7'],
-  ],
+  // Avancé : les enchaînements jazz, soul et bossa, avec leurs vrais voicings.
+  3: [...GENRE_PROGRESSIONS.jazz[3], ...GENRE_PROGRESSIONS.soul[3], ...GENRE_PROGRESSIONS.latin[3]],
 };
 
 export function parseChord(symbol: string): DrawnChord {
+  if (symbol.includes(':')) return genreChord(symbol); // accord de style (« E:9 »)
   const m = /^([A-G][#b]?)(maj7|m7b5|m7|m|7|sus2|sus4|add9)?$/.exec(symbol)!;
   const root = parseNote(m[1]!);
   const type = SUFFIX[m[2] ?? '']!;
@@ -110,9 +106,20 @@ export function drawChords(
 ): DrawnChord[] {
   const pool = pools[level]
     .map((set) => set.map(parseChord))
-    .filter((set) => !twoBasses || set.every((c) => playedStrings(c.voicing).length >= 5));
+    .filter((set) => !twoBasses || level === 3 || set.every((c) => playedStrings(c.voicing).length >= 5));
   const others = previous ? pool.filter((set) => !sameChords(set, previous)) : pool;
   return pick(others.length ? others : pool, rand);
+}
+
+/** Accords d'une rythmique : ceux de son genre (funk, jazz, soul…), sinon les accords ouverts du niveau. */
+export function drawStyleChords(
+  level: Level,
+  style: GenreStyle | undefined,
+  rand: Rand = Math.random,
+  previous?: readonly DrawnChord[],
+): DrawnChord[] {
+  if (!style || level === 1) return drawChords(level, rand, previous);
+  return drawChords(level, rand, previous, false, { ...CHORD_POOLS, [level]: GENRE_PROGRESSIONS[style][level] });
 }
 
 export const usesTwoBasses = (p: ArpeggioPattern): boolean => p.steps.some((cell) => cell.includes('b2' as Role));
@@ -125,7 +132,15 @@ const START_BPM: Record<Level, number> = { 1: 60, 2: 70, 3: 80 };
 const ARPEGGIO_START_BPM: Record<Level, number> = { 1: 50, 2: 60, 3: 70 };
 export const strumStartBpm = (p: RhythmPattern): number => p.bpm ?? (p.perBeat === 4 ? 65 : START_BPM[p.level]);
 
-const TOO_PLAIN_FOR_ADVANCED: ReadonlySet<string> = new Set(['driving', 'shuffle', 'triplets', 'sixteenths']);
+const TOO_PLAIN_FOR_ADVANCED: ReadonlySet<string> = new Set([
+  'driving',
+  'shuffle',
+  'triplets',
+  'sixteenths',
+  'syncopated',
+  'gallop',
+  'double-folk',
+]);
 
 /** Toutes les rythmiques du jeu : les motifs de base et les rythmiques corsées. */
 export const RHYTHM_PATTERNS: readonly RhythmPattern[] = [
@@ -177,7 +192,9 @@ const STRINGS: readonly StringNumber[] = [6, 5, 4, 3, 2, 1];
 export function arpeggioColumns(pattern: ArpeggioPattern, voicing: Voicing): { string: StringNumber; fret: number }[][] {
   const played = playedStrings(voicing);
   return pattern.steps.map((cell) => {
-    const strings = cell.map((role) => (role === 'b1' ? played[0] : role === 'b2' ? played[1] : role));
+    // Index, majeur et annulaire prennent les trois cordes jouées les plus aiguës (la chanterelle est parfois étouffée).
+    const treble = played.slice(-3);
+    const strings = cell.map((role) => (role === 'b1' ? played[0] : role === 'b2' ? played[1] : treble[3 - role]));
     return [...new Set(strings)].flatMap((s) => {
       const fret = s === undefined ? null : voicing.frets[STRINGS.indexOf(s)];
       return s === undefined || fret === null || fret === undefined ? [] : [{ string: s, fret }];

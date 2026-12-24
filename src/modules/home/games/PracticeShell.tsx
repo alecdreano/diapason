@@ -8,7 +8,7 @@ import { useI18n } from '@/i18n';
 import { chordFullNameL } from '@/i18n/names';
 import { voicingDegrees } from '@/modules/chords/view';
 import { LevelBadge } from '@/modules/shared/levels';
-import { CHORD_TYPES, chordSymbol } from '@/theory';
+import { CHORD_TYPES, type StringNumber, chordSymbol, midiAt, mod, pitchClass } from '@/theory';
 import { ChordDiagram } from '@/ui/ChordDiagram';
 import './practice.css';
 
@@ -25,6 +25,10 @@ const ICON: Record<Backing, ReactNode> = {
     </svg>
   ),
 };
+
+/** Accord de style : on colore seulement la fondamentale. */
+const rootStrings = (c: DrawnChord) =>
+  c.voicing.frets.map((f, i) => f !== null && mod(midiAt((6 - i) as StringNumber, f), 12) === pitchClass(c.root));
 
 /**
  * Écran commun à « Rythme » et « Arpèges » : motif tiré, accords, tempo, accompagnement (clic ou batterie),
@@ -70,9 +74,10 @@ export function PracticeShell({
   children: ReactNode;
 }) {
   const { t, locale } = useI18n();
-  const { notation } = usePreferences();
+  const { notation, fmt } = usePreferences();
   const current = chords[chordIndex]!;
-  const symbol = (c: DrawnChord) => chordSymbol(c.root, CHORD_TYPES[c.type], notation);
+  const symbol = (c: DrawnChord) =>
+    c.type ? chordSymbol(c.root, CHORD_TYPES[c.type], notation) : fmt(c.root) + c.suffix!.replace('#', '♯').replace('b', '♭');
   const set = (v: number) => onBpm(Math.min(BPM_RANGE[1], Math.max(BPM_RANGE[0], v)));
   const other: Backing = backing === 'click' ? 'drums' : 'click';
 
@@ -105,8 +110,12 @@ export function PracticeShell({
               frets={current.voicing.frets}
               fingers={current.voicing.fingers}
               barre={current.voicing.barre}
-              degrees={voicingDegrees(current.voicing, current.root, CHORD_TYPES[current.type])}
-              ariaLabel={t('chords.diagram', { name: chordFullNameL(locale, current.root, CHORD_TYPES[current.type], notation) })}
+              {...(current.type
+                ? { degrees: voicingDegrees(current.voicing, current.root, CHORD_TYPES[current.type]) }
+                : { roots: rootStrings(current) })}
+              ariaLabel={t('chords.diagram', {
+                name: current.type ? chordFullNameL(locale, current.root, CHORD_TYPES[current.type], notation) : symbol(current),
+              })}
             />
           </div>
         )}

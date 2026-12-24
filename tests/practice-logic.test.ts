@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { FINGER_PATTERNS, playedStrings } from '@/data/fingerPatterns';
 import { GROOVES, parseGroove } from '@/data/grooves';
 import { STRUM_PATTERNS } from '@/data/strumPatterns';
+import { GENRE_INTERVALS, GENRE_PROGRESSIONS, genreChord } from '@/data/genreChords';
+import { midiAt, mod, pitchClass, type StringNumber } from '@/theory';
 import {
   ARPEGGIO_PATTERNS,
   ARPEGGIO_POOLS,
@@ -54,7 +56,7 @@ describe('tirage des exercices de rythme et d’arpèges', () => {
       for (const set of CHORD_POOLS[level]) for (const s of set) expect(parseChord(s).voicing.frets, s).toHaveLength(6);
   });
   it('avec une basse alternée, tous les accords ont au moins cinq cordes', () => {
-    for (const level of LEVELS)
+    for (const level of [1, 2] as const)
       for (let i = 0; i < 50; i++)
         for (const c of drawChords(level, Math.random, undefined, true)) expect(playedStrings(c.voicing).length).toBeGreaterThanOrEqual(5);
   });
@@ -136,7 +138,7 @@ describe('arpèges par niveau', () => {
     for (const level of [2, 3] as const) for (const set of ARPEGGIO_POOLS[level]) expect(set.length).toBeGreaterThan(1);
     for (const set of ARPEGGIO_POOLS[3])
       expect(
-        set.some((s) => /maj7|m7|sus|add9|#|b/.test(s)),
+        set.some((s) => /:(9|13|maj7|maj9|m7|m9|7b9|7#9|6)/.test(s)),
         set.join(),
       ).toBe(true);
   });
@@ -146,7 +148,7 @@ describe('arpèges par niveau', () => {
     for (const level of LEVELS) expect(ARPEGGIO_PATTERNS.filter((p) => p.level === level).length).toBeGreaterThanOrEqual(5);
   });
   it('il reste assez de suites pour les motifs à deux basses, et chaque case jouée donne des notes', () => {
-    for (const level of [2, 3] as const) {
+    for (const level of [2] as const) {
       const playable = ARPEGGIO_POOLS[level].filter((set) => set.every((s) => playedStrings(parseChord(s).voicing).length >= 5));
       expect(playable.length, `niveau ${level}`).toBeGreaterThanOrEqual(3);
     }
@@ -154,5 +156,34 @@ describe('arpèges par niveau', () => {
       for (let i = 0; i < 20; i++)
         for (const c of drawChords(p.level, Math.random, undefined, usesTwoBasses(p), ARPEGGIO_POOLS))
           arpeggioColumns(p, c.voicing).forEach((col, k) => expect(col.length > 0, p.id).toBe(p.steps[k]!.length > 0));
+  });
+});
+
+describe('accords de style', () => {
+  const specs = Object.values(GENRE_PROGRESSIONS).flatMap((byLevel) => [...byLevel[2], ...byLevel[3]].flat());
+  it('chaque position joue les notes de son accord, avec la fondamentale à la basse et une main possible', () => {
+    for (const spec of new Set(specs)) {
+      const { root, suffix, voicing } = genreChord(spec);
+      const notes = voicing.frets.flatMap((f, i) => (f === null ? [] : [mod(midiAt((6 - i) as StringNumber, f) - pitchClass(root), 12)]));
+      expect(notes.length, spec).toBeGreaterThanOrEqual(4);
+      expect(notes[0], `${spec} : basse`).toBe(0);
+      for (const n of notes) expect(GENRE_INTERVALS[suffix], `${spec} : note ${n}`).toContain(n);
+      // la tierce et la septième (ou la sixte) sont ce qui fait entendre l'accord
+      expect(
+        notes.some((n) => n === 3 || n === 4),
+        `${spec} : tierce`,
+      ).toBe(true);
+      expect(
+        notes.some((n) => n === 9 || n === 10 || n === 11),
+        `${spec} : septième ou sixte`,
+      ).toBe(true);
+      const frets = voicing.frets.filter((f): f is number => f !== null);
+      expect(Math.max(...frets) - Math.min(...frets), spec).toBeLessThanOrEqual(4);
+      expect(Math.min(...frets), spec).toBeGreaterThanOrEqual(0);
+      expect(Math.max(...frets), spec).toBeLessThanOrEqual(14);
+    }
+  });
+  it('en intermédiaire et avancé, les rythmiques de genre ont leurs accords', () => {
+    for (const p of RHYTHM_PATTERNS.filter((x) => x.level === 3)) expect(p.style, p.id).toBeDefined();
   });
 });
