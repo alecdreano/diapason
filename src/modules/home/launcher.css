@@ -54,12 +54,16 @@
   background: var(--accent);
   transition: width var(--t-slow) var(--ease);
 }
-.hl-tile:hover {
-  border-color: var(--ink);
-  transform: translateY(-3px);
+@media (hover: hover) {
+  .hl-tile:hover {
+    border-color: var(--ink);
+    transform: translateY(-3px);
+  }
 }
-.hl-tile:hover::after {
-  width: 100%;
+@media (hover: hover) {
+  .hl-tile:hover::after {
+    width: 100%;
+  }
 }
 .hl-tile:focus-visible {
   outline: 2px solid var(--accent-deep);
@@ -107,8 +111,10 @@
   display: none;
 }
 @media (prefers-reduced-motion: reduce) {
-  .hl-tile:hover {
-    transform: none;
+  @media (hover: hover) {
+    .hl-tile:hover {
+      transform: none;
+    }
   }
 }
 
@@ -122,13 +128,6 @@
   background: var(--accent-soft);
 }
 @media (hover: none) {
-  .hl-tile:hover {
-    transform: none;
-    border-color: var(--line);
-  }
-  .hl-tile:hover::after {
-    width: 0;
-  }
   .hl-tile:active {
     border-color: var(--ink);
   }

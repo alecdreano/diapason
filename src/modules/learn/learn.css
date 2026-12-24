@@ -23,8 +23,10 @@
   text-decoration: none;
   font: 500 var(--fs-small) var(--font-ui);
 }
-.goto-link:hover {
-  background: var(--accent-soft);
+@media (hover: hover) {
+  .goto-link:hover {
+    background: var(--accent-soft);
+  }
 }
 .goto-link:focus-visible {
   outline: 2px solid var(--accent-deep);
@@ -237,14 +239,6 @@
   .note-row .btn,
   .kx-note {
     min-height: 44px;
-  }
-}
-
-@media (hover: none) {
-  .goto-link:hover,
-  .ccard-link:hover,
-  .path-link:hover {
-    background: transparent;
   }
 }
 

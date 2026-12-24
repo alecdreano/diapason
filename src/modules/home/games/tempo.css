@@ -323,9 +323,11 @@
     background var(--t-fast),
     color var(--t-fast);
 }
-.g-tempo-crumb:hover {
-  background: var(--ink);
-  color: var(--paper);
+@media (hover: hover) {
+  .g-tempo-crumb:hover {
+    background: var(--ink);
+    color: var(--paper);
+  }
 }
 .g-tempo-crumb b {
   font-weight: 600;
@@ -383,12 +385,6 @@
 }
 .g-tempo-disc.tappable {
   min-height: 44px;
-}
-@media (hover: none) {
-  .g-tempo-crumb:hover {
-    background: none;
-    color: inherit;
-  }
 }
 @media (pointer: coarse), (max-width: 640px) {
   .g-tempo .btn,
@@ -477,12 +473,16 @@
   background: var(--accent);
   transition: width var(--t-slow) var(--ease);
 }
-.g-tempo-opt:hover {
-  border-color: var(--ink);
-  transform: translateY(-3px);
+@media (hover: hover) {
+  .g-tempo-opt:hover {
+    border-color: var(--ink);
+    transform: translateY(-3px);
+  }
 }
-.g-tempo-opt:hover::after {
-  width: 100%;
+@media (hover: hover) {
+  .g-tempo-opt:hover::after {
+    width: 100%;
+  }
 }
 .g-tempo-opt:active {
   transform: scale(0.98);
@@ -534,15 +534,6 @@
 .g-tempo-opt-blurb {
   color: var(--ink-2);
   font-size: var(--fs-small);
-}
-@media (hover: none) {
-  .g-tempo-opt:hover {
-    transform: none;
-    border-color: var(--line);
-  }
-  .g-tempo-opt:hover::after {
-    width: 0;
-  }
 }
 @media (max-width: 760px) {
   .g-tempo-opts {

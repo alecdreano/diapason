@@ -92,8 +92,10 @@
   font-size: 11px;
   color: var(--ink-3);
 }
-.hm-string:hover {
-  border-color: var(--ink);
+@media (hover: hover) {
+  .hm-string:hover {
+    border-color: var(--ink);
+  }
 }
 .hm-string:active {
   transform: scale(0.95);
@@ -261,11 +263,6 @@
   }
 }
 /* Pas de survol collant après un tape */
-@media (hover: none) {
-  .hm-string:hover:not(.playing) {
-    border-bottom-color: transparent;
-  }
-}
 @media (max-width: 480px) {
   .hm-card {
     min-height: 0;

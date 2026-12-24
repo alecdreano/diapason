@@ -427,6 +427,22 @@ describe("parcours d'accueil", () => {
     expect(screen.queryByText('A quick tour of the app?')).toBeNull();
     expect(screen.queryByText('Your tools')).toBeNull();
   });
+  it('ne présélectionne rien : seul un choix fait est surligné', async () => {
+    await open();
+    const marked = () => document.querySelectorAll('.ob-card.sel, .ob-card[aria-pressed="true"], .ob-card[aria-checked="true"]');
+    expect(marked()).toHaveLength(0);
+    fireEvent.click(screen.getByRole('button', { name: 'Français' }));
+    expect(marked()).toHaveLength(0);
+    fireEvent.click(screen.getByRole('button', { name: 'Sombre' }));
+    expect(marked()).toHaveLength(1);
+    fireEvent.click(screen.getByRole('button', { name: 'Continuer' }));
+    expect(marked()).toHaveLength(0);
+    fireEvent.click(screen.getByRole('button', { name: 'Continuer' }));
+    expect(marked()).toHaveLength(0);
+    fireEvent.click(screen.getByRole('button', { name: /Retour/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Retour/ }));
+    expect(marked()).toHaveLength(1);
+  });
   it('la visite guidée se lance depuis l’en-tête, se parcourt puis se termine', async () => {
     await open();
     fireEvent.click(screen.getByRole('button', { name: 'Passer' })); // pas de tour ici : on le lance depuis l'en-tête

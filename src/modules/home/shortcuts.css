@@ -25,11 +25,17 @@
     color var(--t-fast),
     border-color var(--t-fast);
 }
-.sc-edit:hover,
 .sc-edit[aria-pressed='true'] {
   background: var(--ink);
   border-color: var(--ink);
   color: var(--paper);
+}
+@media (hover: hover) {
+  .sc-edit:hover {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--paper);
+  }
 }
 .sc-edit:focus-visible {
   outline: 2px solid var(--accent-deep);
@@ -70,9 +76,11 @@
     transform var(--t-base) var(--ease),
     background var(--t-base);
 }
-.sc-tile:hover {
-  border-color: var(--accent);
-  transform: translateY(-2px);
+@media (hover: hover) {
+  .sc-tile:hover {
+    border-color: var(--accent);
+    transform: translateY(-2px);
+  }
 }
 .sc-tile:active {
   background: var(--accent-soft);
@@ -150,9 +158,11 @@
   background: var(--paper);
   color: var(--ink);
 }
-.sc-x:hover {
-  background: var(--ink);
-  color: var(--paper);
+@media (hover: hover) {
+  .sc-x:hover {
+    background: var(--ink);
+    color: var(--paper);
+  }
 }
 
 /* Choix d'un raccourci */
@@ -191,8 +201,10 @@
   border-radius: var(--r-sm);
   transition: border-color var(--t-fast);
 }
-.sc-opt:hover:not(:disabled) {
-  border-color: var(--ink);
+@media (hover: hover) {
+  .sc-opt:hover:not(:disabled) {
+    border-color: var(--ink);
+  }
 }
 .sc-opt.sel {
   border-color: var(--accent-deep);
@@ -235,7 +247,9 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .sc-tile:hover {
-    transform: none;
+  @media (hover: hover) {
+    .sc-tile:hover {
+      transform: none;
+    }
   }
 }

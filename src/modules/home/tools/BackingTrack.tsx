@@ -204,7 +204,7 @@ export function BackingTrack({
                 <span>{t(`backing.style-desc-${id}`)}</span>
               </button>
             ))}
-            <button type="button" className="bk-card bk-alex-card" onClick={() => setAlex(true)}>
+            <button type="button" className="bk-card" onClick={() => setAlex(true)}>
               <b>{t('backing.alex-title')}</b>
               <span>{t('backing.alex-desc')}</span>
             </button>
