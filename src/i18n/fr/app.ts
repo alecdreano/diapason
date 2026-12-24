@@ -15,7 +15,7 @@ export default {
   'nav.learn.title': 'Les bases',
   'nav.learn.desc': 'Lire un diagramme d’accord, lire une tablature',
   'nav.chords.title': 'Accords',
-  'nav.chords.desc': 'Explorer, tonalités et capo, s’entraîner',
+  'nav.chords.desc': 'Galerie, explorer, tonalités et capo',
   'nav.scales.title': 'Gammes',
   'nav.scales.desc': 'Notes et positions sur le manche',
   'nav.fretboard.title': 'Le manche',

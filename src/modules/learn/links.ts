@@ -73,6 +73,7 @@ const STATIC_PATHS = new Set([
   '/accords',
   '/dictionnaires',
   '/lecons',
+  '/accords/explorer',
   '/accords/changements',
   '/tonalites',
   '/gammes',
