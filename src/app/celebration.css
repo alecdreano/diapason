@@ -1,7 +1,7 @@
 .cel {
   position: fixed;
   inset: 0;
-  z-index: 110;
+  z-index: var(--z-party);
   background: color-mix(in srgb, var(--paper) 92%, transparent);
   animation: cel-in 320ms var(--ease) both;
   transition: opacity 400ms var(--ease);

@@ -727,7 +727,7 @@ footer.foot {
   /* Barre flottante « verre dépoli » : pastille translucide qui floute la page derrière elle */
   .tabbar {
     position: fixed;
-    z-index: 40;
+    z-index: var(--z-nav);
     left: 50%;
     bottom: calc(var(--safe-bottom) * 0.5 + 4px);
     transform: translateX(-50%);
@@ -2114,7 +2114,7 @@ footer.foot {
   position: absolute;
   right: 0;
   top: calc(100% + 10px);
-  z-index: 20;
+  z-index: var(--z-popover);
   width: 320px;
   background: var(--paper);
   border: 1px solid var(--ink);
@@ -2179,7 +2179,7 @@ footer.foot {
   position: absolute;
   right: 0;
   top: calc(100% + 6px);
-  z-index: 30;
+  z-index: var(--z-popover);
   min-width: 100%;
   width: max-content;
   max-width: 260px;
@@ -2866,7 +2866,7 @@ footer.foot {
     display: block;
     position: fixed;
     inset: 0;
-    z-index: 59;
+    z-index: var(--z-sheet-backdrop);
     background: rgb(22 21 15 / 0.45);
     animation: sheet-fade var(--t-base) var(--ease);
   }
@@ -2876,7 +2876,7 @@ footer.foot {
     right: 0;
     bottom: 0;
     top: auto;
-    z-index: 60;
+    z-index: var(--z-sheet);
     width: auto;
     max-height: 88vh;
     max-height: 88dvh;
@@ -2956,7 +2956,7 @@ footer.foot {
   position: fixed;
   right: 20px;
   bottom: calc(var(--tabbar-h) + 20px);
-  z-index: 50;
+  z-index: var(--z-float);
   display: flex;
   align-items: center;
   gap: 0;
@@ -3061,7 +3061,7 @@ footer.foot {
 /* Messages discrets (mise à jour, installation) : en bas à gauche, à côté de la pastille de son */
 .toast-stack {
   position: fixed;
-  z-index: 55;
+  z-index: var(--z-toast);
   left: max(20px, var(--safe-left));
   bottom: calc(var(--tabbar-h) + max(20px, var(--safe-bottom)));
   width: min(380px, calc(100% - 40px));
