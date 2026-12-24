@@ -21,7 +21,7 @@ export interface TourStep {
 
 const HOME = 'app.tab.home';
 
-/** Parcours « mobile / fenêtre étroite » (barre du bas : pages Dictionnaires et Leçons). */
+/** Un seul parcours pour tous les écrans : les onglets et les pages Dictionnaires / Leçons sont les mêmes partout. */
 export const TOUR_STEPS: readonly TourStep[] = [
   {
     id: 'tools',
@@ -83,38 +83,6 @@ export const TOUR_STEPS: readonly TourStep[] = [
   },
   { id: 'mantra', route: '/', target: null, where: [], icon: 'M12 20s-7-4.5-7-10a4 4 0 017-2.6A4 4 0 0119 10c0 5.5-7 10-7 10z' },
 ];
-
-const navLinks = (...ids: string[]) => ids.map((id) => `.hdr nav a[href="#/${id}"]`).join(', ');
-const MENU = 'tour.menu';
-
-/** Parcours « ordinateur » : pas de pages Dictionnaires / Leçons, le menu du haut mène directement aux modules. */
-const WEB_OVERRIDES: Partial<Record<TourStep['id'], Partial<TourStep>>> = {
-  dictionaries: { route: '/accords', target: navLinks('accords', 'gammes', 'intervalles'), where: [MENU] },
-  bases: { where: [MENU, 'app.nav.learn.title'] },
-  lessons: { route: '/technique', target: navLinks('theorie', 'technique', 'morceaux'), where: [MENU], textKey: 'tour.lessons.text-web' },
-};
-const WEB_ORDER: readonly TourStep['id'][] = [
-  'tools',
-  'ear',
-  'play',
-  'session',
-  'shortcuts',
-  'dictionaries',
-  'bases',
-  'lessons',
-  'level',
-  'settings',
-  'mantra',
-];
-
-/** Étapes adaptées au support : `compact` = barre du bas (téléphone, fenêtre ≤ 860 px), sinon menu du haut. */
-export function tourStepsFor(compact: boolean): readonly TourStep[] {
-  if (compact) return TOUR_STEPS;
-  return WEB_ORDER.map((id) => {
-    const base = TOUR_STEPS.find((s) => s.id === id)!;
-    return { ...base, ...WEB_OVERRIDES[id] };
-  });
-}
 
 export const clampStep = (i: number, count = TOUR_STEPS.length): number => Math.max(0, Math.min(count - 1, i));
 

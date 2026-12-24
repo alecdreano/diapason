@@ -4,8 +4,6 @@ export default {
   finish: 'C’est parti',
   celebrate: 'Bon jeu !',
   button: 'Visite guidée',
-  menu: 'Menu du haut',
-  'lessons.text-web': 'Dans le menu : la Théorie pour comprendre, la Technique pour progresser, des Morceaux pour t’amuser.',
   header: 'En-tête',
   'session.text':
     'Une séance guidée qui enchaîne pratique et oreille, différente à chaque fois. Va jusqu’au bout pour garder ta série de jours.',

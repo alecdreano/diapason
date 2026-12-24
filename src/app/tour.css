@@ -1,6 +1,10 @@
 html.tour-open {
   overflow: hidden;
 }
+/* De la place sous la page le temps de la visite : la dernière section peut ainsi monter au-dessus de la bulle. */
+html.tour-open body {
+  padding-bottom: 60vh;
+}
 .tour {
   position: fixed;
   inset: 0;

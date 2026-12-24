@@ -1,6 +1,4 @@
 export default {
-  'nav.label': 'Tools',
-  'nav.menu': 'Menu',
   'nav.tabs': 'Main navigation',
   'tab.home': 'Home',
   'tab.dictionaries': 'Dictionaries',
@@ -11,7 +9,6 @@ export default {
   'hub.lessons.lede': 'Learn the basics and theory, work on your technique, play songs.',
   'nav.home': 'Home',
   'nav.home.desc': 'Tuner, metronome, ear games',
-  'nav.soon': 'Coming soon',
   'nav.learn.title': 'The basics',
   'nav.learn.desc': 'Reading a chord diagram, reading tablature',
   'nav.chords.title': 'Chords',
