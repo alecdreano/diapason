@@ -165,8 +165,16 @@ export function PracticeShell({
         <button type="button" className="btn g-actions-primary" aria-pressed={mode === 'play'} onClick={() => onToggle('play')}>
           {mode === 'play' ? t('game-practice.stop') : t('game-practice.play')}
         </button>
-        <button type="button" className="btn ghost" onClick={onDraw}>
-          {t('game-practice.draw')}
+        <button
+          type="button"
+          className="pr-round pr-draw"
+          onClick={onDraw}
+          aria-label={t('game-practice.draw')}
+          title={t('game-practice.draw')}
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M3 7h4l10 10h4 M3 17h4L17 7h4 M18 4l3 3-3 3 M18 14l3 3-3 3" />
+          </svg>
         </button>
       </div>
     </div>

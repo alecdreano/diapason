@@ -139,7 +139,19 @@
 .pr-backing {
   border-color: var(--ink);
 }
-.pr-backing svg {
+.pr-actions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) auto;
+  align-items: center;
+  gap: var(--s-2);
+}
+.pr-actions .btn {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+}
+.pr-backing svg,
+.pr-draw svg {
   width: 24px;
   height: 24px;
   fill: none;
@@ -148,19 +160,8 @@
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-.pr-actions {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--s-2);
-}
-.pr-actions .btn {
-  width: 100%;
-  min-width: 0;
-  min-height: 44px;
-}
-/* « Autre tirage » sur sa propre ligne : les deux boutons de lecture restent côte à côte. */
-.pr-actions .btn:last-child {
-  grid-column: 1 / -1;
+.g-practice .tabstaff-wrap {
+  margin: 0;
 }
 /* La tablature entière tient dans la largeur, sans défilement : on suit le motif d'un coup d'œil. */
 .g-practice .tabstaff-wrap > .tabstaff {
