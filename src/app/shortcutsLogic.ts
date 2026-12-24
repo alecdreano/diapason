@@ -30,6 +30,8 @@ export const SHORTCUTS: readonly ShortcutDef[] = [
   { id: 'melody', entry: 'melody', group: 'ear' },
   { id: 'chord-practice', entry: 'chord-practice', group: 'play' },
   { id: 'fret-quiz', entry: 'fret-quiz', group: 'play' },
+  { id: 'rhythm', entry: 'rhythm', group: 'play' },
+  { id: 'arpeggio', entry: 'arpeggio', group: 'play' },
   { id: 'improvise', entry: 'improvise', group: 'play' },
   { id: 'alex', entry: 'alex', group: 'play' },
 ];
