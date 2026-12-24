@@ -2,7 +2,7 @@ import type { L10n } from '@/i18n/locale';
 
 /**
  * Photos libres de droits (Wikimedia Commons, sauf mention), stockées dans `public/photos/` en 900 px de large.
- * Les licences CC BY / CC BY-SA imposent de citer l'auteur et la licence : l'interface affiche toujours ce crédit.
+ * Les licences CC BY / CC BY-SA imposent de citer l'auteur et la licence : l'interface affiche ce crédit à côté de la photo, ou dans Réglages (`UNCAPTIONED_PHOTOS`).
  */
 export interface PhotoInfo {
   file: string;

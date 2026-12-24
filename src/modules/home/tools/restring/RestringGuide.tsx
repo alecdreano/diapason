@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { loadJson, saveJson } from '@/app/storage';
 import {
   GUITAR_TYPES,
@@ -50,6 +50,15 @@ export function RestringGuide() {
   const change = (patch: Partial<GuitarSetup>) => save(sanitizeSetup({ ...setup, ...patch }), step);
   const go = (n: number) => save(setup, n);
 
+  // Le bouton touché disparaît avec l'écran : le focus passe au nouveau titre (lecteurs d'écran, clavier).
+  const heading = useRef<HTMLHeadingElement>(null);
+  const shown = useRef(id);
+  useEffect(() => {
+    if (shown.current === id) return;
+    shown.current = id;
+    heading.current?.focus();
+  }, [id]);
+
   const title = id === 'post' && setup.locking ? t('restring.locking-title') : t(`restring.${id}-title`);
 
   return (
@@ -77,7 +86,9 @@ export function RestringGuide() {
         )}
       </header>
       <div className="rs-body" key={id}>
-        <h3 className="rs-title">{title}</h3>
+        <h3 className="rs-title" ref={heading} tabIndex={-1}>
+          {title}
+        </h3>
         <Screen
           id={id}
           setup={setup}
@@ -110,13 +121,16 @@ function Screen({
 }) {
   const { t, l } = useI18n();
   const { guitar } = setup;
-  const points = (keys: string[]) => (
-    <ul className="rs-points">
-      {keys.map((k) => (
-        <li key={k}>{t(`restring.${k}`)}</li>
-      ))}
-    </ul>
-  );
+  const points = (keys: string[], numbered = false) => {
+    const List = numbered ? 'ol' : 'ul';
+    return (
+      <List className="rs-points">
+        {keys.map((k) => (
+          <li key={k}>{t(`restring.${k}`)}</li>
+        ))}
+      </List>
+    );
+  };
   const warn = (key: string) => <p className="rs-warn">{t(`restring.${key}`)}</p>;
 
   switch (id) {
@@ -217,11 +231,9 @@ function Screen({
               tail: t('restring.tail'),
             }}
           />
-          {points(
-            guitar === 'classical'
-              ? ['bridge-classical-1', 'bridge-classical-2', 'bridge-classical-3']
-              : [`bridge-${guitar}-1`, `bridge-${guitar}-2`],
-          )}
+          {guitar === 'classical'
+            ? points(['bridge-classical-1', 'bridge-classical-2', 'bridge-classical-3'], true)
+            : points([`bridge-${guitar}-1`, `bridge-${guitar}-2`])}
         </>
       );
     case 'length':
@@ -231,7 +243,7 @@ function Screen({
             label={t('restring.length-title')}
             post={t('restring.post')}
             extra={t(`restring.extra-${guitar === 'classical' ? 'nylon' : 'steel'}`)}
-            cut={t('restring.cut-here')}
+            cut={guitar === 'classical' ? undefined : t('restring.cut-here')}
           />
           {points(guitar === 'classical' ? ['length-nylon-1', 'length-nylon-2'] : ['length-1', 'length-2'])}
         </>
@@ -245,7 +257,6 @@ function Screen({
             locking={setup.locking}
             labels={{
               label: t(`restring.post-${kind}-alt`),
-              hole: t('restring.hole'),
               first: t('restring.wrap-first'),
               next: t('restring.wrap-next'),
               wheel: t('restring.wheel'),
@@ -253,7 +264,9 @@ function Screen({
               nut: t('restring.to-nut'),
             }}
           />
-          {points(kind === 'locking' ? ['post-locking-1', 'post-locking-2'] : [`post-${kind}-1`, `post-${kind}-2`, `post-${kind}-3`])}
+          {kind === 'locking'
+            ? points(['post-locking-1', 'post-locking-2'])
+            : points([`post-${kind}-1`, `post-${kind}-2`, `post-${kind}-3`], kind === 'nylon')}
         </>
       );
     }
@@ -267,7 +280,7 @@ function Screen({
             head={setup.head}
             classical={guitar === 'classical'}
             labels={{
-              label: t('restring.direction-title'),
+              label: t(`restring.direction-alt-${guitar === 'classical' ? 'classical' : setup.head}`),
               nut: t('restring.to-nut'),
               bass: t('restring.side-bass'),
               treble: t('restring.side-treble'),

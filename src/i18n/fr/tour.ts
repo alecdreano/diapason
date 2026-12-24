@@ -8,7 +8,8 @@ export default {
   'session.text':
     'Une séance guidée qui enchaîne pratique et oreille, différente à chaque fois. Va jusqu’au bout pour garder ta série de jours.',
   'shortcuts.text': 'Épingle jusqu’à 4 outils ou jeux : un appui et tu y es. « Modifier » pour choisir les tiens.',
-  'tools.text': 'Accordeur, métronome, accords, gammes, manche, changement de cordes : des outils rapides à consulter pendant que tu joues.',
+  'tools.text':
+    'Accordeur, métronome, accords, gammes, manche, changement de cordes : des outils rapides à consulter pendant que tu joues.',
   'ear.text': 'Des mini-jeux pour reconnaître intervalles et accords : tu joueras mieux à l’oreille.',
   'play.text': 'Accords, notes du manche, rythmes et arpèges : de quoi progresser guitare en main.',
   'dictionaries.text': 'Ici on creuse : doigtés, positions sur le manche, tonalités et capo. L’accueil, lui, sert au coup d’œil rapide.',

@@ -45,6 +45,9 @@
   overscroll-behavior: contain;
   padding-bottom: var(--s-4);
 }
+.rs-title:focus {
+  outline: none;
+}
 .rs-title {
   margin: var(--s-3) 0 var(--s-4);
   text-align: center;
@@ -92,10 +95,6 @@
   font-family: var(--f-display);
   font-size: var(--fs-body);
   line-height: 1.2;
-}
-.rs-note {
-  color: var(--ink-2);
-  font-size: var(--fs-small);
 }
 .rs-styles {
   display: flex;
@@ -184,9 +183,6 @@
   height: min(220px, 28vh);
   object-fit: contain;
 }
-.rs-note {
-  margin: var(--s-3) 0 0;
-}
 .rs-field {
   display: flex;
   flex-direction: column;
@@ -195,9 +191,6 @@
 }
 .rs-field .seg {
   flex-wrap: wrap;
-}
-.rs-field .rs-note {
-  margin: 0;
 }
 .rs-label {
   color: var(--ink-3);
@@ -224,9 +217,6 @@
   font-family: var(--f-display);
   font-size: var(--fs-h2);
   color: var(--accent-deep);
-}
-.rs-advice .rs-note {
-  margin: 0;
 }
 .rs-sets {
   margin: var(--s-4) 0 0;
@@ -308,9 +298,6 @@
   .rs-svg.tall {
     max-height: 29vh;
   }
-  .rs-svg ~ .rs-note {
-    font-size: var(--fs-label);
-  }
 }
 
 /* ---------- Schémas ---------- */
@@ -345,9 +332,6 @@
   stroke-width: 3;
   stroke-linecap: round;
   stroke-linejoin: round;
-}
-.rs-svg .rs-string.thin {
-  stroke-width: 1.6;
 }
 .rs-svg .rs-string.hidden {
   stroke-width: 1.6;

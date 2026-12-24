@@ -220,7 +220,7 @@ export function BridgeDiagram({
 }
 
 /** La marge à garder au-delà du poteau avant de couper (mécaniques classiques). */
-export function LengthDiagram({ label, post, extra, cut }: { label: string; post: string; extra: string; cut: string }) {
+export function LengthDiagram({ label, post, extra, cut }: { label: string; post: string; extra: string; cut?: string }) {
   return (
     <Scheme label={label}>
       <rect className="rs-wood" x="30" y="60" width="270" height="62" rx="10" />
@@ -231,14 +231,19 @@ export function LengthDiagram({ label, post, extra, cut }: { label: string; post
       <Text x={185} y={34}>
         {extra}
       </Text>
-      <g className="rs-tool" transform="translate(250 91)">
-        <circle cx="-9" cy="46" r="7" />
-        <circle cx="11" cy="46" r="7" />
-        <path d="M-6 40 L6 -12 M8 40 L-4 -12" />
-      </g>
-      <Text x={296} y={164} anchor="end">
-        {cut}
-      </Text>
+      {/* Pas de ciseaux quand on ne coupe pas encore (nylon). */}
+      {cut && (
+        <>
+          <g className="rs-tool" transform="translate(250 91)">
+            <circle cx="-9" cy="46" r="7" />
+            <circle cx="11" cy="46" r="7" />
+            <path d="M-6 40 L6 -12 M8 40 L-4 -12" />
+          </g>
+          <Text x={296} y={164} anchor="end">
+            {cut}
+          </Text>
+        </>
+      )}
       <Text x={84} y={142}>
         {post}
       </Text>
@@ -255,7 +260,7 @@ export function PostDiagram({
 }: {
   guitar: GuitarType;
   locking: boolean;
-  labels: Record<'label' | 'hole' | 'first' | 'next' | 'wheel' | 'roller' | 'nut', string>;
+  labels: Record<'label' | 'first' | 'next' | 'wheel' | 'roller' | 'nut', string>;
 }) {
   if (guitar === 'classical') {
     return (

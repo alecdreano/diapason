@@ -1,7 +1,9 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { PhotoCredits } from '@/app/PhotoCredits';
 import { PreferencesProvider } from '@/app/preferences';
+import { PHOTOS, UNCAPTIONED_PHOTOS } from '@/data/photos';
 import { RestringGuide } from '@/modules/home/tools/restring/RestringGuide';
 
 vi.mock('@/audio/engine', () => ({
@@ -36,7 +38,7 @@ describe('changer ses cordes (interface)', () => {
     fireEvent.click(screen.getByRole('button', { name: /^Polyvalent/ }));
     expect(title()).toBe('Quelles cordes ?');
     expect(screen.getByText('Augustine')).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: '½ ton plus bas' }));
+    fireEvent.click(screen.getByRole('button', { name: '−½ ton' }));
     for (let i = 0; i < 7; i++) next();
     expect(title()).toBe('On s’accorde');
     fireEvent.click(screen.getByRole('button', { name: 'Ouvrir l’accordeur' }));
@@ -66,5 +68,17 @@ describe('changer ses cordes (interface)', () => {
     expect(title()).toBe('Retirer l’ancienne corde');
     fireEvent.click(screen.getByRole('button', { name: 'Recommencer' }));
     expect(title()).toBe('Quelle guitare ?');
+  });
+});
+
+describe('crédits des photos sans légende (Réglages)', () => {
+  it('cite l’auteur et la licence de chacune', () => {
+    render(<PhotoCredits />, { wrapper: PreferencesProvider });
+    const details = document.querySelector('details')!;
+    details.open = true;
+    fireEvent(details, new Event('toggle'));
+    const rows = screen.getAllByRole('listitem');
+    expect(rows).toHaveLength(UNCAPTIONED_PHOTOS.length);
+    for (const id of UNCAPTIONED_PHOTOS) expect(details.textContent).toContain(String(PHOTOS[id].author));
   });
 });
