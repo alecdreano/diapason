@@ -123,6 +123,8 @@ const TITLE: Record<string, string> = {
   melody: 'home.game-melody-title',
   'chord-practice': 'home.play-chordtrain-title',
   'fret-quiz': 'home.play-fretquiz-title',
+  rhythm: 'home.play-rhythm-title',
+  arpeggio: 'home.play-arpeggio-title',
   improvise: 'home.play-improvise-title',
   alex: 'backing.alex-title',
 };
