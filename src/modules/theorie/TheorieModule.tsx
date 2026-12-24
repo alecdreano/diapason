@@ -74,12 +74,11 @@ export function TheorieModule({ courseId, lessonId }: { courseId?: string; lesso
         <p className="lede">{t('theorie.lede')}</p>
       </div>
       <ul className="ccard-grid th-courses">
-        {THEORY_COURSES.map((c, i) => {
+        {THEORY_COURSES.map((c) => {
           const done = c.lessons.filter((l) => loadProgress(c.id).done.includes(l.id)).length;
           return (
             <li key={c.id}>
               <a className="ccard-link" href={href(`/theorie/${c.id}`)}>
-                <span className="eyebrow">{i + 1}</span>
                 <span className="ccard-title">{tx(c.title)}</span>
                 <span className="ccard-blurb">{tx(c.blurb)}</span>
                 <span className="ccard-meta">
