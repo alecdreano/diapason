@@ -23,6 +23,9 @@
   --scene-line: #4a4759;
   --scene-accent: #ff8266;
   --accent-soft: #f7ddd6; /* halo, survol, fond d'état */
+  /* Lueur diffuse en haut de page : une pointe de --accent-soft dans le papier, qui s'efface. Suit le thème. */
+  --halo: color-mix(in srgb, var(--accent-soft) 40%, var(--paper));
+  --halo-h: 420px;
   --ok: #2f7d4f; /* bonne réponse */
   --ko: #b3261e; /* mauvaise réponse */
   --on-color: #ffffff; /* texte posé sur une couleur pleine (ok, ko, accent) */

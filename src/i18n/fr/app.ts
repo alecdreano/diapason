@@ -66,6 +66,8 @@ export default {
   'settings.shareFailed': 'Copie impossible : le lien est {url}',
   'settings.shareText':
     'Un atelier de poche pour guitaristes : accorde, apprends, écoute, joue. Gratuit, sans compte, même hors connexion.',
+  'settings.credits': 'Crédits photos',
+  'settings.creditsNote': 'Wikimedia Commons, certaines recadrées ou retournées.',
   'settings.feedback': 'Un retour ?',
   'level.1': 'Débutant',
   'level.2': 'Intermédiaire',

@@ -7,7 +7,7 @@ export default {
   header: 'Header',
   'session.text': 'A guided session chaining practice and ear training, different every time. Finish it to keep your daily streak.',
   'shortcuts.text': 'Pin up to 4 tools or games: one tap and you’re there. “Edit” to pick yours.',
-  'tools.text': 'Tuner, metronome, chords, scales, neck: quick tools to check while you play.',
+  'tools.text': 'Tuner, metronome, chords, scales, neck, restringing: quick tools to check while you play.',
   'ear.text': 'Mini-games to recognise intervals and chords: you’ll play better by ear.',
   'play.text': 'Chords, neck notes, strums and arpeggios: progress with the guitar in your hands.',
   'dictionaries.text': 'Here you dig in: fingerings, positions on the neck, keys and capo. The home page is for a quick look.',

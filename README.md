@@ -31,6 +31,10 @@ Node 22 (`.nvmrc`). Chaque push sur `main` déclenche le déploiement GitHub Pag
 2. Ouvrir [Claude Code](https://docs.claude.com/en/docs/claude-code) dans le dossier et taper **`/reprise`**. Le contexte (conventions, règles, compétences, état des modules) est dans le dépôt :
    `CLAUDE.md`, `.claude/`, `docs/STATUS.md`. Voir `docs/CLAUDE_CODE.md`.
 
+## Crédits photos
+
+Les photos (Wikimedia Commons, et une de Flickr pour les mécaniques bloquantes) sont décrites avec auteur, licence et source dans `src/data/photos.ts`. Celles de « Changer ses cordes » s'affichent sans légende ; leur crédit est dans Réglages > Crédits photos.
+
 ## Crédits sonores
 
 Les sons de guitare (Feu de camp, Sérénade, Velours) utilisent des notes de la banque FluidR3_GM (Frank Wen), licence [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/), récupérées via [midi-js-soundfonts](https://github.com/gleitz/midi-js-soundfonts) et découpées en une note par fichier dans `public/sounds/<son>/` (Mi2 à Mi6).

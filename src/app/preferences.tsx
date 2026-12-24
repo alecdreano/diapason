@@ -51,7 +51,7 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
     setLevelState(l);
     saveJson('level', l);
   }, []);
-  const [theme, setThemeState] = useState<ThemeChoice>(() => parseTheme(loadJson<unknown>('theme', 'system')));
+  const [theme, setThemeState] = useState<ThemeChoice>(() => parseTheme(loadJson<unknown>('theme', null)));
   const setTheme = useCallback((t: ThemeChoice) => {
     setThemeState(t);
     saveJson('theme', t);

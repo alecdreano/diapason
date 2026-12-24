@@ -34,7 +34,7 @@ body {
   min-height: 100dvh;
   overflow-x: clip;
   margin: 0;
-  background: var(--paper);
+  background: linear-gradient(var(--halo), transparent var(--halo-h)) no-repeat, var(--paper);
   color: var(--ink);
   font: 400 var(--fs-body) / 1.55 var(--font-ui);
   -webkit-font-smoothing: antialiased;
@@ -2332,6 +2332,26 @@ footer.foot {
   .st-play:hover {
     border-color: var(--ink);
   }
+}
+.st-credits {
+  color: var(--ink-3);
+  font-size: var(--fs-label);
+}
+.st-credits summary {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  cursor: pointer;
+}
+.st-credits p {
+  margin: 0;
+}
+.st-credits ul {
+  margin: var(--s-2) 0 0;
+  padding-left: var(--s-4);
+}
+.st-credits a {
+  color: inherit;
 }
 .st-hint {
   margin: 0 0 var(--s-1) 32px;
