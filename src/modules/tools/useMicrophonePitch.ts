@@ -16,8 +16,13 @@ export function useMicrophonePitch() {
   const [reading, setReading] = useState<PitchResult | null>(null);
   const cleanup = useRef<(() => void) | null>(null);
   const unmounted = useRef(false);
+  /** Numéro de la demande en cours : un arrêt pendant l'attente de l'autorisation doit quand même libérer le micro. */
+  const request = useRef(0);
+  const pending = useRef(false);
 
   const stop = useCallback(() => {
+    request.current++;
+    pending.current = false;
     cleanup.current?.();
     cleanup.current = null;
     setReading(null);
@@ -25,7 +30,7 @@ export function useMicrophonePitch() {
   }, []);
 
   const start = useCallback(async () => {
-    if (cleanup.current) return;
+    if (cleanup.current || pending.current) return;
     if (!navigator.mediaDevices?.getUserMedia) {
       setStatus('unavailable');
       return;
@@ -35,23 +40,31 @@ export function useMicrophonePitch() {
     // Tout ce qui exige un geste de l'utilisateur se fait AVANT l'attente de l'autorisation (sinon iPhone le refuse) :
     // session audio en « enregistrement » et contexte audio créé / réveillé.
     beginCapture();
-    const ctx = getAudioContext();
+    pending.current = true;
+    const mine = ++request.current;
+    let ctx = getAudioContext();
+    let opened: MediaStream | null = null;
     try {
       // Pas de traitements automatiques : ils déforment la hauteur mesurée.
       const stream = await navigator.mediaDevices.getUserMedia({
         audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false },
       });
-      if (unmounted.current) {
-        // Fenêtre fermée pendant la demande d'autorisation : on libère le micro tout de suite.
+      opened = stream;
+      if (unmounted.current || mine !== request.current) {
+        // Fenêtre fermée ou écoute annulée pendant la demande d'autorisation : on libère le micro tout de suite.
         stream.getTracks().forEach((t) => t.stop());
         endCapture();
         return;
       }
       if (ctx.state !== 'running') await ctx.resume().catch(() => undefined);
-      const source = ctx.createMediaStreamSource(stream);
-      const analyser = ctx.createAnalyser();
-      analyser.fftSize = 4096;
-      source.connect(analyser);
+      const connect = () => {
+        const source = ctx.createMediaStreamSource(stream);
+        const analyser = ctx.createAnalyser();
+        analyser.fftSize = 4096;
+        source.connect(analyser);
+        return { source, analyser };
+      };
+      let { source, analyser } = connect();
       const buffer = new Float32Array(analyser.fftSize);
       const recent: number[] = [];
       let lastGood = 0;
@@ -64,6 +77,12 @@ export function useMicrophonePitch() {
         raf = requestAnimationFrame(loop);
         if (now - lastFrame < FRAME_MS) return;
         lastFrame = now;
+        const latest = getAudioContext();
+        if (latest !== ctx) {
+          // Contexte audio remplacé : on rebranche le micro sur le nouveau.
+          ctx = latest;
+          ({ source, analyser } = connect());
+        }
         analyser.getFloatTimeDomainData(buffer);
         const r = detectPitch(buffer, ctx.sampleRate, { minFrequency: 40 });
         if (r) {
@@ -85,9 +104,13 @@ export function useMicrophonePitch() {
         stream.getTracks().forEach((t) => t.stop());
         endCapture();
       };
+      pending.current = false;
       setStatus('listening');
     } catch (e) {
+      opened?.getTracks().forEach((t) => t.stop());
       endCapture();
+      if (mine !== request.current) return;
+      pending.current = false;
       const name = e instanceof DOMException || e instanceof Error ? e.name : '';
       setDetail(name);
       setStatus(name === 'NotAllowedError' || name === 'SecurityError' ? 'denied' : name === 'NotFoundError' ? 'unavailable' : 'error');
@@ -98,7 +121,9 @@ export function useMicrophonePitch() {
     unmounted.current = false;
     return () => {
       unmounted.current = true;
+      pending.current = false;
       cleanup.current?.();
+      cleanup.current = null;
     };
   }, []);
   return { status, detail, reading, start, stop };

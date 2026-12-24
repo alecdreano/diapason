@@ -1,4 +1,4 @@
-import { decodeBytes } from './engine';
+import { decodeBytes, fetchSound } from './engine';
 
 /**
  * Batterie acoustique enregistrée (Virtuosity Drums, CC0 ; fichiers `public/sounds/drums/<coup>-<couche>-<a|b|c|d>.mp3`) et petites
@@ -35,9 +35,8 @@ export function loadKit(): Promise<boolean> {
   loading = Promise.all(
     KIT_FILES.map(async (name) => {
       try {
-        const res = await fetch(`sounds/drums/${name}.mp3`);
-        if (!res.ok) return;
-        buffers.set(name, await decodeBytes(null, await res.arrayBuffer()));
+        const bytes = await fetchSound(`sounds/drums/${name}.mp3`);
+        if (bytes) buffers.set(name, await decodeBytes(null, bytes));
       } catch {
         /* coup manquant : on l'ignore */
       }

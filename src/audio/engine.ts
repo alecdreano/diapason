@@ -1,4 +1,5 @@
-import { allowSoundInSilentMode, installUnlock, wake } from './unlock';
+import { getOutput, invalidate, noteSound, onContextReplaced, peekContext, setHold } from './context';
+import { logAudio } from './log';
 import { getVoice, sampleNotes, type Voice } from './voice';
 
 /**
@@ -7,8 +8,6 @@ import { getVoice, sampleNotes, type Voice } from './voice';
  * pendant le chargement de la banque attend qu'elle soit prête (jamais d'autre son à sa place). Tous les modules
  * passent par ici : le choix vaut partout.
  */
-let ctx: AudioContext | null = null;
-let master: GainNode | null = null;
 /** Notes enregistrées par son (MIDI → tampon) et gain qui ramène chaque note à un niveau comparable. */
 const banks = new Map<Voice, Map<number, { buffer: AudioBuffer; gain: number }>>();
 const loading = new Map<Voice, Promise<boolean>>();
@@ -18,12 +17,13 @@ const active = new Set<AudioScheduledSourceNode>();
 /** Instant (horloge audio, s) où le dernier son programmé se termine. */
 let soundEnd = 0;
 const stopListeners = new Set<() => void>();
-let tone: { osc: OscillatorNode; gain: GainNode } | null = null;
+let tone: { osc: OscillatorNode; gain: GainNode; frequency: number } | null = null;
 
 /** Activités qui ne passent pas par `active` (métronome en marche…) : elles comptent comme « du son en cours ». */
 const busy = new Set<object>();
 const activityListeners = new Set<() => void>();
 const notifyActivity = (): void => activityListeners.forEach((f) => f());
+setHold(() => tone !== null || busy.size > 0);
 
 /** Vrai si quelque chose sonne ou est programmé : sources audio, son continu, métronome. */
 export const isSounding = (): boolean => active.size > 0 || tone !== null || busy.size > 0;
@@ -45,6 +45,7 @@ export function setBusy(owner: object, on: boolean): void {
 export function track(node: AudioScheduledSourceNode, endTime: number): void {
   active.add(node);
   soundEnd = Math.max(soundEnd, endTime);
+  noteSound(endTime - (peekContext()?.currentTime ?? endTime));
   node.addEventListener('ended', () => {
     active.delete(node);
     notifyActivity();
@@ -81,41 +82,52 @@ export function onStopAll(cb: () => void): () => void {
 }
 
 /** Durée restante (ms) des sons déjà programmés. */
-export const remainingMs = (): number => (ctx ? Math.max(0, (soundEnd - ctx.currentTime) * 1000) : 0);
+export const remainingMs = (): number => {
+  const ctx = peekContext();
+  return ctx ? Math.max(0, (soundEnd - ctx.currentTime) * 1000) : 0;
+};
 
-/** Abandonne un contexte audio bloqué (iOS : reste « suspended » / « interrupted » après un passage dans une autre app) : le prochain son en recrée un. */
-function discardContext(): void {
-  const old = ctx;
-  ctx = null;
-  master = null;
+/** Contexte remplacé : les sources de l'ancien ne finiront jamais, le son continu reprend sur le nouveau. */
+onContextReplaced(() => {
+  active.clear();
+  soundEnd = 0;
+  const lost = tone;
   tone = null;
+  if (lost) startTone(lost.frequency);
+  else notifyActivity();
+});
+
+/** Une panne pendant la programmation d'un son ne doit pas être définitive : on la note et on repart d'un contexte neuf. */
+function guard(what: string, play: () => void): void {
   try {
-    void old?.close().catch(() => undefined);
-  } catch {
-    /* déjà fermé */
+    play();
+  } catch (e) {
+    logAudio('erreur', `${what} : ${(e as Error).name}`);
+    invalidate(`erreur ${what}`);
   }
 }
 
-installUnlock(
-  () => ctx,
-  () => {
-    if (ctx && ctx.state !== 'running') discardContext();
-  },
-);
-
-function ensureContext(): { ctx: AudioContext; master: GainNode } {
-  if (ctx && ctx.state === 'closed') discardContext();
-  if (!ctx || !master) {
-    const Ctor = window.AudioContext ?? (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-    ctx = new Ctor();
-    master = ctx.createGain();
-    master.gain.value = 0.8;
-    master.connect(ctx.destination);
+/** Délai maximal d'un téléchargement : une requête qui ne répond jamais laisserait le son muet jusqu'à la fermeture de l'app. */
+const FETCH_TIMEOUT_MS = 15_000;
+export async function fetchSound(url: string): Promise<ArrayBuffer | null> {
+  const abort = new AbortController();
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const late = new Promise<null>((resolve) => {
+    timer = setTimeout(() => {
+      abort.abort();
+      logAudio('téléchargement trop long', url);
+      resolve(null);
+    }, FETCH_TIMEOUT_MS);
+  });
+  const load = async (): Promise<ArrayBuffer | null> => {
+    const res = await fetch(url, { signal: abort.signal });
+    return res.ok ? res.arrayBuffer() : null;
+  };
+  try {
+    return await Promise.race([load().catch(() => null), late]);
+  } finally {
+    clearTimeout(timer);
   }
-  // Les navigateurs exigent un geste utilisateur : on réveille le contexte à chaque lecture.
-  allowSoundInSilentMode();
-  wake(ctx);
-  return { ctx, master };
 }
 
 /** Octets des fichiers d'un son : téléchargés une seule fois, dès le démarrage pour le son courant (pas besoin de contexte audio). */
@@ -125,16 +137,7 @@ const loadListeners = new Set<() => void>();
 function fetchBytes(voice: Voice): Promise<(ArrayBuffer | null)[]> {
   let job = raw.get(voice);
   if (!job) {
-    job = Promise.all(
-      sampleNotes(voice).map(async (midi) => {
-        try {
-          const res = await fetch(`sounds/${voice}/${midi}.mp3`);
-          return res.ok ? await res.arrayBuffer() : null;
-        } catch {
-          return null;
-        }
-      }),
-    );
+    job = Promise.all(sampleNotes(voice).map((midi) => fetchSound(`sounds/${voice}/${midi}.mp3`)));
     // Échec total (hors-ligne la première fois) : on pourra réessayer au prochain choix.
     void job.then((all) => {
       if (all.every((x) => x === null)) raw.delete(voice);
@@ -210,7 +213,7 @@ function loadBank(c: AudioContext | null, voice: Voice): Promise<boolean> {
 }
 
 export function decodeBytes(c: AudioContext | null, bytes: ArrayBuffer): Promise<AudioBuffer> {
-  const d = getDecoder(() => c ?? ensureContext().ctx);
+  const d = getDecoder(() => c ?? getOutput().ctx);
   // Forme à rappels : les vieux Safari n'ont pas la version à promesse.
   return new Promise((resolve, reject) => {
     const r = d.decodeAudioData(bytes, resolve, reject) as Promise<AudioBuffer> | undefined;
@@ -267,23 +270,28 @@ let generation = 0;
 
 /** Joue une note (numéro MIDI). Si le son choisi n'est pas encore chargé, la note attend qu'il le soit. */
 export function playNote(midi: number, opts: PlayOptions = {}): void {
-  const { ctx: c } = ensureContext();
-  const voice = opts.voice ?? getVoice();
-  if (loadedDone.has(voice)) {
-    startNote(c, midi, opts);
-    return;
-  }
-  const gen = generation;
-  const asked = c.currentTime;
-  void loadVoice(voice).then((ok) => {
-    if (!ok || gen !== generation || (opts.voice ?? getVoice()) !== voice) return;
-    // On garde le décalage voulu par rapport à l'instant où la note a été demandée (moins le temps déjà passé).
-    startNote(c, midi, { ...opts, delay: Math.max(0, (opts.delay ?? 0) - (c.currentTime - asked)) });
+  guard('note', () => {
+    const { ctx: c } = getOutput();
+    const voice = opts.voice ?? getVoice();
+    if (loadedDone.has(voice)) {
+      startNote(c, midi, opts);
+      return;
+    }
+    const gen = generation;
+    const asked = Date.now();
+    void loadVoice(voice).then((ok) => {
+      if (!ok || gen !== generation || (opts.voice ?? getVoice()) !== voice) return;
+      // On garde le décalage voulu par rapport à l'instant où la note a été demandée (moins le temps déjà passé, à l'horloge
+      // du téléphone : le contexte audio a pu être remplacé entre-temps).
+      const delay = Math.max(0, (opts.delay ?? 0) - (Date.now() - asked) / 1000);
+      guard('note', () => startNote(getOutput().ctx, midi, { ...opts, delay }));
+    });
   });
 }
 
 function startNote(c: AudioContext, midi: number, { delay = 0, gain = 1, cutMs, curve, voice, out: dest }: PlayOptions): void {
-  const out = dest ?? ensureContext().master;
+  // Une destination restée sur un ancien contexte ferait échouer la connexion : on revient à la sortie générale.
+  const out = dest && (!dest.context || dest.context === c) ? dest : getOutput().master;
   const sample = sampleFor(voice ?? getVoice(), midi);
   if (!sample) return;
   const src = c.createBufferSource();
@@ -302,6 +310,7 @@ function startNote(c: AudioContext, midi: number, { delay = 0, gain = 1, cutMs, 
     for (const p of curve) src.playbackRate.linearRampToValueAtTime(sample.rate * Math.pow(2, p.semitones / 12), t0 + p.atMs / 1000);
   }
   src.connect(g).connect(out);
+  src.addEventListener('ended', () => g.disconnect?.());
   src.start(t0);
   const dur = src.buffer.duration / sample.rate;
   const len = cutMs !== undefined ? Math.min(dur, cutMs / 1000 + 0.05) : dur;
@@ -349,7 +358,12 @@ const noiseBuffer = (c: AudioContext): AudioBuffer => {
 
 /** Programme un « clic » de métronome à l'instant `time` (horloge audio, en secondes). */
 export function scheduleClick(time: number, kind: ClickKind, volume = 1, cuttable = false, timbre: ClickTimbre = 'classic'): void {
-  const { ctx: c, master: out } = ensureContext();
+  guard('clic', () => click(time, kind, volume, cuttable, timbre));
+}
+
+function click(time: number, kind: ClickKind, volume: number, cuttable: boolean, timbre: ClickTimbre): void {
+  const { ctx: c, master: out } = getOutput();
+  noteSound(time - c.currentTime + 0.2);
   const g = c.createGain();
   const peak = Math.max(CLICK_PEAK[kind] * volume, 0.0002);
   const f = CLICK_PITCH[kind];
@@ -399,12 +413,12 @@ export function scheduleClick(time: number, kind: ClickKind, volume = 1, cuttabl
 }
 
 /** Heure courante de l'horloge audio (secondes). */
-export const audioNow = (): number => ensureContext().ctx.currentTime;
+export const audioNow = (): number => getOutput().ctx.currentTime;
 
 /** Son continu (note de référence pour accorder à l'oreille). */
 export function startTone(frequency: number): void {
   stopTone();
-  const { ctx: c, master: out } = ensureContext();
+  const { ctx: c, master: out } = getOutput();
   const osc = c.createOscillator();
   const g = c.createGain();
   osc.type = 'triangle';
@@ -413,27 +427,69 @@ export function startTone(frequency: number): void {
   g.gain.exponentialRampToValueAtTime(0.3, c.currentTime + 0.04);
   osc.connect(g).connect(out);
   osc.start();
-  tone = { osc, gain: g };
+  tone = { osc, gain: g, frequency };
   notifyActivity();
 }
 
 /** Change la hauteur du son continu en cours, sans clic (glissement de 30 ms). Sans effet s'il n'y a pas de son continu. */
 export function setToneFrequency(frequency: number): void {
+  const ctx = peekContext();
   if (!tone || !ctx) return;
+  tone.frequency = frequency;
   tone.osc.frequency.cancelScheduledValues(ctx.currentTime);
   tone.osc.frequency.setTargetAtTime(frequency, ctx.currentTime, 0.015);
 }
 
 export function stopTone(): void {
+  const ctx = peekContext();
   if (!tone || !ctx) return;
   const { osc, gain } = tone;
-  gain.gain.cancelScheduledValues(ctx.currentTime);
-  gain.gain.setValueAtTime(Math.max(gain.gain.value, 0.0001), ctx.currentTime);
-  gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.08);
-  osc.stop(ctx.currentTime + 0.1);
   tone = null;
+  try {
+    gain.gain.cancelScheduledValues(ctx.currentTime);
+    gain.gain.setValueAtTime(Math.max(gain.gain.value, 0.0001), ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.08);
+    osc.stop(ctx.currentTime + 0.1);
+  } catch {
+    /* contexte mort */
+  }
+  noteSound(0.1);
   notifyActivity();
 }
 
-/** Accès au contexte audio partagé (pour l'accordeur au micro). */
-export const getAudioContext = (): AudioContext => ensureContext().ctx;
+/** Son pur programmé (démonstration des battements) : `start` et `seconds` sur l'horloge de `audioNow()`, coupé par `stopAll`. */
+export function scheduleSine(frequency: number, start: number, seconds: number, peak: number): void {
+  guard('son pur', () => {
+    const { ctx: c, master: out } = getOutput();
+    const osc = c.createOscillator();
+    const g = c.createGain();
+    osc.type = 'sine';
+    osc.frequency.value = frequency;
+    g.gain.setValueAtTime(0, start);
+    // divisé par le gain général pour garder le niveau voulu
+    g.gain.linearRampToValueAtTime(peak / out.gain.value, start + 0.05);
+    g.gain.setValueAtTime(peak / out.gain.value, start + seconds - 0.05);
+    g.gain.linearRampToValueAtTime(0, start + seconds);
+    osc.connect(g).connect(out);
+    osc.start(start);
+    osc.stop(start + seconds + 0.02);
+    track(osc, start + seconds);
+  });
+}
+
+/** Bip d'oscillateur d'une demi-seconde (page Diagnostic) : teste la sortie sans passer par les notes enregistrées. */
+export function playBeep(): void {
+  guard('bip', () => {
+    const { ctx: c, master: out } = getOutput();
+    const osc = c.createOscillator();
+    const g = c.createGain();
+    g.gain.value = 0.25;
+    osc.connect(g).connect(out);
+    osc.start();
+    osc.stop(c.currentTime + 0.5);
+    track(osc, c.currentTime + 0.5);
+  });
+}
+
+/** Accès au contexte audio partagé (lecteurs, micro). */
+export const getAudioContext = (): AudioContext => getOutput().ctx;
