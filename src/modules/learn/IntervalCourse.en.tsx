@@ -297,7 +297,7 @@ export const INTERVAL_EN: Record<string, { title: string; goal: string; body: Re
             <a href="#/intervalles">Intervals</a> module.
           </p>
         </Callout>
-        <GoTo to="ear-intervals" />
+        <GoTo to={['ear-intervals', 'theory-intervals']} />
       </>
     ),
   },

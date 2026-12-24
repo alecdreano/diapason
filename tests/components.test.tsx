@@ -218,6 +218,7 @@ describe('application : routes', () => {
       import('@/modules/learn/LearnModule'),
       import('@/modules/songs/SongsModule'),
       import('@/modules/technique/TechniqueModule'),
+      import('@/modules/theorie/TheorieModule'),
       import('@/app/Diagnostic'),
     ]);
     const { App } = await import('@/app/App');
@@ -236,6 +237,7 @@ describe('application : routes', () => {
       '/gammes': 'Les gammes',
       '/rythme': 'Le rythme',
       '/intervalles': 'Les intervalles',
+      '/theorie': 'Théorie',
       '/technique': 'La technique',
       '/morceaux': 'Les morceaux',
     };

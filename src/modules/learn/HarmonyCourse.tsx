@@ -385,7 +385,7 @@ function CapoLesson() {
       </ul>
       <p>{t('learn-harmony.capo.limit')}</p>
       <VideoLinks items={[{ label: t('learn-harmony.capo.video.label'), query: t('learn-harmony.capo.video.query') }]} />
-      <GoTo to="keys" />
+      <GoTo to={['keys', 'theory-degrees']} />
     </>
   );
 }

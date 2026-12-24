@@ -299,7 +299,7 @@ export const CHORD_EN: Record<string, { title: string; goal: string; body: React
         <p>
           You can now read a diagram, understand what it plays, and decode the names. Next: practise in <b>Chords</b> and <b>Technique</b>.
         </p>
-        <GoTo to={['chords', 'ear-chords']} />
+        <GoTo to={['chords', 'ear-chords', 'theory-chords']} />
       </>
     ),
   },

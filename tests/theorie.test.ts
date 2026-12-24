@@ -1,31 +1,94 @@
 import { describe, expect, it } from 'vitest';
-import { MINOR_LESSON_CHORDS, THIRD_ROOTS } from '@/data/theorie/minorChord';
-import { EAR_ROUNDS, isMinorThird, makeEarRounds, minorThirdOf } from '@/modules/theorie/quizLogic';
-import { CHORD_TYPES, note, positionsOfNote, sameNote, voicingBassPitchClass, voicingMatches, pitchClass } from '@/theory';
+import { THEORY_COURSES } from '@/data/theorie';
+import type { Card, Text } from '@/data/theorie/types';
+import { buildChoices, isTarget, makeEarRounds, noteText, progression, shapeFor } from '@/modules/theorie/logic';
+import { CHORD_TYPES, INTERVALS, analyzeVoicing, formatNote, parseNote, positionsOfNote, transpose } from '@/theory';
 
-describe('Théorie : leçon témoin', () => {
-  it('les doigtés jouent l’accord annoncé, fondamentale à la basse', () => {
-    for (const c of Object.values(MINOR_LESSON_CHORDS)) {
-      expect(voicingMatches(c.voicing, c.root, CHORD_TYPES[c.type])).toBe(true);
-      expect(voicingBassPitchClass(c.voicing)).toBe(pitchClass(c.root));
+const cards = THEORY_COURSES.flatMap((c) => c.lessons.flatMap((l) => l.cards.map((card) => ({ at: `${c.id}/${l.id}`, card }))));
+const of = <K extends Card['kind']>(kind: K) =>
+  cards.filter((x): x is { at: string; card: Extract<Card, { kind: K }> } => x.card.kind === kind);
+
+/** Tous les textes bilingues d'une carte, à n'importe quelle profondeur. */
+function texts(value: unknown, out: Text[] = []): Text[] {
+  if (value && typeof value === 'object') {
+    const o = value as Record<string, unknown>;
+    if (typeof o.fr === 'string') out.push(o as unknown as Text);
+    else Object.values(o).forEach((v) => texts(v, out));
+  }
+  return out;
+}
+
+describe('Théorie : structure', () => {
+  it('quatre parcours, identifiants uniques, chaque leçon finit par « À retenir »', () => {
+    expect(THEORY_COURSES.map((c) => c.id)).toEqual(['intervalles', 'accords', 'gammes', 'degres']);
+    for (const c of THEORY_COURSES) {
+      expect(new Set(c.lessons.map((l) => l.id)).size, c.id).toBe(c.lessons.length);
+      for (const l of c.lessons) expect(l.cards.at(-1)!.kind, `${c.id}/${l.id}`).toBe('recap');
     }
   });
 
-  it('la tierce mineure est bien orthographiée et trouvable dans les 5 premières cases', () => {
-    expect(sameNote(minorThirdOf(note(5)), note(0))).toBe(true); // La → Do
-    for (const root of THIRD_ROOTS) {
-      const positions = positionsOfNote(minorThirdOf(root), 5);
-      expect(positions.length).toBeGreaterThan(0);
-      for (const p of positions) expect(isMinorThird(p, root)).toBe(true);
+  it('textes en deux langues, courts, avec des notes lisibles', () => {
+    for (const { at, card } of cards) {
+      for (const x of texts(card)) {
+        for (const s of [x.fr, x.en]) {
+          expect(s.trim(), at).not.toBe('');
+          expect(s.length, `${at} : ${s}`).toBeLessThanOrEqual(95);
+          expect(noteText(s, 'fr'), at).not.toMatch(/[{}]/);
+        }
+      }
     }
-    expect(isMinorThird({ string: 5, fret: 0 }, note(5))).toBe(false);
+  });
+});
+
+describe('Théorie : musique', () => {
+  it('chaque diagramme existe et ne joue que des notes de son accord', () => {
+    for (const { at, card } of of('shapes'))
+      for (const ref of card.shapes) {
+        const found = shapeFor(ref);
+        expect(found, `${at} ${ref.root} ${ref.type}`).toBeDefined();
+        expect(() => analyzeVoicing(found!.voicing, found!.root, CHORD_TYPES[found!.type]), at).not.toThrow();
+      }
   });
 
-  it('le quiz d’oreille propose toujours des majeurs et des mineurs', () => {
-    for (const fixed of [0, 0.99]) {
-      const rounds = makeEarRounds(EAR_ROUNDS, () => fixed);
-      expect(rounds).toHaveLength(EAR_ROUNDS);
-      expect(new Set(rounds.map((r) => r.quality)).size).toBe(2);
+  it('les formes de Mi et de La demandées sont bien celles-là', () => {
+    expect(shapeFor({ root: 'F', type: 'major', form: 'E' })!.voicing.frets).toEqual([1, 3, 3, 2, 1, 1]);
+    expect(shapeFor({ root: 'C', type: 'major', form: 'A' })!.voicing.frets).toEqual([null, 3, 5, 5, 5, 3]);
+  });
+
+  it('chaque exercice « sur le manche » a une réponse dans les 5 premières cases', () => {
+    for (const { at, card } of of('find'))
+      for (const { root, iv } of card.targets) {
+        const positions = positionsOfNote(transpose(parseNote(root), INTERVALS[iv]), 5);
+        expect(positions.length, at).toBeGreaterThan(0);
+        for (const p of positions) expect(isTarget(p, parseNote(root), iv), at).toBe(true);
+      }
+  });
+
+  it('« construis-le » propose 12 notes différentes et contient la réponse', () => {
+    for (const { at, card } of of('build'))
+      for (const { root, iv } of card.targets) {
+        const { notes, answer } = buildChoices(parseNote(root), iv);
+        expect(notes, at).toHaveLength(12);
+        expect(new Set(notes.map((n) => formatNote(n, 'en'))).size, at).toBe(12);
+        expect(answer.size, at).toBe(iv.length);
+      }
+  });
+
+  it('les suites d’accords s’écrivent avec les bons chiffres', () => {
+    const rom = (key: string, steps: Parameters<typeof progression>[1]) =>
+      progression(key, steps, 'en').map((c) => `${c.roman} ${c.symbol}`);
+    expect(rom('C', [{ degree: 6, flat: true, type: 'major' }])).toEqual(['♭VII B♭']);
+    expect(rom('C', [{ degree: 3, type: 'minor' }])).toEqual(['iv Fm']);
+    expect(rom('C', [{ degree: 1, type: 'dominant7' }])).toEqual(['II7 D7']);
+    for (const { card } of of('prog')) for (const key of card.keys) progression(key, card.steps, 'fr', card);
+  });
+
+  it('l’oreille : toutes les réponses reviennent avant de se répéter', () => {
+    for (const { at, card } of of('ear')) {
+      const rounds = makeEarRounds(card.options, () => 0.5);
+      expect(rounds).toHaveLength(5);
+      expect(new Set(rounds.map((r) => r.option.id)).size, at).toBe(Math.min(5, card.options.length));
+      if (card.mode === 'degree') for (const o of card.options) expect(o.degree, at).toBeDefined();
     }
   });
 });

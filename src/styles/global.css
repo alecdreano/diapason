@@ -182,6 +182,19 @@ h3 {
   cursor: default;
 }
 
+/* Fenêtre d'ordinateur étroite : sept entrées de menu tiennent en resserrant les écarts (le bouton Réglages garde son icône). */
+@media (min-width: 861px) and (max-width: 1040px) {
+  .hdr {
+    gap: var(--s-3);
+  }
+  .hdr nav {
+    gap: var(--s-3);
+  }
+  .hdr .settings-label {
+    display: none;
+  }
+}
+
 /* Pages intermédiaires (Dictionnaires, Leçons) */
 .hub-list {
   list-style: none;

@@ -12,6 +12,7 @@ const HUBS: Record<HubId, readonly { id: string; path: string }[]> = {
   ],
   lessons: [
     { id: 'learn', path: '/bases' },
+    { id: 'theory', path: '/theorie' },
     { id: 'technique', path: '/technique' },
     { id: 'songs', path: '/morceaux' },
   ],
