@@ -27,6 +27,10 @@ export function Onboarding({ onTour }: { onTour: () => void }) {
   const [voice, setVoiceState] = useState<Voice>(getVoice());
   const [loading, setLoading] = useState<Voice | null>(null);
   const idx = STEPS.indexOf(step);
+  // Rien n'est surligné tant qu'on n'a pas choisi, pour ne pas orienter les choix ; les valeurs par défaut s'appliquent quand même.
+  const [chosen, setChosen] = useState<ReadonlySet<Step>>(new Set<Step>());
+  const choose = (s: Step) => setChosen((cur) => new Set(cur).add(s));
+  const isSel = <T,>(s: Step, current: T, value: T) => chosen.has(s) && current === value;
 
   useEffect(() => {
     if (open) saveJson(PENDING_KEY, true);
@@ -52,6 +56,7 @@ export function Onboarding({ onTour }: { onTour: () => void }) {
   const chooseVoice = async (v: Voice) => {
     setVoice(v);
     setVoiceState(v);
+    choose('voice');
     setLoading(v);
     const ok = await loadVoice(v);
     setLoading((cur) => (cur === v ? null : cur));
@@ -93,10 +98,11 @@ export function Onboarding({ onTour }: { onTour: () => void }) {
                   <button
                     key={l.id}
                     type="button"
-                    className={'ob-card' + (locale === l.id ? ' sel' : '')}
-                    aria-pressed={locale === l.id}
+                    className={'ob-card' + (isSel('language', locale, l.id) ? ' sel' : '')}
+                    aria-pressed={isSel('language', locale, l.id)}
                     onClick={() => {
                       setLocale(l.id);
+                      choose('language');
                       next();
                     }}
                   >
@@ -115,9 +121,12 @@ export function Onboarding({ onTour }: { onTour: () => void }) {
                   <button
                     key={th}
                     type="button"
-                    className={'ob-card ob-theme ' + th + (theme === th ? ' sel' : '')}
-                    aria-pressed={theme === th}
-                    onClick={() => setTheme(th)}
+                    className={'ob-card ob-theme ' + th + (isSel('theme', theme, th) ? ' sel' : '')}
+                    aria-pressed={isSel('theme', theme, th)}
+                    onClick={() => {
+                      setTheme(th);
+                      choose('theme');
+                    }}
                   >
                     <span className="ob-swatch" aria-hidden="true" />
                     <b>{t(`app.settings.theme.${th}`)}</b>
@@ -140,9 +149,9 @@ export function Onboarding({ onTour }: { onTour: () => void }) {
                     key={v.id}
                     type="button"
                     role="radio"
-                    aria-checked={voice === v.id}
+                    aria-checked={isSel('voice', voice, v.id)}
                     aria-busy={loading === v.id}
-                    className={'ob-card' + (voice === v.id ? ' sel' : '')}
+                    className={'ob-card' + (isSel('voice', voice, v.id) ? ' sel' : '')}
                     onClick={() => void chooseVoice(v.id)}
                   >
                     <b>{t(`app.voice.${v.id}.name`)}</b>
@@ -165,9 +174,12 @@ export function Onboarding({ onTour }: { onTour: () => void }) {
                   <button
                     key={l}
                     type="button"
-                    className={'ob-card' + (level === l ? ' sel' : '')}
-                    aria-pressed={level === l}
-                    onClick={() => setLevel(l)}
+                    className={'ob-card' + (isSel('level', level, l) ? ' sel' : '')}
+                    aria-pressed={isSel('level', level, l)}
+                    onClick={() => {
+                      setLevel(l);
+                      choose('level');
+                    }}
                   >
                     <b>{t(`app.level.${l}`)}</b>
                     <span>{t(`onboarding.level-${l}`)}</span>
