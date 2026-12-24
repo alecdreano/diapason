@@ -164,6 +164,17 @@ describe('santé du son : ce qui jouait continue sur le nouveau contexte', () =>
     metro.stop();
   });
 
+  it('la batterie des exercices Rythme / Arpèges suit le nouveau contexte', async () => {
+    const { loadKit, playHitOnMaster } = await import('@/audio/kit');
+    await loadKit();
+    playHitOnMaster('kick', 1, engine.audioNow());
+    const dead = last();
+    void dead.close();
+    playHitOnMaster('snare', 1, engine.audioNow());
+    expect(last()).not.toBe(dead);
+    expect(last().started.length).toBeGreaterThan(0);
+  });
+
   it('Alex’s mode continue', async () => {
     const { createAlexPlayer } = await import('@/audio/alex');
     const player = createAlexPlayer({ onChord: () => {}, onStop: () => {} });

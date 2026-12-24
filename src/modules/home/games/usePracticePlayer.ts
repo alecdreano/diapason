@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { clampBpm, type Tick } from '@/audio/beatClock';
-import { getAudioContext, loadVoice, scheduleClick, stopAll } from '@/audio/engine';
+import { loadVoice, scheduleClick, stopAll } from '@/audio/engine';
 import { getVoice } from '@/audio/voice';
-import { loadKit, playHit } from '@/audio/kit';
+import { loadKit, playHitOnMaster } from '@/audio/kit';
 import { Metronome } from '@/audio/metronome';
 import { drumHits, guitarVoice } from './practiceLogic';
 
@@ -44,9 +44,8 @@ export function usePracticePlayer(o: Options) {
         bars.set(t, bar);
         const countIn = bar < 0;
         if (backing === 'drums') {
-          const ctx = getAudioContext();
           const hits = countIn ? (t.sub === 0 ? [{ hit: 'hat' as const, vel: 0.8 }] : []) : drumHits(step, beats, perBeat);
-          for (const h of hits) playHit(ctx, ctx.destination, h.hit, h.vel, t.time);
+          for (const h of hits) playHitOnMaster(h.hit, h.vel, t.time);
         } else if (t.sub === 0) {
           scheduleClick(t.time, t.beat === 0 ? 'accent' : 'beat', 0.45, true);
         }

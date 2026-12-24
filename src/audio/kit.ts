@@ -1,3 +1,4 @@
+import { getOutput, noteSound } from './context';
 import { decodeBytes, fetchSound } from './engine';
 
 /**
@@ -67,4 +68,11 @@ export function playHit(ctx: AudioContext, out: AudioNode, hit: Hit, vel: number
   g.gain.value = d.level * (d.layers === 1 ? 0.35 + 0.65 * v : 1);
   src.connect(g).connect(out);
   src.start(t);
+}
+
+/** Coup sur la sortie générale, pour les modules hors de `src/audio/` : le contexte est redemandé à chaque coup (il est jetable). */
+export function playHitOnMaster(hit: Hit, vel: number, t: number): void {
+  const { ctx, master } = getOutput();
+  noteSound(t - ctx.currentTime + 1);
+  playHit(ctx, master, hit, vel, t);
 }
