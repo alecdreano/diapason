@@ -159,6 +159,18 @@ describe('arpèges par niveau', () => {
   });
 });
 
+describe('seconde basse', () => {
+  it('ne tombe jamais sur une corde des doigts, même sur un accord à quatre cordes', () => {
+    for (const spec of new Set(ARPEGGIO_POOLS[3].flat())) {
+      const { voicing } = parseChord(spec);
+      const played = playedStrings(voicing);
+      const fingers = played.slice(-3);
+      const onlyB2 = { ...ARPEGGIO_PATTERNS[0]!, steps: [['b2' as const]] };
+      expect(fingers, spec).not.toContain(arpeggioColumns(onlyB2, voicing)[0]![0]!.string);
+    }
+  });
+});
+
 describe('accords de style', () => {
   const specs = Object.values(GENRE_PROGRESSIONS).flatMap((byLevel) => [...byLevel[2], ...byLevel[3]].flat());
   it('chaque position joue les notes de son accord, avec la fondamentale à la basse et une main possible', () => {

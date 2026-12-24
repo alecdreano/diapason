@@ -1,5 +1,5 @@
 import { getOutput, noteSound } from './context';
-import { decodeBytes, fetchSound } from './engine';
+import { decodeBytes, fetchSound, track } from './engine';
 
 /**
  * Batterie acoustique enregistrée (Virtuosity Drums, CC0 ; fichiers `public/sounds/drums/<coup>-<couche>-<a|b|c|d>.mp3`) et petites
@@ -55,7 +55,7 @@ export const isKitReady = (): boolean => buffers.size > 0;
 const turn: Partial<Record<Hit, number>> = {};
 
 /** Joue un coup à l'instant `t` (horloge du contexte) avec l'intensité `vel` (0 à 1) ; la nuance choisit la couche enregistrée. */
-export function playHit(ctx: AudioContext, out: AudioNode, hit: Hit, vel: number, t: number): void {
+export function playHit(ctx: AudioContext, out: AudioNode, hit: Hit, vel: number, t: number): AudioBufferSourceNode | undefined {
   const d = KIT[hit];
   const v = Math.min(1, Math.max(0, vel));
   const layer = Math.min(d.layers - 1, Math.floor(v * d.layers));
@@ -68,11 +68,13 @@ export function playHit(ctx: AudioContext, out: AudioNode, hit: Hit, vel: number
   g.gain.value = d.level * (d.layers === 1 ? 0.35 + 0.65 * v : 1);
   src.connect(g).connect(out);
   src.start(t);
+  return src;
 }
 
 /** Coup sur la sortie générale, pour les modules hors de `src/audio/` : le contexte est redemandé à chaque coup (il est jetable). */
 export function playHitOnMaster(hit: Hit, vel: number, t: number): void {
   const { ctx, master } = getOutput();
   noteSound(t - ctx.currentTime + 1);
-  playHit(ctx, master, hit, vel, t);
+  const src = playHit(ctx, master, hit, vel, t);
+  if (src) track(src, t + (src.buffer?.duration ?? 1)); // « Arrêter » et « tout couper » retirent aussi les coups programmés
 }

@@ -17,7 +17,12 @@ Object.defineProperty(window, 'localStorage', {
 });
 
 // Aucun son dans les tests : seul l'état de lecture nous intéresse.
-vi.mock('@/audio/kit', () => ({ loadKit: () => Promise.resolve(true), playHit: () => undefined }));
+vi.mock('@/audio/kit', () => ({
+  loadKit: () => Promise.resolve(true),
+  playHit: () => undefined,
+  playHitOnMaster: () => undefined,
+  isKitReady: () => true,
+}));
 vi.mock('@/audio/metronome', () => ({
   Metronome: class {
     start() {}

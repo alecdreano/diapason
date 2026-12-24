@@ -194,7 +194,9 @@ export function arpeggioColumns(pattern: ArpeggioPattern, voicing: Voicing): { s
   return pattern.steps.map((cell) => {
     // Index, majeur et annulaire prennent les trois cordes jouées les plus aiguës (la chanterelle est parfois étouffée).
     const treble = played.slice(-3);
-    const strings = cell.map((role) => (role === 'b1' ? played[0] : role === 'b2' ? played[1] : treble[3 - role]));
+    // La seconde basse ne doit pas tomber sur une corde des doigts : sur un accord à 4 cordes, le pouce reste sur la basse.
+    const b2 = played[1] !== undefined && treble.includes(played[1]) ? played[0] : played[1];
+    const strings = cell.map((role) => (role === 'b1' ? played[0] : role === 'b2' ? b2 : treble[3 - role]));
     return [...new Set(strings)].flatMap((s) => {
       const fret = s === undefined ? null : voicing.frets[STRINGS.indexOf(s)];
       return s === undefined || fret === null || fret === undefined ? [] : [{ string: s, fret }];

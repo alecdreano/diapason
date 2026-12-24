@@ -150,7 +150,7 @@ const DEFS: readonly Def[] = [
     2,
     2,
     105,
-    'D. .U x. d. | x. D. D. x.',
+    'D. .U x. D. | x. D. D. x.',
     ['Clave 3-2', 'La clave cubaine : trois accents puis deux.', 'Écoute d’abord, frappe la clave dans tes mains, puis joue.'],
     ['3-2 clave', 'The Cuban clave: three accents, then two.', 'Listen first, clap the clave, then play.'],
   ],
@@ -260,7 +260,7 @@ const DEFS: readonly Def[] = [
     3,
     4,
     95,
-    'DuxUxuDuxUxuDuxU | xUxuDuxUxuDuxUxu',
+    'DuxUxuDuxUxuDuxU | xuDuxUxuDuxUxuDu',
     [
       'Accents par trois',
       'Un accent toutes les trois cases, qui ne retombe qu’après deux mesures.',

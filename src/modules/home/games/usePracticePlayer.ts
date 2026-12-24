@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { clampBpm, type Tick } from '@/audio/beatClock';
 import { loadVoice, scheduleClick, stopAll } from '@/audio/engine';
 import { getVoice } from '@/audio/voice';
-import { loadKit, playHitOnMaster } from '@/audio/kit';
+import { isKitReady, loadKit, playHitOnMaster } from '@/audio/kit';
 import { Metronome } from '@/audio/metronome';
 import { drumHits, guitarVoice } from './practiceLogic';
 
@@ -43,7 +43,8 @@ export function usePracticePlayer(o: Options) {
         const bar = session.current.bar;
         bars.set(t, bar);
         const countIn = bar < 0;
-        if (backing === 'drums') {
+        // Batterie pas encore chargée (ou hors ligne) : le clic la remplace, pour ne jamais rester muet.
+        if (backing === 'drums' && isKitReady()) {
           const hits = countIn ? (t.sub === 0 ? [{ hit: 'hat' as const, vel: 0.8 }] : []) : drumHits(step, beats, perBeat);
           for (const h of hits) playHitOnMaster(h.hit, h.vel, t.time);
         } else if (t.sub === 0) {
@@ -58,7 +59,10 @@ export function usePracticePlayer(o: Options) {
       setNow(null);
     };
     metro.current = m;
-    return () => m.stop();
+    return () => {
+      m.stop();
+      if (session.current.mode) stopAll(); // fenêtre fermée en pleine lecture : rien ne doit sonner après
+    };
   }, []);
 
   useEffect(() => {
@@ -78,6 +82,7 @@ export function usePracticePlayer(o: Options) {
     const again = session.current.mode === next;
     stop();
     if (again) return;
+    void loadKit(); // sans effet si déjà chargée ; réessaie après un échec
     session.current = { mode: next, bar: next === 'play' ? -2 : -1 }; // le premier temps ajoute 1
     metro.current?.start(config);
     setMode(next);

@@ -157,7 +157,7 @@
 }
 .pr-tempo input {
   width: 100%;
-  min-height: 32px;
+  min-height: 44px;
   accent-color: var(--accent-deep);
   touch-action: manipulation;
 }
