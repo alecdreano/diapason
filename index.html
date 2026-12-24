@@ -3,7 +3,8 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#F5F2EC" media="(prefers-color-scheme: light)" />
+    <!-- Sombre par défaut : les deux balises partent sombres ; preferences.tsx les réaligne sur le choix (clair, système). -->
+    <meta name="theme-color" content="#17150F" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#17150F" media="(prefers-color-scheme: dark)" />
     <meta name="color-scheme" content="light dark" />
     <meta name="mobile-web-app-capable" content="yes" />
@@ -18,7 +19,7 @@
         try {
           t = JSON.parse(localStorage.getItem('diapason.theme'));
         } catch (e) {}
-        var dark = t === 'dark' || (t !== 'light' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        var dark = t === 'system' ? !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) : t !== 'light';
         if (dark) document.documentElement.setAttribute('data-theme', 'dark');
         // Écran d'ouverture (voir #splash plus bas) : seulement si les animations sont permises, et pas quand la page vient de se
         // recharger pour une mise à jour (drapeau posé par src/app/splash.ts, effacé ici).
