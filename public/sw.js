@@ -8,9 +8,8 @@ importScripts('sw-lib.js');
 const L = self.DiapasonSW;
 
 self.addEventListener('install', (event) => {
-  // Version v4 uniquement : on s'active tout de suite (sans attendre le bouton « Recharger ») pour que tout le monde passe à la
-  // nouvelle version ; la page ouverte se recharge une fois (controllerchange). Retirer cette ligne aux versions suivantes
-  // pour revenir à la mise à jour « sur demande » (toast) quand rien d'important ne change.
+  // Mise à jour forcée : chaque nouvelle version s'active tout de suite (sans attendre le bouton « Recharger ») et la page
+  // ouverte se recharge une fois (controllerchange). Retirer cette ligne pour revenir à la mise à jour « sur demande ».
   self.skipWaiting();
   event.waitUntil(
     (async () => {
