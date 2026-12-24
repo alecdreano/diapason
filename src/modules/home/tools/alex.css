@@ -50,7 +50,7 @@
   inset: 0;
   z-index: -1;
   overflow: hidden;
-  background: radial-gradient(120% 90% at 50% 110%, hsl(var(--h) 45% 14% / 0.9), transparent 70%), #0a0912;
+  background: radial-gradient(120% 90% at 50% 110%, hsl(var(--h) 45% 14% / 0.9), transparent 70%), var(--scene-bg);
 }
 .ax-orb {
   position: absolute;
@@ -278,7 +278,7 @@
   font-size: 11px;
   letter-spacing: 0.2em;
   text-transform: uppercase;
-  color: hsl(var(--h) 25% 82% / 0.5);
+  color: hsl(var(--h) 25% 82% / 0.68);
 }
 .ax-pace small {
   display: flex;

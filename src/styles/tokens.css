@@ -15,6 +15,13 @@
   --stage: #16150f; /* scènes sombres des jeux */
   --stage-raised: #25231b;
   --stage-ink: #f5f2ec;
+  /* Scène sombre « plein cadre » (Alex's mode) : la même dans les DEUX thèmes. Appliquée d'un bloc par `.on-scene` (global.css). */
+  --scene-bg: #0a0912;
+  --scene-raised: #24222f; /* appui, cartes */
+  --scene-ink: #f2efe8;
+  --scene-ink-2: #bdb9c8;
+  --scene-line: #4a4759;
+  --scene-accent: #ff8266;
   --accent-soft: #f7ddd6; /* halo, survol, fond d'état */
   --ok: #2f7d4f; /* bonne réponse */
   --ko: #b3261e; /* mauvaise réponse */
