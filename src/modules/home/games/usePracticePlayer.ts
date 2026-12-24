@@ -81,5 +81,17 @@ export function usePracticePlayer(o: Options) {
     metro.current?.start(config);
     setMode(next);
   };
-  return { mode, now, toggle, stop };
+  // Nouveau motif : la lecture en cours repart dans le même mode, une fois le motif en place (donc au rendu suivant).
+  const pending = useRef<PlayMode | null>(null);
+  useEffect(() => {
+    const next = pending.current;
+    pending.current = null;
+    if (next) toggle(next);
+  });
+  /** À appeler juste avant de changer de motif : arrêté, on le reste. */
+  const carryOver = () => {
+    pending.current = session.current.mode;
+    stop();
+  };
+  return { mode, now, toggle, stop, carryOver };
 }

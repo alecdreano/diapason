@@ -44,7 +44,7 @@ export function RhythmGame() {
     },
   });
   const next = (level: Level) => {
-    player.stop();
+    player.carryOver();
     setRound(draw(level, { pattern: pattern.id, chords }));
   };
 
