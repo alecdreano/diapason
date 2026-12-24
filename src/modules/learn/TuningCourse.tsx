@@ -1,4 +1,4 @@
-import { getAudioContext, onStopAll, playNote, playSequence, scheduleClick } from '@/audio/engine';
+import { audioNow, playNote, playSequence, scheduleSine } from '@/audio/engine';
 import type { ReactNode } from 'react';
 import { usePreferences } from '@/app/preferences';
 import { useI18n } from '@/i18n';
@@ -24,39 +24,11 @@ import { BeatsFigure, FifthFretFigure, HeadstockFigure } from './figures/tuning'
 
 /** Deux sons purs (440 Hz fixe contre une seconde fréquence de plus en plus proche), coupés par `stopAll`. */
 function playBeatDemo(): void {
-  const c = getAudioContext();
-  const nodes: OscillatorNode[] = [];
-  const t0 = c.currentTime + 0.05;
-  let t = t0;
+  let t = audioNow() + 0.05;
   for (const seg of BEAT_SEGMENTS) {
-    for (const hz of [BEAT_BASE_HZ, seg.hz]) {
-      const osc = c.createOscillator();
-      const g = c.createGain();
-      osc.type = 'sine';
-      osc.frequency.value = hz;
-      g.gain.setValueAtTime(0, t);
-      g.gain.linearRampToValueAtTime(0.12, t + 0.05);
-      g.gain.setValueAtTime(0.12, t + seg.seconds - 0.05);
-      g.gain.linearRampToValueAtTime(0, t + seg.seconds);
-      osc.connect(g).connect(c.destination);
-      osc.start(t);
-      osc.stop(t + seg.seconds + 0.02);
-      nodes.push(osc);
-    }
+    for (const hz of [BEAT_BASE_HZ, seg.hz]) scheduleSine(hz, t, seg.seconds, 0.12);
     t += seg.seconds;
   }
-  // Marqueur quasi muet : indique au bouton d'écoute que le son dure jusqu'à la fin.
-  scheduleClick(t - 0.07, 'sub', 0, true);
-  const off = onStopAll(() => {
-    for (const o of nodes) {
-      try {
-        o.stop();
-      } catch {
-        /* déjà arrêté */
-      }
-    }
-    off();
-  });
 }
 
 function StandardStringsTable() {
