@@ -17,6 +17,7 @@ paths:
   degré (`FretMark.degree`, `degrees` du `ChordDiagram`, classes `.dt.dN`) et affiche `<DegreeLegend>`.
 - États d'une note, identiques partout : `note`, `root`, `selected`, `ghost`, `hidden`, `ok`, `ko`, `dim`.
 - Animations sobres, liées à un geste, annulées par `prefers-reduced-motion`.
+- **Aucun survol sur tactile** : tout `:hover` s'écrit sous `@media (hover: hover)` (testé, `tests/hover-tactile.test.ts`) ; le retour d'un appui passe par `:active`.
 - Mobile : cibles ≥ 44 px (`src/ui/ui-mobile.css`), toute grille à une colonne en `minmax(0, 1fr)`, `--safe-*` pour les zones sûres.
 - Un champ de saisie doit rester plus spécifique que la règle globale « champs tactiles 16 px » (`global.css`).
 - Référence visuelle complète : `design/papier-system.html`.

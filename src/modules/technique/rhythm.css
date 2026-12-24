@@ -79,8 +79,10 @@
   text-align: center;
   color: var(--ink);
 }
-.rh-bpm-input:hover {
-  border-bottom-color: var(--line);
+@media (hover: hover) {
+  .rh-bpm-input:hover {
+    border-bottom-color: var(--line);
+  }
 }
 .rh-bpm-input:focus {
   outline: none;
@@ -168,10 +170,5 @@
   }
   .rh-chords {
     gap: var(--s-2);
-  }
-}
-@media (hover: none) {
-  .rh-bpm-input:hover {
-    border-bottom-color: transparent;
   }
 }

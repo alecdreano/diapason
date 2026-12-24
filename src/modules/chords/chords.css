@@ -74,8 +74,10 @@
   color: var(--ink-3);
   transition: color var(--t-fast);
 }
-.pcard-main:hover .pcard-hint {
-  color: var(--accent-deep);
+@media (hover: hover) {
+  .pcard-main:hover .pcard-hint {
+    color: var(--accent-deep);
+  }
 }
 .pcard-solution {
   display: flex;

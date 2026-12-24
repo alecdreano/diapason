@@ -24,11 +24,13 @@
     border-color var(--t-fast),
     transform var(--t-fast) var(--ease);
 }
-.mt-pill:hover,
-.mt-icon:hover,
-.mt-step:hover,
-.mt-tap:hover {
-  border-color: var(--ink);
+@media (hover: hover) {
+  .mt-pill:hover,
+  .mt-icon:hover,
+  .mt-step:hover,
+  .mt-tap:hover {
+    border-color: var(--ink);
+  }
 }
 .mt-pill:active,
 .mt-icon:active,
@@ -113,8 +115,10 @@
   transition: border-color var(--t-fast);
   min-width: 0;
 }
-.hm-metro input.mt-bpm-input:hover {
-  border-bottom-color: var(--line);
+@media (hover: hover) {
+  .hm-metro input.mt-bpm-input:hover {
+    border-bottom-color: var(--line);
+  }
 }
 .hm-metro input.mt-bpm-input:focus {
   outline: none;
@@ -186,9 +190,13 @@
   opacity: 0.6;
   pointer-events: none;
 }
-.mt-weight-g:hover .mt-weight,
 .mt-weight-g.grabbing .mt-weight {
   fill: var(--ink);
+}
+@media (hover: hover) {
+  .mt-weight-g:hover .mt-weight {
+    fill: var(--ink);
+  }
 }
 .mt-weight-g:focus-visible .mt-weight {
   stroke: var(--accent-deep);
@@ -509,9 +517,11 @@
   font: 400 20px / 1 var(--font-display);
   font-style: normal;
 }
-.ms-chips button:hover,
-.ms-seg button:hover {
-  border-color: var(--ink);
+@media (hover: hover) {
+  .ms-chips button:hover,
+  .ms-seg button:hover {
+    border-color: var(--ink);
+  }
 }
 .ms-chips button[aria-pressed='true'],
 .ms-seg button[aria-pressed='true'] {
