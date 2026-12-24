@@ -12,7 +12,7 @@ import { INITIAL_SELECTION, availableTypes, type Selection } from './selection';
 
 type Mode = 'explore' | 'gallery' | 'keys' | 'changes';
 
-export function ChordsModule({ initialMode = 'explore' }: { initialMode?: Mode }) {
+export function ChordsModule({ initialMode = 'gallery' }: { initialMode?: Mode }) {
   const { level } = usePreferences();
   const { t } = useI18n();
   const [mode, setMode] = useState<Mode>(initialMode);
@@ -35,17 +35,20 @@ export function ChordsModule({ initialMode = 'explore' }: { initialMode?: Mode }
     <>
       <div className="page-title">
         <h1>{t('chords.title')}</h1>
-        <Segmented
-          label={t('chords.section')}
-          value={mode}
-          onChange={setMode}
-          options={[
-            { value: 'explore', label: t('chords.mode.explore') },
-            { value: 'gallery', label: t('chords.mode.gallery') },
-            { value: 'keys', label: t('chords.mode.keys') },
-            { value: 'changes', label: t('chords.mode.changes') },
-          ]}
-        />
+        {/* Sur téléphone, les quatre sections se rangent en 2 × 2 (voir chords.css). */}
+        <div className="chord-sections">
+          <Segmented
+            label={t('chords.section')}
+            value={mode}
+            onChange={setMode}
+            options={[
+              { value: 'gallery', label: t('chords.mode.gallery') },
+              { value: 'explore', label: t('chords.mode.explore') },
+              { value: 'keys', label: t('chords.mode.keys') },
+              { value: 'changes', label: t('chords.mode.changes') },
+            ]}
+          />
+        </div>
       </div>
       {mode === 'explore' && <ChordExplorer selection={selection} onSelect={select} />}
       {mode === 'gallery' && (
@@ -53,6 +56,8 @@ export function ChordsModule({ initialMode = 'explore' }: { initialMode?: Mode }
           onOpen={(pc, type, positionId) => {
             setSelection({ root: COMMON_ROOTS[pc]!, type, positionId, from: null });
             setMode('explore');
+            // La carte touchée peut être tout en bas : l'explorateur s'ouvre depuis le haut de la page.
+            document.documentElement.scrollTop = 0;
           }}
         />
       )}

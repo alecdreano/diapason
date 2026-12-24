@@ -89,10 +89,12 @@ html.modal-open {
     color var(--t-fast),
     transform var(--t-base) var(--ease);
 }
-.modal-close:hover {
-  background: var(--ink);
-  color: var(--paper);
-  transform: rotate(90deg);
+@media (hover: hover) {
+  .modal-close:hover {
+    background: var(--ink);
+    color: var(--paper);
+    transform: rotate(90deg);
+  }
 }
 .modal-body {
   padding: var(--s-2) var(--s-5) var(--s-5);
@@ -180,11 +182,6 @@ html.modal-open {
   }
 }
 @media (hover: none) {
-  .modal-close:hover {
-    background: var(--surface);
-    color: var(--ink);
-    transform: none;
-  }
   .modal-close:active {
     background: var(--ink);
     color: var(--paper);
@@ -200,8 +197,10 @@ html.modal-open {
   .modal::backdrop {
     animation: none !important;
   }
-  .modal-close:hover {
-    transform: none;
+  @media (hover: hover) {
+    .modal-close:hover {
+      transform: none;
+    }
   }
 }
 
@@ -224,9 +223,9 @@ html.modal-open {
 }
 .modal[data-scene] .modal-panel {
   position: relative;
-  background: #0a0912;
-  border: 1px solid rgb(255 255 255 / 0.08);
-  color: #efeaf5;
+  background: var(--scene-bg);
+  border: 1px solid var(--scene-line);
+  color: var(--scene-ink);
 }
 .modal[data-scene] .modal-head {
   position: absolute;
@@ -238,13 +237,15 @@ html.modal-open {
   display: none;
 }
 .modal[data-scene] .modal-close {
-  background: rgb(255 255 255 / 0.07);
-  border-color: rgb(255 255 255 / 0.16);
-  color: #efeaf5;
+  background: color-mix(in srgb, var(--scene-ink) 7%, transparent);
+  border-color: var(--scene-line);
+  color: var(--scene-ink);
 }
-.modal[data-scene] .modal-close:hover {
-  background: #efeaf5;
-  color: #0a0912;
+@media (hover: hover) {
+  .modal[data-scene] .modal-close:hover {
+    background: var(--scene-ink);
+    color: var(--scene-bg);
+  }
 }
 .modal[data-scene] .modal-body {
   flex: 1;

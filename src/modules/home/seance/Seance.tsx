@@ -129,9 +129,10 @@ export function Seance() {
     // Étapes sans fin propre : un bouton « Suivant » en bas (celles à manches l'ont une fois les manches jouées).
     const showNext =
       !bridge && spec.id !== 'chord-intro' && spec.id !== 'scales' && (spec.id === 'improv' ? started : limit === null || reached);
+    const onScene = spec.id === 'alex' ? ' on-scene' : ''; // texte et boutons posés sur la scène sombre
     body = (
       <div className="sn" data-step={spec.id}>
-        <header className="sn-top">
+        <header className={'sn-top' + onScene}>
           <button
             type="button"
             className="btn ghost sn-prev"
@@ -159,7 +160,7 @@ export function Seance() {
           {close}
         </header>
         {!bridge && (
-          <div className="sn-title-row">
+          <div className={'sn-title-row' + onScene}>
             {!bridge && (
               <span className="sn-phase">
                 {t(`seance.phase-${phaseOf(spec)}`)} · {t('seance.progress', { n, m })}
@@ -173,7 +174,7 @@ export function Seance() {
             )}
           </div>
         )}
-        {hint && <p className="sn-hint">{t(hint)}</p>}
+        {hint && <p className={'sn-hint' + onScene}>{t(hint)}</p>}
         <FootContext.Provider value={foot}>
           <EmbedContext.Provider value={embed}>
             <div className="sn-body sn-embed hl-content" data-step={spec.id} data-done={reached || undefined} key={index}>
@@ -193,7 +194,7 @@ export function Seance() {
           </EmbedContext.Provider>
         </FootContext.Provider>
         {!bridge && (
-          <footer className="sn-foot" ref={setFoot}>
+          <footer className={'sn-foot' + onScene} ref={setFoot}>
             {showNext && (
               <button type="button" className="btn primary sn-next" onClick={advance}>
                 {t('seance.next')}

@@ -218,6 +218,7 @@ describe('application : routes', () => {
       import('@/modules/learn/LearnModule'),
       import('@/modules/songs/SongsModule'),
       import('@/modules/technique/TechniqueModule'),
+      import('@/modules/theorie/TheorieModule'),
       import('@/app/Diagnostic'),
     ]);
     const { App } = await import('@/app/App');
@@ -236,6 +237,7 @@ describe('application : routes', () => {
       '/gammes': 'Les gammes',
       '/rythme': 'Le rythme',
       '/intervalles': 'Les intervalles',
+      '/theorie': 'Théorie',
       '/technique': 'La technique',
       '/morceaux': 'Les morceaux',
     };
@@ -273,10 +275,16 @@ describe('application : routes', () => {
   it('tous les outils du registre sont livrés et ont une route', () => {
     expect(MODULES.every((m) => m.ready)).toBe(true);
   });
-  it('la navigation propose un lien par outil', async () => {
+  it('la navigation a trois onglets, et les pages Dictionnaires / Leçons mènent à tous les outils', async () => {
     await route('#/');
-    const nav = screen.getByRole('navigation', { name: 'Outils' });
-    expect(within(nav).getAllByRole('link')).toHaveLength(MODULES.length);
+    expect(within(screen.getByRole('navigation', { name: 'Navigation principale' })).getAllByRole('link')).toHaveLength(3);
+    const found: (string | null)[] = [];
+    for (const hub of ['#/dictionnaires', '#/lecons']) {
+      cleanup();
+      await route(hub);
+      found.push(...[...document.querySelectorAll('.hub-list a')].map((a) => a.getAttribute('href')));
+    }
+    expect(found.sort()).toEqual(MODULES.map((m) => '#' + m.path).sort());
   });
   it('une adresse inconnue affiche la page « introuvable » avec les liens utiles', async () => {
     await route('#/nimportequoi');
@@ -316,7 +324,7 @@ describe('application : routes', () => {
       .map((b) => b.textContent);
 
   it('accords : niveau intermédiaire par défaut, puis débutant (moins de types) et avancé (tous)', async () => {
-    await route('#/accords');
+    await route('#/accords/explorer');
     expect(typeLabels()).toEqual([
       'Majeur',
       'Mineur',
@@ -335,7 +343,7 @@ describe('application : routes', () => {
     expect(within(typeGroup()).getByRole('button', { name: 'Neuvième' })).toBeTruthy();
   });
   it("accords : on choisit la note puis l'altération", async () => {
-    await route('#/accords');
+    await route('#/accords/explorer');
     openPill('Fondamentale');
     fireEvent.click(within(screen.getByRole('group', { name: 'Note' })).getByRole('button', { name: 'Fa' }));
     fireEvent.click(accidental('♯'));
@@ -347,15 +355,20 @@ describe('application : routes', () => {
   });
   it('accords : baisser le niveau ramène un type trop avancé à « majeur »', async () => {
     window.localStorage.setItem('diapason.level', '3');
-    await route('#/accords');
+    await route('#/accords/explorer');
     fireEvent.click(within(typeGroup()).getByRole('button', { name: 'Neuvième' }));
     expect(within(typeGroup()).getByRole('button', { name: 'Neuvième' }).getAttribute('aria-pressed')).toBe('true');
     setLevelTo('Intermédiaire');
     expect(within(typeGroup()).getByRole('button', { name: 'Majeur' }).getAttribute('aria-pressed')).toBe('true');
   });
+  it('accords : on arrive sur la galerie, première des quatre sections', async () => {
+    await route('#/accords');
+    const sections = within(screen.getByRole('group', { name: 'Section' })).getAllByRole('button');
+    expect(sections.map((b) => b.textContent)).toEqual(['Galerie', 'Explorer', 'Tonalités', 'Changements']);
+    expect(sections[0]!.getAttribute('aria-pressed')).toBe('true');
+  });
   it('galerie : position « Toutes » par défaut, en premier', async () => {
     await route('#/accords');
-    fireEvent.click(screen.getByRole('button', { name: 'Galerie' }));
     openPill('Type de position');
     const buttons = within(screen.getByRole('group', { name: 'Type de position' })).getAllByRole('button');
     expect(buttons[0]!.textContent).toBe('Toutes');
@@ -427,6 +440,22 @@ describe("parcours d'accueil", () => {
     expect(screen.queryByText('A quick tour of the app?')).toBeNull();
     expect(screen.queryByText('Your tools')).toBeNull();
   });
+  it('ne présélectionne rien : seul un choix fait est surligné', async () => {
+    await open();
+    const marked = () => document.querySelectorAll('.ob-card.sel, .ob-card[aria-pressed="true"], .ob-card[aria-checked="true"]');
+    expect(marked()).toHaveLength(0);
+    fireEvent.click(screen.getByRole('button', { name: 'Français' }));
+    expect(marked()).toHaveLength(0);
+    fireEvent.click(screen.getByRole('button', { name: 'Sombre' }));
+    expect(marked()).toHaveLength(1);
+    fireEvent.click(screen.getByRole('button', { name: 'Continuer' }));
+    expect(marked()).toHaveLength(0);
+    fireEvent.click(screen.getByRole('button', { name: 'Continuer' }));
+    expect(marked()).toHaveLength(0);
+    fireEvent.click(screen.getByRole('button', { name: /Retour/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Retour/ }));
+    expect(marked()).toHaveLength(1);
+  });
   it('la visite guidée se lance depuis l’en-tête, se parcourt puis se termine', async () => {
     await open();
     fireEvent.click(screen.getByRole('button', { name: 'Passer' })); // pas de tour ici : on le lance depuis l'en-tête
@@ -455,31 +484,17 @@ describe("parcours d'accueil", () => {
     expect(window.localStorage.getItem('diapason.tutorial')).toBe('"skipped"');
     expect(screen.queryByText(/Épingle jusqu’à 4 outils/)).toBeNull();
   });
-  it.each([
-    ['mobile', true],
-    ['ordinateur', false],
-  ])('chaque cible de la visite guidée (%s) existe encore dans l’app (sinon : adapter tourLogic.ts)', async (_, compact) => {
-    const { tourStepsFor } = await import('@/app/tourLogic');
+  it('chaque cible de la visite guidée existe encore dans l’app (sinon : adapter tourLogic.ts)', async () => {
+    const { TOUR_STEPS } = await import('@/app/tourLogic');
     const { App } = await import('@/app/App');
-    window.matchMedia = ((q: string) => ({
-      matches: compact && q.includes('860'),
-      media: q,
-      addEventListener() {},
-      removeEventListener() {},
-    })) as never;
-    try {
-      for (const step of tourStepsFor(compact).filter((s) => s.target)) {
-        window.location.hash = '#' + step.route;
-        const { unmount } = render(<App />);
-        await act(async () => {
-          await new Promise((r) => setTimeout(r, 50));
-        });
-        expect(document.querySelector(step.target!), `${step.id} : ${step.target}`).not.toBeNull();
-        unmount();
-      }
-    } finally {
-      // @ts-expect-error jsdom n'a pas matchMedia : on retire le faux
-      delete window.matchMedia;
+    for (const step of TOUR_STEPS.filter((s) => s.target)) {
+      window.location.hash = '#' + step.route;
+      const { unmount } = render(<App />);
+      await act(async () => {
+        await new Promise((r) => setTimeout(r, 50));
+      });
+      expect(document.querySelector(step.target!), `${step.id} : ${step.target}`).not.toBeNull();
+      unmount();
     }
   });
   it('Échap quitte la visite', async () => {

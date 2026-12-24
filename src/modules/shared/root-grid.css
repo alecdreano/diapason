@@ -42,8 +42,10 @@
 .rg-key.flat {
   background: color-mix(in srgb, var(--ink) 10%, var(--paper));
 }
-.rg-key:hover {
-  border-color: var(--ink);
+@media (hover: hover) {
+  .rg-key:hover {
+    border-color: var(--ink);
+  }
 }
 .rg-key:active,
 .rg-key[aria-pressed='true'] {
@@ -53,11 +55,6 @@
 }
 .rg-key:active {
   transform: scale(0.96);
-}
-@media (hover: none) {
-  .rg-key:hover {
-    border-color: var(--line);
-  }
 }
 @media (max-height: 760px) {
   .rg-key {

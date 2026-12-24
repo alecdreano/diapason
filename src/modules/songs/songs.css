@@ -49,8 +49,10 @@
     border-color var(--t-fast) var(--ease),
     background var(--t-base);
 }
-.sg-card:hover {
-  border-color: var(--ink);
+@media (hover: hover) {
+  .sg-card:hover {
+    border-color: var(--ink);
+  }
 }
 .sg-card.known {
   background: var(--paper);
@@ -89,8 +91,10 @@
   font-size: var(--fs-small);
   text-decoration: none;
 }
-.sg-back:hover {
-  color: var(--accent-deep);
+@media (hover: hover) {
+  .sg-back:hover {
+    color: var(--accent-deep);
+  }
 }
 .sg-sub {
   color: var(--ink-2);
@@ -221,8 +225,10 @@
   text-align: center;
   color: var(--ink);
 }
-.sg-bpm-input:hover {
-  border-bottom-color: var(--line);
+@media (hover: hover) {
+  .sg-bpm-input:hover {
+    border-bottom-color: var(--line);
+  }
 }
 .sg-bpm-input:focus {
   outline: none;

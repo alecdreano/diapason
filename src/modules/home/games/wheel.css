@@ -72,9 +72,11 @@
   color: var(--ink-3);
   text-align: center;
 }
-.rw-item:hover:not(:disabled) {
-  border-color: var(--accent);
-  transform: translate(-50%, -50%) scale(1.05);
+@media (hover: hover) {
+  .rw-item:hover:not(:disabled) {
+    border-color: var(--accent);
+    transform: translate(-50%, -50%) scale(1.05);
+  }
 }
 .rw-item:active:not(:disabled) {
   background: var(--ink);
@@ -258,8 +260,15 @@
   color: var(--ink-2);
   font: 500 12px var(--font-ui);
 }
-.rw-replay:hover {
-  border-color: var(--ink);
+@media (hover: hover) {
+  .rw-replay:hover {
+    border-color: var(--ink);
+  }
+}
+@media (pointer: coarse), (max-width: 640px) {
+  .rw-replay {
+    min-height: 44px;
+  }
 }
 
 /* Degrés : la tonalité sous le bouton d'écoute, un peu plus petite pour ne pas toucher les cases voisines */
@@ -304,12 +313,16 @@
   background: var(--accent);
   transition: width var(--t-slow) var(--ease);
 }
-.g-rec-opt:hover {
-  border-color: var(--ink);
-  transform: translateY(-3px);
+@media (hover: hover) {
+  .g-rec-opt:hover {
+    border-color: var(--ink);
+    transform: translateY(-3px);
+  }
 }
-.g-rec-opt:hover::after {
-  width: 100%;
+@media (hover: hover) {
+  .g-rec-opt:hover::after {
+    width: 100%;
+  }
 }
 .g-rec-opt:active {
   transform: scale(0.98);
@@ -352,15 +365,6 @@
 .g-rec-opt-blurb {
   color: var(--ink-2);
   font-size: var(--fs-small);
-}
-@media (hover: none) {
-  .g-rec-opt:hover {
-    transform: none;
-    border-color: var(--line);
-  }
-  .g-rec-opt:hover::after {
-    width: 0;
-  }
 }
 /* Téléphone : une colonne, chaque carte en ligne (icône à gauche, texte, flèche) */
 @media (max-width: 560px) {

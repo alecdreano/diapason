@@ -180,9 +180,11 @@
     transform var(--t-fast) var(--ease),
     background var(--t-base);
 }
-.g-rec-play:hover:not(:disabled) {
-  background: var(--accent-deep);
-  border-color: var(--accent-deep);
+@media (hover: hover) {
+  .g-rec-play:hover:not(:disabled) {
+    background: var(--accent-deep);
+    border-color: var(--accent-deep);
+  }
 }
 .g-rec-play:active:not(:disabled) {
   transform: scale(0.95);
@@ -394,9 +396,11 @@
   animation: g-rec-rise var(--t-base) var(--ease) both;
   animation-delay: calc(var(--i) * 40ms);
 }
-.g-rec-pill:hover:not(:disabled) {
-  background: var(--accent-soft);
-  border-color: var(--accent-deep);
+@media (hover: hover) {
+  .g-rec-pill:hover:not(:disabled) {
+    background: var(--accent-soft);
+    border-color: var(--accent-deep);
+  }
 }
 .g-rec-pill:active:not(:disabled) {
   transform: scale(0.97);
@@ -497,7 +501,8 @@
   background: var(--ok);
   color: var(--paper);
 }
-.g-rec-slot[data-state='ok'] .g-rec-slotn {
+.g-rec-slot[data-state='ok'] .g-rec-slotn,
+.g-rec-slot[data-state='ok'] .g-rec-slotch {
   color: var(--paper);
 }
 .g-rec-slot[data-state='ko'] {
@@ -529,9 +534,11 @@
     color var(--t-base),
     transform var(--t-fast) var(--ease);
 }
-.g-rec-roman:hover {
-  background: var(--accent-soft);
-  border-color: var(--accent-deep);
+@media (hover: hover) {
+  .g-rec-roman:hover {
+    background: var(--accent-soft);
+    border-color: var(--accent-deep);
+  }
 }
 .g-rec-roman:active {
   transform: scale(0.95);
@@ -668,8 +675,10 @@
   color: var(--ink-2);
   font-size: var(--fs-small);
 }
-.g-rec-back-link:hover {
-  color: var(--accent-deep);
+@media (hover: hover) {
+  .g-rec-back-link:hover {
+    color: var(--accent-deep);
+  }
 }
 .g-rec-crumb {
   display: inline-flex;
@@ -684,9 +693,11 @@
     background var(--t-fast),
     color var(--t-fast);
 }
-.g-rec-crumb:hover {
-  background: var(--ink);
-  color: var(--paper);
+@media (hover: hover) {
+  .g-rec-crumb:hover {
+    background: var(--ink);
+    color: var(--paper);
+  }
 }
 .g-rec-crumb b {
   font-weight: 600;
@@ -736,10 +747,12 @@
   border-radius: var(--r-pill);
   font-weight: 600;
 }
-.g-rec-start .g-rec-startbtn:hover {
-  background: var(--paper);
-  border-color: var(--paper);
-  color: var(--ink);
+@media (hover: hover) {
+  .g-rec-start .g-rec-startbtn:hover {
+    background: var(--paper);
+    border-color: var(--paper);
+    color: var(--ink);
+  }
 }
 .g-rec-front .g-rec-tag,
 .g-rec-front .g-rec-key {
@@ -753,10 +766,12 @@
   border-color: var(--accent);
   color: var(--on-color);
 }
-.g-rec-front .g-rec-play:hover:not(:disabled) {
-  background: var(--paper);
-  border-color: var(--paper);
-  color: var(--ink);
+@media (hover: hover) {
+  .g-rec-front .g-rec-play:hover:not(:disabled) {
+    background: var(--paper);
+    border-color: var(--paper);
+    color: var(--ink);
+  }
 }
 .g-rec-front .g-rec-play[data-playing='true'] {
   background: var(--paper);
@@ -1065,43 +1080,6 @@
 .g-rec-slots {
   overscroll-behavior-x: contain;
   -webkit-overflow-scrolling: touch;
-}
-@media (hover: none) {
-  .g-rec-pill:hover:not(:disabled) {
-    background: none;
-    border-color: var(--ink);
-  }
-  .g-rec-pill[aria-pressed='true']:hover:not(:disabled) {
-    background: var(--ink);
-  }
-  .g-rec-pill[data-state='ok']:hover:not(:disabled) {
-    background: var(--ok);
-    border-color: var(--ok);
-  }
-  .g-rec-roman:hover {
-    background: none;
-    border-color: var(--ink);
-  }
-  .g-rec-crumb:hover {
-    background: none;
-    color: inherit;
-  }
-  .g-rec-front .g-rec-play:hover:not(:disabled),
-  .g-rec-play:hover:not(:disabled) {
-    background: var(--accent);
-    border-color: var(--accent);
-    color: var(--on-color);
-  }
-  .g-rec-front .g-rec-play[data-playing='true']:hover:not(:disabled) {
-    background: var(--paper);
-    border-color: var(--paper);
-    color: var(--ink);
-  }
-  .g-rec-start .g-rec-startbtn:hover {
-    background: var(--accent);
-    border-color: var(--accent);
-    color: var(--on-color);
-  }
 }
 @media (pointer: coarse), (max-width: 640px) {
   .g-rec .btn,

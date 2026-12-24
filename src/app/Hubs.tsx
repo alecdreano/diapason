@@ -1,21 +1,22 @@
 import { useI18n } from '@/i18n';
+import { MODULES, type ModuleInfo } from '@/modules/registry';
 import { href } from './router';
 
-export type HubId = 'dictionaries' | 'lessons';
+export type HubId = ModuleInfo['section'];
 
-/** Pages intermédiaires de la barre du bas : un point d'entrée par famille de sections. */
-const HUBS: Record<HubId, readonly { id: string; path: string }[]> = {
-  dictionaries: [
-    { id: 'chords', path: '/accords' },
-    { id: 'scales', path: '/gammes' },
-    { id: 'intervals', path: '/intervalles' },
-  ],
-  lessons: [
-    { id: 'learn', path: '/bases' },
-    { id: 'technique', path: '/technique' },
-    { id: 'songs', path: '/morceaux' },
-  ],
+/** Pictogrammes au trait des cartes (grand écran), par identifiant d'outil ; un outil sans pictogramme reste lisible. */
+const CARD_ICONS: Record<string, string> = {
+  chords: 'M6 4h12M6 4v16M10 4v16M14 4v16M18 4v16M6 9h12M6 14h12M6 20h12',
+  scales: 'M4 20h4v-4h4v-4h4V8h4',
+  intervals: 'M7 18a2.5 2.5 0 100-.1M17 8a2.5 2.5 0 100-.1M9 16l6-6',
+  learn: 'M5 4h12a2 2 0 012 2v14H7a2 2 0 01-2-2V4zM9 8h6M9 12h6',
+  theory: 'M12 3a6 6 0 00-3 11v3h6v-3a6 6 0 00-3-11zM10 21h4',
+  technique: 'M12 4l-6 16h12L12 4zM12 14l4-7',
+  songs: 'M9 18V5l10-2v13M9 18a3 2.5 0 11-6 0 3 2.5 0 016 0zM19 16a3 2.5 0 11-6 0 3 2.5 0 016 0z',
 };
+
+/** Les outils d'une famille, dans l'ordre du registre. */
+const entriesOf = (id: HubId) => MODULES.filter((m) => m.ready && m.section === id);
 
 export function Hub({ id }: { id: HubId }) {
   const { t } = useI18n();
@@ -26,9 +27,12 @@ export function Hub({ id }: { id: HubId }) {
         <p className="lede">{t(`app.hub.${id}.lede`)}</p>
       </div>
       <ul className="hub-list">
-        {HUBS[id].map((e) => (
+        {entriesOf(id).map((e) => (
           <li key={e.id}>
             <a href={href(e.path)}>
+              <svg className="hub-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d={CARD_ICONS[e.id]} />
+              </svg>
               <b>{t(`app.nav.${e.id}.title`)}</b>
               <span>{t(`app.nav.${e.id}.desc`)}</span>
             </a>
@@ -39,13 +43,19 @@ export function Hub({ id }: { id: HubId }) {
   );
 }
 
-/** Quelle entrée de la barre du bas est active pour cette adresse. */
-export type TabId = 'home' | 'dictionaries' | 'lessons';
+/** Quel onglet est actif pour cette adresse. */
+export type TabId = 'home' | HubId;
+/** Adresses d'une famille qui ne sont pas celles d'un outil du registre (pages hub, anciennes adresses). */
+const EXTRA_ROOTS: Record<HubId, readonly string[]> = {
+  dictionaries: ['/dictionnaires', '/tonalites'],
+  lessons: ['/lecons', '/rythme'],
+};
 export function tabFor(path: string): TabId {
   const root = '/' + (path.split('/')[1] ?? '');
-  if (['/dictionnaires', '/accords', '/tonalites', '/gammes', '/intervalles'].includes(root)) return 'dictionaries';
-  if (['/lecons', '/bases', '/technique', '/rythme', '/morceaux'].includes(root)) return 'lessons';
-  return 'home';
+  const hit = (['dictionaries', 'lessons'] as const).find(
+    (id) => EXTRA_ROOTS[id].includes(root) || entriesOf(id).some((m) => m.path === root),
+  );
+  return hit ?? 'home';
 }
 
 const TABS: { id: TabId; path: string; icon: string }[] = [
@@ -54,6 +64,7 @@ const TABS: { id: TabId; path: string; icon: string }[] = [
   { id: 'lessons', path: '/lecons', icon: 'M3 9l9-5 9 5-9 5-9-5zM7 11.5V16c0 1.5 2.2 3 5 3s5-1.5 5-3v-4.5' },
 ];
 
+/** Les trois onglets : en bas sur téléphone, dans l'en-tête sur grand écran (styles dans global.css). */
 export function TabBar({ path }: { path: string }) {
   const { t } = useI18n();
   const cur = tabFor(path);

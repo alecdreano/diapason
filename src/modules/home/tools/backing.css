@@ -91,9 +91,11 @@
     border-color var(--t-fast),
     transform var(--t-base) var(--ease);
 }
-.bk-card:hover {
-  border-color: var(--accent);
-  transform: translateY(-2px);
+@media (hover: hover) {
+  .bk-card:hover {
+    border-color: var(--accent);
+    transform: translateY(-2px);
+  }
 }
 .bk-card.sel {
   border-color: var(--accent-deep);
@@ -525,16 +527,6 @@
 /* Le bouton de retour ne passe jamais sur deux lignes */
 .bk-back {
   white-space: nowrap;
-}
-
-/* Alex's mode : une carte à part dans le choix du style, puis un écran très calme (deux accords, rien d'autre) */
-.bk-alex-card {
-  grid-column: 1 / -1;
-  min-height: 0;
-  border-color: var(--accent-deep);
-}
-.bk-alex-card b {
-  color: var(--accent-deep);
 }
 
 .bk-sounds {

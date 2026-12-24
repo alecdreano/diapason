@@ -125,3 +125,39 @@ describe('contrastes : cas connus', () => {
     expect(contrast(token(dark, '--ink')!, token(dark, '--accent-soft')!)).toBeGreaterThanOrEqual(4.5);
   });
 });
+
+describe('scènes sombres plein cadre (Alex’s mode) : lisibles dans les deux thèmes', () => {
+  const global = readFileSync('src/styles/global.css', 'utf8');
+  const i = global.indexOf('.on-scene {');
+  const onScene = global.slice(i, global.indexOf('}', i));
+  /** Valeur d’un jeton tel que `.on-scene` le remplace (toujours par un jeton de scène, défini une seule fois). */
+  const scene = (name: string): string => {
+    const ref = new RegExp(`${name}:\\s*var\\((--scene-[a-z0-9-]+)\\)`).exec(onScene)?.[1];
+    expect(ref, `${name} doit être remplacé sur la scène`).toBeTruthy();
+    return token(light, ref!)!;
+  };
+  it('tous les jetons des textes et boutons sont remplacés, et aucun ne dépend du thème', () => {
+    for (const n of [
+      '--ink',
+      '--ink-2',
+      '--ink-3',
+      '--paper',
+      '--paper-2',
+      '--surface',
+      '--line',
+      '--accent-soft',
+      '--accent-deep',
+      '--on-color',
+    ])
+      expect(scene(n), n).toMatch(/^#/);
+    expect(dark).not.toContain('--scene-');
+  });
+  it('texte courant, secondaire et d’accent lisibles sur le fond et au toucher (≥ 4,5:1)', () => {
+    for (const bg of ['--paper', '--accent-soft'])
+      for (const fg of ['--ink', '--ink-2', '--accent-deep'])
+        expect(contrast(scene(fg), scene(bg)), `${fg} sur ${bg}`).toBeGreaterThanOrEqual(4.5);
+  });
+  it('bouton plein (« Suivant ») et bouton survolé : texte sombre sur fond clair ou accent', () => {
+    for (const bg of ['--ink', '--accent-deep']) expect(contrast(scene('--paper'), scene(bg)), bg).toBeGreaterThanOrEqual(4.5);
+  });
+});

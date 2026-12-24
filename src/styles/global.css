@@ -153,35 +153,6 @@ h3 {
 .logo-mark circle {
   fill: var(--accent);
 }
-.hdr nav {
-  display: flex;
-  gap: 20px;
-  font-size: var(--fs-small);
-  color: var(--ink-3);
-  white-space: nowrap;
-}
-.hdr .seg button {
-  white-space: nowrap;
-}
-.hdr nav a,
-.hdr nav span {
-  color: inherit;
-  text-decoration: none;
-  padding-bottom: 2px;
-  border-bottom: 1px solid transparent;
-}
-.hdr nav a:hover {
-  color: var(--ink);
-}
-.hdr nav a[aria-current='page'] {
-  color: var(--ink);
-  border-color: var(--accent-deep);
-}
-.hdr nav span {
-  opacity: 0.55;
-  cursor: default;
-}
-
 /* Pages intermédiaires (Dictionnaires, Leçons) */
 .hub-list {
   list-style: none;
@@ -205,8 +176,40 @@ h3 {
   -webkit-tap-highlight-color: transparent;
   transition: border-color var(--t-fast);
 }
-.hub-list a:hover {
-  border-color: var(--ink);
+/* Les pictogrammes des cartes n'apparaissent que sur grand écran (règle avant la requête média, qui l'emporte). */
+.hub-icon {
+  display: none;
+}
+
+/* Grand écran : les familles côte à côte, des cartes plus hautes. */
+@media (min-width: 641px) {
+  .hub-list {
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: var(--s-4);
+  }
+  .hub-list a {
+    min-height: 168px;
+    gap: var(--s-2);
+  }
+  .hub-icon {
+    display: block;
+    width: 32px;
+    height: 32px;
+    margin-bottom: auto;
+    fill: none;
+    stroke: var(--accent-deep);
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .hub-list span {
+    padding-right: 0;
+  }
+}
+@media (hover: hover) {
+  .hub-list a:hover {
+    border-color: var(--ink);
+  }
 }
 .hub-list a:active {
   background: var(--accent-soft);
@@ -221,9 +224,122 @@ h3 {
   padding-right: var(--s-6);
 }
 
-/* Barre du bas (téléphone) : l'accueil et les deux familles de pages, toujours à un appui */
+/* Onglets : l'accueil et les deux familles de pages, toujours à un appui. En bas sur téléphone, au centre de l'en-tête sur grand écran. */
 .tabbar {
-  display: none;
+  display: flex;
+  gap: 4px;
+  border: 1px solid color-mix(in srgb, var(--ink) 12%, transparent);
+}
+.tabbar a {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ink-3);
+  text-decoration: none;
+  font-weight: 500;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background var(--t-base) var(--ease),
+    color var(--t-base) var(--ease);
+}
+@media (hover: hover) {
+  .tabbar a:hover {
+    color: var(--ink);
+  }
+}
+.tabbar a[aria-current='page'] {
+  color: var(--accent-deep);
+}
+/* Libellé en encre : le vermillon sur la pastille douce ne fait que 4,1:1 */
+.tabbar a[aria-current='page'] span {
+  color: var(--ink);
+}
+/* La pastille glisse d'un onglet à l'autre avec un petit rebond ; l'icône de l'onglet choisi « pop » */
+.tabbar-pill {
+  position: absolute;
+  background: var(--accent-soft);
+  transform: translateX(calc(var(--i, 0) * (100% + 4px)));
+  transition: transform 460ms cubic-bezier(0.34, 1.35, 0.64, 1);
+}
+.tabbar a[aria-current='page'] svg {
+  animation: tab-pop 420ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+@keyframes tab-pop {
+  0% {
+    transform: scale(0.8) translateY(3px);
+  }
+  100% {
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tabbar-pill {
+    transition: none;
+  }
+  .tabbar a[aria-current='page'] svg {
+    animation: none;
+  }
+}
+.tabbar svg {
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+@media (min-width: 861px), (min-width: 641px) and (not (pointer: coarse)) {
+  .hdr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  }
+  .hdr .logo {
+    justify-self: start;
+  }
+  .hdr-actions {
+    justify-self: end;
+  }
+  /* Sur ordinateur : de simples noms dans l'en-tête, soulignés en vermillon pour la page courante (ni boîte ni pictogramme). */
+  .tabbar {
+    gap: var(--s-5);
+    border: 0;
+    white-space: nowrap;
+  }
+  .tabbar a {
+    flex: none;
+    min-height: 40px;
+    font-size: var(--fs-small);
+    font-weight: 400;
+  }
+  .tabbar a span {
+    padding-bottom: 2px;
+    border-bottom: 1px solid transparent;
+  }
+  .tabbar a[aria-current='page'] span {
+    border-color: var(--accent-deep);
+  }
+  .tabbar svg,
+  .tabbar-pill {
+    display: none;
+  }
+}
+/* Fenêtre d'ordinateur étroite : quatre cartes se rangent en deux fois deux, pas en trois plus une. */
+@media (min-width: 641px) and (max-width: 1100px) {
+  .hub-list:has(> li:nth-child(4)) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+/* Fenêtre d'ordinateur étroite : le bouton Réglages ne garde que son icône. */
+@media (min-width: 861px) and (max-width: 1040px) {
+  .hdr {
+    gap: var(--s-3);
+  }
+  .hdr .settings-label {
+    display: none;
+  }
 }
 
 /* Contrôles */
@@ -240,9 +356,11 @@ h3 {
     background var(--t-base),
     color var(--t-base);
 }
-.btn:hover:not(:disabled) {
-  background: var(--accent-deep);
-  border-color: var(--accent-deep);
+@media (hover: hover) {
+  .btn:hover:not(:disabled) {
+    background: var(--accent-deep);
+    border-color: var(--accent-deep);
+  }
 }
 .btn:active:not(:disabled) {
   transform: scale(0.97);
@@ -251,10 +369,12 @@ h3 {
   background: none;
   color: var(--ink);
 }
-.btn.ghost:hover:not(:disabled) {
-  background: var(--ink);
-  color: var(--paper);
-  border-color: var(--ink);
+@media (hover: hover) {
+  .btn.ghost:hover:not(:disabled) {
+    background: var(--ink);
+    color: var(--paper);
+    border-color: var(--ink);
+  }
 }
 .seg {
   display: inline-flex;
@@ -293,8 +413,10 @@ h3 {
     background var(--t-base),
     color var(--t-base);
 }
-.chip:hover {
-  border-color: var(--ink);
+@media (hover: hover) {
+  .chip:hover {
+    border-color: var(--ink);
+  }
 }
 .chip[aria-pressed='true'] {
   background: var(--ink);
@@ -373,12 +495,16 @@ h3 {
   text-decoration: none;
   transition: padding var(--t-base) var(--ease);
 }
-.idx a:hover {
-  padding-left: var(--s-3);
+@media (hover: hover) {
+  .idx a:hover {
+    padding-left: var(--s-3);
+  }
 }
-.idx a:hover .ar {
-  color: var(--accent-deep);
-  transform: translateX(6px);
+@media (hover: hover) {
+  .idx a:hover .ar {
+    color: var(--accent-deep);
+    transform: translateX(6px);
+  }
 }
 .idx .n {
   font-size: var(--fs-small);
@@ -498,8 +624,10 @@ h3 {
 .fb-pos.clickable {
   cursor: pointer;
 }
-.fb-pos.clickable:hover .fb-hit {
-  fill: var(--accent-soft);
+@media (hover: hover) {
+  .fb-pos.clickable:hover .fb-hit {
+    fill: var(--accent-soft);
+  }
 }
 .fb-dot {
   fill: var(--ink);
@@ -510,8 +638,10 @@ h3 {
   transform-box: fill-box;
   transform-origin: center;
 }
-.fb-pos.clickable:hover .fb-dot {
-  transform: scale(1.12);
+@media (hover: hover) {
+  .fb-pos.clickable:hover .fb-dot {
+    transform: scale(1.12);
+  }
 }
 .fb-label {
   fill: var(--paper);
@@ -643,9 +773,11 @@ h3 {
     color var(--t-fast),
     transform var(--t-fast) var(--ease);
 }
-.answer:hover:not(:disabled) {
-  background: var(--ink);
-  color: var(--paper);
+@media (hover: hover) {
+  .answer:hover:not(:disabled) {
+    background: var(--ink);
+    color: var(--paper);
+  }
 }
 .answer:active:not(:disabled) {
   transform: scale(0.96);
@@ -700,24 +832,22 @@ footer.foot {
   margin-top: var(--s-8);
 }
 
-@media (max-width: 860px) {
+/* Barre du bas : téléphone et écran tactile étroit seulement. Sur ordinateur, les onglets restent en haut, même dans une fenêtre étroite. */
+@media (max-width: 640px), (max-width: 860px) and (pointer: coarse) {
   :root {
     --tabbar-h: 70px;
   }
   /* Barre flottante « verre dépoli » : pastille translucide qui floute la page derrière elle */
   .tabbar {
     position: fixed;
-    z-index: 40;
+    z-index: var(--z-nav);
     left: 50%;
     bottom: calc(var(--safe-bottom) * 0.5 + 4px);
     transform: translateX(-50%);
     width: min(calc(100% - 24px), 420px);
-    display: flex;
-    gap: 4px;
     padding: 6px;
     border-radius: 30px;
     background: color-mix(in srgb, var(--paper) 94%, transparent);
-    border: 1px solid color-mix(in srgb, var(--ink) 12%, transparent);
   }
   @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
     .tabbar {
@@ -727,82 +857,29 @@ footer.foot {
     }
   }
   .tabbar a {
-    flex: 1;
-    display: flex;
     flex-direction: column;
-    align-items: center;
-    justify-content: center;
     gap: 2px;
     min-height: 54px;
     border-radius: 24px;
-    color: var(--ink-3);
-    text-decoration: none;
-    font: 500 11px var(--font-ui);
-    -webkit-tap-highlight-color: transparent;
-    transition:
-      background var(--t-base) var(--ease),
-      color var(--t-base) var(--ease);
+    font-size: 11px;
   }
-  .tabbar a {
-    position: relative;
-    z-index: 1;
-  }
-  .tabbar a[aria-current='page'] {
-    color: var(--accent-deep);
-  }
-  /* Libellé en encre : le vermillon sur la pastille douce ne fait que 4,1:1 */
-  .tabbar a[aria-current='page'] span {
-    color: var(--ink);
-  }
-  /* La pastille glisse d'un onglet à l'autre avec un petit rebond ; l'icône de l'onglet choisi « pop » */
   .tabbar-pill {
-    position: absolute;
     top: 6px;
     bottom: 6px;
     left: 6px;
     width: calc((100% - 12px - 8px) / 3);
     border-radius: 24px;
-    background: var(--accent-soft);
-    transform: translateX(calc(var(--i, 0) * (100% + 4px)));
-    transition: transform 460ms cubic-bezier(0.34, 1.35, 0.64, 1);
-  }
-  .tabbar a[aria-current='page'] svg {
-    animation: tab-pop 420ms cubic-bezier(0.34, 1.56, 0.64, 1);
-  }
-  @keyframes tab-pop {
-    0% {
-      transform: scale(0.8) translateY(3px);
-    }
-    100% {
-      transform: none;
-    }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .tabbar-pill {
-      transition: none;
-    }
-    .tabbar a[aria-current='page'] svg {
-      animation: none;
-    }
   }
   .tabbar svg {
     width: 24px;
     height: 24px;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 1.7;
-    stroke-linecap: round;
-    stroke-linejoin: round;
   }
   .wrap {
     padding-bottom: calc(72px + var(--safe-bottom));
   }
-  /* En-tête : logo + Réglages sur une ligne, puis une barre d'onglets qui défile (l'onglet courant est centré par App.tsx). */
-  .hdr {
-    flex-wrap: wrap;
-    gap: var(--s-1) var(--s-4);
-    padding: var(--s-3) 0 0;
-  }
+}
+@media (max-width: 860px) {
+  /* En-tête : logo + Réglages sur une ligne (les onglets sont en bas). */
   .logo {
     display: inline-flex;
     align-items: center;
@@ -813,8 +890,6 @@ footer.foot {
     padding-block: 10px;
   }
   .hdr {
-    flex-wrap: nowrap;
-    justify-content: space-between;
     padding: var(--s-3) 0;
   }
   .settings-label {
@@ -831,9 +906,6 @@ footer.foot {
     height: 44px;
     justify-content: center;
     padding: 0;
-  }
-  .hdr nav {
-    display: none;
   }
   .page-title {
     padding: var(--s-5) 0 var(--s-4);
@@ -984,9 +1056,11 @@ footer.foot {
   cursor: pointer;
   transition: fill var(--t-fast);
 }
-.cd-hit:hover {
-  fill: var(--accent-soft);
-  opacity: 0.6;
+@media (hover: hover) {
+  .cd-hit:hover {
+    fill: var(--accent-soft);
+    opacity: 0.6;
+  }
 }
 .cd-ring {
   fill: none;
@@ -1090,9 +1164,11 @@ footer.foot {
     border-color var(--t-fast),
     background var(--t-base);
 }
-.gcard:hover {
-  border-color: var(--ink);
-  background: var(--paper);
+@media (hover: hover) {
+  .gcard:hover {
+    border-color: var(--ink);
+    background: var(--paper);
+  }
 }
 .gcard .chord-diagram {
   max-width: 110px;
@@ -1216,12 +1292,16 @@ footer.foot {
   font-size: 11px;
   color: var(--ink-3);
 }
-.sref:hover {
-  background: var(--ink);
-  color: var(--paper);
+@media (hover: hover) {
+  .sref:hover {
+    background: var(--ink);
+    color: var(--paper);
+  }
 }
-.sref:hover span {
-  color: var(--paper);
+@media (hover: hover) {
+  .sref:hover span {
+    color: var(--paper);
+  }
 }
 .sref.playing {
   background: var(--accent-deep);
@@ -1440,9 +1520,11 @@ footer.foot {
     background var(--t-fast),
     color var(--t-fast);
 }
-.step-btn:hover:not(:disabled) {
-  background: var(--ink);
-  color: var(--paper);
+@media (hover: hover) {
+  .step-btn:hover:not(:disabled) {
+    background: var(--ink);
+    color: var(--paper);
+  }
 }
 .step-btn:disabled {
   opacity: 0.3;
@@ -1610,8 +1692,10 @@ footer.foot {
   margin-top: 2px;
   color: var(--ink-3);
 }
-.answer:hover:not(:disabled) {
-  border-color: var(--ink);
+@media (hover: hover) {
+  .answer:hover:not(:disabled) {
+    border-color: var(--ink);
+  }
 }
 .answer[data-state='ok'] {
   background: var(--ok);
@@ -1777,8 +1861,10 @@ footer.foot {
   border-color: var(--ink);
   background: var(--surface);
 }
-.capo-opt:hover {
-  border-color: var(--ink);
+@media (hover: hover) {
+  .capo-opt:hover {
+    border-color: var(--ink);
+  }
 }
 .capo-opt[data-easy='false'] {
   background: var(--paper-2); /* forme moins simple : fond creusé (pas d'opacité, qui ferait chuter le contraste du texte) */
@@ -2036,8 +2122,10 @@ footer.foot {
   border-radius: var(--r-card);
   text-decoration: none;
 }
-.nf-list a:hover {
-  border-color: var(--ink);
+@media (hover: hover) {
+  .nf-list a:hover {
+    border-color: var(--ink);
+  }
 }
 
 /* ---------- Réglages ---------- */
@@ -2056,9 +2144,13 @@ footer.foot {
   white-space: nowrap;
   transition: border-color var(--t-fast);
 }
-.settings-btn:hover,
 .settings-btn[aria-expanded='true'] {
   border-color: var(--ink);
+}
+@media (hover: hover) {
+  .settings-btn:hover {
+    border-color: var(--ink);
+  }
 }
 .settings-dot {
   width: 7px;
@@ -2074,7 +2166,7 @@ footer.foot {
   position: absolute;
   right: 0;
   top: calc(100% + 10px);
-  z-index: 20;
+  z-index: var(--z-popover);
   width: 320px;
   background: var(--paper);
   border: 1px solid var(--ink);
@@ -2126,16 +2218,20 @@ footer.foot {
 .dd[data-open='true'] .dd-btn svg {
   transform: rotate(180deg);
 }
-.dd-btn:hover,
 .dd-btn:focus-visible,
 .dd[data-open='true'] .dd-btn {
   border-color: var(--ink);
+}
+@media (hover: hover) {
+  .dd-btn:hover {
+    border-color: var(--ink);
+  }
 }
 .dd-list {
   position: absolute;
   right: 0;
   top: calc(100% + 6px);
-  z-index: 30;
+  z-index: var(--z-popover);
   min-width: 100%;
   width: max-content;
   max-width: 260px;
@@ -2199,6 +2295,23 @@ footer.foot {
 .st-icons .st-icon {
   color: inherit;
 }
+.st-sound-label {
+  white-space: nowrap;
+}
+
+.st-sound {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--s-2) var(--s-3);
+}
+.st-sound :is(a, button) {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+
 .st-voice {
   display: inline-flex;
   align-items: center;
@@ -2215,8 +2328,10 @@ footer.foot {
   font-size: 11px;
   color: var(--ink);
 }
-.st-play:hover {
-  border-color: var(--ink);
+@media (hover: hover) {
+  .st-play:hover {
+    border-color: var(--ink);
+  }
 }
 .st-hint {
   margin: 0 0 var(--s-1) 32px;
@@ -2358,8 +2473,10 @@ footer.foot {
   font: 500 var(--fs-small) var(--font-ui);
   color: var(--ink-2);
 }
-.course-nav button:hover {
-  background: var(--paper-2, rgba(0, 0, 0, 0.04));
+@media (hover: hover) {
+  .course-nav button:hover {
+    background: var(--paper-2, rgba(0, 0, 0, 0.04));
+  }
 }
 .course-nav button[aria-current='true'] {
   color: var(--accent-deep);
@@ -2555,9 +2672,11 @@ footer.foot {
   text-decoration: none;
   color: var(--ink);
 }
-.ccard-link:hover {
-  border-color: var(--line-strong);
-  background: var(--accent-soft);
+@media (hover: hover) {
+  .ccard-link:hover {
+    border-color: var(--line-strong);
+    background: var(--accent-soft);
+  }
 }
 .ccard-link:focus-visible {
   outline: 2px solid var(--accent-deep);
@@ -2634,9 +2753,11 @@ footer.foot {
   text-decoration: none;
   color: var(--ink);
 }
-.path-link:hover {
-  border-color: var(--line-strong);
-  background: var(--accent-soft);
+@media (hover: hover) {
+  .path-link:hover {
+    border-color: var(--line-strong);
+    background: var(--accent-soft);
+  }
 }
 .path-link:focus-visible {
   outline: 2px solid var(--accent-deep);
@@ -2814,7 +2935,7 @@ footer.foot {
     display: block;
     position: fixed;
     inset: 0;
-    z-index: 59;
+    z-index: var(--z-sheet-backdrop);
     background: rgb(22 21 15 / 0.45);
     animation: sheet-fade var(--t-base) var(--ease);
   }
@@ -2824,7 +2945,7 @@ footer.foot {
     right: 0;
     bottom: 0;
     top: auto;
-    z-index: 60;
+    z-index: var(--z-sheet);
     width: auto;
     max-height: 88vh;
     max-height: 88dvh;
@@ -2904,7 +3025,7 @@ footer.foot {
   position: fixed;
   right: 20px;
   bottom: calc(var(--tabbar-h) + 20px);
-  z-index: 50;
+  z-index: var(--z-float);
   display: flex;
   align-items: center;
   gap: 0;
@@ -2917,10 +3038,15 @@ footer.foot {
   animation: pill-in 260ms var(--ease);
   transition: gap var(--t-base) var(--ease);
 }
-.sound-pill:hover,
 .sound-pill:focus-visible {
   gap: 10px;
   background: var(--accent-deep);
+}
+@media (hover: hover) {
+  .sound-pill:hover {
+    gap: 10px;
+    background: var(--accent-deep);
+  }
 }
 .sound-bars {
   display: flex;
@@ -2962,13 +3088,21 @@ footer.foot {
   background: currentColor;
   border-radius: 2px;
 }
-.sound-pill:hover .sound-label,
 .sound-pill:focus-visible .sound-label {
   max-width: 120px;
 }
-.sound-pill:hover .sound-stop,
+@media (hover: hover) {
+  .sound-pill:hover .sound-label {
+    max-width: 120px;
+  }
+}
 .sound-pill:focus-visible .sound-stop {
   max-width: 12px;
+}
+@media (hover: hover) {
+  .sound-pill:hover .sound-stop {
+    max-width: 12px;
+  }
 }
 /* Téléphone : pastille compacte dans le coin (zone sûre), sans survol : le carré « stop » est toujours visible. */
 @media (max-width: 640px) {
@@ -2996,7 +3130,7 @@ footer.foot {
 /* Messages discrets (mise à jour, installation) : en bas à gauche, à côté de la pastille de son */
 .toast-stack {
   position: fixed;
-  z-index: 55;
+  z-index: var(--z-toast);
   left: max(20px, var(--safe-left));
   bottom: calc(var(--tabbar-h) + max(20px, var(--safe-bottom)));
   width: min(380px, calc(100% - 40px));
@@ -3120,8 +3254,10 @@ footer.foot {
   font-variant-numeric: tabular-nums;
   transition: border-color var(--t-fast);
 }
-.metro-bpm-input:hover {
-  border-bottom-color: var(--line);
+@media (hover: hover) {
+  .metro-bpm-input:hover {
+    border-bottom-color: var(--line);
+  }
 }
 .metro-bpm-input:focus {
   outline: none;
@@ -3216,6 +3352,36 @@ footer.foot {
   --ink: #0e0d09;
   --paper: #f1ede4;
   border: 1px solid var(--line);
+}
+
+/* Tout ce qui est posé sur une scène sombre plein cadre (Alex's mode : fenêtre et étape de séance), quel que soit le thème.
+ * On remplace TOUS les jetons utilisés par les textes et les boutons : survol et appui (qui « colle » sur iPhone) restent lisibles. */
+.on-scene {
+  --ink: var(--scene-ink);
+  --ink-2: var(--scene-ink-2);
+  --ink-3: var(--scene-ink-2);
+  --paper: var(--scene-bg);
+  --paper-2: var(--scene-raised);
+  --surface: var(--scene-raised);
+  --line: var(--scene-line);
+  --line-strong: var(--scene-ink);
+  --accent-soft: var(--scene-raised);
+  --accent-deep: var(--scene-accent);
+  --on-color: var(--scene-bg);
+  color: var(--ink);
+}
+/* Mêmes précautions sur la révélation de « Reconnaître » (fond --ink, texte --paper) : l'appui ne doit pas poser du clair sur du clair. */
+.g-rec-back .btn.ghost:active:not(:disabled) {
+  background: color-mix(in srgb, var(--paper) 16%, transparent);
+  border-color: var(--paper);
+  color: var(--paper);
+}
+@media (hover: hover) {
+  .g-rec-back .btn.ghost:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--paper) 16%, transparent);
+    border-color: var(--paper);
+    color: var(--paper);
+  }
 }
 
 /* Réglages : installer l'application */
@@ -3348,8 +3514,10 @@ footer.foot {
   text-decoration: none;
   cursor: pointer;
 }
-.st-link:hover span:nth-child(2) {
-  text-decoration: underline;
+@media (hover: hover) {
+  .st-link:hover span:nth-child(2) {
+    text-decoration: underline;
+  }
 }
 .st-chev {
   color: var(--ink-3);

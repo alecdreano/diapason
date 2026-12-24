@@ -28,9 +28,11 @@
     background var(--t-base),
     transform var(--t-base) var(--ease);
 }
-.ear-card:hover {
-  border-color: var(--ink);
-  transform: translateY(-2px);
+@media (hover: hover) {
+  .ear-card:hover {
+    border-color: var(--ink);
+    transform: translateY(-2px);
+  }
 }
 .ear-card:focus-visible {
   outline: 2px solid var(--accent-deep);
@@ -204,12 +206,6 @@
 .ear-card:active {
   border-color: var(--ink);
   background: var(--accent-soft);
-}
-@media (hover: none) {
-  .ear-card:hover {
-    transform: none;
-    border-color: var(--line);
-  }
 }
 @media (max-width: 640px) {
   .ear-hub {
