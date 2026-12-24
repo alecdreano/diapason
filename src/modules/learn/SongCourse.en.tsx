@@ -98,8 +98,8 @@ export const SONG_EN: Record<string, { title: string; goal: string; body: ReactN
           </p>
         </Callout>
         <p>
-          Need a refresher on reading a diagram? The <Next to="chords">Reading chords</Next> course explains everything. The{' '}
-          <a href="#/accords/explorer">chord explorer</a> also contains a random chart to practise with.
+          Need a refresher on reading a diagram? The <Next to="chords">Reading chords</Next> course explains everything. To practise on a
+          random chart, open <a href="#/jouer/chord-practice">Chords to play</a> on the home page.
         </p>
       </>
     ),
@@ -277,8 +277,8 @@ export const SONG_EN: Record<string, { title: string; goal: string; body: ReactN
           </li>
         </ul>
         <p>
-          The <Next to="harmony">Keys, degrees and capo</Next> course details the method, and the <a href="#/accords/explorer">chord explorer</a>{' '}
-          works out the chords and the capo for you.
+          The <Next to="harmony">Keys, degrees and capo</Next> course details the method, and the{' '}
+          <a href="#/accords/explorer">chord explorer</a> works out the chords and the capo for you.
         </p>
         <VideoLinks
           items={[
@@ -343,7 +343,8 @@ export const SONG_EN: Record<string, { title: string; goal: string; body: ReactN
         </ul>
         <p>
           In a key you only have a handful of possible chords (see <Next to="harmony">Harmony</Next>): this narrows the search enormously.
-          To train your ear, the <a href="#/intervalles">Intervals</a> module and the ear games on the home page help you recognise intervals and chord qualities.
+          To train your ear, the <a href="#/intervalles">Intervals</a> module and the ear games on the home page help you recognise
+          intervals and chord qualities.
         </p>
         <VideoLinks
           items={[

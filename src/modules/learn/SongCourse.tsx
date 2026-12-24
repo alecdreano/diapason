@@ -106,8 +106,8 @@ const LESSONS: Lesson[] = [
           </p>
         </Callout>
         <p>
-          Besoin de revoir comment lire un diagramme ? Le cours <Next to="chords">Lire les accords</Next> t’explique tout. L’explorateur{' '}
-          <a href="#/accords/explorer">d’accords</a> contient aussi une grille aléatoire pour s’entraîner.
+          Besoin de revoir comment lire un diagramme ? Le cours <Next to="chords">Lire les accords</Next> t’explique tout. Pour t’entraîner
+          sur une grille tirée au hasard, ouvre <a href="#/jouer/chord-practice">Accords à jouer</a> sur l’accueil.
         </p>
       </>
     ),
@@ -364,8 +364,8 @@ const LESSONS: Lesson[] = [
         </ul>
         <p>
           Dans une tonalité, tu n’as que quelques accords possibles (voir <Next to="harmony">Harmonie</Next>) : cela réduit énormément la
-          recherche. Pour entraîner ton oreille, le module <a href="#/intervalles">Intervalles</a> et les jeux d’oreille de l’accueil t’aident à reconnaître intervalles et
-          qualités d’accords.
+          recherche. Pour entraîner ton oreille, le module <a href="#/intervalles">Intervalles</a> et les jeux d’oreille de l’accueil
+          t’aident à reconnaître intervalles et qualités d’accords.
         </p>
         <VideoLinks
           items={[
