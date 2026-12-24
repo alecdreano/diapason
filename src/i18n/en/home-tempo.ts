@@ -17,6 +17,7 @@ export default {
   tempo: 'Tempo',
   play: 'Play',
   bpm: 'BPM',
+  enter: 'Enter the tempo',
   'guess-label': 'Your tempo guess, in BPM',
   send: 'Submit',
   between: 'Between {min} and {max}.',

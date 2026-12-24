@@ -472,16 +472,19 @@ export function TempoGame({ sub }: { sub?: string } = {}) {
 
             {phase === 'play' && mode === 'guess' && (
               <>
-                <label className="g-tempo-input">
-                  <input
-                    inputMode="numeric"
-                    autoFocus
-                    placeholder={t('home-tempo.bpm')}
-                    value={text}
-                    aria-label={t('home-tempo.guess-label')}
-                    onChange={(e) => setText(e.target.value.replace(/\D/g, '').slice(0, 3))}
-                  />
-                  <span>{t('home-tempo.bpm')}</span>
+                <label className="g-tempo-field">
+                  <span className="g-tempo-ask">{t('home-tempo.enter')}</span>
+                  <span className="g-tempo-input">
+                    <input
+                      inputMode="numeric"
+                      autoFocus
+                      placeholder="?"
+                      value={text}
+                      aria-label={t('home-tempo.guess-label')}
+                      onChange={(e) => setText(e.target.value.replace(/\D/g, '').slice(0, 3))}
+                    />
+                    <span>{t('home-tempo.bpm')}</span>
+                  </span>
                 </label>
                 <p className="g-tempo-hint">{t('home-tempo.between', { min: GUESS_MIN, max: GUESS_MAX })}</p>
               </>
