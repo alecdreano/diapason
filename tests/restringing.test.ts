@@ -3,6 +3,7 @@ import {
   DEFAULT_SETUP,
   GUITAR_TYPES,
   SHIFTS,
+  STYLES,
   advise,
   headSides,
   postTurn,
@@ -29,18 +30,28 @@ describe('changer ses cordes : tirant conseillé', () => {
 
   it('chaque configuration propose trois marques différentes', () => {
     for (const guitar of GUITAR_TYPES)
-      for (const strings of [6, 7] as const)
-        for (const preset of tuningsFor(strings))
-          for (const shift of SHIFTS) {
-            const { sets, gauge } = advise(setup({ guitar, strings, tuning: preset.id, shift }));
+      for (const preset of tuningsFor(guitar))
+        for (const shift of SHIFTS)
+          for (const style of STYLES) {
+            const { sets, gauge } = advise(setup({ guitar, tuning: preset.id, shift, style }));
             expect(gauge).toBeTruthy();
             expect(new Set(sets.map((s) => s.brand)).size).toBe(3);
           }
   });
 
+  it('le jeu recherché et l’accordage décalent le tirant d’un cran', () => {
+    const gauge = (patch: object) => advise(setup(patch)).gauge;
+    expect(['soft', 'balanced', 'firm'].map((style) => gauge({ style }))).toEqual(['11-52', '12-53', '13-56']);
+    expect(gauge({ guitar: 'electric', tuning: 'standard7' })).toBe('10-56');
+    expect(gauge({ guitar: 'electric', tuning: 'dropA7', style: 'soft' })).toBe('9-52');
+    expect(gauge({ guitar: 'electric', style: 'soft' })).toBe('9-42');
+    expect(gauge({ tuning: 'openG', style: 'firm' })).toBe('13-56');
+  });
+
   it('une classique ne se voit jamais proposer de tirant acier', () => {
-    for (const preset of tuningsFor(6))
-      expect(['normal', 'hard']).toContain(advise(setup({ guitar: 'classical', tuning: preset.id })).gauge);
+    for (const preset of tuningsFor('classical'))
+      for (const style of STYLES)
+        expect(['light', 'normal', 'hard']).toContain(advise(setup({ guitar: 'classical', tuning: preset.id, style })).gauge);
   });
 });
 
@@ -49,7 +60,8 @@ describe('changer ses cordes : parcours', () => {
     expect(sanitizeSetup(null)).toEqual(DEFAULT_SETUP);
     const classical = sanitizeSetup({ guitar: 'classical', strings: 7, head: 'six', locking: true, floyd: true, tuning: 'standard7' });
     expect(classical).toMatchObject({ strings: 6, head: 'three', locking: false, floyd: false, tuning: 'standard' });
-    expect(sanitizeSetup({ guitar: 'electric', strings: 7, tuning: 'openG' }).tuning).toBe('standard7');
+    expect(sanitizeSetup({ guitar: 'electric', tuning: 'dropA7' }).strings).toBe(7);
+    expect(sanitizeSetup({ guitar: 'folk', tuning: 'dropA7' })).toMatchObject({ strings: 6, tuning: 'standard' });
   });
 
   it('le Floyd Rose arrête le cours ; les mécaniques bloquantes sautent la longueur', () => {

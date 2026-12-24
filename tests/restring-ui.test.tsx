@@ -33,6 +33,7 @@ describe('changer ses cordes (interface)', () => {
   it('classique : du type à l’accordeur, réglé sur l’accordage choisi', () => {
     show();
     fireEvent.click(screen.getByRole('button', { name: /^Classique/ }));
+    fireEvent.click(screen.getByRole('button', { name: /^Polyvalent/ }));
     expect(title()).toBe('Quelles cordes ?');
     expect(screen.getByText('Augustine')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: '½ ton plus bas' }));
@@ -48,6 +49,7 @@ describe('changer ses cordes (interface)', () => {
     next(); // tête
     fireEvent.click(screen.getByRole('button', { name: 'Floyd Rose' }));
     next();
+    fireEvent.click(screen.getByRole('button', { name: /^Polyvalent/ }));
     next();
     expect(title()).toBe('Floyd Rose : pas ici');
     expect(screen.queryByRole('button', { name: 'Suivant' })).toBeNull();
@@ -57,6 +59,7 @@ describe('changer ses cordes (interface)', () => {
     show();
     fireEvent.click(screen.getByRole('button', { name: /^Folk/ }));
     next();
+    fireEvent.click(screen.getByRole('button', { name: /^Polyvalent/ }));
     next();
     cleanup();
     show();

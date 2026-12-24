@@ -5,6 +5,7 @@ import {
   type GuitarSetup,
   HEADSTOCKS,
   SHIFTS,
+  STYLES,
   type StepId,
   advise,
   sanitizeSetup,
@@ -77,9 +78,15 @@ export function RestringGuide() {
       </header>
       <div className="rs-body" key={id}>
         <h3 className="rs-title">{title}</h3>
-        <Screen id={id} setup={setup} change={change} pickType={(guitar) => save(sanitizeSetup({ ...setup, guitar }), 1)} />
+        <Screen
+          id={id}
+          setup={setup}
+          change={change}
+          pickType={(guitar) => save(sanitizeSetup({ ...setup, guitar }), 1)}
+          pickStyle={(style) => save({ ...setup, style }, step + 1)}
+        />
       </div>
-      {id !== 'type' && step < steps.length - 1 && (
+      {id !== 'type' && id !== 'style' && step < steps.length - 1 && (
         <button type="button" className="btn rs-next" onClick={() => go(step + 1)}>
           {t(id === 'strings' && !setup.floyd ? 'restring.start' : 'restring.next')}
         </button>
@@ -93,11 +100,13 @@ function Screen({
   setup,
   change,
   pickType,
+  pickStyle,
 }: {
   id: StepId;
   setup: GuitarSetup;
   change: (p: Partial<GuitarSetup>) => void;
   pickType: (g: GuitarSetup['guitar']) => void;
+  pickStyle: (s: GuitarSetup['style']) => void;
 }) {
   const { t, l } = useI18n();
   const { guitar } = setup;
@@ -113,65 +122,44 @@ function Screen({
   switch (id) {
     case 'type':
       return (
-        <>
-          <div className="rs-types">
-            {GUITAR_TYPES.map((g) => (
-              <button key={g} type="button" className="rs-type" onClick={() => pickType(g)}>
-                <img src={PHOTOS[TYPE_PHOTOS[g]].file} alt="" />
-                <b>{t(`restring.type-${g}`)}</b>
-                <span>{t(`restring.type-${g}-hint`)}</span>
-              </button>
-            ))}
-          </div>
-          <p className="rs-note">{t('restring.type-other')}</p>
-        </>
+        <div className="rs-types">
+          {GUITAR_TYPES.map((g) => (
+            <button key={g} type="button" className="rs-type" onClick={() => pickType(g)}>
+              <img src={PHOTOS[TYPE_PHOTOS[g]].file} alt="" />
+              <b>{t(`restring.type-${g}`)}</b>
+            </button>
+          ))}
+        </div>
       );
     case 'setup':
       return (
-        <div className="rs-fields">
-          {guitar === 'electric' && (
-            <Field label={t('restring.strings-count')}>
-              <Segmented
-                label={t('restring.strings-count')}
-                value={setup.strings}
-                onChange={(strings) => change({ strings })}
-                options={[
-                  { value: 6 as const, label: '6' },
-                  { value: 7 as const, label: '7' },
-                ]}
-              />
-            </Field>
-          )}
-          <Field label={t('restring.head')}>
-            <PhotoChoice
-              label={t('restring.head')}
-              value={setup.head}
-              onChange={(head) => change({ head })}
-              options={HEADSTOCKS.map((h) => ({
-                value: h,
-                label: t(`restring.head-${h}`),
-                photo: h === 'three' ? 'headThree' : 'headSix',
-                mirrored: h === 'reverse',
-              }))}
-            />
-            <p className="rs-note">{t(`restring.head-${setup.head}-hint`)}</p>
-          </Field>
-        </div>
+        <Field label={t('restring.head')}>
+          <PhotoChoice
+            label={t('restring.head')}
+            value={setup.head}
+            onChange={(head) => change({ head })}
+            options={HEADSTOCKS.map((h) => ({
+              value: h,
+              label: t(`restring.head-${h}`),
+              photo: h === 'three' ? 'headThree' : 'headSix',
+              mirrored: h === 'reverse',
+            }))}
+          />
+        </Field>
       );
     case 'hardware':
       return (
         <div className="rs-fields">
           <Field label={t('restring.tuners')}>
-            <Segmented
+            <PhotoChoice
               label={t('restring.tuners')}
               value={setup.locking ? 'locking' : 'classic'}
               onChange={(v) => change({ locking: v === 'locking' })}
               options={[
-                { value: 'classic', label: t('restring.tuners-classic') },
-                { value: 'locking', label: t('restring.tuners-locking') },
+                { value: 'classic', label: t('restring.tuners-classic'), photo: 'tunersClassic' },
+                { value: 'locking', label: t('restring.tuners-locking'), photo: 'tunersLocking' },
               ]}
             />
-            <p className="rs-note">{t('restring.tuners-hint')}</p>
           </Field>
           <Field label={t('restring.bridge')}>
             <PhotoChoice
@@ -183,8 +171,18 @@ function Screen({
                 { value: 'floyd', label: 'Floyd Rose', photo: 'floyd' },
               ]}
             />
-            <p className="rs-note">{t('restring.bridge-hint')}</p>
           </Field>
+        </div>
+      );
+    case 'style':
+      return (
+        <div className="rs-styles">
+          {STYLES.map((s) => (
+            <button key={s} type="button" className="rs-style" aria-pressed={s === setup.style} onClick={() => pickStyle(s)}>
+              <b>{t(`restring.style-${s}`)}</b>
+              <span>{t(`restring.style-${s}-hint`)}</span>
+            </button>
+          ))}
         </div>
       );
     case 'strings':
@@ -194,14 +192,13 @@ function Screen({
         <>
           <p className="rs-lede">{t('restring.floyd-text')}</p>
           <img className="rs-photo" src={PHOTOS.floyd.file} alt={l<string>(PHOTOS.floyd.alt)} />
-          {points(['floyd-1', 'floyd-2'])}
         </>
       );
     case 'remove':
       return (
         <>
           <RemoveDiagram label={t('restring.remove-title')} loosen={t('restring.loosen')} cut={t('restring.cut')} />
-          {points(['remove-1', 'remove-2', `remove-${guitar}`])}
+          {points(['remove-1'])}
           {warn('remove-warn')}
         </>
       );
@@ -219,7 +216,11 @@ function Screen({
               tail: t('restring.tail'),
             }}
           />
-          {points([`bridge-${guitar}-1`, `bridge-${guitar}-2`, `bridge-${guitar}-3`])}
+          {points(
+            guitar === 'classical'
+              ? ['bridge-classical-1', 'bridge-classical-2', 'bridge-classical-3']
+              : [`bridge-${guitar}-1`, `bridge-${guitar}-2`],
+          )}
         </>
       );
     case 'length':
@@ -231,7 +232,7 @@ function Screen({
             extra={t(`restring.extra-${guitar === 'classical' ? 'nylon' : 'steel'}`)}
             cut={t('restring.cut-here')}
           />
-          {points(guitar === 'classical' ? ['length-nylon-1', 'length-nylon-2'] : ['length-1', 'length-2', 'length-3'])}
+          {points(guitar === 'classical' ? ['length-nylon-1', 'length-nylon-2'] : ['length-1', 'length-2'])}
         </>
       );
     case 'post': {
@@ -251,7 +252,7 @@ function Screen({
               nut: t('restring.to-nut'),
             }}
           />
-          {points([`post-${kind}-1`, `post-${kind}-2`, `post-${kind}-3`])}
+          {points(kind === 'locking' ? ['post-locking-1', 'post-locking-2'] : [`post-${kind}-1`, `post-${kind}-2`, `post-${kind}-3`])}
         </>
       );
     }
@@ -273,23 +274,14 @@ function Screen({
               neck: t('restring.to-neck'),
             }}
           />
-          {points(
-            guitar === 'classical'
-              ? ['direction-nylon-1', 'direction-check']
-              : [
-                  ...(setup.head === 'reverse' ? [] : ['direction-bass']),
-                  ...(setup.head === 'six' ? [] : ['direction-treble']),
-                  'direction-check',
-                ],
-          )}
-          {guitar !== 'classical' && <p className="rs-note">{t('restring.direction-lefty')}</p>}
+          {points(['direction-check'])}
         </>
       );
     case 'stretch':
       return (
         <>
           <StretchDiagram label={t('restring.stretch-title')} pull={t('restring.stretch-pull')} fret={t('restring.stretch-fret')} />
-          {points(['stretch-1', 'stretch-2', `stretch-${guitar === 'classical' ? 'nylon' : 'steel'}`, 'stretch-4'])}
+          {points(['stretch-1', `stretch-${guitar === 'classical' ? 'nylon' : 'steel'}`])}
         </>
       );
     case 'tune':
@@ -344,7 +336,7 @@ function Strings({ setup, change }: { setup: GuitarSetup; change: (p: Partial<Gu
           label={t('restring.tuning')}
           value={setup.tuning}
           onChange={(tuning) => change({ tuning })}
-          options={tuningsFor(setup.strings).map((p) => ({ value: p.id, label: t(`home.tuning-${p.id}`) }))}
+          options={tuningsFor(setup.guitar).map((p) => ({ value: p.id, label: t(`home.tuning-${p.id}`) }))}
         />
         <Segmented
           label={t('restring.pitch')}
@@ -356,7 +348,6 @@ function Strings({ setup, change }: { setup: GuitarSetup; change: (p: Partial<Gu
       <div className="rs-advice" aria-live="polite">
         <span className="rs-label">{t(nylon ? 'restring.advice-nylon' : `restring.advice-${setup.guitar}`)}</span>
         <b className="rs-gauge">{gauge}</b>
-        {advice.softer && <p className="rs-note">{t('restring.softer', { gauge: advice.softer })}</p>}
         <ul className="rs-sets">
           {advice.sets.map((s) => (
             <li key={s.brand}>
@@ -369,8 +360,8 @@ function Strings({ setup, change }: { setup: GuitarSetup; change: (p: Partial<Gu
           ))}
         </ul>
       </div>
-      {advice.load !== 'regular' && <p className="rs-warn">{t(`restring.load-${advice.load}`)}</p>}
-      <p className="rs-warn">{t(`restring.safety-${setup.guitar}`)}</p>
+      {advice.load === 'lighter' && <p className="rs-warn">{t('restring.load-lighter')}</p>}
+      {nylon && <p className="rs-warn">{t('restring.safety-classical')}</p>}
     </>
   );
 }
@@ -387,7 +378,7 @@ function Tune({ setup }: { setup: GuitarSetup }) {
   return (
     <>
       <ul className="rs-points">
-        {['tune-1', 'tune-2', 'tune-3'].map((k) => (
+        {['tune-1', 'tune-2'].map((k) => (
           <li key={k}>{t(`restring.${k}`)}</li>
         ))}
       </ul>

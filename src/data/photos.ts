@@ -1,7 +1,7 @@
 import type { L10n } from '@/i18n/locale';
 
 /**
- * Photos libres de droits (Wikimedia Commons), stockées dans `public/photos/` en 900 px de large.
+ * Photos libres de droits (Wikimedia Commons, sauf mention), stockées dans `public/photos/` en 900 px de large.
  * Les licences CC BY / CC BY-SA imposent de citer l'auteur et la licence : l'interface affiche toujours ce crédit.
  */
 export interface PhotoInfo {
@@ -10,7 +10,7 @@ export interface PhotoInfo {
   author: string | L10n;
   license: string | L10n;
   licenseUrl: string;
-  /** Page du fichier sur Wikimedia Commons. */
+  /** Page du fichier (Wikimedia Commons, sauf mention). */
   source: string;
 }
 
@@ -90,6 +90,24 @@ export const PHOTOS = {
     CC.bysa4,
     'Isonez_Stratocaster_Type_electric_guitar_01.jpg',
   ),
+  tunersClassic: photo(
+    'tuners-classic.jpg',
+    { fr: 'Mécaniques classiques au dos d’une tête', en: 'Standard tuners on the back of a headstock' },
+    'Elmschrat',
+    CC.bysa4,
+    'Epiphone_Les_Paul_Special_II_headstock_and_tuners.jpg',
+  ),
+  tunersLocking: {
+    ...photo(
+      'tuners-locking.jpg',
+      { fr: 'Mécaniques bloquantes à molette', en: 'Locking tuners with thumbwheels' },
+      'Roadside Guitars',
+      CC.bysa2,
+      '',
+    ),
+    // Seule photo hors Wikimedia Commons : sa page Flickr.
+    source: 'https://www.flickr.com/photos/32742419@N04/3484200402',
+  },
   floyd: photo(
     'floyd.jpg',
     { fr: 'Vibrato Floyd Rose et sa tige', en: 'Floyd Rose tremolo with its arm' },
@@ -393,5 +411,7 @@ export const UNCAPTIONED_PHOTOS: readonly PhotoId[] = [
   'headSix',
   'headClassical',
   'bridgeSimple',
+  'tunersClassic',
+  'tunersLocking',
   'floyd',
 ];

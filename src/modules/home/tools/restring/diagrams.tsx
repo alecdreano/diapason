@@ -369,19 +369,22 @@ export function DirectionDiagram({
       <path className="rs-wood" d={shape} transform={head === 'reverse' ? 'translate(320 0) scale(-1 1)' : undefined} />
       <rect className="rs-part" x="126" y="236" width="68" height="9" rx="3" />
       <rect className="rs-wood" x="130" y="245" width="60" height="27" />
-      {posts(head).map(({ side, x, y, nut }) => {
+      {posts(head).map(({ side, x, y }) => (
+        <circle key={side + y} className="rs-part" cx={x} cy={y} r="6" />
+      ))}
+      {/* Une seule corde par sens : elle suffit à montrer comment tournent toutes celles du même côté. */}
+      {sides.map((side) => {
+        const { x, y, nut } = posts(head).filter((p) => p.side === side)[head === 'three' ? 1 : 2]!;
         // La corde touche le poteau du côté intérieur de la tête ; l'ouverture de la flèche est de ce côté.
         const inner = side === 'bass' ? x + 6 : x - 6;
-        const r = head === 'three' ? 21 : 14;
         return (
-          <g key={side + y}>
-            <path className="rs-string thin" d={`M${nut} 272 L${nut} 240 L${inner} ${y}`} />
-            <circle className="rs-part" cx={x} cy={y} r="6" />
+          <g key={side}>
+            <path className="rs-string" d={`M${nut} 272 L${nut} 240 L${inner} ${y}`} />
             {/* Antihoraire côté graves, horaire côté aigus. */}
             {postTurn(side) === 'ccw' ? (
-              <CurvedArrow cx={x} cy={y} r={r} from={-55} sweep={-250} />
+              <CurvedArrow cx={x} cy={y} r={24} from={-55} sweep={-250} />
             ) : (
-              <CurvedArrow cx={x} cy={y} r={r} from={235} sweep={250} />
+              <CurvedArrow cx={x} cy={y} r={24} from={235} sweep={250} />
             )}
           </g>
         );

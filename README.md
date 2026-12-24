@@ -33,7 +33,7 @@ Node 22 (`.nvmrc`). Chaque push sur `main` déclenche le déploiement GitHub Pag
 
 ## Crédits photos
 
-Les photos (Wikimedia Commons) sont décrites avec auteur, licence et source dans `src/data/photos.ts`. Celles de « Changer ses cordes » s'affichent sans légende ; leur crédit est dans Réglages > Crédits photos.
+Les photos (Wikimedia Commons, et une de Flickr pour les mécaniques bloquantes) sont décrites avec auteur, licence et source dans `src/data/photos.ts`. Celles de « Changer ses cordes » s'affichent sans légende ; leur crédit est dans Réglages > Crédits photos.
 
 ## Crédits sonores
 
