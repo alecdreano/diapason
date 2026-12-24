@@ -3218,6 +3218,29 @@ footer.foot {
   border: 1px solid var(--line);
 }
 
+/* Tout ce qui est posé sur une scène sombre plein cadre (Alex's mode : fenêtre et étape de séance), quel que soit le thème.
+ * On remplace TOUS les jetons utilisés par les textes et les boutons : survol et appui (qui « colle » sur iPhone) restent lisibles. */
+.on-scene {
+  --ink: var(--scene-ink);
+  --ink-2: var(--scene-ink-2);
+  --ink-3: var(--scene-ink-2);
+  --paper: var(--scene-bg);
+  --paper-2: var(--scene-raised);
+  --surface: var(--scene-raised);
+  --line: var(--scene-line);
+  --line-strong: var(--scene-ink);
+  --accent-soft: var(--scene-raised);
+  --accent-deep: var(--scene-accent);
+  --on-color: var(--scene-bg);
+  color: var(--ink);
+}
+/* Mêmes précautions sur la révélation de « Reconnaître » (fond --ink, texte --paper) : l'appui ne doit pas poser du clair sur du clair. */
+.g-rec-back .btn.ghost:is(:hover, :active):not(:disabled) {
+  background: color-mix(in srgb, var(--paper) 16%, transparent);
+  border-color: var(--paper);
+  color: var(--paper);
+}
+
 /* Réglages : installer l'application */
 .install-why,
 .install-state {

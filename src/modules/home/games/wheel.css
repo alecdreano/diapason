@@ -261,6 +261,11 @@
 .rw-replay:hover {
   border-color: var(--ink);
 }
+@media (pointer: coarse), (max-width: 640px) {
+  .rw-replay {
+    min-height: 44px;
+  }
+}
 
 /* Degrés : la tonalité sous le bouton d'écoute, un peu plus petite pour ne pas toucher les cases voisines */
 .g-rec-slots + .rw .rw-caption.rw-dir {
