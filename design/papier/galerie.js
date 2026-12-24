@@ -14,12 +14,12 @@
     ['Rosace', 'Une gravure par carte (rosace, ondes, cordes) et des icônes en médaillon.', 'Illustré et élégant', 'moyen'],
     ['Timbres', 'Les outils sont des timbres dentelés, les titres sont oblitérés.', 'La plus singulière ; décor exigeant', 'moyen à gros'],
   ];
-  const FAV = [1, 6, 4];
+  const FAV = [6, 4, 8];
   const ECRANS = [['accueil', 'Accueil'], ['accords', 'Accords'], ['lecon', 'Leçon'], ['manche', 'Manche']];
   const THEMES = [['light', 'Clair'], ['dark', 'Sombre']];
   const FORMATS = [['m', 'Mobile'], ['d', 'Ordinateur']];
   const $ = (id) => document.getElementById(id);
-  const state = { v: 1, ecran: 'accueil', theme: matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light', format: innerWidth >= 900 ? 'd' : 'm' };
+  const state = { v: 6, ecran: 'accueil', theme: matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light', format: innerWidth >= 900 ? 'd' : 'm' };
   const m = /^#p(\d+)$/.exec(location.hash);
   if (m && V[+m[1]] && +m[1] > 0) state.v = +m[1];
   const url = (v, format = state.format) => `ecrans/${state.ecran}-${format}.html#v${v}-${state.theme}`;
