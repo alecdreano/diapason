@@ -89,10 +89,12 @@ html.modal-open {
     color var(--t-fast),
     transform var(--t-base) var(--ease);
 }
-.modal-close:hover {
-  background: var(--ink);
-  color: var(--paper);
-  transform: rotate(90deg);
+@media (hover: hover) {
+  .modal-close:hover {
+    background: var(--ink);
+    color: var(--paper);
+    transform: rotate(90deg);
+  }
 }
 .modal-body {
   padding: var(--s-2) var(--s-5) var(--s-5);
@@ -180,11 +182,6 @@ html.modal-open {
   }
 }
 @media (hover: none) {
-  .modal-close:hover {
-    background: var(--surface);
-    color: var(--ink);
-    transform: none;
-  }
   .modal-close:active {
     background: var(--ink);
     color: var(--paper);
@@ -200,8 +197,10 @@ html.modal-open {
   .modal::backdrop {
     animation: none !important;
   }
-  .modal-close:hover {
-    transform: none;
+  @media (hover: hover) {
+    .modal-close:hover {
+      transform: none;
+    }
   }
 }
 
@@ -242,9 +241,11 @@ html.modal-open {
   border-color: var(--scene-line);
   color: var(--scene-ink);
 }
-.modal[data-scene] .modal-close:hover {
-  background: var(--scene-ink);
-  color: var(--scene-bg);
+@media (hover: hover) {
+  .modal[data-scene] .modal-close:hover {
+    background: var(--scene-ink);
+    color: var(--scene-bg);
+  }
 }
 .modal[data-scene] .modal-body {
   flex: 1;

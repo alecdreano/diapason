@@ -12,17 +12,9 @@
 
 /* Pas de survol sur écran tactile : retour par :active */
 @media (hover: none) {
-  .fb-pos.clickable:hover .fb-hit,
-  .cd-hit:hover {
-    fill: transparent;
-    opacity: 1;
-  }
   .fb-pos.clickable:active .fb-hit,
   .cd-hit:active {
     fill: var(--accent-soft);
-  }
-  .chips > .chip:hover:not([aria-pressed='true']) {
-    border-color: var(--line);
   }
 }
 

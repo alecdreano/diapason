@@ -21,9 +21,11 @@
     background var(--t-fast),
     color var(--t-fast);
 }
-.gk-crumb:hover {
-  background: var(--ink);
-  color: var(--paper);
+@media (hover: hover) {
+  .gk-crumb:hover {
+    background: var(--ink);
+    color: var(--paper);
+  }
 }
 .gk-crumb b {
   font-weight: 600;

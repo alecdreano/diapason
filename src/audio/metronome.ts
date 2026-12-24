@@ -1,4 +1,5 @@
 import { BeatClock, type ClockConfig, type Tick } from './beatClock';
+import { peekContext } from './context';
 import { type ClickKind, type ClickTimbre, audioNow, onStopAll, scheduleClick, setBusy } from './engine';
 
 export interface MetronomeConfig extends ClockConfig {
@@ -21,6 +22,7 @@ const INTERVAL_MS = 25;
  */
 export class Metronome {
   private clock: BeatClock | null = null;
+  private ctx: AudioContext | null = null;
   private timer: number | undefined;
   private visuals = new Set<number>();
   private cfg: MetronomeConfig | null = null;
@@ -42,6 +44,7 @@ export class Metronome {
     this.stop();
     this.cfg = cfg;
     this.clock = new BeatClock(cfg, audioNow() + 0.06);
+    this.ctx = peekContext();
     setBusy(this, true);
     this.offStopAll = onStopAll(() => {
       if (!this.clock) return;
@@ -70,6 +73,14 @@ export class Metronome {
   private pump(): void {
     if (!this.clock || !this.cfg) return;
     const now = audioNow();
+    const ctx = peekContext();
+    if (ctx !== this.ctx) {
+      // Contexte audio remplacé : son horloge repart de zéro, la pulsation reprend sur la nouvelle.
+      this.ctx = ctx;
+      this.clock = new BeatClock(this.cfg, now + 0.06);
+      this.visuals.forEach((id) => window.clearTimeout(id));
+      this.visuals.clear();
+    }
     for (const tick of this.clock.collect(now + LOOKAHEAD)) {
       const { accent, volume, accents, timbre } = this.cfg;
       const level = accents?.[tick.beat] ?? (tick.beat === 0 && accent ? 3 : 1);

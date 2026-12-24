@@ -74,8 +74,10 @@
   color: var(--ink-3);
   transition: color var(--t-fast);
 }
-.pcard-main:hover .pcard-hint {
-  color: var(--accent-deep);
+@media (hover: hover) {
+  .pcard-main:hover .pcard-hint {
+    color: var(--accent-deep);
+  }
 }
 .pcard-solution {
   display: flex;
@@ -239,5 +241,25 @@
     flex: 1 1 0;
     min-width: 0;
     padding-inline: var(--s-3);
+  }
+}
+
+/* Sections du module sur téléphone : les quatre tiennent à l'écran, en 2 × 2, sans défilement. */
+@media (max-width: 640px) {
+  .chord-sections {
+    align-self: stretch;
+  }
+  .chord-sections .seg {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--s-1);
+    padding: var(--s-1);
+    border-color: var(--line);
+    border-radius: var(--r-sm);
+    overflow: visible;
+  }
+  .chord-sections .seg > button {
+    min-height: 44px;
+    border-radius: var(--r-sm);
   }
 }

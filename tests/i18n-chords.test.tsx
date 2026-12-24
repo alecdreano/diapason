@@ -55,6 +55,7 @@ describe('Accords : localisation', () => {
     show();
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Chords');
     for (const name of ['Explore', 'Gallery', 'Keys']) expect(screen.getByRole('button', { name })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Explore' }));
     openPill('Chord type');
     const types = within(screen.getByRole('group', { name: 'Chord type' })).getAllByRole('button');
     expect(types[0]!.textContent).toBe('Major');

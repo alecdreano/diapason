@@ -14,9 +14,13 @@
   max-width: 100%;
   transition: border-color var(--t-fast);
 }
-.pp-btn:hover,
 .pp-btn[aria-expanded='true'] {
   border-color: var(--ink);
+}
+@media (hover: hover) {
+  .pp-btn:hover {
+    border-color: var(--ink);
+  }
 }
 .pp-label {
   font: 500 var(--fs-label) var(--font-ui);
@@ -35,12 +39,9 @@
   color: var(--ink-3);
   font-size: 0.8em;
 }
-.pp-backdrop {
-  display: none;
-}
-.pp-pop {
+.pp-float {
   position: absolute;
-  z-index: 30;
+  z-index: var(--z-popover);
   top: calc(100% + 6px);
   left: 0;
   min-width: 260px;
@@ -75,38 +76,36 @@
   gap: var(--s-3);
 }
 
-@media (max-width: 640px) {
-  .pp-backdrop {
-    display: block;
-    position: fixed;
-    inset: 0;
-    z-index: 29;
-    background: color-mix(in srgb, var(--ink) 35%, transparent);
-  }
-  .pp-pop {
-    position: fixed;
-    z-index: 30;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    top: auto;
-    max-width: none;
-    max-height: 70vh;
-    overflow-y: auto;
-    border-radius: var(--r-sm) var(--r-sm) 0 0;
-    padding: var(--s-4) var(--s-4) calc(var(--s-4) + env(safe-area-inset-bottom, 0px));
-  }
+/* En feuille (ui/Sheet) : l'en-tête reste visible quand la liste défile, les segments passent à la ligne au lieu de défiler */
+.sheet .pp-head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--paper);
+  padding-top: var(--s-3);
 }
-@media (prefers-reduced-motion: no-preference) {
-  @media (max-width: 640px) {
-    .pp-pop {
-      animation: pp-up 0.18s ease-out;
-    }
-  }
+.sheet .pp-close {
+  min-width: 44px;
+  min-height: 44px;
 }
-@keyframes pp-up {
-  from {
-    transform: translateY(16px);
-    opacity: 0;
+.sheet .pp-pop > .seg {
+  flex-wrap: wrap;
+  gap: var(--s-2);
+  overflow: visible;
+  border: 0;
+  padding: 0;
+  background: none;
+}
+.sheet .pp-pop > .seg > button {
+  border: 1px solid var(--line);
+  border-radius: var(--r-pill);
+}
+.sheet .pp-pop > .seg > button[aria-pressed='true'] {
+  border-color: var(--ink);
+}
+@media (pointer: coarse) {
+  /* Une pastille seule (hors groupe .chips) garde elle aussi une cible de 44 px */
+  .sheet .pp-pop .chip {
+    min-height: 44px;
   }
 }

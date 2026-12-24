@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react';
 import { useI18n } from '@/i18n';
+import { reloadOnUpdate } from './swReload';
 
 /**
  * Discret « nouvelle version disponible » : le service worker met la nouvelle version en attente ;
- * le bouton lui dit de s'activer (SKIP_WAITING), puis la page se recharge une seule fois.
+ * le bouton lui dit de s'activer (SKIP_WAITING), puis la page se recharge une seule fois
+ * (voir swReload.ts : jamais à la première installation, et sans rejouer l'écran d'ouverture).
  * Sans service worker (développement, navigateur ancien), ne fait rien.
  */
 export function UpdateToast() {
@@ -27,20 +29,15 @@ export function UpdateToast() {
         });
       });
     };
+    // Écoute posée avant l'enregistrement : la première prise en main ne doit pas passer inaperçue.
+    const stopReload = reloadOnUpdate(sw);
     void sw
       .register('./sw.js')
       .then(watch)
       .catch(() => undefined);
-    let reloaded = false;
-    const onChange = () => {
-      if (reloaded) return;
-      reloaded = true;
-      window.location.reload();
-    };
-    sw.addEventListener('controllerchange', onChange);
     return () => {
       cancelled = true;
-      sw.removeEventListener('controllerchange', onChange);
+      stopReload();
     };
   }, []);
 

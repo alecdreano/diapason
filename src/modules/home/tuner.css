@@ -31,9 +31,11 @@
   padding-left: var(--s-5);
   text-align: left;
 }
-.tn-current:hover,
-.tn-hold:hover {
-  border-color: var(--ink);
+@media (hover: hover) {
+  .tn-current:hover,
+  .tn-hold:hover {
+    border-color: var(--ink);
+  }
 }
 .tn-current-text {
   display: flex;
@@ -127,8 +129,10 @@
     color var(--t-fast),
     border-color var(--t-fast);
 }
-.tn-list button:hover {
-  border-color: var(--ink);
+@media (hover: hover) {
+  .tn-list button:hover {
+    border-color: var(--ink);
+  }
 }
 .tn-list button[aria-selected='true'] {
   background: var(--ink);

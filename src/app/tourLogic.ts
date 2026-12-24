@@ -91,7 +91,7 @@ const MENU = 'tour.menu';
 const WEB_OVERRIDES: Partial<Record<TourStep['id'], Partial<TourStep>>> = {
   dictionaries: { route: '/accords', target: navLinks('accords', 'gammes', 'intervalles'), where: [MENU] },
   bases: { where: [MENU, 'app.nav.learn.title'] },
-  lessons: { route: '/technique', target: navLinks('technique', 'morceaux'), where: [MENU], textKey: 'tour.lessons.text-web' },
+  lessons: { route: '/technique', target: navLinks('theorie', 'technique', 'morceaux'), where: [MENU], textKey: 'tour.lessons.text-web' },
 };
 const WEB_ORDER: readonly TourStep['id'][] = [
   'tools',

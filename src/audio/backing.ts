@@ -56,6 +56,7 @@ export function createBackingPlayer(opts: {
   let timer: number | undefined;
   let bus: GainNode | null = null;
   let drumTone: BiquadFilterNode | null = null;
+  let comp: DynamicsCompressorNode | null = null;
   const uiTimers = new Set<number>();
   let off: (() => void) | null = null;
   let bar = 0;
@@ -135,9 +136,32 @@ export function createBackingPlayer(opts: {
     }
   }
 
+  /** Branche la chaîne de mixage sur `ctx` (au démarrage, et après un remplacement du contexte audio). */
+  function connect(ctx: AudioContext): void {
+    // Bus : le mélange passe par un compresseur doux (la « colle » d'un enregistrement) pour que batterie, basse et piano ne saturent pas.
+    comp = ctx.createDynamicsCompressor();
+    comp.threshold.value = -16;
+    comp.knee.value = 14;
+    comp.ratio.value = 3.5;
+    comp.attack.value = 0.006;
+    comp.release.value = 0.18;
+    comp.connect(ctx.destination);
+    bus = ctx.createGain();
+    bus.gain.value = 0.8;
+    bus.connect(comp);
+    drumTone = ctx.createBiquadFilter();
+    drumTone.type = 'lowpass';
+    drumTone.frequency.value = 20000;
+    drumTone.Q.value = 0.5;
+    drumTone.connect(bus);
+    nextTime = ctx.currentTime + 0.08;
+    lastSlot = -1;
+  }
+
   function tick(): void {
     const ctx = getAudioContext();
     if (!bus) return;
+    if (bus.context && bus.context !== ctx) connect(ctx);
     const plan = opts.getPlan();
     // Les sons enregistrés doivent être prêts : on attend (en reportant le premier temps), on ne joue jamais un autre timbre.
     const needed = voicesFor(plan.style.id);
@@ -172,13 +196,19 @@ export function createBackingPlayer(opts: {
     off?.();
     off = null;
     const b = bus;
+    const nodes = [bus, drumTone, comp];
     bus = null;
     drumTone = null;
+    comp = null;
     if (b) {
       const ctx = getAudioContext();
-      b.gain.cancelScheduledValues(ctx.currentTime);
-      b.gain.setTargetAtTime(0, ctx.currentTime, 0.03);
-      window.setTimeout(() => b.disconnect(), 250);
+      try {
+        b.gain.cancelScheduledValues(ctx.currentTime);
+        b.gain.setTargetAtTime(0, ctx.currentTime, 0.03);
+      } catch {
+        /* contexte mort */
+      }
+      window.setTimeout(() => nodes.forEach((n) => n?.disconnect()), 250);
     }
     stopSynth(); // orgue et nappes tenus : on ne les laisse pas s'éteindre seuls
     setBusy(owner, false);
@@ -188,28 +218,10 @@ export function createBackingPlayer(opts: {
   return {
     start() {
       if (running) return;
-      const ctx = getAudioContext();
-      // Bus : le mélange passe par un compresseur doux (la « colle » d'un enregistrement) pour que batterie, basse et piano ne saturent pas.
-      const comp = ctx.createDynamicsCompressor();
-      comp.threshold.value = -16;
-      comp.knee.value = 14;
-      comp.ratio.value = 3.5;
-      comp.attack.value = 0.006;
-      comp.release.value = 0.18;
-      comp.connect(ctx.destination);
-      bus = ctx.createGain();
-      bus.gain.value = 0.8;
-      bus.connect(comp);
-      drumTone = ctx.createBiquadFilter();
-      drumTone.type = 'lowpass';
-      drumTone.frequency.value = 20000;
-      drumTone.Q.value = 0.5;
-      drumTone.connect(bus);
+      connect(getAudioContext());
       running = true;
       bar = 0;
       step = 0;
-      lastSlot = -1;
-      nextTime = ctx.currentTime + 0.08;
       setBusy(owner, true);
       off = onStopAll(stop);
       tick();

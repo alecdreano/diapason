@@ -58,7 +58,7 @@ function MinorsLesson() {
         </ol>
       </Callout>
       <p>{tr('learn-first.minors.am')}</p>
-      <p>{tr('learn-first.minors.compare', { a: link('#/accords') })}</p>
+      <p>{tr('learn-first.minors.compare', { a: link('#/accords/explorer') })}</p>
     </>
   );
 }
