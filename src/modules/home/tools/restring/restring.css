@@ -56,21 +56,31 @@
   min-height: 48px;
   justify-content: center;
 }
-.rs-types,
 .rs-fields {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--s-4);
 }
+.rs-types {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--s-2);
+}
 .rs-type {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  gap: var(--s-1);
-  padding: var(--s-4) var(--s-5);
-  text-align: left;
+  align-items: center;
+  gap: var(--s-2);
+  padding: var(--s-2);
+  text-align: center;
   background: var(--surface);
   border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+}
+.rs-type img {
+  width: 100%;
+  height: min(250px, 34vh);
+  object-fit: cover;
   border-radius: var(--r-sm);
 }
 @media (hover: hover) {
@@ -80,12 +90,75 @@
 }
 .rs-type b {
   font-family: var(--f-display);
-  font-size: var(--fs-h3);
+  font-size: var(--fs-body);
+  line-height: 1.2;
 }
 .rs-type span,
 .rs-note {
   color: var(--ink-2);
   font-size: var(--fs-small);
+}
+.rs-type span {
+  font-size: var(--fs-label);
+  line-height: 1.4;
+}
+.rs-choices {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--s-2);
+  width: 100%;
+}
+.rs-choices[data-count='2'] {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.rs-choice {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s-1);
+  padding: var(--s-1);
+  background: var(--surface);
+  border: 2px solid var(--line);
+  border-radius: var(--r-sm);
+  font-size: var(--fs-small);
+}
+.rs-choice[aria-pressed='true'] {
+  border-color: var(--accent);
+  font-weight: 600;
+}
+.rs-choice img {
+  width: 100%;
+  height: min(130px, 17vh);
+  object-fit: cover;
+  object-position: 50% 30%;
+  border-radius: var(--r-sm);
+}
+.rs-choice img.mirrored {
+  transform: scaleX(-1);
+}
+.rs-photo {
+  display: block;
+  width: 100%;
+  height: min(200px, 24vh);
+  margin: var(--s-3) 0;
+  object-fit: cover;
+  object-position: 50% 35%;
+  border-radius: var(--r-sm);
+}
+.rs-photo + .rs-svg {
+  max-height: 18vh;
+}
+.rs-photo.small {
+  height: min(130px, 17vh);
+}
+.rs-credits {
+  margin: var(--s-3) 0 0;
+  color: var(--ink-3);
+  font-size: var(--fs-label);
+  line-height: 1.6;
+}
+.rs-credits a {
+  color: inherit;
 }
 .rs-note {
   margin: var(--s-3) 0 0;
@@ -208,6 +281,12 @@
   .rs-svg {
     max-height: 26vh;
   }
+  .rs-svg.tall {
+    max-height: 29vh;
+  }
+  .rs-svg ~ .rs-note {
+    font-size: var(--fs-label);
+  }
 }
 
 /* ---------- Schémas ---------- */
@@ -217,6 +296,9 @@
   max-width: 400px;
   max-height: 34vh;
   margin: 0 auto;
+}
+.rs-svg.tall {
+  max-height: 40vh;
 }
 .rs-svg .rs-wood {
   fill: var(--paper-2);
@@ -263,6 +345,16 @@
   stroke-width: 2.2;
   stroke-linecap: round;
   stroke-linejoin: round;
+}
+.rs-svg .rs-turn path {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+}
+.rs-svg .rs-turn path.head {
+  fill: var(--ink);
+  stroke: none;
 }
 .rs-svg .rs-rule {
   stroke: var(--ink-3);

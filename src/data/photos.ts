@@ -19,6 +19,7 @@ const CC = {
   by3: ['CC BY 3.0', 'https://creativecommons.org/licenses/by/3.0/'],
   by4: ['CC BY 4.0', 'https://creativecommons.org/licenses/by/4.0/'],
   bysa2: ['CC BY-SA 2.0', 'https://creativecommons.org/licenses/by-sa/2.0/'],
+  bysa2de: ['CC BY-SA 2.0 DE', 'https://creativecommons.org/licenses/by-sa/2.0/de/'],
   bysa3: ['CC BY-SA 3.0', 'https://creativecommons.org/licenses/by-sa/3.0/'],
   bysa4: ['CC BY-SA 4.0', 'https://creativecommons.org/licenses/by-sa/4.0/'],
   cc0: ['CC0', 'https://creativecommons.org/publicdomain/zero/1.0/'],
@@ -36,6 +37,66 @@ const photo = (file: string, alt: L10n, author: string | L10n, lic: readonly [st
 });
 
 export const PHOTOS = {
+  // « Changer ses cordes » : vignettes du choix de guitare, de la tête et du chevalet (recadrages des originaux).
+  typeClassical: photo(
+    'type-classical.jpg',
+    { fr: 'Guitare classique entière', en: 'Whole classical guitar' },
+    'ZukLeszc',
+    CC.pd,
+    'Admira_Juanita.JPG',
+  ),
+  typeFolk: photo(
+    'type-folk.jpg',
+    { fr: 'Guitare folk entière', en: 'Whole steel-string acoustic guitar' },
+    'Elmschrat',
+    CC.bysa4,
+    '00_Walden_Acoustic_Guitar_D310e_01.jpg',
+  ),
+  typeElectric: photo(
+    'type-electric.jpg',
+    { fr: 'Guitare électrique entière', en: 'Whole electric guitar' },
+    'Elmschrat',
+    CC.bysa4,
+    'Isonez_Stratocaster_Type_electric_guitar_01.jpg',
+  ),
+  headThree: photo(
+    'head-three.jpg',
+    { fr: 'Tête à trois mécaniques de chaque côté', en: 'Headstock with three tuners on each side' },
+    'Elmschrat',
+    CC.bysa4,
+    '00_Walden_Acoustic_Guitar_D310e_01.jpg',
+  ),
+  headSix: photo(
+    'head-six.jpg',
+    { fr: 'Tête à six mécaniques du même côté', en: 'Headstock with six tuners on one side' },
+    'Elmschrat',
+    CC.bysa4,
+    'Isonez_Stratocaster_Type_electric_guitar_01.jpg',
+  ),
+  headClassical: photo(
+    'head-classical.jpg',
+    {
+      fr: 'Tête ajourée d’une guitare classique, les cordes enroulées sur les rouleaux',
+      en: 'Slotted classical headstock with strings wound on the rollers',
+    },
+    'Martin Möller',
+    CC.bysa2de,
+    'Guitar_headstock_front.jpg',
+  ),
+  bridgeSimple: photo(
+    'bridge-simple.jpg',
+    { fr: 'Chevalet à vibrato simple', en: 'Simple tremolo bridge' },
+    'Elmschrat',
+    CC.bysa4,
+    'Isonez_Stratocaster_Type_electric_guitar_01.jpg',
+  ),
+  floyd: photo(
+    'floyd.jpg',
+    { fr: 'Vibrato Floyd Rose et sa tige', en: 'Floyd Rose tremolo with its arm' },
+    'Shixart1985',
+    CC.by2,
+    'Floyd_rose_tremolo_on_an_guitar_closeup.jpg',
+  ),
   acoustic: photo(
     'acoustic.jpg',
     { fr: 'Guitare acoustique folk sur son support', en: 'Folk acoustic guitar on its stand' },

@@ -5,9 +5,19 @@ import { type GuitarType, type Headstock, headSides, postTurn } from '@/data/res
  * Schémas originaux du cours, volontairement réduits à l'essentiel. Couleurs par classes (restring.css) :
  * bois, pièce, corde neuve (vermillon), flèche d'un geste.
  */
-function Scheme({ label, box = '0 0 320 180', children }: { label: string; box?: string; children: ReactNode }) {
+function Scheme({
+  label,
+  box = '0 0 320 180',
+  tall = false,
+  children,
+}: {
+  label: string;
+  box?: string;
+  tall?: boolean;
+  children: ReactNode;
+}) {
   return (
-    <svg className="rs-svg" viewBox={box} role="img" aria-label={label}>
+    <svg className={tall ? 'rs-svg tall' : 'rs-svg'} viewBox={box} role="img" aria-label={label}>
       {children}
     </svg>
   );
@@ -48,26 +58,57 @@ const Text = ({
   </text>
 );
 
-/** Détendre, puis couper au milieu. */
+/** Deux vignettes : détendre à la mécanique, puis couper la corde devenue molle. */
 export function RemoveDiagram({ label, loosen, cut }: { label: string; loosen: string; cut: string }) {
   return (
-    <Scheme label={label}>
-      <rect className="rs-wood" x="236" y="62" width="76" height="80" rx="10" />
-      <rect className="rs-part" x="262" y="48" width="14" height="48" rx="6" />
-      <path className="rs-string slack" d="M8 120 Q80 148 140 116 T262 70" />
-      <Arrow d="M248 40 A26 14 0 1 1 292 44" tip={[292, 44]} angle={120} />
-      <Text x={269} y={18}>
-        1 · {loosen}
+    <Scheme label={label} box="0 0 320 170">
+      <Num x={20} y={18} n={1} />
+      <Text x={38} y={23} anchor="start">
+        {loosen}
       </Text>
-      <g className="rs-tool" transform="translate(140 116)">
-        <circle cx="-14" cy="34" r="8" />
-        <circle cx="14" cy="34" r="8" />
-        <path d="M-9 28 L8 -10 M9 28 L-8 -10" />
+      {/* La mécanique vue de dessus : le bois, le poteau et sa corde, la tige et le papillon qu'on tourne. */}
+      <rect className="rs-wood" x="14" y="46" width="66" height="112" rx="10" />
+      <path className="rs-string" d="M38 158 V102" />
+      <circle className="rs-part" cx="47" cy="102" r="12" />
+      <rect className="rs-part" x="80" y="97" width="22" height="10" />
+      <rect className="rs-part" x="102" y="80" width="20" height="44" rx="10" />
+      <CurvedArrow cx={112} cy={102} r={32} from={-70} sweep={140} />
+
+      <path className="rs-rule" d="M160 12 V158" />
+
+      <Num x={186} y={18} n={2} />
+      <Text x={204} y={23} anchor="start">
+        {cut}
+      </Text>
+      {/* La corde pend : on la coupe au milieu. */}
+      <path className="rs-string" d="M178 66 C198 116 222 122 236 122" />
+      <path className="rs-string" d="M258 122 C274 120 292 104 306 66" />
+      <circle className="rs-ball" cx="178" cy="66" r="5" />
+      <circle className="rs-ball" cx="306" cy="66" r="5" />
+      <g className="rs-tool" transform="translate(247 118)">
+        <path d="M-11 27 L9 -20 M11 27 L-9 -20" />
+        <circle cx="-15" cy="36" r="10" />
+        <circle cx="15" cy="36" r="10" />
       </g>
-      <Text x={140} y={174}>
-        2 · {cut}
-      </Text>
     </Scheme>
+  );
+}
+
+/**
+ * Flèche en arc de cercle avec une pointe pleine. Angles en degrés, 0 = vers la droite ;
+ * `sweep` positif = sens des aiguilles d'une montre (l'axe vertical de l'écran descend).
+ */
+function CurvedArrow({ cx, cy, r, from, sweep }: { cx: number; cy: number; r: number; from: number; sweep: number }) {
+  const at = (deg: number) => [cx + r * Math.cos((deg * Math.PI) / 180), cy + r * Math.sin((deg * Math.PI) / 180)] as const;
+  const [x0, y0] = at(from);
+  const [x1, y1] = at(from + sweep);
+  const way = sweep > 0 ? 1 : -1;
+  return (
+    <g className="rs-turn">
+      <path d={`M${x0} ${y0} A${r} ${r} 0 ${Math.abs(sweep) > 180 ? 1 : 0} ${way > 0 ? 1 : 0} ${x1} ${y1}`} />
+      {/* La pointe suit la tangente, un peu au-delà de la fin du trait. */}
+      <path className="head" d="M-1 -5.5 L8 0 L-1 5.5 Z" transform={`translate(${x1} ${y1}) rotate(${from + sweep + way * 90})`} />
+    </g>
   );
 }
 
@@ -276,18 +317,25 @@ export function PostDiagram({
   );
 }
 
-/** Flèche circulaire autour d'un poteau, vu de face. */
-function Spin({ x, y, turn }: { x: number; y: number; turn: 'cw' | 'ccw' }) {
-  // Arc ouvert en bas ; la pointe est à droite pour le sens horaire, à gauche (miroir) sinon.
-  return (
-    <g className="rs-arrow" transform={`translate(${x} ${y})${turn === 'ccw' ? ' scale(-1 1)' : ''}`}>
-      <path d="M-12 12 A17 17 0 1 1 12 12" />
-      <path d="M-9 -6 L0 0 L-9 6" transform="translate(12 12) rotate(135)" />
-    </g>
-  );
+/** Silhouette de la tête, vue de face, sillet en bas (y = 240). La tête inversée est le miroir de la tête à 6 graves. */
+const HEAD_SHAPES: Record<'three' | 'six', string> = {
+  three: 'M128 240 L100 40 Q98 18 120 16 Q140 26 160 14 Q180 26 200 16 Q222 18 220 40 L192 240 Z',
+  six: 'M130 240 L130 40 Q130 6 172 6 Q222 8 226 44 Q228 66 208 70 Q188 76 192 110 L192 240 Z',
+};
+
+/** Poteaux de chaque côté, de la mécanique la plus proche du sillet à la plus éloignée, et point du sillet de la corde. */
+function posts(head: Headstock) {
+  if (head === 'three') {
+    return [0, 1, 2].flatMap((i) => [
+      { side: 'bass' as const, x: 124 - i * 5, y: 184 - i * 62, nut: 136 + i * 9 },
+      { side: 'treble' as const, x: 196 + i * 5, y: 184 - i * 62, nut: 184 - i * 9 },
+    ]);
+  }
+  const bass = [0, 1, 2, 3, 4, 5].map((i) => ({ side: 'bass' as const, x: 147, y: 200 - i * 34, nut: 141 + i * 8 }));
+  return head === 'six' ? bass : bass.map((p) => ({ side: 'treble' as const, x: 320 - p.x, y: p.y, nut: 320 - p.nut }));
 }
 
-/** Tête vue de face : la corde arrive par l'intérieur, chaque poteau tourne comme indiqué. */
+/** Tête vue de face, à la forme choisie : la corde arrive par l'intérieur, chaque poteau tourne comme indiqué. */
 export function DirectionDiagram({
   head,
   classical,
@@ -299,53 +347,52 @@ export function DirectionDiagram({
 }) {
   if (classical) {
     return (
-      <Scheme label={labels.label}>
-        <circle className="rs-part" cx="180" cy="100" r="44" />
-        <circle className="rs-hole" cx="180" cy="100" r="7" />
-        <path className="rs-string" d="M12 140 L164 58 C176 52 214 56 220 90" />
-        <Arrow d="M128 62 A64 64 0 0 1 226 46" tip={[226, 46]} angle={38} />
-        <Text x={70} y={164}>
+      <Scheme label={labels.label} box="0 0 320 180">
+        {/* Un rouleau vu en bout : la corde vient du manche, passe dessus, puis s'enroule. */}
+        <circle className="rs-part" cx="196" cy="112" r="34" />
+        <circle className="rs-hole" cx="196" cy="112" r="7" />
+        <path className="rs-string" d="M16 150 L180 82 C202 72 230 88 230 112" />
+        <CurvedArrow cx={196} cy={112} r={52} from={-130} sweep={120} />
+        <Text x={66} y={170}>
           {labels.neck}
         </Text>
-        <Text x={180} y={20}>
+        <Text x={196} y={36}>
           {labels.over}
         </Text>
       </Scheme>
     );
   }
   const sides = headSides(head);
-  const ys = sides.length === 2 ? [44, 92, 140] : [30, 58, 86, 114, 142, 170];
-  const gap = sides.length === 2 ? 1 : 0.62;
-  const x = { bass: sides.length === 2 ? 104 : 124, treble: sides.length === 2 ? 216 : 196 };
+  const shape = head === 'three' ? HEAD_SHAPES.three : HEAD_SHAPES.six;
   return (
-    <Scheme label={labels.label} box="0 0 320 232">
-      <path className="rs-wood" d="M92 14 Q160 -2 228 14 L212 196 H108 Z" />
-      <rect className="rs-part" x="104" y="196" width="112" height="9" rx="3" />
-      <rect className="rs-wood" x="114" y="205" width="92" height="27" />
-      {sides.map((side) =>
-        ys.map((y, i) => {
-          const px = x[side];
-          const inner = side === 'bass' ? px + 9 : px - 9;
-          // La corde la plus au bord du sillet va à la mécanique la plus proche : aucune ne se croise.
-          const rank = ys.length - 1 - i;
-          const step = gap === 1 ? 10 : 7;
-          const nutX = side === 'bass' ? 128 + rank * step : 192 - rank * step;
-          return (
-            <g key={side + i}>
-              <path className="rs-string thin" d={`M${nutX} 232 L${nutX} 200 L${inner} ${y}`} />
-              <circle className="rs-part" cx={px} cy={y} r={gap === 1 ? 9 : 7} />
-              {(gap === 1 || i % 2 === 0) && <Spin x={px + (side === 'bass' ? -36 : 36)} y={y} turn={postTurn(side)} />}
-            </g>
-          );
-        }),
-      )}
+    <Scheme label={labels.label} box="0 0 320 272" tall>
+      <path className="rs-wood" d={shape} transform={head === 'reverse' ? 'translate(320 0) scale(-1 1)' : undefined} />
+      <rect className="rs-part" x="126" y="236" width="68" height="9" rx="3" />
+      <rect className="rs-wood" x="130" y="245" width="60" height="27" />
+      {posts(head).map(({ side, x, y, nut }) => {
+        // La corde touche le poteau du côté intérieur de la tête ; l'ouverture de la flèche est de ce côté.
+        const inner = side === 'bass' ? x + 6 : x - 6;
+        const r = head === 'three' ? 21 : 14;
+        return (
+          <g key={side + y}>
+            <path className="rs-string thin" d={`M${nut} 272 L${nut} 240 L${inner} ${y}`} />
+            <circle className="rs-part" cx={x} cy={y} r="6" />
+            {/* Antihoraire côté graves, horaire côté aigus. */}
+            {postTurn(side) === 'ccw' ? (
+              <CurvedArrow cx={x} cy={y} r={r} from={-55} sweep={-250} />
+            ) : (
+              <CurvedArrow cx={x} cy={y} r={r} from={235} sweep={250} />
+            )}
+          </g>
+        );
+      })}
       {sides.includes('bass') && (
-        <Text x={36} y={222}>
+        <Text x={40} y={262}>
           {labels.bass}
         </Text>
       )}
       {sides.includes('treble') && (
-        <Text x={284} y={222}>
+        <Text x={280} y={262}>
           {labels.treble}
         </Text>
       )}

@@ -173,10 +173,16 @@ export function advise(setup: GuitarSetup): Advice {
 }
 
 /** Écrans du cours, dans l'ordre. `floyd` termine le parcours (vibrato non géré). */
-export type StepId = 'type' | 'setup' | 'strings' | 'floyd' | 'remove' | 'bridge' | 'length' | 'post' | 'direction' | 'stretch' | 'tune';
+export type StepId =
+  'type' | 'setup' | 'hardware' | 'strings' | 'floyd' | 'remove' | 'bridge' | 'length' | 'post' | 'direction' | 'stretch' | 'tune';
 
 export function stepsFor(setup: GuitarSetup): StepId[] {
-  const start: StepId[] = setup.guitar === 'classical' ? ['type', 'strings'] : ['type', 'setup', 'strings'];
+  const start: StepId[] =
+    setup.guitar === 'classical'
+      ? ['type', 'strings']
+      : setup.guitar === 'folk'
+        ? ['type', 'setup', 'strings']
+        : ['type', 'setup', 'hardware', 'strings'];
   if (setup.floyd) return [...start, 'floyd'];
   const course: StepId[] = ['remove', 'bridge', 'length', 'post', 'direction', 'stretch', 'tune'];
   // Mécaniques bloquantes : pas de longueur à garder pour les tours.

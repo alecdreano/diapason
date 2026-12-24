@@ -45,6 +45,7 @@ describe('changer ses cordes (interface)', () => {
   it('électrique Floyd Rose : le cours s’arrête', () => {
     show();
     fireEvent.click(screen.getByRole('button', { name: /^Électrique/ }));
+    next(); // tête
     fireEvent.click(screen.getByRole('button', { name: 'Floyd Rose' }));
     next();
     next();

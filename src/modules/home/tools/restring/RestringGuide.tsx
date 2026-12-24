@@ -11,6 +11,7 @@ import {
   stepsFor,
   tuningsFor,
 } from '@/data/restringing';
+import { PHOTOS, type PhotoId } from '@/data/photos';
 import { useI18n } from '@/i18n';
 import { MiniTuner } from '@/modules/home/MiniTuner';
 import { TUNER_KEY, loadTunerSaved } from '@/modules/tools/TunerTool';
@@ -98,7 +99,7 @@ function Screen({
   change: (p: Partial<GuitarSetup>) => void;
   pickType: (g: GuitarSetup['guitar']) => void;
 }) {
-  const { t } = useI18n();
+  const { t, l } = useI18n();
   const { guitar } = setup;
   const points = (keys: string[]) => (
     <ul className="rs-points">
@@ -116,12 +117,14 @@ function Screen({
           <div className="rs-types">
             {GUITAR_TYPES.map((g) => (
               <button key={g} type="button" className="rs-type" onClick={() => pickType(g)}>
+                <img src={PHOTOS[TYPE_PHOTOS[g]].file} alt="" />
                 <b>{t(`restring.type-${g}`)}</b>
                 <span>{t(`restring.type-${g}-hint`)}</span>
               </button>
             ))}
           </div>
           <p className="rs-note">{t('restring.type-other')}</p>
+          <Credits ids={GUITAR_TYPES.map((g) => TYPE_PHOTOS[g])} />
         </>
       );
     case 'setup':
@@ -141,42 +144,50 @@ function Screen({
             </Field>
           )}
           <Field label={t('restring.head')}>
-            <Segmented
+            <PhotoChoice
               label={t('restring.head')}
               value={setup.head}
               onChange={(head) => change({ head })}
-              options={HEADSTOCKS.map((h) => ({ value: h, label: t(`restring.head-${h}`) }))}
+              options={HEADSTOCKS.map((h) => ({
+                value: h,
+                label: t(`restring.head-${h}`),
+                photo: h === 'three' ? 'headThree' : 'headSix',
+                mirrored: h === 'reverse',
+              }))}
             />
             <p className="rs-note">{t(`restring.head-${setup.head}-hint`)}</p>
           </Field>
-          {guitar === 'electric' && (
-            <>
-              <Field label={t('restring.tuners')}>
-                <Segmented
-                  label={t('restring.tuners')}
-                  value={setup.locking ? 'locking' : 'classic'}
-                  onChange={(v) => change({ locking: v === 'locking' })}
-                  options={[
-                    { value: 'classic', label: t('restring.tuners-classic') },
-                    { value: 'locking', label: t('restring.tuners-locking') },
-                  ]}
-                />
-                <p className="rs-note">{t('restring.tuners-hint')}</p>
-              </Field>
-              <Field label={t('restring.bridge')}>
-                <Segmented
-                  label={t('restring.bridge')}
-                  value={setup.floyd ? 'floyd' : 'other'}
-                  onChange={(v) => change({ floyd: v === 'floyd' })}
-                  options={[
-                    { value: 'other', label: t('restring.bridge-other') },
-                    { value: 'floyd', label: 'Floyd Rose' },
-                  ]}
-                />
-                <p className="rs-note">{t('restring.bridge-hint')}</p>
-              </Field>
-            </>
-          )}
+          <Credits ids={['headThree', 'headSix']} />
+        </div>
+      );
+    case 'hardware':
+      return (
+        <div className="rs-fields">
+          <Field label={t('restring.tuners')}>
+            <Segmented
+              label={t('restring.tuners')}
+              value={setup.locking ? 'locking' : 'classic'}
+              onChange={(v) => change({ locking: v === 'locking' })}
+              options={[
+                { value: 'classic', label: t('restring.tuners-classic') },
+                { value: 'locking', label: t('restring.tuners-locking') },
+              ]}
+            />
+            <p className="rs-note">{t('restring.tuners-hint')}</p>
+          </Field>
+          <Field label={t('restring.bridge')}>
+            <PhotoChoice
+              label={t('restring.bridge')}
+              value={setup.floyd ? 'floyd' : 'other'}
+              onChange={(v) => change({ floyd: v === 'floyd' })}
+              options={[
+                { value: 'other', label: t('restring.bridge-other'), photo: 'bridgeSimple' },
+                { value: 'floyd', label: 'Floyd Rose', photo: 'floyd' },
+              ]}
+            />
+            <p className="rs-note">{t('restring.bridge-hint')}</p>
+          </Field>
+          <Credits ids={['bridgeSimple', 'floyd']} />
         </div>
       );
     case 'strings':
@@ -185,7 +196,9 @@ function Screen({
       return (
         <>
           <p className="rs-lede">{t('restring.floyd-text')}</p>
+          <img className="rs-photo" src={PHOTOS.floyd.file} alt={l<string>(PHOTOS.floyd.alt)} />
           {points(['floyd-1', 'floyd-2'])}
+          <Credits ids={['floyd']} />
         </>
       );
     case 'remove':
@@ -249,6 +262,9 @@ function Screen({
     case 'direction':
       return (
         <>
+          {guitar === 'classical' && (
+            <img className="rs-photo small" src={PHOTOS.headClassical.file} alt={l<string>(PHOTOS.headClassical.alt)} />
+          )}
           <DirectionDiagram
             head={setup.head}
             classical={guitar === 'classical'}
@@ -271,6 +287,7 @@ function Screen({
                 ],
           )}
           {guitar !== 'classical' && <p className="rs-note">{t('restring.direction-lefty')}</p>}
+          {guitar === 'classical' && <Credits ids={['headClassical']} />}
         </>
       );
     case 'stretch':
@@ -283,6 +300,58 @@ function Screen({
     case 'tune':
       return <Tune setup={setup} />;
   }
+}
+
+const TYPE_PHOTOS: Record<GuitarSetup['guitar'], PhotoId> = { classical: 'typeClassical', folk: 'typeFolk', electric: 'typeElectric' };
+
+/** Choix en images : chaque option est une vignette cliquable. */
+function PhotoChoice<T extends string>({
+  label,
+  value,
+  onChange,
+  options,
+}: {
+  label: string;
+  value: T;
+  onChange: (v: T) => void;
+  options: readonly { value: T; label: string; photo: PhotoId; mirrored?: boolean }[];
+}) {
+  return (
+    <div className="rs-choices" role="group" aria-label={label} data-count={options.length}>
+      {options.map((o) => (
+        <button key={o.value} type="button" className="rs-choice" aria-pressed={o.value === value} onClick={() => onChange(o.value)}>
+          <img src={PHOTOS[o.photo].file} alt="" className={o.mirrored ? 'mirrored' : undefined} />
+          <span>{o.label}</span>
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/** Crédits des photos de l'écran (obligatoires : licences CC BY / CC BY-SA), regroupés par auteur et licence. */
+function Credits({ ids }: { ids: readonly PhotoId[] }) {
+  const { t, l } = useI18n();
+  return (
+    <p className="rs-credits">
+      {t('restring.photo-credits')}{' '}
+      {ids.map((id, i) => {
+        const p = PHOTOS[id];
+        return (
+          <span key={id}>
+            {i > 0 && ' · '}
+            <a href={p.source} target="_blank" rel="noreferrer">
+              {l<string>(p.author)}
+            </a>{' '}
+            (
+            <a href={p.licenseUrl} target="_blank" rel="noreferrer">
+              {l<string>(p.license)}
+            </a>
+            )
+          </span>
+        );
+      })}
+    </p>
+  );
 }
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
