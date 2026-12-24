@@ -9,7 +9,7 @@ export default {
   'shortcuts.text': 'Pin up to 4 tools or games: one tap and you’re there. “Edit” to pick yours.',
   'tools.text': 'Tuner, metronome, chords, scales, neck: quick tools to check while you play.',
   'ear.text': 'Mini-games to recognise intervals and chords: you’ll play better by ear.',
-  'play.text': 'Chain chords, find the notes on the neck: progress with the guitar in your hands.',
+  'play.text': 'Chords, neck notes, strums and arpeggios: progress with the guitar in your hands.',
   'dictionaries.text': 'Here you dig in: fingerings, positions on the neck, keys and capo. The home page is for a quick look.',
   'lessons.text': 'Basics to get started, theory to understand, technique to improve, songs to have fun.',
   'bases.text':

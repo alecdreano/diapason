@@ -166,7 +166,8 @@ export function StrumCard({ p, open, onToggle }: { p: StrumPattern; open: boolea
   const { t, locale } = useI18n();
   const { notation } = usePreferences();
   const text = strumText(p, locale);
-  const range = STRUM_BPM[p.level];
+  // Doubles croches : deux fois plus de coups par temps, donc un tempo plus bas.
+  const range = p.perBeat === 4 ? { start: 65, target: 90 } : STRUM_BPM[p.level];
   const shared = useShared('technique.strum', { chordSet: 'pop-g', click: true });
   const [bpm, setBpm] = useState<number>(range.start);
   const player = usePatternPlayer({
