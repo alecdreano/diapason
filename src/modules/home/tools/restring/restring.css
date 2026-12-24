@@ -292,6 +292,30 @@
   }
 }
 
+/* Ordinateur : la fenêtre est plus basse qu'un téléphone (680 px au plus), tout l'accordeur doit y tenir. */
+@media (min-width: 641px) {
+  .rs-body > .hm-tuner {
+    gap: var(--s-3);
+  }
+  .rs-body .hm-tuner .tn-ref {
+    margin-top: 0;
+  }
+  .rs-body .hm-tuner .hm-string .vstring {
+    height: 24px;
+  }
+  .rs-body .hm-tuner .tn-listen .hm-dial {
+    max-width: min(200px, calc(15dvh * 1.82));
+  }
+  .rs-body .hm-tuner .tn-note {
+    height: 56px;
+    margin-top: -6px;
+  }
+  .rs-body .hm-tuner .tn-note b {
+    height: 52px;
+    font-size: 52px;
+  }
+}
+
 /* Écrans courts (≤ 800 px de haut) : on resserre pour ne pas avoir à défiler. */
 @media (max-height: 800px) {
   .rs-title {
