@@ -2,8 +2,10 @@ import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { useI18n, LOCALES } from '@/i18n';
 import { Segmented } from '@/ui/Controls';
 import { Dropdown } from '@/ui/Dropdown';
-import { loadVoice, playChord } from '@/audio/engine';
+import { repairAudio } from '@/audio/context';
+import { loadVoice, playChord, stopAll } from '@/audio/engine';
 import { getVoice, setVoice, VOICES, type Voice } from '@/audio/voice';
+import { href } from './router';
 import { ShareRow } from './ShareRow';
 import { InstallSection } from './InstallSection';
 import { OPEN_SETTINGS_EVENT } from './InstallInvite';
@@ -75,6 +77,12 @@ export function SettingsMenu() {
     }
   }, [open, scrollToInstall]);
   const pop = useRef<HTMLDivElement>(null);
+  /** Repart d'un contexte audio neuf, puis joue un accord pour que l'oreille confirme. */
+  const repair = () => {
+    stopAll();
+    repairAudio();
+    playChord([48, 52, 55, 60]);
+  };
   const btn = useRef<HTMLButtonElement>(null);
   const wasOpen = useRef(false);
 
@@ -254,6 +262,20 @@ export function SettingsMenu() {
                     ▶
                   </button>
                 )}
+              </div>
+            </div>
+            <div className="st-row">
+              <Icon>
+                <path d="M4 9v6h4l5 4V5L8 9zM16 9a4 4 0 010 6" />
+              </Icon>
+              <span className="st-sound-label">{t('app.sound.trouble')}</span>
+              <div className="st-sound">
+                <button type="button" className="btn ghost" onClick={repair}>
+                  {t('app.sound.repair')}
+                </button>
+                <a href={href('/diagnostic')} onClick={() => setOpen(false)}>
+                  {t('app.sound.diagnostic')}
+                </a>
               </div>
             </div>
             <div className="st-about">
