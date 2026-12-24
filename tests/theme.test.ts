@@ -118,6 +118,24 @@ describe('contrastes (WCAG AA) : thèmes clair ET sombre, scènes sombres des je
   });
 });
 
+describe('lueur de haut de page (--halo)', () => {
+  const share = Number(/--halo:\s*color-mix\(in srgb, var\(--accent-soft\) (\d+)%/.exec(light)?.[1]) / 100;
+  const mix = (a: string, b: string): string =>
+    '#' +
+    [1, 3, 5]
+      .map((i) => Math.round(parseInt(a.slice(i, i + 2), 16) * share + parseInt(b.slice(i, i + 2), 16) * (1 - share)))
+      .map((v) => v.toString(16).padStart(2, '0'))
+      .join('');
+
+  it('les textes posés dessus restent lisibles, au plus fort de la lueur, en clair et en sombre', () => {
+    for (const css of [light, dark]) {
+      const halo = mix(token(css, '--accent-soft')!, token(css, '--paper')!);
+      for (const fg of ['--ink', '--ink-2', '--ink-3', '--accent-deep'])
+        expect(contrast(token(css, fg)!, halo), `${fg} sur ${halo}`).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+});
+
 describe('contrastes : cas connus', () => {
   it('le vermillon sur sa pastille douce ne suffit pas (4,1:1) : le libellé d’onglet actif utilise l’encre', () => {
     expect(contrast(token(light, '--accent-deep')!, token(light, '--accent-soft')!)).toBeLessThan(4.5);
