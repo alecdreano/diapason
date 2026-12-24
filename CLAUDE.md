@@ -78,7 +78,7 @@ Règles d'architecture :
   pastilles de réglage au-dessus du jeu. → `.claude/rules/games.md`
 - **Visite guidée et parcours d'accueil** (`src/app/Tour.tsx`, `tourLogic.ts`, `Onboarding.tsx`, `Celebration.tsx`) : ils décrivent l'app et visent des zones
   par sélecteurs CSS. **Toute modification de l'accueil, des pages Dictionnaires / Leçons / Les bases, des raccourcis, des Réglages, de l'en-tête ou des
-  modules** appelle une relecture des étapes (cibles, textes FR/EN `src/i18n/*/tour.ts`, ordre) ; un test échoue si une cible disparaît. **Deux parcours** : mobile (barre du bas, pages Dictionnaires / Leçons) et ordinateur (menu du haut, sans ces pages) — adapter les deux.
+  modules** appelle une relecture des étapes (cibles, textes FR/EN `src/i18n/*/tour.ts`, ordre) ; un test échoue si une cible disparaît. **Un seul parcours** pour mobile et ordinateur (mêmes entrées Accueil / Dictionnaires / Leçons : barre du bas ou en-tête) — le vérifier sur les deux tailles.
 - **Niveaux** (débutant / intermédiaire / avancé, `src/data/levels.ts`) : ils gradent les parcours (Les bases, jeux, Technique, Morceaux) mais
   **ne filtrent RIEN dans les outils de l'accueil** (dictionnaires d'accords et de gammes : tout est toujours proposé).
 - **Listes de choix** : composant `ui/Dropdown` ou `ui/ParamPill`, jamais de `<select>` natif.
