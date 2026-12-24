@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { onStopAll, playChord, playNote } from '@/audio/engine';
+import { onStopAll, playChord, playNote, stopAll } from '@/audio/engine';
+import { DegreeLegend } from '@/ui/DegreeLegend';
 import { usePreferences } from '@/app/preferences';
 import type { Card, ShapeRef, Sound, SoundMode } from '@/data/theorie/types';
 import { useI18n } from '@/i18n';
@@ -102,6 +103,7 @@ function Ladder({ card }: { card: Extract<Card, { kind: 'ladder' }> }) {
               className="chip"
               aria-pressed={i === variant}
               onClick={() => {
+                stopAll();
                 setVariant(i);
                 playMidis(midisOf(root, v.iv), scale ? 'scale' : v.iv.length === 2 ? 'both' : 'chord');
               }}
@@ -229,10 +231,12 @@ function Neck({ card }: { card: Extract<Card, { kind: 'neck' }> }) {
       degree,
     }));
   });
+  const from = card.from ?? 0;
   return (
     <div className="th-neck">
       <Fretboard
-        marks={marks}
+        marks={marks.filter((m) => m.fret >= from)}
+        minFret={from}
         maxFret={frets}
         vLen={frets > 5 ? 560 : 330}
         onPositionClick={(p) => playNote(midiAt(p.string, p.fret))}
@@ -275,7 +279,16 @@ function Prog({ card }: { card: Extract<Card, { kind: 'prog' }> }) {
       {card.keys.length > 1 && (
         <div className="th-toggle" role="group" aria-label={t('theorie.prog.key')}>
           {card.keys.map((k, i) => (
-            <button key={k} type="button" className="chip" aria-pressed={i === keyAt} onClick={() => setKey(i)}>
+            <button
+              key={k}
+              type="button"
+              className="chip"
+              aria-pressed={i === keyAt}
+              onClick={() => {
+                stopAll();
+                setKey(i);
+              }}
+            >
               {noteText(`{${k}}`, notation)}
               {card.mode === 'minor' ? 'm' : ''}
             </button>
@@ -297,7 +310,15 @@ function Prog({ card }: { card: Extract<Card, { kind: 'prog' }> }) {
   );
 }
 
-export function CardBody({ card }: { card: Exclude<Card, { kind: 'ear' | 'find' | 'build' | 'practice' | 'recap' }> }) {
+/** Degrés colorés sur une carte : la légende n'affiche que ceux-là. */
+function legendOf(card: Card): number[] {
+  if (card.kind === 'ladder') return card.variants.flatMap((v) => intervalsOf(v.iv).map(simpleDegree));
+  if (card.kind === 'neck') return intervalsOf(card.iv).map(simpleDegree);
+  if (card.kind === 'shapes') return card.shapes.flatMap((s) => CHORD_TYPES[s.type].intervals.map(simpleDegree));
+  return [];
+}
+
+function CardContent({ card }: { card: Exclude<Card, { kind: 'ear' | 'find' | 'build' | 'practice' | 'recap' }> }) {
   const tx = useText();
   switch (card.kind) {
     case 'guess':
@@ -327,4 +348,14 @@ export function CardBody({ card }: { card: Exclude<Card, { kind: 'ear' | 'find' 
         </ol>
       );
   }
+}
+
+export function CardBody(props: Parameters<typeof CardContent>[0]) {
+  const degrees = legendOf(props.card);
+  return (
+    <>
+      <CardContent {...props} />
+      {degrees.length > 0 && <DegreeLegend degrees={degrees} />}
+    </>
+  );
 }

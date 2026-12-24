@@ -46,7 +46,7 @@ export const ACCORDS: TheoryCourse = {
         },
         {
           kind: 'shapes',
-          title: t('6 cordes, 3 notes', '6 strings, 3 notes'),
+          title: t('Jusqu’à 6 cordes, 3 notes', 'Up to 6 strings, 3 notes'),
           text: t('La guitare les répète. Touche chaque corde.', 'The guitar repeats them. Tap each string.'),
           shapes: [
             { root: 'C', type: 'major' },
@@ -222,7 +222,7 @@ export const ACCORDS: TheoryCourse = {
             ['Glisse la main sans défaire la forme.', 'Slide your hand without breaking the shape.'],
             ['Descends vers {F} en dernier.', 'Go down to {F} last.'],
           ],
-          '4 aller-retour propres en 1 minute.',
+          '4 allers-retours propres en 1 minute.',
           '4 clean round trips in 1 minute.',
           60,
         ),
@@ -505,7 +505,7 @@ export const ACCORDS: TheoryCourse = {
           shapes: [
             { root: 'C', type: 'major' },
             { root: 'C', type: 'major', name: '{C}/{E}', voicing: { frets: [0, 3, 2, 0, 1, 0], fingers: [null, 3, 2, null, 1, null] } },
-            { root: 'C', type: 'major', name: '{C}/{G}', voicing: { frets: [3, 3, 2, 0, 1, 0], fingers: [4, 3, 2, null, 1, null] } },
+            { root: 'C', type: 'major', name: '{C}/{G}', voicing: { frets: [3, 3, 2, 0, 1, 0], fingers: [3, 4, 2, null, 1, null] } },
           ],
         },
         {
@@ -545,7 +545,12 @@ export const ACCORDS: TheoryCourse = {
           text: t('Moins de cordes, plus d’air.', 'Fewer strings, more air.'),
           shapes: [
             { root: 'C', type: 'major' },
-            { root: 'C', type: 'major', name: '{C}', voicing: { frets: [null, 3, null, 0, 1, 0] } },
+            {
+              root: 'C',
+              type: 'major',
+              name: '{C}',
+              voicing: { frets: [null, 3, null, 0, 1, 0], fingers: [null, 3, null, null, 1, null] },
+            },
           ],
         },
         {
@@ -578,10 +583,10 @@ export const ACCORDS: TheoryCourse = {
           title: t('Bouger le moins possible', 'Move as little as possible'),
           text: t('4 accords sur 3 cordes, sans sauter.', '4 chords on 3 strings, no jumps.'),
           shapes: [
-            { root: 'C', type: 'major', voicing: { frets: [null, null, null, 0, 1, 0] } },
-            { root: 'A', type: 'minor', voicing: { frets: [null, null, null, 2, 1, 0] } },
-            { root: 'F', type: 'major', voicing: { frets: [null, null, null, 2, 1, 1] } },
-            { root: 'G', type: 'major', voicing: { frets: [null, null, null, 4, 3, 3] } },
+            { root: 'C', type: 'major', voicing: { frets: [null, null, null, 0, 1, 0], fingers: [null, null, null, null, 1, null] } },
+            { root: 'A', type: 'minor', voicing: { frets: [null, null, null, 2, 1, 0], fingers: [null, null, null, 2, 1, null] } },
+            { root: 'F', type: 'major', voicing: { frets: [null, null, null, 2, 1, 1], fingers: [null, null, null, 2, 1, 1] } },
+            { root: 'G', type: 'major', voicing: { frets: [null, null, null, 4, 3, 3], fingers: [null, null, null, 2, 1, 1] } },
           ],
         },
         {

@@ -202,7 +202,10 @@ export const INTERVALLES: TheoryCourse = {
           kind: 'ladder',
           root: 'C',
           title: t('Les septièmes : 10 et 11', 'Sevenths: 10 and 11'),
-          text: t('Presque l’octave : ça tire vers le haut.', 'Almost the octave: it pulls upwards.'),
+          text: t(
+            'La majeure tire vers l’octave ; la mineure aime redescendre.',
+            'Major pulls up to the octave; minor likes to step down.',
+          ),
           variants: [
             { label: t('Mineure', 'Minor'), iv: ['P1', 'm7'] },
             { label: t('Majeure', 'Major'), iv: ['P1', 'M7'] },
@@ -243,13 +246,15 @@ export const INTERVALLES: TheoryCourse = {
           text: t('Repère-les : c’est ta carte du manche.', 'Spot them: it is your fretboard map.'),
         },
         {
-          kind: 'ladder',
-          root: 'C',
+          kind: 'listen',
           title: t('Renverser', 'Inverting'),
-          text: t('Une tierce montée d’une octave devient une sixte.', 'A third moved up an octave becomes a sixth.'),
-          variants: [
-            { label: t('Tierce', 'Third'), iv: ['P1', 'M3'] },
-            { label: t('Sixte mineure', 'Minor sixth'), iv: ['P1', 'm6'] },
+          text: t(
+            'Monte la note grave d’une octave : la tierce devient une sixte.',
+            'Raise the lower note an octave: a third becomes a sixth.',
+          ),
+          sounds: [
+            snd(t('{C} puis {E} : tierce', '{C} then {E}: third'), ['P1', 'M3'], 'both', 'C'),
+            snd(t('{E} puis {C} : sixte', '{E} then {C}: sixth'), ['P1', 'm6'], 'both', 'E'),
           ],
         },
         build([['E', ['P1', 'P5'], t('{E} et sa quinte', '{E} and its fifth')]]),
