@@ -110,9 +110,11 @@
     border-color var(--t-fast),
     transform var(--t-base) var(--ease);
 }
-.ob-card:hover {
-  border-color: var(--accent);
-  transform: translateY(-2px);
+@media (hover: hover) {
+  .ob-card:hover {
+    border-color: var(--accent);
+    transform: translateY(-2px);
+  }
 }
 .ob-card.sel {
   border-color: var(--accent-deep);

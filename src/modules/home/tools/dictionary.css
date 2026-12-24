@@ -65,9 +65,13 @@
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
 }
-.dict-notes li:hover,
 .dict-notes li[data-on='true'] {
   border-color: var(--ink);
+}
+@media (hover: hover) {
+  .dict-notes li:hover {
+    border-color: var(--ink);
+  }
 }
 .dict-notes li > button:active {
   transform: scale(0.94);
@@ -104,9 +108,11 @@
     border-color var(--t-fast),
     transform var(--t-base) var(--ease);
 }
-.dict-card:hover {
-  border-color: var(--ink);
-  transform: translateY(-2px);
+@media (hover: hover) {
+  .dict-card:hover {
+    border-color: var(--ink);
+    transform: translateY(-2px);
+  }
 }
 .dict-card[data-on='true'] {
   border-color: var(--accent-deep);
@@ -129,8 +135,10 @@
   align-items: center;
 }
 @media (prefers-reduced-motion: reduce) {
-  .dict-card:hover {
-    transform: none;
+  @media (hover: hover) {
+    .dict-card:hover {
+      transform: none;
+    }
   }
 }
 
@@ -254,15 +262,6 @@
   border-color: var(--accent-deep);
   background: var(--accent-soft);
 }
-@media (hover: none) {
-  .dict-card:hover {
-    transform: none;
-    border-color: var(--line);
-  }
-  .dict-card[data-on='true']:hover {
-    border-color: var(--accent-deep);
-  }
-}
 @media (pointer: coarse), (max-width: 640px) {
   .dict2 .chip,
   .dict2 .seg button,
@@ -353,8 +352,10 @@
   background: var(--surface);
   color: var(--ink);
 }
-.ck-back:hover {
-  border-color: var(--ink);
+@media (hover: hover) {
+  .ck-back:hover {
+    border-color: var(--ink);
+  }
 }
 .ck-types {
   display: grid;
@@ -389,8 +390,10 @@
   font: 400 17px / 1.1 var(--font-display);
   color: var(--ink-3);
 }
-.ck-type:hover {
-  border-color: var(--ink);
+@media (hover: hover) {
+  .ck-type:hover {
+    border-color: var(--ink);
+  }
 }
 .ck-type:active {
   background: var(--ink);
@@ -414,14 +417,9 @@
   color: var(--ink-2);
   font: 500 15px var(--font-ui);
 }
-.ck-more:hover {
-  border-color: var(--ink);
-}
-@media (hover: none) {
-  .ck-type:hover,
-  .ck-more:hover,
-  .ck-back:hover {
-    border-color: var(--line);
+@media (hover: hover) {
+  .ck-more:hover {
+    border-color: var(--ink);
   }
 }
 @media (max-height: 760px) {
@@ -520,8 +518,10 @@
   width: 28px;
   height: 36px;
 }
-.neck-arrow:hover:not([aria-hidden='true']) {
-  border-color: var(--ink);
+@media (hover: hover) {
+  .neck-arrow:hover:not([aria-hidden='true']) {
+    border-color: var(--ink);
+  }
 }
 .neck-arrow:active:not([aria-hidden='true']) {
   background: var(--ink);
@@ -569,17 +569,14 @@
     background var(--t-fast),
     color var(--t-fast);
 }
-.pos-strip button:hover {
-  background: color-mix(in srgb, var(--ink) 8%, transparent);
+@media (hover: hover) {
+  .pos-strip button:hover {
+    background: color-mix(in srgb, var(--ink) 8%, transparent);
+  }
 }
 .pos-strip button[aria-pressed='true'] {
   background: var(--ink);
   color: var(--paper);
-}
-@media (hover: none) {
-  .pos-strip button:hover:not([aria-pressed='true']) {
-    background: none;
-  }
 }
 
 /* Grand écran : un peu plus large (les blocs de fondamentales tiennent sur une ligne) */
@@ -706,8 +703,10 @@
     color var(--t-fast),
     border-color var(--t-fast);
 }
-.dict2-labels:hover {
-  border-color: var(--ink);
+@media (hover: hover) {
+  .dict2-labels:hover {
+    border-color: var(--ink);
+  }
 }
 .dict2-labels[aria-pressed='true'] {
   background: var(--ink);
