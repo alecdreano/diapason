@@ -318,7 +318,7 @@ describe('application : routes', () => {
       .map((b) => b.textContent);
 
   it('accords : niveau intermédiaire par défaut, puis débutant (moins de types) et avancé (tous)', async () => {
-    await route('#/accords');
+    await route('#/accords/explorer');
     expect(typeLabels()).toEqual([
       'Majeur',
       'Mineur',
@@ -337,7 +337,7 @@ describe('application : routes', () => {
     expect(within(typeGroup()).getByRole('button', { name: 'Neuvième' })).toBeTruthy();
   });
   it("accords : on choisit la note puis l'altération", async () => {
-    await route('#/accords');
+    await route('#/accords/explorer');
     openPill('Fondamentale');
     fireEvent.click(within(screen.getByRole('group', { name: 'Note' })).getByRole('button', { name: 'Fa' }));
     fireEvent.click(accidental('♯'));
@@ -349,15 +349,20 @@ describe('application : routes', () => {
   });
   it('accords : baisser le niveau ramène un type trop avancé à « majeur »', async () => {
     window.localStorage.setItem('diapason.level', '3');
-    await route('#/accords');
+    await route('#/accords/explorer');
     fireEvent.click(within(typeGroup()).getByRole('button', { name: 'Neuvième' }));
     expect(within(typeGroup()).getByRole('button', { name: 'Neuvième' }).getAttribute('aria-pressed')).toBe('true');
     setLevelTo('Intermédiaire');
     expect(within(typeGroup()).getByRole('button', { name: 'Majeur' }).getAttribute('aria-pressed')).toBe('true');
   });
+  it('accords : on arrive sur la galerie, première des quatre sections', async () => {
+    await route('#/accords');
+    const sections = within(screen.getByRole('group', { name: 'Section' })).getAllByRole('button');
+    expect(sections.map((b) => b.textContent)).toEqual(['Galerie', 'Explorer', 'Tonalités', 'Changements']);
+    expect(sections[0]!.getAttribute('aria-pressed')).toBe('true');
+  });
   it('galerie : position « Toutes » par défaut, en premier', async () => {
     await route('#/accords');
-    fireEvent.click(screen.getByRole('button', { name: 'Galerie' }));
     openPill('Type de position');
     const buttons = within(screen.getByRole('group', { name: 'Type de position' })).getAllByRole('button');
     expect(buttons[0]!.textContent).toBe('Toutes');

@@ -99,7 +99,7 @@ export const SONG_EN: Record<string, { title: string; goal: string; body: ReactN
         </Callout>
         <p>
           Need a refresher on reading a diagram? The <Next to="chords">Reading chords</Next> course explains everything. The{' '}
-          <a href="#/accords">chord explorer</a> also contains a random chart to practise with.
+          <a href="#/accords/explorer">chord explorer</a> also contains a random chart to practise with.
         </p>
       </>
     ),
@@ -277,7 +277,7 @@ export const SONG_EN: Record<string, { title: string; goal: string; body: ReactN
           </li>
         </ul>
         <p>
-          The <Next to="harmony">Keys, degrees and capo</Next> course details the method, and the <a href="#/accords">chord explorer</a>{' '}
+          The <Next to="harmony">Keys, degrees and capo</Next> course details the method, and the <a href="#/accords/explorer">chord explorer</a>{' '}
           works out the chords and the capo for you.
         </p>
         <VideoLinks

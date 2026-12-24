@@ -425,7 +425,7 @@ function CircleLesson() {
         <li>{tr('learn-notes.circle.bottom', v)}</li>
       </ul>
       <Callout title={t('learn-notes.circle.guitar.title')}>
-        <p>{tr('learn-notes.circle.guitar', { ...v, a: link('#/accords') })}</p>
+        <p>{tr('learn-notes.circle.guitar', { ...v, a: link('#/tonalites') })}</p>
       </Callout>
       <GoTo to="keys" />
     </>
