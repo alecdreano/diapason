@@ -2,7 +2,7 @@ import { existsSync, readFileSync, statSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
 const html = readFileSync('index.html', 'utf8');
-const SITE = 'https://alecdreano.github.io/diapason/';
+const SITE = 'https://alexdreano.github.io/diapason/';
 
 /** Valeur de la balise <meta> repérée par `property` ou `name`. */
 const meta = (key: string): string | undefined => {
