@@ -14,7 +14,7 @@ Objectif : de zéro à « je peux travailler avec Claude Code » en quelques min
 ## 2. Récupérer le code
 
 ```bash
-git clone https://github.com/alecdreano/diapason.git
+git clone https://github.com/alexdreano/diapason.git
 cd diapason
 npm install --legacy-peer-deps   # le drapeau est obligatoire (TypeScript 6 / typescript-eslint)
 npm run check                    # lint + typecheck + tests : tout doit être vert (un timeout isolé sur « Les bases » est connu)
@@ -44,7 +44,7 @@ gh auth status
     sshCommand = ssh -i ~/.ssh/id_ed25519_github_perso -o IdentitiesOnly=yes
 ```
 
-Puis ajouter la clé publique au compte personnel (GitHub → Settings → SSH keys) et cloner avec `git@github.com:alecdreano/diapason.git`.
+Puis ajouter la clé publique au compte personnel (GitHub → Settings → SSH keys) et cloner avec `git@github.com:alexdreano/diapason.git`.
 Avec `gh`, garder le bon compte actif : `gh auth switch`.
 
 ## 4. Lancer Claude Code

@@ -10,7 +10,7 @@ const wrap = (ui: React.ReactElement) => render(<PreferencesProvider>{ui}</Prefe
 
 describe('partager l’app', () => {
   it('l’adresse partagée est celle du site, sans le « # » de la page courante', () => {
-    expect(shareUrl({ origin: 'https://alecdreano.github.io', pathname: '/diapason/' })).toBe('https://alecdreano.github.io/diapason/');
+    expect(shareUrl({ origin: 'https://alexdreano.github.io', pathname: '/diapason/' })).toBe('https://alexdreano.github.io/diapason/');
   });
   it('copie le lien et l’annonce quand le partage système n’existe pas', async () => {
     const writeText = vi.fn().mockResolvedValue(undefined);
